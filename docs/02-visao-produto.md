@@ -1,5 +1,12 @@
 # 02 · Visão e posicionamento
 
+> 📌 **Atualizado em 04/12/2026.** A definição do projeto mudou e está em
+> [25 · A definição do projeto](25-definicao.md): *"fazer a informação dos riscos de
+> lugares chegar a pessoas que nem a procuram."* A tese deste documento — *"alertar é
+> um problema resolvido, instruir não é"* — continua válida, mas descreve o que
+> acontece **depois** que a pessoa já sabe que corre perigo. O doc 25 trata do
+> problema anterior a esse, e é ele que define o produto hoje.
+
 ## A tese
 
 > Alertar é um problema resolvido. **Instruir não é.**

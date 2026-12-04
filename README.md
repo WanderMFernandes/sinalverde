@@ -1,15 +1,26 @@
 # Sinal Verde
 
-> **Chegar num lugar e não saber o que ele exige de você é um problema que
-> informação resolve — e a informação existe. Ela só não chega.**
+> ### Fazer a informação dos riscos de lugares chegar a pessoas que nem a procuram.
 
-Quem mora em área de risco de barragem não sabe por onde correr. Quem desembarca
-em Ouro Preto no inverno não sabe que vai passar frio. São o mesmo problema, em
-gravidades diferentes: o dado está num relatório, num PDF ou numa planilha do
-governo, e não na mão da pessoa, na hora em que ela precisa.
+Você pesquisa uma praia e recebe como chegar, onde comer e qual o melhor horário —
+**e junto vem** que ali já houve ataque de tubarão e até onde dá para entrar no mar.
+Você pesquisa uma trilha e recebe o percurso e a duração — **e junto vem** que ali
+aparece cobra venenosa, e que é para ir de calça e bota.
+
+Você não procurou o risco. Procurou outra coisa do lugar. E o risco chegou junto.
+
+**Porque quem procura risco é quem já está com medo.** Todo o resto — a maioria —
+nunca vai digitar "é perigoso?" na busca.
+
+Em Boa Viagem, no Recife, há placas de aviso ao longo de toda a praia. Mesmo assim,
+são 25 incidentes com tubarão desde 1992, o maior número de Pernambuco. A informação
+existe, é oficial e está publicada. **Ela só está na areia** — lida por quem já viajou
+mil quilômetros e já está de roupa de banho, e não na hora em que a pessoa ainda
+escolhia para onde ir.
 
 O **Sinal Verde** é um time de estudantes da UFOP construindo o que falta no meio
-desse caminho.
+desse caminho. A definição completa está em
+[25 · A definição do projeto](docs/25-definicao.md).
 
 ---
 
@@ -156,6 +167,7 @@ protótipos.
 ### Produto
 | Documento | O que tem dentro |
 |---|---|
+| [**25 · A definição do projeto**](docs/25-definicao.md) | **Comece por aqui.** Risco que chega a quem não procurou: por que essa é a definição, o que ela explica sobre o PROX, e a tensão com quem paga |
 | [02 · Visão e posicionamento](docs/02-visao-produto.md) | O que é, o que não é, a tese central, a estratégia de duas camadas |
 | [03 · Personas e jobs to be done](docs/03-personas.md) | Morador da ZAS, agente de Defesa Civil, mineradora, turista |
 | [04 · Escopo funcional](docs/04-escopo-funcional.md) | Funcionalidades por fase, o que entra e o que fica de fora do MVP |
@@ -218,7 +230,7 @@ Se você vai construir agora: [21 · MVP sem orçamento](docs/21-mvp-sem-orcamen
 
 Se você tem 10 minutos: [20 · Caminhos](docs/20-caminhos.md) → [18 · PROX](docs/18-prox-analise.md).
 
-Se você quer o contexto completo: [02 · Visão](docs/02-visao-produto.md) → [09 · Análise crítica](docs/09-analise-critica.md).
+Se você quer entender a ideia: [25 · A definição](docs/25-definicao.md) → [02 · Visão](docs/02-visao-produto.md) → [09 · Análise crítica](docs/09-analise-critica.md).
 
 Se você vai defender o projeto para alguém (mentor, prefeitura, edital, investidor):
 [06 · Regulação](docs/06-regulacao.md) → [07 · Mercado](docs/07-mercado.md) → [12 · Monetização](docs/12-monetizacao.md).

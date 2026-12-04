@@ -70,6 +70,18 @@ Os três pontos:
 > Se ele discordar aqui, **ouça.** É exatamente onde a opinião dele vale mais.
 
 ### 4 · A tese, em uma frase (1 min)
+> "A gente chegou numa definição: **fazer a informação dos riscos de lugares chegar a
+> pessoas que nem a procuram.**
+>
+> Em Boa Viagem há placa de aviso de tubarão ao longo de toda a praia. São 25
+> incidentes lá desde 1992. A informação existe, é oficial, está publicada — **e está
+> na areia.** Quem lê já viajou mil quilômetros e já está de roupa de banho. A mesma
+> frase, três semanas antes, muda a praia que a família escolhe.
+>
+> **Hoje o aviso de risco está no ponto de exposição. Ele precisa estar no ponto de
+> decisão.** É isso que a gente faz."
+
+E o complemento, que explica o PROX:
 > "Alertar é um problema resolvido. **Instruir não é.**"
 >
 > O Defesa Civil Alerta já mandou 7,1 bilhões de mensagens por cell broadcast. Nenhuma

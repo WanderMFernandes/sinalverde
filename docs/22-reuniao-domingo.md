@@ -71,6 +71,21 @@ Perguntas a fechar:
 > ou Sistemas da UFOP como sócio — não como ajudante — é provavelmente a decisão de maior
 > impacto desta reunião.** Definir quem vai atrás, e com que proposta.
 
+### 4b · Decisão nova — o aviso não está à venda (5 min)
+Saiu da [definição do projeto](25-definicao.md): o risco viaja dentro da informação
+que a pessoa já ia buscar. Isso cria um conflito que vai aparecer na primeira venda.
+
+> Uma prefeitura ou uma operadora pode pedir para tirar um aviso de risco da ficha
+> da cidade dela. **O que a gente responde?**
+
+Proposta para fechar hoje, enquanto não há dinheiro em jogo:
+- risco sempre vem **com o que fazer**, nunca como "não venha";
+- só entra risco já reconhecido por órgão competente, com fonte e data;
+- **nenhum cliente compra a remoção de um aviso.** Se ceder uma vez, o produto vira
+  folheto e perde a única coisa que o torna útil.
+
+Decidir isso agora é fácil. Decidir com a proposta na mesa, não é.
+
 ### 5 · Decisão 4 — Marca e créditos (10 min)
 - **Sinal Verde** como marca-mãe; Rota Segura como nome do produto. Fechar?
 - Registro no INPI: quem cuida, e quando?

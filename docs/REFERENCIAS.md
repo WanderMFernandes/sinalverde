@@ -208,6 +208,51 @@ citada no rodapé da página 6 do Guia Sinal Verde. **Referência completa a ser
 
 ---
 
+## 13. Camada de dados abrangentes — pesquisa de 04/12/2026
+
+Lista completa, por tema, em [24 · Camada de dados](24-camada-de-dados.md), seção 9.
+Resumo dos achados que entraram em outros documentos:
+
+| Afirmação | Fonte | Confiança |
+|---|---|---|
+| Google é ponto de partida de planejamento para 79% | State of Search Brasil 6 (4.157 pessoas, jun–jul/2025), via Panrotas | 🟡 reportagem sobre pesquisa privada |
+| 49% apontam redes sociais como fonte relevante (63% entre 16–24) | MTur + Nexus, via Mercado&Eventos | 🟡 reportagem |
+| Instagram lidera inspiração de viagem | TRVL Lab 2025, via Panrotas | 🟡 reportagem |
+| 76,9% quiseram ir a destino após viralizar | Imaginadora, via Catraca Livre | 🔴 pesquisa de agência, metodologia não publicada |
+| 344.138 notificações de acidentes por peçonhentos em 2023; 58,9% escorpiões | Boletim MS, nº especial dez/2025 | 🟢 oficial |
+| SINAN tem município como menor nível de desagregação | MS, transparência ativa | 🟢 oficial |
+| Censo 2022 do entorno: 10 quesitos, 5.568 municípios, divulgado 17/04/2025 | IBGE | 🟢 oficial |
+| 97,5% em vias com iluminação; 84,0% com calçada | IBGE, via Folha PE | 🟢 oficial via reportagem |
+| 49,1% com obstáculo na calçada; 12,3% com rampa | Olhar Digital | 🔴 **secundária — conferir no SIDRA** |
+| RS/2024: rede afetada em 226 municípios; Claro fora em 55 cidades em 05/05 | Anatel e operadoras, via Mobile Time e Correio Braziliense | 🟡 reportagem, números mudam por dia |
+| Mais de 120 dias para restaurar a maior parte dos serviços | InfoMoney | 🟡 reportagem |
+| Ausência de 2G/3G teria piorado as comunicações | Estudo UFRGS / arXiv 2509.08595 | 🟢 preprint acadêmico |
+| 5G em 2.019 municípios / ~64,9% da população | TecMundo | 🔴 **data não confirmada** |
+| Quase 8 mil localidades não-sede sem 4G/5G | Teletime, 02/07/2025 | 🟡 reportagem especializada |
+| Anatel: cobertura é estimativa e pode não refletir a real | Anatel | 🟢 ressalva da própria agência |
+| SICG do IPHAN com atualização de março/2020 | Resposta a pedido LAI, Fiquem Sabendo | 🟡 documento oficial, pode ter mudado |
+| InfoDengue cobre todo município e distrito; projeta ~1,7 mi de casos em 2027 | Pathfinder InfoDengue / Fiocruz | 🟢 documento institucional |
+| Apple rejeitou conjunto de apps-guia quase idênticos como spam | Apple Developer Forums | 🟡 fórum oficial, caso individual |
+| Apps com menos funções retêm melhor | blogs de agência | 🔴 **não citar: números sem fonte** |
+
+### Dados gerados por nós
+
+| Afirmação | Como foi obtido |
+|---|---|
+| Ouro Preto: 168 noites/ano < 15 °C, 20 < 10 °C, mínima 4,2 °C | 🟢 calculado de Open-Meteo/ERA5, 2015–2024, por [`dados/ficha_demo.py`](../dados/ficha_demo.py) |
+| Mariana: 101 noites < 15 °C · Barão de Cocais: 116 | 🟢 mesma fonte e método |
+| Amplitude térmica média de setembro em Ouro Preto: 10,9 °C | 🟢 mesma fonte |
+| Dez: 249 mm · jul: 9 mm em Ouro Preto | 🟢 mesma fonte |
+| 117 registros de *Bothrops* na região; 0 de *Tityus* | 🟢 GBIF, consulta por caixa de 0,35° |
+
+> ⚠️ **Ressalva sobre os nossos próprios números:** a reanálise ERA5 é uma grade de modelo,
+> não um termômetro. Em relevo montanhoso ela suaviza a altitude, então Ouro Preto real
+> (1.179 m) é provavelmente **mais frio** que o modelo indica. Servem como ordem de
+> grandeza e comparação entre cidades. Antes de publicar um valor exato, conferir contra a
+> normal climatológica do INMET.
+
+---
+
 ## Lacunas de pesquisa reconhecidas
 
 Itens que não foram confirmados e que alguém do time precisa fechar:
@@ -236,6 +281,21 @@ Itens que não foram confirmados e que alguém do time precisa fechar:
 13. **Modelo de receita do Destinos Inteligentes** — quanto cobra de uma prefeitura.
 14. **Orçamento típico de uma Secretaria Municipal de Turismo** em cidade do porte de Ouro
     Preto — não encontrado; necessário para precificar com segurança.
+
+---
+
+### Lacunas abertas nesta pesquisa (04/12/2026)
+
+15. **Mapas Culturais** devolveu HTTP 403 em três endpoints da instância federal. Não se
+    sabe se é WAF, cabeçalho exigido ou API fechada.
+16. **InfoDengue** — não confirmada a existência de API pública. Contato:
+    `alerta_dengue@fiocruz.br`.
+17. **IPHAN GeoServer** — camadas expostas não verificadas.
+18. **Overpass/OSM** — conexão instável; não se sabe se é a rede do ambiente de testes.
+19. **Horário de funcionamento** de igrejas, museus e minas: nenhuma fonte aberta
+    localizada. Possivelmente não existe.
+20. **Normais climatológicas do INMET** — não localizada API oficial; só planilha,
+    shapefile e um pacote de R de terceiros.
 
 ---
 

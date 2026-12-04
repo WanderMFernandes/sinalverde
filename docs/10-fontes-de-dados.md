@@ -9,6 +9,11 @@ conversando.
 
 Legenda de acesso: 🟢 fácil · 🟡 trabalhoso · 🔴 depende de relacionamento
 
+> 🔬 **Este documento é o catálogo. Os testes reais estão em
+> [24 · Camada de dados](24-camada-de-dados.md)** — quais endpoints responderam, quais
+> deram 403, quais limitaram a taxa, e um script que roda. Em caso de divergência entre os
+> dois, vale o doc 24: ali os números foram chamados, não citados.
+
 ---
 
 ## 1. Risco de barragem

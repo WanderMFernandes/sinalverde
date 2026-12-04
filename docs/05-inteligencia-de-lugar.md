@@ -13,6 +13,11 @@ outros — e como lidar com cada um, tendo esse conhecimento prévio.
 **Leyene:** ampliar o banco de dados para além do risco — clima, cultura. *"Ouro Preto é uma
 cidade que faz frio pra caramba e às vezes um turista não teria essa informação."*
 
+> ✅ **Verificado com dado, em 04/12/2026.** Ouro Preto tem **168 noites por ano abaixo de
+> 15 °C** — quase metade do ano. Mariana, a 12 km, tem 101. A intuição da Leyene não era
+> impressão: era um dado que ninguém havia medido. Ver
+> [24 · Camada de dados](24-camada-de-dados.md) e o script em [`../dados/`](../dados/).
+
 **Wander:** isso serviria especialmente para turistas, que gostariam de ter conhecimento
 prévio sobre as cidades que vão visitar, com o risco como um bloco a mais dentro de
 informações úteis sobre o lugar.

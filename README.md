@@ -18,6 +18,10 @@ o aviso não responde: **"e eu, para onde vou?"**
 E, na trilha paralela, a mesma pergunta para quem acabou de chegar numa cidade:
 **"o que eu precisava saber sobre este lugar e ninguém me contou?"**
 
+Exemplo, medido em 04/12/2026: **Ouro Preto tem 168 noites por ano abaixo de 15 °C.
+Mariana, a 12 km, tem 101.** Nenhum app de previsão do tempo responde isso — eles dizem o
+que vai acontecer amanhã, não o que esperar do lugar.
+
 ## Duas trilhas, um motor
 
 | | **Núcleo · Rota Segura** | **Paralela · Inteligência de lugar** |
@@ -79,6 +83,8 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 | Documento | O que tem dentro |
 |---|---|
 | [10 · Fontes de dados](docs/10-fontes-de-dados.md) | Catálogo: SNISB, CEMADEN, SGB/CPRM, IBGE, INMET, SINAN, OSM — o que dá para puxar e como |
+| [**24 · Camada de dados abrangentes**](docs/24-camada-de-dados.md) | **Clima, cultura, fauna, acessibilidade: o que existe de verdade.** APIs testadas uma por uma, as quatro armadilhas, e por que o concorrente do público geral é o Google |
+| [`dados/`](dados/) | Script que monta uma ficha de lugar real, em Python puro. Roda sem instalar nada |
 | [11 · Modelo de dados](docs/11-modelo-de-dados.md) | Como estruturar "ficha de lugar", "ficha de risco" e rota |
 
 ### Negócio
@@ -116,7 +122,7 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 
 Se você tem uma reunião ou uma chamada marcada: [22 · Reunião de domingo](docs/22-reuniao-domingo.md) · [23 · Conversa com o Fábio](docs/23-conversa-fabio.md).
 
-Se você vai construir agora: [21 · MVP sem orçamento](docs/21-mvp-sem-orcamento.md).
+Se você vai construir agora: [21 · MVP sem orçamento](docs/21-mvp-sem-orcamento.md) → [24 · Camada de dados](docs/24-camada-de-dados.md).
 
 Se você tem 10 minutos: [20 · Caminhos](docs/20-caminhos.md) → [18 · PROX](docs/18-prox-analise.md).
 

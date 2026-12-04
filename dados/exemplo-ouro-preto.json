@@ -1,0 +1,211 @@
+{
+  "municipio": {
+    "codigo_ibge": 3146107,
+    "nome": "Ouro Preto",
+    "uf": "MG",
+    "mesorregiao": "Metropolitana de Belo Horizonte"
+  },
+  "coordenadas": {
+    "lat": -20.3856,
+    "lon": -43.5035
+  },
+  "clima": {
+    "periodo": "2015-2024",
+    "fonte": "Open-Meteo / reanalise ERA5",
+    "minima_absoluta": 4.2,
+    "noites_abaixo_15_por_ano": 168,
+    "noites_abaixo_10_por_ano": 20,
+    "mes_mais_frio": "jul",
+    "mes_mais_chuvoso": "dez",
+    "meses_secos": [
+      "mai",
+      "jun",
+      "jul",
+      "ago"
+    ],
+    "meses_chuvosos": [
+      "jan",
+      "fev",
+      "out",
+      "nov",
+      "dez"
+    ],
+    "mensal": [
+      {
+        "mes": "jan",
+        "min_media": 17.4,
+        "max_media": 25.3,
+        "chuva_mm": 243,
+        "noites_abaixo_15": 0,
+        "noites_abaixo_10": 0.0
+      },
+      {
+        "mes": "fev",
+        "min_media": 17.3,
+        "max_media": 24.9,
+        "chuva_mm": 214,
+        "noites_abaixo_15": 0,
+        "noites_abaixo_10": 0.0
+      },
+      {
+        "mes": "mar",
+        "min_media": 16.9,
+        "max_media": 24.8,
+        "chuva_mm": 131,
+        "noites_abaixo_15": 3,
+        "noites_abaixo_10": 0.0
+      },
+      {
+        "mes": "abr",
+        "min_media": 15.3,
+        "max_media": 23.2,
+        "chuva_mm": 63,
+        "noites_abaixo_15": 12,
+        "noites_abaixo_10": 0.0
+      },
+      {
+        "mes": "mai",
+        "min_media": 13.4,
+        "max_media": 21.5,
+        "chuva_mm": 38,
+        "noites_abaixo_15": 24,
+        "noites_abaixo_10": 2.5
+      },
+      {
+        "mes": "jun",
+        "min_media": 12.3,
+        "max_media": 20.6,
+        "chuva_mm": 19,
+        "noites_abaixo_15": 28,
+        "noites_abaixo_10": 3.6
+      },
+      {
+        "mes": "jul",
+        "min_media": 11.3,
+        "max_media": 20.7,
+        "chuva_mm": 9,
+        "noites_abaixo_15": 30,
+        "noites_abaixo_10": 6.5
+      },
+      {
+        "mes": "ago",
+        "min_media": 11.6,
+        "max_media": 21.7,
+        "chuva_mm": 26,
+        "noites_abaixo_15": 30,
+        "noites_abaixo_10": 6.2
+      },
+      {
+        "mes": "set",
+        "min_media": 13.8,
+        "max_media": 24.7,
+        "chuva_mm": 56,
+        "noites_abaixo_15": 21,
+        "noites_abaixo_10": 1.1
+      },
+      {
+        "mes": "out",
+        "min_media": 15.7,
+        "max_media": 24.6,
+        "chuva_mm": 159,
+        "noites_abaixo_15": 10,
+        "noites_abaixo_10": 0.0
+      },
+      {
+        "mes": "nov",
+        "min_media": 16.0,
+        "max_media": 23.9,
+        "chuva_mm": 240,
+        "noites_abaixo_15": 8,
+        "noites_abaixo_10": 0.3
+      },
+      {
+        "mes": "dez",
+        "min_media": 16.9,
+        "max_media": 24.6,
+        "chuva_mm": 249,
+        "noites_abaixo_15": 3,
+        "noites_abaixo_10": 0.0
+      }
+    ]
+  },
+  "previsao": {
+    "fonte": "INMET apiprevmet3",
+    "dias": [
+      {
+        "data": "04/12/2026",
+        "resumo": "Muitas nuvens com chuva isolada",
+        "min": 13,
+        "max": 24,
+        "nascer_do_sol": "05h07",
+        "poente": "18h24"
+      },
+      {
+        "data": "05/12/2026",
+        "resumo": "Poucas nuvens",
+        "min": 13,
+        "max": 22,
+        "nascer_do_sol": "05h07",
+        "poente": "18h24"
+      },
+      {
+        "data": "06/12/2026",
+        "resumo": "Muitas nuvens com possibilidade de chuva isolada",
+        "min": 15,
+        "max": 25,
+        "nascer_do_sol": "05h07",
+        "poente": "18h25"
+      },
+      {
+        "data": "07/12/2026",
+        "resumo": "Muitas nuvens com possibilidade de chuva isolada",
+        "min": 16,
+        "max": 27,
+        "nascer_do_sol": "05h07",
+        "poente": "18h26"
+      },
+      {
+        "data": "08/12/2026",
+        "resumo": "Muitas nuvens com pancadas de chuva e trovoadas isoladas",
+        "min": 18,
+        "max": 28,
+        "nascer_do_sol": "05h07",
+        "poente": "18h26"
+      }
+    ]
+  },
+  "fauna": {
+    "fonte": "GBIF (registros de coleta cientifica)",
+    "aviso": "Ausencia de registro NAO significa ausencia do animal: mede esforco de coleta, nao risco. Para risco real, usar notificacoes do SINAN.",
+    "encontrados": [
+      {
+        "genero": "Bothrops",
+        "nome_popular": "jararaca",
+        "registros": 117,
+        "especies": [
+          "Bothrops neuwiedi",
+          "Bothrops jararaca",
+          "Bothrops marmoratus"
+        ]
+      },
+      {
+        "genero": "Phoneutria",
+        "nome_popular": "aranha-armadeira",
+        "registros": 7,
+        "especies": [
+          "Phoneutria nigriventer",
+          "Phoneutria pertyi"
+        ]
+      },
+      {
+        "genero": "Loxosceles",
+        "nome_popular": "aranha-marrom",
+        "registros": 4,
+        "especies": [
+          "Loxosceles laeta",
+          "Loxosceles gaucho"
+        ]
+      }
+    ]
+  }
+}

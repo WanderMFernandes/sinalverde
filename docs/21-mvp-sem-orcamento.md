@@ -1,4 +1,10 @@
-# 21 · MVP sem orçamento e sem depender de ninguém
+# 21 · MVP sem orçamento
+
+> 📈 **Atualização de 04/12/2026 — o site estático não é só vitrine.** 79% dos brasileiros
+> começam o planejamento de viagem pelo Google. Uma ficha de lugar publicada como página
+> web pública e bem estruturada é, de graça, **canal de distribuição**, não apenas
+> demonstração para mostrar a investidor. A mesma peça serve às duas funções. Ver
+> [24 · Camada de dados](24-camada-de-dados.md), seção 2. e sem depender de ninguém
 
 > **Criado em 04/12/2026**, a pedido do time: *"não temos orçamento, temos que montar a
 > ideia primeiro, não sabemos de quem vamos ter apoio, precisamos montar o MVP independente

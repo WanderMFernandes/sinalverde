@@ -87,6 +87,11 @@ Os três pontos:
 > além de risco, informação de lugar — clima, cultura. Ouro Preto faz frio e o turista
 > não sabe.
 >
+> E tem um dado novo que vale mostrar na tela: a gente mediu. **Ouro Preto tem 168 noites
+> por ano abaixo de 15 °C. Mariana, a 12 km, tem 101.** A intuição da Leyene era um dado que
+> ninguém havia calculado — e nenhum app de previsão do tempo responde isso, porque eles
+> dizem o que vai acontecer amanhã, não o que esperar do lugar.
+>
 > A gente analisou isso a fundo. **O veredito é que é um negócio de verdade** — e, pela
 > nossa primeira análise, a gente quase descartou por achar que turista não paga. Estava
 > errado: o turista não paga, mas **prefeitura, fundo de turismo, parque e operadora
@@ -159,6 +164,10 @@ Barragens      29.761 cadastradas · 6.609 sob a PNSB · 213 prioritárias · 55
 Municípios     3 em cada 10 sem plano de contingência
 WhatsApp       93,9% dos internautas · R$ 0,035 por mensagem de utilidade
 Dinheiro perto CFEM MG 2025: R$ 3,6 bi · Fundação Vale: R$ 88,9 mi em 43 municípios
+Dados          IBGE, INMET, Open-Meteo, GBIF, SINAN: todos abertos e testados, R$ 0
+Ouro Preto     168 noites/ano abaixo de 15 C   |   Mariana (12 km): 101
+Viajante       79% comecam a planejar pelo Google  ->  site estatico = distribuicao
+Rede cai       RS/2024: 226 municipios afetados, 120+ dias para restaurar -> offline
 Nosso MVP      R$ 0 · junho/2027 · fins de semana
 Lei            14.066/2020 · Res. ANM 95/2022 (exige evidência de preparo da ZAS)
 ```

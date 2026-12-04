@@ -87,6 +87,40 @@ a{color:var(--verde); text-underline-offset:2px}
 .lead{margin-top:var(--s4); font-size:1.22rem; line-height:1.45; color:var(--ink);
   max-width:38ch; font-weight:450}
 
+/* ---- primeira tela: nome + simbolos ----
+   Dimensionado pelo conteudo, nao por 100vh: no celular ocupa quase a tela toda
+   e deixa a proxima secao espiar, que e o convite para descer. */
+.hero h1{margin-bottom:var(--s2)}
+.hero .resumo{font-size:1.1rem; line-height:1.4; color:var(--ink-2); max-width:34ch}
+.sinais{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2);
+  margin-top:var(--s5)}
+@media (min-width:620px){ .sinais{grid-template-columns:repeat(6,1fr)} }
+.sinal{appearance:none; font:inherit; cursor:pointer; text-align:center;
+  background:var(--surface); border:1px solid var(--rule); border-top:4px solid var(--verde-claro);
+  border-radius:var(--r-sm); padding:var(--s3) var(--s1) var(--s2);
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  box-shadow:var(--shadow); color:var(--ink); transition:transform .08s}
+.sinal:active{transform:translateY(1px)}
+.sinal svg{width:30px; height:30px; display:block}
+.sinal .rot{font-size:.7rem; font-weight:750; line-height:1.15; letter-spacing:-.01em}
+.sinal .nivel{font-size:.56rem; font-weight:800; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink-3)}
+.sinal.dica{border-top-color:var(--verde)} .sinal.dica svg{color:var(--verde)}
+.sinal.atencao{border-top-color:var(--amarelo)} .sinal.atencao svg{color:#B88700}
+.sinal.atencao .nivel{color:#9A7200}
+.sinal.perigo{border-top-color:var(--vermelho)} .sinal.perigo svg{color:var(--vermelho)}
+.sinal.perigo .nivel{color:var(--vermelho)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .sinal.atencao svg,
+  :root:not([data-theme="light"]) .sinal.atencao .nivel{color:var(--amarelo)}
+}
+:root[data-theme="dark"] .sinal.atencao svg,
+:root[data-theme="dark"] .sinal.atencao .nivel{color:var(--amarelo)}
+.dica-rolar{margin-top:var(--s3); font-size:.78rem; color:var(--ink-3); text-align:center}
+.c[id]{scroll-margin-top:var(--s4)}
+section[id]{scroll-margin-top:var(--s4)}
+.c:target{box-shadow:0 0 0 3px var(--verde-claro),var(--shadow)}
+
 /* ---- aviso de demonstracao ---- */
 .demo{display:flex; gap:var(--s3); margin:var(--s5) 0 0;
   padding:var(--s3) var(--s4); border-radius:var(--r-sm);
@@ -189,17 +223,18 @@ footer b{color:var(--ink-2)}
     <b>Sinal Verde</b>
   </div>
 
-  <header>
+  <header class="hero">
     <p class="kicker">Minas Gerais</p>
     <h1>Ouro Preto</h1>
-    <p class="lead">Uma cidade de montanha, fria e íngreme. Oito coisas que é bom
-      saber antes de chegar.</p>
+    <p class="resumo">Cidade de montanha: fria, íngreme e de encosta instável.</p>
+
+    <div class="sinais" id="sinais"></div>
+    <p class="dica-rolar">Toque num símbolo — ou role para ler tudo.</p>
   </header>
 
   <div class="demo">
-    <p><b>Protótipo.</b> As orientações de risco desta página ainda não foram
-      validadas pela Defesa Civil. Em emergência real, siga a sirene, as placas
-      oficiais e a orientação da Defesa Civil da cidade.</p>
+    <p><b>Protótipo.</b> Orientações de risco ainda não validadas pela Defesa Civil.
+      Em emergência real, siga a sirene e as placas oficiais.</p>
   </div>
 
   <!-- ===================== antes de arrumar a mala ===================== -->
@@ -207,7 +242,7 @@ footer b{color:var(--ink-2)}
     <h2>Antes de arrumar a mala</h2>
     <div class="cards">
 
-      <article class="c">
+      <article class="c" id="frio">
         <span class="tag">leve isso</span>
         <h3>Traga casaco. Até em janeiro.</h3>
         <p>Ouro Preto fica a quase 1.200 metros de altitude e esfria quase metade
@@ -215,14 +250,14 @@ footer b{color:var(--ink-2)}
           verdade — é o erro mais comum de quem vem pela primeira vez.</p>
       </article>
 
-      <article class="c">
+      <article class="c" id="ladeira">
         <span class="tag">leve isso</span>
         <h3>Sapato baixo, com solado firme.</h3>
         <p>A cidade inteira é ladeira de pedra irregular. Salto não funciona, e
           solado liso escorrega na pedra, principalmente quando ela está molhada.</p>
       </article>
 
-      <article class="c atencao">
+      <article class="c atencao" id="chuva">
         <span class="tag">atenção</span>
         <h3>De outubro a março, chove forte.</h3>
         <p>É a estação das chuvas, e aqui ela é pesada. Leve capa de chuva em vez
@@ -286,7 +321,7 @@ footer b{color:var(--ink-2)}
     <h2>Riscos deste lugar</h2>
     <div class="cards">
 
-      <article class="c perigo">
+      <article class="c perigo" id="deslizamento">
         <span class="tag">perigo</span>
         <h3>Esta cidade tem risco de deslizamento de encosta.</h3>
         <p>É o risco mais presente aqui, e ele cresce na época de chuva — justamente
@@ -296,7 +331,7 @@ footer b{color:var(--ink-2)}
           Defesa Civil, no 199.</p>
       </article>
 
-      <article class="c atencao">
+      <article class="c atencao" id="cobra">
         <span class="tag">atenção</span>
         <h3>Tem cobra na região, principalmente jararaca.</h3>
         <p>Não é bicho de calçada — aparece em mato alto, quintal e trilha. Se você
@@ -304,7 +339,7 @@ footer b{color:var(--ink-2)}
           ponha a mão em buraco ou embaixo de pedra.</p>
       </article>
 
-      <article class="c perigo">
+      <article class="c perigo" id="sirene">
         <span class="tag">em emergência</span>
         <h3>Se tocar sirene ou alarme, suba.</h3>
         <p>A regra vale para enchente e para rompimento de barragem: vá para o ponto
@@ -362,6 +397,69 @@ footer b{color:var(--ink-2)}
    frio 0..3 e chuva 0..3 por mes, derivados em dados/ficha_demo.py.
    Nenhum numero aparece na tela.
    --------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------
+   Primeira tela: os seis sinais do lugar.
+   Nivel pela regra de semaforo da marca, e NUNCA so pela cor -- cada simbolo
+   carrega rotulo escrito e o nivel por extenso.
+   --------------------------------------------------------------------------- */
+var GLIFOS = {
+  frio:
+    '<path d="M12 2.5v19M4.2 7.2l15.6 9M19.8 7.2l-15.6 9"/>' +
+    '<path d="M9.4 4.4 12 2.5l2.6 1.9M9.4 19.6 12 21.5l2.6-1.9"/>',
+  chuva:
+    '<path d="M7.4 14.2a3.9 3.9 0 0 1 .7-7.76 5.4 5.4 0 0 1 10.3 1.4 3.4 3.4 0 0 1-.9 6.36Z"/>' +
+    '<path d="M8.6 17.4 7.4 20.8M12 17.4l-1.2 3.4M15.4 17.4l-1.2 3.4"/>',
+  ladeira:
+    '<path d="M2.5 20.5h4.2v-4h4.2v-4h4.2v-4h5.4"/>' +
+    '<path d="M18.2 5.2l3.3 3.3-3.3 3.3"/>',
+  deslizamento:
+    '<path d="M1.6 21h20.8"/>' +
+    '<path d="M2.4 21 10 7.4l3.4 5.6"/>' +
+    '<circle cx="15.6" cy="14.2" r="1.9"/><circle cx="19" cy="17.4" r="1.5"/>' +
+    '<circle cx="21" cy="20" r="1.1"/>',
+  cobra:
+    '<path d="M2.6 19.6q2.7-4.6 5.4 0t5.4 0"/>' +
+    '<path d="M13.4 19.6c1.9 0 2.6-1.7 2.6-3.1"/>' +
+    '<circle cx="16" cy="14.1" r="2.3"/>' +
+    '<path d="M18.1 13.1l2.8-1.1M18.1 15.1l2.8 1.1"/>',
+  sirene:
+    '<path d="M7 18.4a5 5 0 0 1 10 0Z"/><path d="M4.6 20.8h14.8"/>' +
+    '<path d="M12 7.4V4.6M5.2 10.4 3 8.8M18.8 10.4 21 8.8"/>'
+};
+
+var SINAIS = [
+  {k:"frio",         nivel:"dica",    rot:"Frio",           diz:"leve casaco",  alvo:"frio"},
+  {k:"chuva",        nivel:"atencao", rot:"Chuva",          diz:"out a mar",    alvo:"chuva"},
+  {k:"ladeira",      nivel:"dica",    rot:"Ladeira",        diz:"sapato baixo", alvo:"ladeira"},
+  {k:"deslizamento", nivel:"perigo",  rot:"Deslizamento",   diz:"perigo",       alvo:"deslizamento"},
+  {k:"cobra",        nivel:"atencao", rot:"Cobra",          diz:"no mato",      alvo:"cobra"},
+  {k:"sirene",       nivel:"perigo",  rot:"Sirene? Suba",   diz:"emergência",   alvo:"sirene"}
+];
+
+var caixaSinais = document.getElementById("sinais");
+SINAIS.forEach(function(s){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "sinal " + s.nivel;
+  b.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    GLIFOS[s.k] + '</svg>' +
+    '<span class="rot"></span><span class="nivel"></span>';
+  b.querySelector(".rot").textContent = s.rot;
+  b.querySelector(".nivel").textContent = s.diz;
+  b.setAttribute("aria-label", s.rot + " — " + s.diz + ". Toque para ler.");
+  b.addEventListener("click", function(){
+    var alvo = document.getElementById(s.alvo);
+    if(!alvo) return;
+    alvo.scrollIntoView({ behavior:"smooth", block:"center" });
+    /* o :target do CSS so pega com hash; aqui o realce e temporario */
+    alvo.style.boxShadow = "0 0 0 3px var(--verde-claro)";
+    setTimeout(function(){ alvo.style.boxShadow = ""; }, 1800);
+  });
+  caixaSinais.appendChild(b);
+});
+
 var ANO = [
   {m:"jan", frio:0, chuva:3}, {m:"fev", frio:0, chuva:3},
   {m:"mar", frio:1, chuva:2}, {m:"abr", frio:2, chuva:1},

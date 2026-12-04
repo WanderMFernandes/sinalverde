@@ -27,6 +27,32 @@ O dado continua existindo, e é ele que sustenta a frase. Ele só não aparece.
 Isso também é a defesa do projeto: a frase é fácil de ler e **difícil de copiar**,
 porque depende do banco e do critério por trás dela.
 
+## A primeira tela
+
+Pensada para o celular: **nome da cidade e seis símbolos, sem precisar rolar.**
+
+```
+            OURO PRETO
+  Cidade de montanha: fria, íngreme
+       e de encosta instável.
+
+  ❄ Frio    🌧 Chuva   ⌁ Ladeira      ← verde e amarelo
+  ⛰ Desliz.  ~ Cobra   ⌂ Sirene       ← vermelho: perigo
+```
+
+Quem só abriu e fechou já sai sabendo as seis coisas. Quem quiser mais, toca num
+símbolo e a página rola até o cartão correspondente, ou desce e lê tudo.
+
+Os símbolos seguem a regra de semáforo da marca — vermelho só para perigo — e
+**nenhum comunica apenas por cor**: cada um tem o desenho, o nome escrito e o nível
+por extenso. É a regra de acessibilidade de [`docs/17-marca.md`](../docs/17-marca.md),
+que importa aqui mais que em qualquer outro lugar: cerca de 8% dos homens não
+distinguem bem verde de vermelho.
+
+O herói é dimensionado pelo conteúdo, não por `100vh`. No celular ele ocupa quase a
+tela inteira e deixa a seção seguinte espiar embaixo — é esse pedaço aparecendo que
+convida a descer.
+
 ## Outras decisões embutidas
 
 | Decisão | Por quê |

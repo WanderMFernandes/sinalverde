@@ -1,0 +1,101 @@
+# Sinal Verde · Rota Segura
+
+> **Toda pessoa que mora numa zona de risco deveria saber, de cor, para onde correr.**
+> Hoje ela não sabe. O Rota Segura resolve isso pelo canal que ela já tem no bolso: o WhatsApp.
+
+Este repositório é a documentação viva do projeto **Rota Segura**, criado pela **Equipe Sinal Verde**
+no Hackathon de Mineração do **II SIMPEI · Unidade EMBRAPII UFOP** (Mariana/MG, 2026), e do seu
+desdobramento como produto.
+
+---
+
+## Em uma frase
+
+Uma camada de **"última milha" do alerta de desastre**: o governo já avisa que o perigo existe
+(cell broadcast da Defesa Civil, sirene da mineradora) — o Rota Segura responde a pergunta que
+o aviso não responde: **"e eu, para onde vou?"**
+
+## Estado atual
+
+| | |
+|---|---|
+| **Fase** | Pós-hackathon · documentação e preparação de piloto |
+| **Produto validado** | Protótipo conceitual (deck, guia, bot simulado, cartaz) |
+| **Código** | Ainda não existe. Ver [roadmap](docs/14-roadmap.md) |
+| **Cidade-piloto alvo** | Barão de Cocais/MG |
+| **Time** | Wander Marcos Fernandes · Leyene Sherly Araujo Silva · Wiliam Pereira Papa |
+| **Criado no hackathon também por** | Laura Miranda Nascimento (saiu do time depois do evento) |
+
+---
+
+## Índice da documentação
+
+### Contexto
+| Documento | O que tem dentro |
+|---|---|
+| [01 · Contexto e origem](docs/01-contexto.md) | O hackathon, o problema, o que foi construído em 5 horas, o acervo |
+
+### Produto
+| Documento | O que tem dentro |
+|---|---|
+| [02 · Visão e posicionamento](docs/02-visao-produto.md) | O que é, o que não é, a tese central, a estratégia de duas camadas |
+| [03 · Personas e jobs to be done](docs/03-personas.md) | Morador da ZAS, agente de Defesa Civil, mineradora, turista |
+| [04 · Escopo funcional](docs/04-escopo-funcional.md) | Funcionalidades por fase, o que entra e o que fica de fora do MVP |
+| [05 · Camada de inteligência de lugar](docs/05-inteligencia-de-lugar.md) | A expansão: risco + clima + cultura + fauna. A ideia do Fábio e da Leyene |
+
+### Mercado e viabilidade
+| Documento | O que tem dentro |
+|---|---|
+| [06 · Contexto regulatório](docs/06-regulacao.md) | Lei 14.066, PAEBM, ZAS/ZSS, Res. ANM 95/2022, PNPDEC, IDAP — onde está a obrigação legal |
+| [07 · Dimensionamento de mercado](docs/07-mercado.md) | TAM/SAM/SOM, barragens, municípios, população exposta, orçamento disponível |
+| [08 · Concorrência](docs/08-concorrencia.md) | Quem já faz isso no Brasil e no mundo, e onde está o espaço livre |
+| [09 · Análise crítica](docs/09-analise-critica.md) | **Leia este.** O que pode matar o projeto, o que é fraco, o que não fecha |
+
+### Dados
+| Documento | O que tem dentro |
+|---|---|
+| [10 · Fontes de dados](docs/10-fontes-de-dados.md) | Catálogo: SNISB, CEMADEN, SGB/CPRM, IBGE, INMET, SINAN, OSM — o que dá para puxar e como |
+| [11 · Modelo de dados](docs/11-modelo-de-dados.md) | Como estruturar "ficha de lugar", "ficha de risco" e rota |
+
+### Negócio
+| Documento | O que tem dentro |
+|---|---|
+| [12 · Monetização](docs/12-monetizacao.md) | Quem paga, quanto, por quê. Unit economics com números reais |
+| [13 · Financiamento](docs/13-financiamento.md) | Editais, CFEM, emendas, incubadora. **Com prazos** |
+
+### Execução
+| Documento | O que tem dentro |
+|---|---|
+| [14 · Roadmap](docs/14-roadmap.md) | Fases 0 a 4, com o que o time consegue fazer de verdade |
+| [15 · Arquitetura técnica](docs/15-arquitetura.md) | Stack, custo de infra, WhatsApp API, como construir barato |
+| [16 · Plano de piloto](docs/16-plano-piloto.md) | Como fechar e rodar Barão de Cocais passo a passo |
+| [17 · Marca](docs/17-marca.md) | Sinal Verde, Verdinho, cores, tom de voz |
+
+### Apoio
+| Documento | O que tem dentro |
+|---|---|
+| [Referências](docs/REFERENCIAS.md) | Todas as fontes citadas, com link e data de acesso |
+| [Acervo do hackathon](acervo/hackathon-2026/) | Deck, guia, cartaz, vídeo da demo — os originais |
+
+---
+
+## Como ler isto pela primeira vez
+
+Se você tem 10 minutos: [02 · Visão](docs/02-visao-produto.md) → [09 · Análise crítica](docs/09-analise-critica.md).
+
+Se você vai defender o projeto para alguém (mentor, prefeitura, edital, investidor):
+[06 · Regulação](docs/06-regulacao.md) → [07 · Mercado](docs/07-mercado.md) → [12 · Monetização](docs/12-monetizacao.md).
+
+Se você vai construir: [15 · Arquitetura](docs/15-arquitetura.md) → [14 · Roadmap](docs/14-roadmap.md).
+
+---
+
+## Aviso sobre os dados deste repositório
+
+Os números aqui vêm de fontes públicas e estão **datados e linkados** em
+[REFERENCIAS.md](docs/REFERENCIAS.md). Vários foram coletados de reportagens que resumem
+relatórios oficiais; onde isso acontece, está marcado. **Antes de usar qualquer número em
+edital, pitch ou proposta comercial, confira na fonte primária.** Um número errado numa
+apresentação para prefeitura ou mineradora custa credibilidade que não volta.
+
+Documentação compilada em dezembro de 2026.

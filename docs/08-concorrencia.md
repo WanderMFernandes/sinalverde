@@ -48,6 +48,29 @@ de ocorrência; ferramentas internas como a usada em Angra dos Reis, desenvolvid
 WhatsApp. Nenhum app de Defesa Civil chega perto disso. Não exigir instalação não é
 conveniência — é a diferença entre estar e não estar no celular na hora do evento.
 
+### 🔴 PROX — Cemig + IBRAM + Mining Hub
+**O concorrente direto. Análise completa em [18 · PROX](18-prox-analise.md).**
+
+App gratuito de alerta de risco com rotas de fuga, pontos de encontro, manchas de inundação
+e perfil para a Defesa Civil municipal. **536 barragens cadastradas**, 14 empresas
+(incluindo Vale e Samarco), termo de cooperação com o Gabinete Militar do Governador de MG,
+reconhecimento federal, sete anos de operação, nota 4,8.
+
+| Força | Fraqueza |
+|---|---|
+| IBRAM = acesso a toda a indústria de mineração de uma vez | **Faixa de 10 mil+ instalações em 7 anos, para 536 barragens** |
+| Gratuito, com orçamento da Cemig atrás | Dado desatualizado: *"não marca desde 09/04/24"* |
+| Bem construído e bem avaliado por quem usa | **Não disparou em chuva forte em BH** — relato de usuário |
+| Parceria com Defesa Civil estadual de MG | Pesado no 4G; cadastro e login travam; falha no período chuvoso |
+| Multirrisco e nacional | O PROX Gestor, para municípios, tem **1 avaliação no iOS** |
+| | A própria Cemig declara que **não substitui o PAEBM** — é "redundância da comunicação" |
+
+**Conclusão:** não competir de frente construindo outro app. O PROX prova que o mercado é
+real (14 empresas o alimentam) **e** que o canal app não entrega a última milha. O espaço
+livre é exatamente o que ele não faz: chegar sem download, cadastrar casa a casa, dar rota
+individual por endereço e medir memória. Há também uma via de **complementaridade** —
+Mining Hub e Venidera são interlocutores plausíveis antes de serem adversários.
+
 ### Mineradoras (sistemas próprios)
 Vale, Anglo American, Samarco e outras mantêm suas estruturas de PAEBM: sirene, placas,
 simulado, equipe de relacionamento com comunidade.
@@ -112,6 +135,19 @@ Confirma a leitura de [05 · Inteligência de lugar](05-inteligencia-de-lugar.md
 | **Guia de turismo local** | Insuperável em contexto | Não escala, custa, não está no bolso na hora |
 | **Grupos de Facebook/WhatsApp de cidade** | Conhecimento real da comunidade | Não estruturado, não consultável, cheio de ruído |
 
+### Destinos Inteligentes — o incumbente da camada de turismo
+Govtech de turismo presente em **mais de 80 cidades e 6 estados**, incluindo Minas Gerais.
+Oferece painel de gestão para a prefeitura (fluxo de turistas, estudos de demanda) e guia
+turístico digital para o visitante, em iOS, Android e desktop, com IA para roteiros
+personalizados. Acelerada pelo **EmbraturLab**, com parcerias com SENAC/SP, FATEC-Turismo,
+APRECESP e Ministério do Turismo.
+
+**Implicação:** a camada de turismo também tem incumbente, e com tração real. O espaço que
+sobra **não é "guia turístico digital"** — esse está ocupado. É a interseção que ninguém
+cobre: **informação de risco e segurança para quem não conhece o lugar**, que o Destinos
+Inteligentes não faz e o PROX não faz para visitante. Ver
+[05 · Inteligência de lugar](05-inteligencia-de-lugar.md).
+
 ---
 
 ## 5. Matriz de posicionamento
@@ -127,16 +163,19 @@ Confirma a leitura de [05 · Inteligência de lugar](05-inteligencia-de-lugar.md
    ◄───────────────────────┼───────────────────────►
    SEM INSTALAÇÃO          │          EXIGE APP/LICENÇA
                            │
-      ● Cell broadcast     │     ● Apps de Defesa Civil
-      ● Sirene             │     ● FEMA App
-      ● Placa na rua       │
-                           │
+      ● Cell broadcast     │     ● PROX  ← 536 barragens,
+      ● Sirene             │              10 mil+ downloads
+      ● Placa na rua       │     ● Apps de Defesa Civil
+                           │     ● FEMA App
                            ▼
                     AVISO GENÉRICO
 ```
 
-**O quadrante superior esquerdo — instrução individual sem exigir instalação — está vazio
-no Brasil.** É onde o Rota Segura joga, e é uma posição defensável porque decorre de uma
+O PROX fica no quadrante direito: tem instrução razoavelmente individual, mas **exige
+instalação** — e seus próprios números mostram o custo dessa escolha.
+
+**O quadrante superior esquerdo — instrução individual sem exigir instalação — continua
+vazio no Brasil.** É onde o Rota Segura joga, e é uma posição defensável porque decorre de uma
 escolha de canal que os concorrentes institucionais não podem copiar facilmente (app próprio
 é decisão política, não técnica).
 

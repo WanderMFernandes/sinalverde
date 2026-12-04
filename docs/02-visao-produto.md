@@ -48,6 +48,23 @@ e, em termos comerciais, **fornecedor de quem tem a obrigação legal de fazer i
 4. **Um painel para a Defesa Civil municipal e para a mineradora**: quem está cadastrado,
    quem confirmou que leu, quem respondeu ao simulado, quais bairros estão descobertos.
 
+## O concorrente que define o posicionamento
+
+Existe um app que faz quase isto: o **PROX**, da Cemig com IBRAM e Mining Hub, com Vale e
+Samarco, 536 barragens cadastradas e parceria com a Defesa Civil estadual de MG.
+
+Em sete anos, chegou à faixa de **10 mil+ instalações** — algo entre 20 e 90 por barragem,
+para comunidades que somam centenas de milhares de pessoas. Um usuário relata que, em chuva
+forte em Belo Horizonte, *"o aplicativo ficou inerte"*.
+
+> **O ator mais bem financiado do mercado brasileiro provou, às próprias custas e por sete
+> anos, que um app não resolve a última milha.** Isso não enfraquece a tese do Rota Segura —
+> é a evidência mais forte a favor dela.
+
+Por isso o Rota Segura **não é um app**, e essa é uma decisão de estratégia, não de
+orçamento. Ver [18 · PROX](18-prox-analise.md) e
+[19 · Decisão de canal](19-decisao-canal.md).
+
 ## O que o Rota Segura não é
 
 - **Não é sistema de detecção.** Não monitora barragem, não lê sensor, não prevê chuva.
@@ -125,9 +142,9 @@ O que a Camada 1 constrói e a Camada 2 herda:
 
 ## Princípios de produto
 
-1. **Funciona no celular que a pessoa tem.** WhatsApp primeiro. App nativo é consequência,
-   não ponto de partida — e um app que precisa ser baixado antes do desastre é um app que
-   não vai estar instalado na hora do desastre.
+1. **Funciona no celular que a pessoa tem.** WhatsApp e papel primeiro; web para
+   profundidade. App que precisa ser baixado antes do desastre é app que não estará
+   instalado na hora do desastre — e o PROX é a prova empírica disso, não uma suposição.
 2. **Uma instrução, não um menu.** Em emergência, a pessoa não navega. Ela recebe uma frase:
    *"Suba a Rua São José até a Praça José Furtado. 8 minutos a pé."*
 3. **O dado oficial manda.** A fonte de verdade é o PAEBM e a Defesa Civil. O Rota Segura

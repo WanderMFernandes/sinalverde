@@ -21,7 +21,8 @@ construído "porque faz parte do produto".
 | 0.6 | Acordo de sócios / divisão de papéis por escrito | Todos | Documento assinado |
 | 0.7 | Registrar marca **Sinal Verde** no INPI | — | Protocolo |
 | 0.8 | Transcrever o Guia para o esquema de `ficha` | Leyene | 3 fichas em JSON/Markdown |
-| 0.9 | Landing page estática + formulário de interesse | integrante técnico | URL no ar |
+| 0.9 | **Primeira ficha de lugar navegável (Ouro Preto)** como página web | integrante técnico | URL no ar |
+| 0.10 | Levantar quantos moradores da ZAS têm o **PROX** instalado | Todos | Contagem em reunião de bairro |
 
 **Critério de passagem:** itens 0.2, 0.3 e 0.5 concluídos.
 **Se 0.3 falhar, o projeto não avança** — não há produto sem rota oficial. Nesse caso, o

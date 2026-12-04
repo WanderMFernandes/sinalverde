@@ -84,7 +84,24 @@ a paróquia, a associação de moradores e a escola junto.
 desenvolvimento. E o time precisa decidir quem faz isso. Esta é a atividade que mais
 determina o sucesso e a que menos aparece nos planos.
 
-### 🟠 3. Não há dev de verdade no time
+### 🔴 3. Existe um concorrente institucional que eu não tinha visto: o PROX
+**Adicionado em 04/12/2026.** O PROX — Cemig + IBRAM + Mining Hub, com Vale e Samarco,
+536 barragens e parceria com a Defesa Civil estadual de MG — ocupa quase exatamente o
+posicionamento original do Rota Segura. Análise completa em [18 · PROX](18-prox-analise.md).
+
+**O que isso mata:** a ideia de construir "um app de alerta de risco". Esse espaço tem dono,
+é gratuito e tem a indústria inteira atrás.
+
+**O que isso não mata, e na verdade fortalece:** a tese da última milha. O PROX chegou a
+**10 mil+ instalações em sete anos para 536 barragens**, e seus usuários relatam que ele
+*não disparou* durante chuva forte em BH. **O ator mais bem financiado do mercado provou, às
+próprias custas, que o canal app não resolve esse problema.**
+
+**Implicação prática:** toda proposta comercial precisa responder à pergunta *"e o PROX?"*
+antes que ela seja feita. A resposta está pronta no documento 18 — e é melhor com números
+do que com opinião.
+
+### 🟠 4. Não há dev de verdade no time
 O time declarou capacidade de "alguém programa um pouco". O MVP descrito é factível
 (ver [15 · Arquitetura](15-arquitetura.md)), mas apertado. O risco concreto não é não
 conseguir construir — é **construir e não conseguir manter**: um bot que quebra silenciosamente
@@ -94,7 +111,7 @@ num sábado de chuva é pior do que não ter bot.
 ou bolsista. Oferecer participação societária, bolsa de edital ou TCC. Não terceirizar: o
 sistema precisa ter dono.
 
-### 🟠 4. Ciclo de venda pública é brutal
+### 🟠 5. Ciclo de venda pública é brutal
 Prefeitura leva de 6 a 18 meses. Mineradora exige homologação de fornecedor. Isso é
 incompatível com a energia de um time pós-hackathon.
 
@@ -102,7 +119,7 @@ incompatível com a energia de um time pós-hackathon.
 universitária ou patrocínio, e tratar a venda como consequência do piloto, não como
 pré-requisito dele.
 
-### 🟠 5. Dependência de plataforma de terceiro
+### 🟠 6. Dependência de plataforma de terceiro
 O produto inteiro roda sobre WhatsApp, que é da Meta. Mudança de política, de preço ou de
 regra de template pode quebrar o modelo. O preço de *utility* já mudou em 2025 e muda de novo.
 E há precedente de contas bloqueadas por classificação errada de conteúdo.
@@ -111,12 +128,12 @@ E há precedente de contas bloqueadas por classificação errada de conteúdo.
 modelo de dados ao WhatsApp; ter o cartão de rota em PNG e em papel como camada independente
 de plataforma.
 
-### 🟠 6. O cadastro envelhece sozinho
+### 🟠 7. O cadastro envelhece sozinho
 Gente muda de casa, troca de número, morre. Uma base de 2027 consultada em 2030 é perigosa
 porque **parece** atualizada. Sem rotina de revalidação — e o quiz periódico é justamente
 isso — o ativo mais valioso do projeto apodrece.
 
-### 🟡 7. Risco político e de descontinuidade
+### 🟡 8. Risco político e de descontinuidade
 Troca de prefeito derruba contrato. Mineradora reduz orçamento de ESG em ano de lucro baixo.
 Barragem descaracterizada (a Sul Superior está prevista para 2029) **elimina o cliente**:
 o sucesso da política pública é a extinção do mercado daquela cidade.
@@ -125,7 +142,7 @@ o sucesso da política pública é a extinção do mercado daquela cidade.
 validade. Isso **reforça** a necessidade de ir para multirrisco (Fase 3) antes do que o
 entusiasmo com barragem sugere.
 
-### 🟡 8. Risco de captura pela mineradora
+### 🟡 9. Risco de captura pela mineradora
 Se o Rota Segura for percebido como ferramenta de marketing da mineradora, a comunidade
 rejeita. E se o contrato for com a mineradora, há pressão implícita para suavizar mensagem.
 
@@ -133,14 +150,14 @@ rejeita. E se o contrato for com a mineradora, há pressão implícita para suav
 como financiadora, no rodapé. E cláusula contratual de **independência editorial** sobre o
 conteúdo de segurança. Isso precisa ser inegociável desde a primeira conversa comercial.
 
-### 🟡 9. Grupos de bairro são um passivo de moderação
+### 🟡 10. Grupos de bairro são um passivo de moderação
 Grupo de WhatsApp com 200 moradores em dia de emergência vira boato, pânico e desinformação.
 Moderação em crise é trabalho especializado e ninguém no time fez isso.
 
 **Mitigação:** no MVP, **grupos só de avisos (somente administradores postam)**. Grupo com
 interação bidirecional entra depois, com moderadores formados e protocolo escrito.
 
-### 🟡 10. Segurança do canal é requisito, não melhoria
+### 🟡 11. Segurança do canal é requisito, não melhoria
 Em junho de 2026 um ataque com mensagens falsas derrubou a plataforma oficial de alerta.
 Um canal que diz para onde correr é alvo óbvio. Quem pode disparar, com qual autenticação e
 com qual trilha de auditoria **são decisões de MVP**.

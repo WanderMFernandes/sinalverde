@@ -168,7 +168,32 @@ Fontes consultadas na compilação desta documentação. **Data de acesso: 04/12
 | **GetAppNiche — 39.711 apps de viagem no iOS, out/2026** | 🟡 | [getappniche.com](https://getappniche.com/guides/best-travel-app-niches) |
 | **RevenueCat — State of Subscription Apps 2026** | 🟢 | [revenuecat.com](https://www.revenuecat.com/state-of-subscription-apps) |
 
-## 11. Material do próprio projeto
+## 11. PROX e concorrentes diretos
+*(adicionado em 04/12/2026)*
+
+| Fonte | Tipo | Link |
+|---|---|---|
+| **PROX na Google Play** — 10 mil+ downloads, 4,8, 376 avaliações, atualizado em 22/09/2026 | 🟢 | [play.google.com](https://play.google.com/store/apps/details?id=net.venidera.proximidade) · coletado em 04/12/2026 |
+| **PROX na App Store** — 4,1, 75 avaliações, dev. Venidera R&D | 🟢 | [apps.apple.com](https://apps.apple.com/br/app/prox/id1473606097) · coletado em 04/12/2026 |
+| **PROX Gestor na App Store** — 1 avaliação | 🟢 | [apps.apple.com](https://apps.apple.com/br/app/prox-gestor/id6470507012) · coletado em 04/12/2026 |
+| Cemig — aplicativo PROX como ferramenta de relacionamento | 🟢 | [cemig.com.br](https://www.cemig.com.br/proximidade/aplicativo-prox-como-ferramenta-de-relacionamento/) |
+| Cemig — do Proximidade ao PROX | 🟢 | [cemig.com.br](https://www.cemig.com.br/programa-sustentabilidade/do-proximidade-ao-prox-do-programa-a-ferramenta-de-gestao-de-riscos/) |
+| Cemig — Gabinete Militar do Governador e Defesa Civil como parceiros | 🟢 | [cemig.com.br](https://www.cemig.com.br/noticia/imprensa/novos-parceiros-prox/) |
+| IBRAM — PROX entre as boas práticas do Governo Federal | 🟢 | [ibram.org.br](https://ibram.org.br/noticia/aplicativo-prox-esta-entre-as-boas-praticas-reconhecidas-pelo-governo-federal/) |
+| IBRAM — adesão de mineradoras e expansão de serviços | 🟢 | [ibram.org.br](https://ibram.org.br/noticia/aplicativo-desenvolvido-pela-cemig-recebe-adesao-de-mineradoras-e-expande-servicos-de-alertas-para-a-populacao/) |
+| IBRAM, Cemig e Mining Hub lançam o PROX | 🟡 | [revistamineracao.com.br](https://revistamineracao.com.br/2022/11/18/ibram-cemig-e-mining-hub-lancam-aplicativo-prox/) |
+| App que alerta população cadastra 536 barragens | 🟡 | [politicanopontocerto.com.br](https://politicanopontocerto.com.br/brasil/aplicativo-que-alerta-populacao-cadastra-536-barragens-no-brasil/) |
+| PROX melhora comunicação com comunidades de barragens | 🟡 | [conexaomineral.com.br](https://www.conexaomineral.com.br/noticia/3025/aplicativo-prox-melhora-a-comunicacao-com-comunidades-proximas-das-barragens.html) |
+| Agência Brasil — app beneficia comunidades próximas a barragens | 🟡 | [agenciabrasil.ebc.com.br](https://agenciabrasil.ebc.com.br/geral/noticia/2021-07/aplicativo-beneficia-comunidades-proximas-barragens-e-hidreletricas) |
+| **Destinos Inteligentes** — govtech de turismo, 80+ cidades | 🟢 | [di.tur.br](https://di.tur.br/) |
+| Destinos Inteligentes — IA para roteiros, 80 cidades e 6 estados | 🟡 | [traveltechhub.com.br](https://www.traveltechhub.com.br/noticias/tecnologia-e-dados-impulsionam-turismo-regional-com-a-plataforma-destinos-inteligentes-conheca) |
+
+> As avaliações de usuários do PROX citadas no documento 18 foram lidas diretamente da
+> página da Google Play em 04/12/2026. **Boa parte das críticas é de 2024**, anterior à
+> reformulação do app — parte pode já estar resolvida. Confirmar antes de usar como
+> argumento comercial.
+
+## 12. Material do próprio projeto
 
 | Item | Local |
 |---|---|
@@ -205,7 +230,11 @@ Itens que não foram confirmados e que alguém do time precisa fechar:
    7.381/2010 a torna exigível ou se ela só vira obrigação quando um edital ou lei local a
    incorpora. Isso muda a força do argumento de venda para operadoras.
 10. **Situação do PL 3096/2026** na Câmara — se avançar, muda o cenário da trilha de turismo.
-11. **Orçamento típico de uma Secretaria Municipal de Turismo** em cidade do porte de Ouro
+11. **Penetração real do PROX numa comunidade de ZAS** — o número definitivo, e que
+    vocês conseguem de graça perguntando numa reunião de bairro.
+12. **Como a Venidera é remunerada pelo PROX** e se há contrato com prefeituras.
+13. **Modelo de receita do Destinos Inteligentes** — quanto cobra de uma prefeitura.
+14. **Orçamento típico de uma Secretaria Municipal de Turismo** em cidade do porte de Ouro
     Preto — não encontrado; necessário para precificar com segurança.
 
 ---

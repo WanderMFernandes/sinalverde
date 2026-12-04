@@ -15,7 +15,8 @@ construído "porque faz parte do produto".
 |---|---|---|---|
 | 0.1 | Confirmar edital FAPEMIG 018/2026 e submeter se couber | Wander | Protocolo ou decisão registrada de não submeter |
 | 0.2 | **Reunião com a Defesa Civil de Barão de Cocais** | Todos | Ata e nome do contato |
-| 0.3 | **Obter o PAEBM** (ZAS/ZSS, rotas, pontos de encontro) | — | Arquivo em mãos |
+| 0.3 | **Baixar um PAEBM público** (Samarco, Anglo, Hydro, MRN, Gerdau, Mosaic) e georreferenciar o mapa no QGIS | integrante técnico | GeoJSON de ZAS, rotas e pontos |
+| 0.3b | Pedir o PAEBM oficial à Defesa Civil — **desejável, não bloqueante** | — | Arquivo em mãos |
 | 0.4 | Abrir projeto de extensão na UFOP | — | Protocolo |
 | 0.5 | Recrutar integrante técnico (Computação/Sistemas UFOP) | — | Pessoa no grupo |
 | 0.6 | Acordo de sócios / divisão de papéis por escrito | Todos | Documento assinado |
@@ -24,13 +25,19 @@ construído "porque faz parte do produto".
 | 0.9 | **Primeira ficha de lugar navegável (Ouro Preto)** como página web | integrante técnico | URL no ar |
 | 0.10 | Levantar quantos moradores da ZAS têm o **PROX** instalado | Todos | Contagem em reunião de bairro |
 
-**Critério de passagem:** itens 0.2, 0.3 e 0.5 concluídos.
-**Se 0.3 falhar, o projeto não avança** — não há produto sem rota oficial. Nesse caso, o
-plano B é digitalizar o mapa do PAEBM público da barragem e levá-lo à Defesa Civil **para
-validação**, transformando o obstáculo em pretexto de reunião.
+**Critério de passagem:** itens 0.3 e 0.5 concluídos.
 
-> ⚠️ Fase 0 não tem código de produto, e isso é deliberado. O erro mais comum de time
-> pós-hackathon é começar a programar em janeiro e descobrir em junho que não tem as rotas.
+> **Correção de 04/12/2026.** A versão anterior dizia que sem o PAEBM da Defesa Civil o
+> projeto não avançava, e punha a reunião (0.2) como bloqueio. **Isso estava errado para um
+> MVP de demonstração.** Várias mineradoras publicam o PAEBM abertamente, com mapa de
+> inundação, ZAS, rotas e pontos de encontro — basta georreferenciar a figura no QGIS.
+> O time constrói sozinho e só depois busca validação.
+>
+> A reunião com a Defesa Civil (0.2) continua valiosa, e fica **muito melhor com a
+> demonstração na mão.** Deixou de ser pré-requisito e virou consequência.
+
+**A construção do MVP sem orçamento está detalhada em
+[21 · MVP sem orçamento](21-mvp-sem-orcamento.md).**
 
 ---
 
@@ -208,7 +215,7 @@ foi desenhada em entregas de "um fim de semana".
 
 | Risco | Impacto | O que fazer |
 |---|---|---|
-| **Não conseguir o PAEBM** | 🔴 Trava tudo | LAI + digitalizar PDF público + insistir pela Defesa Civil |
+| **Não conseguir o PAEBM oficial** | 🟡 Atrasa a operação real, **não a demonstração** | PAEBM público + QGIS resolve o MVP. LAI e Defesa Civil para a validação |
 | **Não recrutar o técnico** | 🔴 Trava a Fase 1 | Tratar como tarefa número um. Oferecer sociedade, não "ajuda" |
 | **Formatura e emprego** | 🟠 Perde pessoa | Documentar tudo. Este repositório é parte da mitigação |
 | **Simulado adiado** | 🟠 Atrasa a prova | Fazer simulado próprio, menor, com a Defesa Civil |
@@ -219,7 +226,7 @@ foi desenhada em entregas de "um fim de semana".
 
 | Fase | Métrica |
 |---|---|
-| 0 | O PAEBM está na mão? (sim/não) |
+| 0 | A demonstração está no ar? (sim/não) |
 | 1 | Nº de domicílios com rota confirmada |
 | 2 | % de acerto no quiz |
 | 3 | R$ contratados |

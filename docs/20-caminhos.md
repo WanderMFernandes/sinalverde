@@ -34,6 +34,16 @@ resolve sozinho.**
 
 ---
 
+> ## ⚠️ Revisão de 04/12/2026
+>
+> O time apontou a restrição real: **sem orçamento, sem apoio definido, e com necessidade de
+> algo para mostrar.** Com isso, a ordem recomendada no fim deste documento mudou — o
+> **MVP demonstrável vem antes do diagnóstico de campo**, e as perguntas do diagnóstico
+> passam a morar **dentro do produto** em vez de virar uma pesquisa à parte.
+>
+> O conteúdo dos caminhos abaixo continua válido. O que mudou foi a sequência.
+> Ver [21 · MVP sem orçamento](21-mvp-sem-orcamento.md).
+
 ## Caminho 0 · O diagnóstico — vender antes de construir
 
 **O que é:** um levantamento de campo, feito por vocês, numa comunidade da ZAS.
@@ -176,27 +186,33 @@ sem contrato, sem concorrer com ninguém.
 **Não escolher um. Escolher uma combinação, nesta ordem:**
 
 ```
-AGORA          0 · Diagnóstico de campo em Barão de Cocais
-               B · E-mail para Mining Hub / IBRAM (custa nada)
-               E · Abrir extensão na UFOP (garante o piso)
-                        │
-                        ▼
-6 MESES        Com o diagnóstico na mão, decidir entre:
-               A (mineradora, alto ticket, lento)  ou
-               C (municípios, escala, mais lento ainda)
-                        │
-                        ▼
-PARALELO       D · Ficha de Ouro Preto nos fins de semana
-               (vitrine, verba separada, zero risco)
+AGORA              MVP demonstrável, R$ 0, sem permissão de ninguém
+(dez – jun)        └── com as 3 perguntas do diagnóstico embutidas
+                   E · Abrir extensão na UFOP (garante o piso)
+                            │
+                            ▼
+COM A DEMO         B · E-mail para Mining Hub / IBRAM / Venidera
+PRONTA                  (taxa de resposta é outra com um link funcionando)
+(jun – set)        0 · O dado do diagnóstico já se acumulou sozinho
+                            │
+                            ▼
+DECISÃO            Com demonstração e dado na mão, escolher:
+(set/2027)         A (mineradora, alto ticket)  ou
+                   C (municípios, escala)
+                            │
+                            ▼
+PARALELO           D · Ficha de Ouro Preto nos fins de semana
+                   (vitrine, verba separada, zero risco)
 ```
 
-**A lógica:** o Caminho 0 é a única coisa que, feita agora, **melhora a chance de todos os
-outros**. Ele produz o dado que responde "e o PROX?", abre a Defesa Civil, gera a linha de
-base, vira TCC e pode ser vendido. E não depende de ter dev, dinheiro ou CNPJ.
+**A lógica mudou:** com orçamento zero e sem apoio definido, nada melhora mais as chances do
+que **ter algo funcionando para mostrar**. Ninguém marca reunião para ver slide; marca para
+ver algo rodando. E o diagnóstico não desaparece — ele vira três perguntas dentro do
+produto, coletando dado a cada pessoa que testa, sem custo e sem virar projeto à parte.
 
-**O que decidir em janeiro, com o diagnóstico pronto:** se a penetração do PROX for baixa e
-o desconhecimento do ponto de encontro for alto — que é a hipótese —, o Caminho A fica forte
-e vale persegui-lo. Se o PROX estiver bem adotado, o Caminho C ou D passa à frente.
+**O que decidir em setembro de 2027:** se a penetração do PROX for baixa e o desconhecimento
+do ponto de encontro for alto — que é a hipótese —, o Caminho A fica forte. Se o PROX
+estiver bem adotado, C ou D passa à frente.
 
 ---
 

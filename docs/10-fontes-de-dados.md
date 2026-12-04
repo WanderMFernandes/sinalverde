@@ -45,9 +45,14 @@ dado geoespacial** — o mapa vem como figura, não como shapefile.
    com a ressalva de que **o resultado precisa ser validado pela Defesa Civil antes de virar
    rota para morador**. Nunca use mapa digitalizado por conta própria como fonte de verdade.
 
-> **Esta é a tarefa número um do piloto.** Sem ZAS e pontos de encontro oficiais, não há
-> produto — só um bot que chuta. A primeira reunião com a Defesa Civil de Barão de Cocais
-> deve ter como objetivo concreto sair com o PAEBM na mão.
+> **Distinção importante, acrescentada em 04/12/2026:**
+>
+> - **Para a demonstração / MVP:** o PAEBM público em PDF + georreferenciamento no QGIS
+>   **basta**, desde que toda tela diga que as rotas são ilustrativas e não validadas.
+>   Não depende de permissão de ninguém. Ver [21 · MVP sem orçamento](21-mvp-sem-orcamento.md).
+> - **Para operação real com morador:** só serve rota validada pela Defesa Civil. Sem isso,
+>   não se publica nada para ninguém. É a regra do campo `validada_por` em
+>   [11 · Modelo de dados](11-modelo-de-dados.md), e ela não tem exceção.
 
 ---
 

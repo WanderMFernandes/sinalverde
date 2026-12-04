@@ -84,6 +84,7 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 | Documento | O que tem dentro |
 |---|---|
 | [14 · Roadmap](docs/14-roadmap.md) | Fases 0 a 4, com o que o time consegue fazer de verdade |
+| [**21 · MVP sem orçamento**](docs/21-mvp-sem-orcamento.md) | **O que construir com R$ 0 e sem depender de ninguém.** Stack, peças, cronograma de fins de semana |
 | [**20 · Os caminhos possíveis**](docs/20-caminhos.md) | **Comece por aqui se for decidir algo.** As 6 opções estratégicas, com ticket, velocidade e risco de cada uma |
 | [19 · Decisão de canal](docs/19-decisao-canal.md) | App, WhatsApp ou web? A pergunta respondida com os números do PROX |
 | [15 · Arquitetura técnica](docs/15-arquitetura.md) | Stack, custo de infra, WhatsApp API, como construir barato |
@@ -99,6 +100,8 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 ---
 
 ## Como ler isto pela primeira vez
+
+Se você vai construir agora: [21 · MVP sem orçamento](docs/21-mvp-sem-orcamento.md).
 
 Se você tem 10 minutos: [20 · Caminhos](docs/20-caminhos.md) → [18 · PROX](docs/18-prox-analise.md).
 

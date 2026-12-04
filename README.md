@@ -84,6 +84,7 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 | Documento | O que tem dentro |
 |---|---|
 | [14 · Roadmap](docs/14-roadmap.md) | Fases 0 a 4, com o que o time consegue fazer de verdade |
+| [**20 · Os caminhos possíveis**](docs/20-caminhos.md) | **Comece por aqui se for decidir algo.** As 6 opções estratégicas, com ticket, velocidade e risco de cada uma |
 | [19 · Decisão de canal](docs/19-decisao-canal.md) | App, WhatsApp ou web? A pergunta respondida com os números do PROX |
 | [15 · Arquitetura técnica](docs/15-arquitetura.md) | Stack, custo de infra, WhatsApp API, como construir barato |
 | [16 · Plano de piloto](docs/16-plano-piloto.md) | Como fechar e rodar Barão de Cocais passo a passo |
@@ -99,7 +100,9 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 
 ## Como ler isto pela primeira vez
 
-Se você tem 10 minutos: [02 · Visão](docs/02-visao-produto.md) → [18 · PROX](docs/18-prox-analise.md) → [09 · Análise crítica](docs/09-analise-critica.md).
+Se você tem 10 minutos: [20 · Caminhos](docs/20-caminhos.md) → [18 · PROX](docs/18-prox-analise.md).
+
+Se você quer o contexto completo: [02 · Visão](docs/02-visao-produto.md) → [09 · Análise crítica](docs/09-analise-critica.md).
 
 Se você vai defender o projeto para alguém (mentor, prefeitura, edital, investidor):
 [06 · Regulação](docs/06-regulacao.md) → [07 · Mercado](docs/07-mercado.md) → [12 · Monetização](docs/12-monetizacao.md).

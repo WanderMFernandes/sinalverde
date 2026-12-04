@@ -3,6 +3,8 @@
 Protótipo da **ficha de lugar** — a página pública do projeto.
 `index.html` é a ficha de Ouro Preto. Um arquivo só, sem build, sem dependência.
 
+**No ar em → https://wandermfernandes.github.io/sinalverde/site/**
+
 ```bash
 python3 -m http.server -d site 8000
 ```
@@ -63,9 +65,16 @@ convida a descer.
 | Coleta por **WhatsApp** | Sem servidor e sem orçamento. Preencha a constante `ZAP` no script com o número em formato internacional (ex.: `5531900000000`) e os botões viram link direto. Vazia, o botão copia a mensagem pronta |
 | Nenhuma rota publicada | Regra do projeto: nada de rota sem validação da Defesa Civil. A página diz isso na cara |
 
-## Publicar no GitHub Pages
+## Publicação
 
-Settings → Pages → Source: `Deploy from a branch` → pasta `/site`.
+O GitHub Pages está ligado e serve a **raiz** da branch padrão. Por isso:
+
+| Endereço | O que é |
+|---|---|
+| [`/sinalverde/`](https://wandermfernandes.github.io/sinalverde/) | o README do projeto, renderizado pelo Jekyll |
+| [`/sinalverde/site/`](https://wandermfernandes.github.io/sinalverde/site/) | **a ficha de Ouro Preto** |
+
+Cada `git push` na branch padrão republica em poucos minutos.
 
 > **PROTÓTIPO.** As orientações de risco não foram validadas pela Defesa Civil.
 > Em emergência real, siga a sirene e as placas oficiais.

@@ -15,29 +15,27 @@ desse caminho.
 
 ## 👀 Veja funcionando
 
-**[Ficha de Ouro Preto](site/index.html)** — o primeiro protótipo navegável.
+### ➡️ **[wandermfernandes.github.io/sinalverde/site](https://wandermfernandes.github.io/sinalverde/site/)**
 
-Oito frases sobre a cidade: o frio, a chuva, as ladeiras, as cobras e o risco de
-deslizamento. Nenhuma planilha, nenhum gráfico de barras, nenhum número solto.
-Um arquivo HTML, sem servidor, que funciona em modo avião depois de aberto.
+O primeiro protótipo navegável: a **ficha de Ouro Preto**. Está no ar, é público,
+abre no celular.
+
+Na primeira tela, sem rolar: o nome da cidade e seis símbolos — frio, chuva,
+ladeira, deslizamento, cobra, sirene. Toque em qualquer um e a página leva até a
+explicação. Quem quiser, desce e lê as oito frases inteiras.
+
+Nenhuma planilha, nenhum gráfico de barras, nenhum número solto. Um arquivo HTML,
+sem servidor e sem nada vindo de fora — depois de aberto uma vez, **funciona em
+modo avião**.
+
+<details>
+<summary>Rodar na sua máquina</summary>
 
 ```bash
 git clone https://github.com/WanderMFernandes/sinalverde.git
 python3 -m http.server -d sinalverde/site 8000
 # abra http://localhost:8000
 ```
-
-<details>
-<summary><b>Como deixar essa página no ar, para qualquer um ver</b> (dois cliques)</summary>
-
-No GitHub: **Settings → Pages → Source: `Deploy from a branch`**, escolha a branch
-`claude/wizardly-brown-58xidl` e a pasta **`/site`**, e salve.
-
-Em poucos minutos ela fica em
-`https://wandermfernandes.github.io/sinalverde/`.
-
-É de graça e o repositório já é público. Não dá para fazer isso pela linha de
-comando aqui — precisa ser no painel do GitHub.
 </details>
 
 ---
@@ -125,7 +123,7 @@ protótipos.
 | | |
 |---|---|
 | **Fase** | Protótipo + preparação de piloto |
-| **No ar** | [Ficha de Ouro Preto](site/index.html) · [script da camada de dados](dados/) |
+| **No ar** | [Ficha de Ouro Preto](https://wandermfernandes.github.io/sinalverde/site/) · [script da camada de dados](dados/) |
 | **Ainda não existe** | Backend, bot real, rota validada. Ver [roadmap](docs/14-roadmap.md) |
 | **Orçamento** | R$ 0. Ver [21 · MVP sem orçamento](docs/21-mvp-sem-orcamento.md) |
 | **Cidade-piloto alvo** | Barão de Cocais/MG |
@@ -147,7 +145,7 @@ protótipos.
 ### Protótipos
 | O quê | O que tem dentro |
 |---|---|
-| [**`site/`**](site/) | **A ficha de Ouro Preto.** A página pública: oito frases, zero planilha, funciona sem internet |
+| [**`site/`**](site/) · [**ver no ar ↗**](https://wandermfernandes.github.io/sinalverde/site/) | **A ficha de Ouro Preto.** A página pública: seis símbolos na primeira tela, oito frases abaixo, funciona sem internet |
 | [`dados/`](dados/) | O motor por trás dela. Script em Python puro que monta a ficha de qualquer município a partir de APIs abertas |
 
 ### Contexto
@@ -212,7 +210,7 @@ protótipos.
 
 ## Como ler isto pela primeira vez
 
-Se você só quer ver o que é: abra a [ficha de Ouro Preto](site/index.html).
+Se você só quer ver o que é: abra a [ficha de Ouro Preto](https://wandermfernandes.github.io/sinalverde/site/).
 
 Se você tem uma reunião ou uma chamada marcada: [22 · Reunião de domingo](docs/22-reuniao-domingo.md) · [23 · Conversa com o Fábio](docs/23-conversa-fabio.md).
 

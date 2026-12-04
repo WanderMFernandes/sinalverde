@@ -1,61 +1,154 @@
-# Sinal Verde · Rota Segura
+# Sinal Verde
 
-> **Toda pessoa que mora numa zona de risco deveria saber, de cor, para onde correr.**
-> Hoje ela não sabe. O Rota Segura resolve isso pelo canal que ela já tem no bolso: o WhatsApp.
+> **Chegar num lugar e não saber o que ele exige de você é um problema que
+> informação resolve — e a informação existe. Ela só não chega.**
 
-Este repositório é a documentação viva do projeto **Rota Segura**, criado pela **Equipe Sinal Verde**
-no Hackathon de Mineração do **II SIMPEI · Unidade EMBRAPII UFOP** (Mariana/MG, 2026), e do seu
-desdobramento como produto.
+Quem mora em área de risco de barragem não sabe por onde correr. Quem desembarca
+em Ouro Preto no inverno não sabe que vai passar frio. São o mesmo problema, em
+gravidades diferentes: o dado está num relatório, num PDF ou numa planilha do
+governo, e não na mão da pessoa, na hora em que ela precisa.
+
+O **Sinal Verde** é um time de estudantes da UFOP construindo o que falta no meio
+desse caminho.
 
 ---
 
-## Em uma frase
+## 👀 Veja funcionando
 
-Uma camada de **"última milha" do alerta de desastre**: o governo já avisa que o perigo existe
-(cell broadcast da Defesa Civil, sirene da mineradora) — o Rota Segura responde a pergunta que
-o aviso não responde: **"e eu, para onde vou?"**
+**[Ficha de Ouro Preto](site/index.html)** — o primeiro protótipo navegável.
 
-E, na trilha paralela, a mesma pergunta para quem acabou de chegar numa cidade:
-**"o que eu precisava saber sobre este lugar e ninguém me contou?"**
+Oito frases sobre a cidade: o frio, a chuva, as ladeiras, as cobras e o risco de
+deslizamento. Nenhuma planilha, nenhum gráfico de barras, nenhum número solto.
+Um arquivo HTML, sem servidor, que funciona em modo avião depois de aberto.
 
-Exemplo, medido em 04/12/2026: **Ouro Preto tem 168 noites por ano abaixo de 15 °C.
-Mariana, a 12 km, tem 101.** Nenhum app de previsão do tempo responde isso — eles dizem o
-que vai acontecer amanhã, não o que esperar do lugar.
+```bash
+git clone https://github.com/WanderMFernandes/sinalverde.git
+python3 -m http.server -d sinalverde/site 8000
+# abra http://localhost:8000
+```
 
-## Duas trilhas, um motor
+<details>
+<summary><b>Como deixar essa página no ar, para qualquer um ver</b> (dois cliques)</summary>
 
-| | **Núcleo · Rota Segura** | **Paralela · Inteligência de lugar** |
+No GitHub: **Settings → Pages → Source: `Deploy from a branch`**, escolha a branch
+`claude/wizardly-brown-58xidl` e a pasta **`/site`**, e salve.
+
+Em poucos minutos ela fica em
+`https://wandermfernandes.github.io/sinalverde/`.
+
+É de graça e o repositório já é público. Não dá para fazer isso pela linha de
+comando aqui — precisa ser no painel do GitHub.
+</details>
+
+---
+
+## Como a aplicação funciona
+
+A ideia em uma frase: **mantemos um banco de dados sobre lugares e entregamos dele
+só a informação que a pessoa precisa, no canal que ela já usa.**
+
+```
+  ONDE VOCÊ ESTÁ              O QUE A GENTE SABE              O QUE VOCÊ LÊ
+                         ┌──────────────────────────┐
+   Ouro Preto     ──────▶│  clima dos últimos       │─────▶  "Traga casaco.
+   ou a sua rua          │  10 anos                 │         Até em janeiro."
+   dentro da ZAS         │                          │
+                         │  risco de encosta        │─────▶  "Esta cidade tem risco
+                         │  e de barragem           │         de deslizamento."
+                         │                          │
+                         │  fauna da região         │─────▶  "Tem jararaca. Use
+                         │                          │         calçado fechado."
+                         │  rota validada pela      │─────▶  "Se tocar sirene, suba
+                         │  Defesa Civil            │         pela Rua São José."
+                         │                          │
+                         │  o que o morador contou  │─────▶  "A Pilar fecha ao meio-dia."
+                         └──────────────────────────┘
+                              interno, nosso              público, em frase
+```
+
+### As três regras que definem o produto
+
+**1 · O banco é nosso. O público lê frase.**
+Ninguém quer saber que a cidade tem 168 noites por ano abaixo de 15 °C. Quer saber
+que precisa trazer casaco. O dado sustenta a frase e fica fora da tela — e isso é
+também a defesa competitiva: qualquer um baixa os mesmos dados abertos, mas
+transformar em oito frases certas é trabalho de produto.
+
+**2 · Nenhuma rota chega a um morador sem validação da Defesa Civil.**
+Rota de fuga errada mata. Enquanto a validação não existe, o campo fica vazio e a
+página diz que está vazio.
+
+**3 · Funciona sem sinal.**
+Numa cidade de morro já importa. Num desastre, é o requisito: nas enchentes do Rio
+Grande do Sul em 2024 a rede de celular caiu em centenas de municípios e levou mais
+de 120 dias para voltar ao normal.
+
+### Duas pessoas, o mesmo motor
+
+| | **Rota Segura** | **Ficha de lugar** |
 |---|---|---|
-| Quem usa | Morador de área de risco | Turista e visitante |
-| Quem paga | Prefeitura, mineradora | Prefeitura, fundo de turismo, parque, operadora |
-| Por que paga | Lei 14.066, Res. ANM 95/2022 | Atrair visitante, reduzir acidente, Decreto 7.381 |
-| Canal | WhatsApp | WhatsApp |
-| Começa | 2027 | 2027, menor |
+| Quem usa | Quem mora em área de risco | Quem está de passagem |
+| A pergunta | *"Para onde eu corro?"* | *"O que eu precisava saber daqui?"* |
+| Quem paga | Prefeitura, mineradora | Prefeitura, fundo de turismo, parque |
+| Por que paga | Lei 14.066 e Resolução ANM 95/2022 exigem comprovar que a população sabe a rota | Atrair visitante e reduzir acidente |
+| Como chega | WhatsApp, cartão de rota, simulado | Página web, achável no Google |
 
-Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigação.
-**É o mesmo negócio.**
+Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigação —
+e as duas se abastecem do mesmo banco. **É o mesmo negócio.**
+
+### Por que WhatsApp, e não um app
+
+Porque já testaram o app. O **PROX**, da Cemig com IBRAM, Vale e Samarco, cobre 536
+barragens e está no ar há sete anos — e chegou a 10 mil downloads. O morador não
+instala aplicativo para uma emergência que talvez nunca aconteça. WhatsApp está em
+93,9% dos celulares conectados do país e custa R$ 0,035 por mensagem.
+Detalhes em [18 · PROX](docs/18-prox-analise.md) e [19 · Decisão de canal](docs/19-decisao-canal.md).
+
+---
+
+## De onde veio
+
+Hackathon de Mineração do **II SIMPEI · Unidade EMBRAPII UFOP**, em Mariana/MG, 2026.
+Tema: mineração. Em cinco horas o time montou uma comunidade de WhatsApp, um bot
+simulado, um guia de seis páginas, um cartaz com QR code e o mascote Verdinho, para
+resolver uma coisa só: informar a rota segura em caso de rompimento de barragem.
+
+O mentor **Fábio** sugeriu ampliar para outros riscos — enchente, deslizamento,
+cobra. A **Leyene** levou além do risco: clima e cultura, *"Ouro Preto é uma cidade
+que faz frio pra caramba e às vezes um turista não teria essa informação"*.
+
+Este repositório é o que veio depois: pesquisa, análise crítica e os primeiros
+protótipos.
 
 ## Estado atual
 
 | | |
 |---|---|
-| **Fase** | Pós-hackathon · documentação e preparação de piloto |
-| **Produto validado** | Protótipo conceitual (deck, guia, bot simulado, cartaz) |
-| **Código** | Ainda não existe. Ver [roadmap](docs/14-roadmap.md) |
+| **Fase** | Protótipo + preparação de piloto |
+| **No ar** | [Ficha de Ouro Preto](site/index.html) · [script da camada de dados](dados/) |
+| **Ainda não existe** | Backend, bot real, rota validada. Ver [roadmap](docs/14-roadmap.md) |
+| **Orçamento** | R$ 0. Ver [21 · MVP sem orçamento](docs/21-mvp-sem-orcamento.md) |
 | **Cidade-piloto alvo** | Barão de Cocais/MG |
 | **Time** | Wander Marcos Fernandes · Leyene Sherly Araujo Silva · Wiliam Pereira Papa |
 | **Criado no hackathon também por** | Laura Miranda Nascimento (saiu do time depois do evento) |
+| **Mentoria** | Fábio |
 
 ## 📌 Esta semana
 
 | Quando | O quê | Material |
 |---|---|---|
 | **Domingo, 06/12** | Reunião do time — decisões, não atualização | [22 · Pauta da reunião](docs/22-reuniao-domingo.md) |
-| **A combinar** | Chamada com o Fábio (mentor do hackathon) | [23 · Roteiro da conversa](docs/23-conversa-fabio.md) |
+| **A combinar** | Chamada com o Fábio | [23 · Roteiro da conversa](docs/23-conversa-fabio.md) |
 
 ---
 
 ## Índice da documentação
+
+### Protótipos
+| O quê | O que tem dentro |
+|---|---|
+| [**`site/`**](site/) | **A ficha de Ouro Preto.** A página pública: oito frases, zero planilha, funciona sem internet |
+| [`dados/`](dados/) | O motor por trás dela. Script em Python puro que monta a ficha de qualquer município a partir de APIs abertas |
 
 ### Contexto
 | Documento | O que tem dentro |
@@ -84,7 +177,6 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 |---|---|
 | [10 · Fontes de dados](docs/10-fontes-de-dados.md) | Catálogo: SNISB, CEMADEN, SGB/CPRM, IBGE, INMET, SINAN, OSM — o que dá para puxar e como |
 | [**24 · Camada de dados abrangentes**](docs/24-camada-de-dados.md) | **Clima, cultura, fauna, acessibilidade: o que existe de verdade.** APIs testadas uma por uma, as quatro armadilhas, e por que o concorrente do público geral é o Google |
-| [`dados/`](dados/) | Script que monta uma ficha de lugar real, em Python puro. Roda sem instalar nada |
 | [11 · Modelo de dados](docs/11-modelo-de-dados.md) | Como estruturar "ficha de lugar", "ficha de risco" e rota |
 
 ### Negócio
@@ -119,6 +211,8 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 ---
 
 ## Como ler isto pela primeira vez
+
+Se você só quer ver o que é: abra a [ficha de Ouro Preto](site/index.html).
 
 Se você tem uma reunião ou uma chamada marcada: [22 · Reunião de domingo](docs/22-reuniao-domingo.md) · [23 · Conversa com o Fábio](docs/23-conversa-fabio.md).
 

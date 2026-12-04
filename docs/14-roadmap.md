@@ -118,29 +118,88 @@ barragem crítica para 800–1.600 com área de risco mapeada.
 
 ---
 
-## Fase 5 · Inteligência de lugar · 2030+
-Ver [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md).
+---
+
+# Trilha paralela · Turismo e inteligência de lugar
+
+> **Revisão de 04/12/2026.** Esta trilha estava originalmente na Fase 5 (2030). Foi
+> antecipada para 2027 como trilha paralela. A justificativa está em
+> [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md#nota-de-revisão).
+
+**Regra de ouro desta trilha: ela é deliberadamente pequena.** Um time de três pessoas que
+abre duas frentes grandes fecha as duas. Se a trilha de turismo começar a competir por
+atenção com o piloto de Barão de Cocais, ela é que para — não o contrário.
+
+**Por que ela cabe mesmo assim:**
+- é financiada por **outro bolso** (COMTUR, MTur, Sebrae), sem disputar verba com defesa civil;
+- é **conteúdo**, não operação: sem cadastro de morador, sem dado sensível, sem
+  responsabilidade de vida em emergência;
+- roda em **Ouro Preto e Mariana**, onde vocês já estão — deslocamento quase zero;
+- gera **vitrine pública rápida**, que ajuda a vender a trilha principal.
+
+### T1 · Ficha-piloto · 1º semestre de 2027
+| # | Entrega | Esforço |
+|---|---|---|
+| T1.1 | **Ficha de lugar de Ouro Preto**, feita à mão, publicada como página web | 1 fim de semana |
+| T1.2 | Bloco de clima automatizado com normais do INMET | 1 semana |
+| T1.3 | Ficha de Mariana | 1 fim de semana |
+| T1.4 | Apresentar à Secretaria de Turismo de Ouro Preto | 1 reunião |
+
+**Meta:** uma página no ar que sirva de demonstração para prefeitura, edital e mentor.
+
+### T2 · Piloto de evento · 2º semestre de 2027
+**A entrega mais importante desta trilha.** Um feriado grande, uma cidade, um canal de
+WhatsApp que informa o visitante e, se precisar, orienta.
 
 | # | Entrega |
 |---|---|
-| 5.1 | Ficha de lugar completa para as cidades já atendidas |
-| 5.2 | Blocos de clima (INMET) e fauna (SINAN/CNES) automatizados |
-| 5.3 | Curadoria cultural via extensão UFOP |
-| 5.4 | Interface pública de consulta (web e, aí sim, app) |
-| 5.5 | Anel 2: corredor turístico Ouro Preto–Mariana–Estrada Real |
+| T2.1 | Escolher o evento (Carnaval, Semana Santa, Festival de Inverno, Jubileu do Caraça) |
+| T2.2 | Articular Secretaria de Turismo + Defesa Civil + Saúde na mesma mesa |
+| T2.3 | Canal de WhatsApp do evento: o que abre, onde é o posto, o que fazer se chover |
+| T2.4 | QR Code na entrada da cidade e nos pontos de concentração |
+| T2.5 | Relatório: acessos, perguntas mais frequentes, ocorrências |
+
+**Meta:** relatório de evento que vire proposta comercial e case de edital de turismo.
+
+### T3 · Primeiros contratos de turismo · 2028
+| # | Entrega |
+|---|---|
+| T3.1 | Submeter a editais de fomento ao turismo (COMTUR municipal, MTur, Sebrae) |
+| T3.2 | Proposta de locação para 2 a 3 municípios turísticos |
+| T3.3 | Oferta para parque ou operadora de aventura, com o gancho da NBR 15331 |
+| T3.4 | Blocos de fauna (SINAN/Butantan) e socorro (CNES) automatizados |
+
+### T4 · Anel 2 · 2029
+Corredor dos Inconfidentes e Estrada Real: Congonhas, Tiradentes, São João del-Rei,
+Catas Altas, Santa Bárbara, Caraça, Itabirito. Curadoria via extensão da UFOP, com cada
+turma adotando um município.
+
+### T5 · Consulta pública ampla · 2030
+Interface web aberta e, se os dados de uso justificarem, aplicativo. Anel 3 com dado
+automático para o resto do Brasil.
 
 ---
 
 ## Visão em uma linha do tempo
 
 ```
-2026 ──┬── dez · Fase 0
-2027 ──┼── mar · Fase 1 — MVP de campo
-       │   set · Fase 2 — memória e prova
-2028 ──┼── Fase 3 — primeira receita · CNPJ · 3–5 cidades
-2029 ──┼── Fase 4 — multirrisco · IDAP · 10–15 cidades
-2030 ──┴── Fase 5 — inteligência de lugar
+         NÚCLEO · Rota Segura                    PARALELA · Turismo
+         ─────────────────────                   ──────────────────
+2026 ──┬── dez · Fase 0 — fundação
+       │
+2027 ──┼── mar · Fase 1 — MVP de campo       ··· T1 · ficha de Ouro Preto
+       │   set · Fase 2 — memória e prova    ··· T2 · piloto de evento
+       │
+2028 ──┼── Fase 3 — 1ª receita · CNPJ        ··· T3 · 1ºs contratos de turismo
+       │
+2029 ──┼── Fase 4 — multirrisco · IDAP       ··· T4 · Anel 2 · Estrada Real
+       │
+2030 ──┴── Fase 5 — estado / consórcio       ··· T5 · consulta pública ampla
 ```
+
+**Como decidir quando as duas competirem:** se numa dada semana só der para fazer uma coisa,
+faz-se a do núcleo. A trilha de turismo avança nas semanas que sobram, e é por isso que ela
+foi desenhada em entregas de "um fim de semana".
 
 ---
 
@@ -153,6 +212,7 @@ Ver [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md).
 | **Formatura e emprego** | 🟠 Perde pessoa | Documentar tudo. Este repositório é parte da mitigação |
 | **Simulado adiado** | 🟠 Atrasa a prova | Fazer simulado próprio, menor, com a Defesa Civil |
 | **Comunidade não adere** | 🔴 Mata o piloto | Entrar pela associação de moradores e pela igreja, nunca sozinhos |
+| **Dispersão entre as duas trilhas** | 🟠 Atrasa as duas | Regra escrita: em conflito, o núcleo vence. Turismo só em entregas de fim de semana |
 
 ## A única métrica que importa em cada fase
 
@@ -164,5 +224,8 @@ Ver [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md).
 | 3 | R$ contratados |
 | 4 | Nº de municípios ativos |
 | 5 | Nº de fichas de lugar completas |
+| **T1** | A ficha de Ouro Preto está no ar? (sim/não) |
+| **T2** | Nº de visitantes alcançados no evento |
+| **T3** | R$ contratados em turismo |
 
 Se uma atividade não move a métrica da fase em que vocês estão, ela pode esperar.

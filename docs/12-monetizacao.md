@@ -105,9 +105,35 @@ escalar sem multiplicar o esforço comercial. **Alvo do ano 3, não antes.**
 Não é receita recorrente, mas é o que paga o piloto.
 Ver [13 · Financiamento](13-financiamento.md).
 
-### 5. Camada 2 — licenciamento de ficha de lugar
-Secretaria de turismo, parque, operadora de turismo de aventura.
-R$ 500 a 3.000/mês por território. **Não contar com isso antes de 2029.**
+### 5. Turismo — licenciamento da ficha de lugar
+**Trilha paralela, financiada por outro bolso. Começa em 2027, não em 2029.**
+
+Quem paga: **prefeitura, secretaria de turismo, fundo municipal de turismo (COMTUR), parque
+e operadora de turismo de aventura.** Nunca o turista — ver abaixo.
+
+Há precedente de compra pública: Jaboticatubas (MG) abriu pregão para app de rotas de
+cicloturismo; circula modelo de termo de referência para *"locação de sistema de IA com
+comunicação via WhatsApp para informar turistas"*; e Araras (SP) obteve seu app por parceria
+acadêmica com a Fatec — precedente direto do caminho UFOP.
+
+| Cliente | Ticket |
+|---|---|
+| Município pequeno turístico | R$ 500 – 1.500/mês |
+| Município médio / estância turística | R$ 1.500 – 4.000/mês |
+| Parque ou operadora de aventura | R$ 300 – 1.200/mês |
+| **Pacote de evento** (Carnaval, Semana Santa, Festival de Inverno) | **R$ 8.000 – 25.000 por evento** |
+| Contrato de circuito turístico ou consórcio | R$ 5.000 – 15.000/mês |
+
+**A oferta de evento é a mais promissora para começar:** é pontual, tem verba própria, tem
+urgência de segurança, repete todo ano no calendário, e é o momento em que Defesa Civil,
+Turismo e Saúde decidem juntos. Ver a seção de convergência em
+[05 · Inteligência de lugar](05-inteligencia-de-lugar.md).
+
+**Gancho regulatório do turismo de aventura** (mais fraco que o da mineração, mas real e
+endurecendo): Decreto 7.381/2010, ABNT NBR 15331 / NBR ISO 21101, e o PL 3096/2026, que
+propõe regras nacionais de segurança com seguro obrigatório. Apenas **7 empresas brasileiras**
+têm sistema de gestão da segurança certificado — ou seja, conformidade baixíssima num
+mercado cuja lei está apertando.
 
 ---
 
@@ -118,6 +144,7 @@ R$ 500 a 3.000/mês por território. **Não contar com isso antes de 2029.**
 | **Vender dados dos moradores** | Inegociável. Mata o projeto, viola LGPD, e trai quem confiou o endereço de casa |
 | **Anúncio para o morador** | Canal de emergência com publicidade perde credibilidade na hora |
 | **Cobrar do morador** | O usuário mais vulnerável nunca paga. Não é só ética — é o que viabiliza a adesão |
+| **Assinatura para o turista** | Dos 39.711 apps de viagem no iOS americano, **0,8% faturam mais de US$ 1.000/mês**; a categoria tem o maior cancelamento por "uso insuficiente". O turista é ótimo usuário e péssimo assinante |
 | **Freemium com "rota premium"** | Monstruoso. A rota é a função que salva a vida |
 | **Comissão de pousada/passeio na Camada 2** | Vira OTA pequena, compete com Booking e corrói a autoridade de segurança |
 | **Vender para seguradora precificar risco** | Pode penalizar justamente o morador de área de risco. Reavaliar só com muita maturidade ética |
@@ -126,12 +153,16 @@ R$ 500 a 3.000/mês por território. **Não contar com isso antes de 2029.**
 
 ## 4. Projeção de receita (conservadora)
 
-| Ano | Fonte principal | Receita |
-|---|---|---|
-| **2027** | Edital + extensão. Piloto Barão de Cocais | **R$ 0 – 80.000** |
-| **2028** | 2 a 4 municípios (CPSI) + 1 contrato de mineradora | **R$ 150.000 – 400.000** |
-| **2029** | 8 a 15 municípios + 2 mineradoras + simulados | **R$ 600.000 – 1.500.000** |
-| **2030** | Estado/consórcio + multirrisco | R$ 1,5 – 4 milhões |
+| Ano | Trilha desastre (núcleo) | Trilha turismo (paralela) | Total |
+|---|---|---|---|
+| **2027** | Edital + extensão. Piloto Barão de Cocais · R$ 0 – 80.000 | Ficha de Ouro Preto + 1 piloto de evento · R$ 0 – 25.000 | **R$ 0 – 105.000** |
+| **2028** | 2 a 4 municípios (CPSI) + 1 mineradora · R$ 150 – 400 mil | 2 a 3 municípios turísticos + 2 eventos · R$ 40 – 120 mil | **R$ 190 – 520 mil** |
+| **2029** | 8 a 15 municípios + 2 mineradoras · R$ 600 mil – 1,5 mi | 5 a 8 municípios + circuito · R$ 120 – 350 mil | **R$ 720 mil – 1,85 mi** |
+| **2030** | Estado/consórcio + multirrisco · R$ 1,5 – 4 mi | Circuito regional + parques · R$ 300 – 800 mil | **R$ 1,8 – 4,8 mi** |
+
+> A trilha de turismo é cerca de 20% da receita e **quase 0% do risco jurídico**. Seu papel
+> no modelo não é tamanho — é **diversificar a fonte de verba, acelerar a vitrine pública e
+> dar ao time um produto que roda na cidade onde ele mora.**
 
 **Premissas explícitas:** ciclo de venda pública de 6 a 18 meses; time de 3 pessoas até 2028;
 nenhuma captação de investimento; churn baixo (contrato público renova por inércia, e esse

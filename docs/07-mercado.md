@@ -151,16 +151,62 @@ prefeitura leva de 6 a 18 meses. Isso precisa estar no plano desde já.
 
 ---
 
-## 5. Mercado da Camada 2 (referência)
+## 5. Mercado da Camada 2 — turismo
 
-Segmento global de *personal safety app* e *travel risk management*: as estimativas
-publicadas variam de **US$ 1 bilhão a US$ 4,5 bilhões** para 2026, com projeções de
-crescimento de 13 a 16% ao ano. A dispersão entre relatórios é de até 4×, o que significa que
-**nenhum deles deve ser citado como fato** — servem para indicar ordem de grandeza e tendência.
+### Demanda: volume real e documentado
 
-O dado mais útil não é o tamanho: é a **composição**. O dinheiro está em plataformas
-corporativas vendidas a empresas que precisam proteger funcionários em viagem, não em
-assinatura de turista. Reforça a conclusão de [05 · Inteligência de lugar](05-inteligencia-de-lugar.md).
+| Indicador | Número |
+|---|---|
+| Visitantes em **Ouro Preto em um único feriado** | **30 mil**, com 90% de ocupação hoteleira |
+| Municípios mineiros monitorados, mesmo feriado | mais de 129 mil visitantes |
+| Turismo internacional em MG, 2025 | **melhor ano da série histórica** (desde 2018) |
+| Crescimento de reservas internacionais, último trimestre de 2025 | **+74%** |
+| Ocupação hoteleira mineira | 79% |
+
+### A dor: o visitante se machuca onde ninguém o avisou
+
+| Indicador | Número |
+|---|---|
+| Ocorrências de afogamento atendidas pelo CBMMG, 1º/jan a 21/abr de **2026** | **85** |
+| Mortes em cachoeira no fim de semana de Carnaval de 2026 em MG | ao menos 2 |
+
+Casos documentados incluem turista de São Paulo morto em cachoeira em Delfinópolis e resgate
+com helicóptero em Grão-Mogol *"devido às dificuldades de locomoção por trilhas"*.
+
+### Quem compra
+
+| Comprador | Evidência de que compra |
+|---|---|
+| **Prefeitura / Secretaria de Turismo** | Jaboticatubas (MG) abriu **pregão** para app de rotas de cicloturismo |
+| **Prefeitura, via locação de sistema** | Circula modelo de TR para *"locação de sistema de IA com comunicação via WhatsApp para informar turistas"* |
+| **Prefeitura, via universidade** | Araras (SP) obteve seu app por **Termo de Parceria Acadêmica com a Fatec**, sem pagar empresa |
+| **Fundo Municipal de Turismo (COMTUR)** | Editais municipais de fomento ao turismo, ex.: Santa Rita do Sapucaí (MG) |
+| **Operadora de turismo de aventura / parque** | Decreto 7.381/2010 e ABNT NBR 15331; **apenas 7 empresas certificadas no Brasil**; PL 3096/2026 propõe seguro obrigatório |
+
+### Dimensionamento
+
+Premissas: municípios do Mapa do Turismo Brasileiro com perfil de natureza, aventura ou
+patrimônio; ticket médio de R$ 1.500/mês.
+
+| | Estimativa |
+|---|---|
+| **TAM** (municípios turísticos no Brasil) | ordem de **R$ 50 a 100 milhões/ano** |
+| **SAM** (circuitos turísticos de MG) | ordem de **R$ 3 a 8 milhões/ano** |
+| **SOM** (3 anos, saindo de Ouro Preto/Mariana) | **R$ 50 a 250 mil/ano** |
+
+### O limite que não muda: assinatura de turista não funciona
+
+Análise de **39.711 apps de viagem no iOS americano** (outubro/2026): **5,0%** geram alguma
+receita e apenas **0,8%** — 334 apps — faturam mais de US$ 1.000/mês. É uma das piores
+categorias grandes da loja em monetização. O relatório de assinaturas de 2026 registra que
+viagem tem o **maior cancelamento por "uso insuficiente"**.
+
+Globalmente, o segmento de *travel safety* e *travel risk management* é estimado entre
+**US$ 1 e 4,5 bilhões** para 2026 (dispersão de até 4× entre relatórios — **não citar como
+fato**), e é dominado por plataformas **corporativas**. O dinheiro está no B2B em toda parte.
+
+**Conclusão:** há mercado, há comprador e há precedente de compra. O que não há é turista
+pagante. Ver [05 · Inteligência de lugar](05-inteligencia-de-lugar.md).
 
 ---
 

@@ -145,7 +145,30 @@ Fontes consultadas na compilação desta documentação. **Data de acesso: 04/12
 | Incidência de acidentes ofídicos por biomas | 🟢 | [scielo.br](https://www.scielo.br/j/csc/a/5vmd4rwxqHZbGbjb67J7QVL/?lang=pt) |
 | Secult-MG — turismo internacional em MG | 🟢 | [agenciaminas.mg.gov.br](https://www.agenciaminas.mg.gov.br/multimidia/galeria/turismo-em-minas-gerais-alcanca-o-melhor-momento-internacional-da-serie-historica-4237) |
 
-## 10. Material do próprio projeto
+## 10. Turismo — regulação, mercado e compras públicas
+*(adicionado na revisão de 04/12/2026)*
+
+| Fonte | Tipo | Link |
+|---|---|---|
+| MTur — *Turismo de Aventura: Orientações Básicas* | 🟢 | [gov.br/turismo](https://www.gov.br/turismo/pt-br/centrais-de-conteudo-/publicacoes/segmentacao-do-turismo/turismo-de-aventura-orientacoes-basicas.pdf) |
+| MTur — ABNT aprova novas normas para turismo de aventura | 🟢 | [gov.br/turismo](https://www.gov.br/turismo/pt-br/assuntos/ultimas-noticia/abnt-aprova-novas-normas-para-o-turismo-de-aventura) |
+| Sebrae — adequação à ABNT NBR ISO 21101:2014 | 🟢 | [ecoturismo.sebrae.com.br](https://ecoturismo.sebrae.com.br/storage/adequacao_abnt.pdf) |
+| Turismo de aventura tem regras estabelecidas, falta fiscalização | 🟡 | [portalr3.com.br](https://www.portalr3.com.br/2026/06/18/turismo-de-aventura-tem-regras-estabelecidas-falta-fiscalizacao) |
+| PL 3096/2026 — regras de segurança para esportes de aventura | 🟡 | [distritonews.com](https://distritonews.com/brasil/pl-3096-2026-regras-seguranca-esportes-aventura-rope-jump-camara-26-agosto-2026) |
+| **Jaboticatubas (MG) — pregão para app de cicloturismo** | 🟢 | [jaboticatubas.mg.gov.br](https://www.jaboticatubas.mg.gov.br/phocadownload/editais/2024/Edital%20-%20Processo%20012-2024%20PE%20007-2024%20-%20Desenvolvimento%20de%20Aplicativo%20Cicloturismo.pdf) |
+| **Araras (SP) — app de turismo por parceria com a Fatec** | 🟢 | [araras.sp.gov.br](https://araras.sp.gov.br/noticias/27528) · [cps.sp.gov.br](https://www.cps.sp.gov.br/jovens-da-fatec-araras-desenvolvem-aplicativo-de-turismo-para-prefeitura/) |
+| Modelo de TR — locação de sistema de IA com WhatsApp para turistas | 🔴 | [citybox.tec.br](https://citybox.tec.br/TR-TurismoIA.pdf) |
+| Santa Rita do Sapucaí (MG) — Edital COMTUR 002/2026 | 🟢 | [pmsrs.mg.gov.br](https://arquivos.pmsrs.mg.gov.br/wp-content/uploads/2026/08/Edital_COMTUR_002-2026.pdf) |
+| Secult-MG — melhor momento internacional da série histórica | 🟢 | [secult.mg.gov.br](https://www.secult.mg.gov.br/noticias-artigos/8718-turismo-em-minas-gerais-alcanca-melhor-momento-internacional-da-serie-historica) |
+| Ouro Preto se consolida como destino estratégico | 🟡 | [itatiaia.com.br](https://www.itatiaia.com.br/ouropreto/minas-gerais-entra-no-radar-do-turismo-nacional-e-ouro-preto-se-consolida-como-destino-estrategico/) |
+| Hotelaria mineira com 79% de ocupação | 🟡 | [jornalespacohorizonte.com.br](https://www.jornalespacohorizonte.com.br/post/hotelaria-mineira-registra-79-de-ocupa%C3%A7%C3%A3o-e-fluxo-a%C3%A9reo-cresce) |
+| **CBMMG — 85 afogamentos em MG até abril de 2026** | 🟡 | [otempo.com.br](https://www.otempo.com.br/cidades/2026/4/29/afogamentos-ja-somam-85-casos-em-mg-em-2026-bombeiros-fazem-alerta-para-o-feriado) |
+| Turista de SP morre em cachoeira em Delfinópolis | 🟡 | [agazetarm.com.br](https://agazetarm.com.br/corpo-de-turista-de-sp-e-encontrado-apos-afogamento-em-cachoeira-de-delfinopolis-mg/) |
+| Afogamento em cachoeira no Norte de Minas (resgate por trilha) | 🟡 | [correiobraziliense.com.br](https://www.correiobraziliense.com.br/brasil/2026/01/7326262-banhista-de-21-anos-morre-afogado-em-cachoeira-no-norte-de-minas.html) |
+| **GetAppNiche — 39.711 apps de viagem no iOS, out/2026** | 🟡 | [getappniche.com](https://getappniche.com/guides/best-travel-app-niches) |
+| **RevenueCat — State of Subscription Apps 2026** | 🟢 | [revenuecat.com](https://www.revenuecat.com/state-of-subscription-apps) |
+
+## 11. Material do próprio projeto
 
 | Item | Local |
 |---|---|
@@ -175,4 +198,22 @@ Itens que não foram confirmados e que alguém do time precisa fechar:
 5. **Tabela oficial de preços da Meta** para mensagens WhatsApp no Brasil.
 6. **Referência bibliográfica completa de PINTO (2022).**
 7. **Situação atual da ZAS da Barragem Sul Superior** — boletim mais recente da ANM.
-8. **Dados de fluxo turístico** de Ouro Preto e Mariana (Observatório do Turismo Secult-MG).
+8. **Dados de fluxo turístico** de Ouro Preto e Mariana (Observatório do Turismo Secult-MG) —
+   o número de "30 mil visitantes em um feriado" veio de reportagem **sem ano identificado**.
+   Confirmar antes de usar.
+9. **Obrigatoriedade real da ABNT NBR 15331** — as fontes divergem sobre se o Decreto
+   7.381/2010 a torna exigível ou se ela só vira obrigação quando um edital ou lei local a
+   incorpora. Isso muda a força do argumento de venda para operadoras.
+10. **Situação do PL 3096/2026** na Câmara — se avançar, muda o cenário da trilha de turismo.
+11. **Orçamento típico de uma Secretaria Municipal de Turismo** em cidade do porte de Ouro
+    Preto — não encontrado; necessário para precificar com segurança.
+
+---
+
+## Nota de revisão — 04/12/2026
+
+A seção 10 e parte das fontes de mercado foram adicionadas após o time questionar a
+conclusão original sobre o público turista. A revisão mudou a recomendação sobre a Camada 2
+(de "Fase 5, em 2030" para "trilha paralela a partir de 2027") e corrigiu um erro de
+coerência na análise original. O registro completo está em
+[05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md#nota-de-revisão).

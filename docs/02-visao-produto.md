@@ -80,14 +80,36 @@ Por que começa aqui:
 - **O impacto é verificável.** Dá para medir cobertura de cadastro, taxa de acerto no quiz,
   tempo de deslocamento no simulado. Métrica de impacto fecha edital e fecha contrato.
 
-### Camada 2 — Inteligência de lugar (expansão, depois)
+### Camada 2 — Inteligência de lugar (trilha paralela, menor)
 Mesmo motor — *"o que eu preciso saber sobre onde estou?"* — aplicado a qualquer lugar e a
-qualquer risco, com clima, fauna e cultura. Público amplo, inclusive turista.
+qualquer risco, com clima, fauna e cultura. Público amplo, com destaque para o **turista**.
 
-Por que vem depois: não tem obrigação legal, não tem comprador óbvio, concorre com Google
-Maps e exige um banco de dados nacional que custa caro para montar. É um bom produto
-**em cima de uma base instalada**, não a partir do zero. Detalhado em
+**Quem paga aqui é a cidade, o parque e a operadora — não o turista.** É exatamente a mesma
+estrutura da Camada 1, onde o morador usa e a prefeitura paga. Há precedente concreto de
+compra pública: Jaboticatubas (MG) abriu pregão para app de rotas de cicloturismo, e circula
+modelo de termo de referência para locação de sistema com comunicação via WhatsApp para
+informar turistas — a descrição quase literal deste produto.
+
+Por que é **paralela e menor**, não principal:
+- a obrigação legal existe (Decreto 7.381/2010, ABNT NBR 15331, PL 3096/2026 em tramitação),
+  mas é difusa e mal fiscalizada — vende menos sozinha do que a norma da ANM;
+- é financiada por **outro bolso** (fundo municipal de turismo, MTur, Sebrae), então não
+  disputa verba com a trilha de desastre;
+- é **muito mais leve**: ficha de lugar é conteúdo, sem cadastro de morador, sem dado
+  sensível, sem responsabilidade de vida em emergência;
+- roda em Ouro Preto e Mariana, onde o time já está.
+
+Detalhado, com a análise de monetização e a nota de revisão, em
 [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md).
+
+### Onde as duas se encontram: eventos de massa
+Carnaval, Semana Santa, Festival de Inverno, Jubileu. A cidade multiplica de tamanho e a
+população presente é majoritariamente gente que **não conhece o lugar** — não sabe onde é o
+posto, não entende o relevo, não sabe para onde ir se algo acontecer.
+
+É o problema do Rota Segura com uma população que muda toda semana, e é o único momento do
+ano em que Defesa Civil, Turismo e Saúde sentam na mesma sala com orçamento e com urgência.
+**É aí que as duas camadas deixam de ser duas.**
 
 ### A ponte entre as duas
 O que a Camada 1 constrói e a Camada 2 herda:

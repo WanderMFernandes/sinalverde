@@ -15,6 +15,22 @@ Uma camada de **"última milha" do alerta de desastre**: o governo já avisa que
 (cell broadcast da Defesa Civil, sirene da mineradora) — o Rota Segura responde a pergunta que
 o aviso não responde: **"e eu, para onde vou?"**
 
+E, na trilha paralela, a mesma pergunta para quem acabou de chegar numa cidade:
+**"o que eu precisava saber sobre este lugar e ninguém me contou?"**
+
+## Duas trilhas, um motor
+
+| | **Núcleo · Rota Segura** | **Paralela · Inteligência de lugar** |
+|---|---|---|
+| Quem usa | Morador de área de risco | Turista e visitante |
+| Quem paga | Prefeitura, mineradora | Prefeitura, fundo de turismo, parque, operadora |
+| Por que paga | Lei 14.066, Res. ANM 95/2022 | Atrair visitante, reduzir acidente, Decreto 7.381 |
+| Canal | WhatsApp | WhatsApp |
+| Começa | 2027 | 2027, menor |
+
+Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigação.
+**É o mesmo negócio.**
+
 ## Estado atual
 
 | | |
@@ -41,7 +57,7 @@ o aviso não responde: **"e eu, para onde vou?"**
 | [02 · Visão e posicionamento](docs/02-visao-produto.md) | O que é, o que não é, a tese central, a estratégia de duas camadas |
 | [03 · Personas e jobs to be done](docs/03-personas.md) | Morador da ZAS, agente de Defesa Civil, mineradora, turista |
 | [04 · Escopo funcional](docs/04-escopo-funcional.md) | Funcionalidades por fase, o que entra e o que fica de fora do MVP |
-| [05 · Camada de inteligência de lugar](docs/05-inteligencia-de-lugar.md) | A expansão: risco + clima + cultura + fauna. A ideia do Fábio e da Leyene |
+| [05 · Camada de inteligência de lugar](docs/05-inteligencia-de-lugar.md) | A trilha de turismo: risco + clima + cultura + fauna. A ideia do Fábio, da Leyene e do Wander. **Revisado em 04/12** |
 
 ### Mercado e viabilidade
 | Documento | O que tem dentro |

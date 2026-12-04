@@ -105,7 +105,27 @@ que decide.
 
 ---
 
-## 5. Prêmios e competições
+## 5. Turismo — um pote separado de dinheiro
+
+**Editais de turismo não disputam verba com editais de defesa civil.** Bancas diferentes,
+prazos diferentes, orçamentos diferentes. Para um time pequeno, isso dobra as chances sem
+dobrar o esforço de execução — a mesma ficha de lugar serve às duas candidaturas.
+
+| Fonte | Observação |
+|---|---|
+| **Fundo Municipal de Turismo (COMTUR)** | Editais municipais de fomento, valores pequenos, **baixa concorrência e decisão rápida**. Ex.: Santa Rita do Sapucaí (MG), Edital COMTUR 002/2026 |
+| **Ministério do Turismo** | Programas de estruturação de destinos e qualificação |
+| **Secult-MG / Observatório do Turismo** | Programas estaduais; MG tratou turismo como estratégia de desenvolvimento em 2026 |
+| **Sebrae** | Turismo é setor prioritário; há trilhas específicas de ecoturismo e turismo de aventura |
+| **Circuitos turísticos de MG** | Associações regionais que captam para o conjunto de municípios |
+| **Lei de incentivo / patrocínio cultural** | Para a parte de conteúdo e patrimônio |
+
+> **Precedente que vale ouro:** Araras (SP) obteve seu aplicativo oficial de turismo por
+> **Termo de Parceria Acadêmica com a Fatec**, sem pagar empresa — os servidores municipais
+> indicaram as especificações e a faculdade intermediou. **É exatamente o caminho
+> UFOP → prefeitura de Ouro Preto**, e é um argumento pronto para a primeira reunião.
+
+## 6. Prêmios e competições
 
 Não são financiamento, mas são **validação barata** e abrem portas:
 
@@ -118,7 +138,7 @@ Não são financiamento, mas são **validação barata** e abrem portas:
 
 ---
 
-## 6. Estratégia recomendada de captação
+## 7. Estratégia recomendada de captação
 
 **Não persiga tudo.** Três frentes, em paralelo, na seguinte ordem de prioridade:
 
@@ -131,7 +151,8 @@ AGORA (dez/2026 – mar/2027)
 CURTO (2027)
 ├── 4. Preparar submissão ao próximo Centelha com antecedência
 ├── 5. Buscar bolsa de IC para o integrante técnico
-└── 6. Propor piloto conjunto à mineradora via EMBRAPII UFOP
+├── 6. Propor piloto conjunto à mineradora via EMBRAPII UFOP
+└── 7. Submeter ficha de Ouro Preto a edital COMTUR / MTur  ← pote separado
 
 MÉDIO (2027–2028)
 ├── 7. CPSI com o município-piloto
@@ -139,13 +160,13 @@ MÉDIO (2027–2028)
 └── 9. FINEP / Tecnova, já com empresa constituída
 ```
 
-**Meta financeira realista para 2027: R$ 30.000 a 80.000**, suficiente para custear o piloto
-(que custa de R$ 18 a 28 mil em custo direto), com alguma folga para deslocamento, impressão
-de cartazes e bolsa.
+**Meta financeira realista para 2027: R$ 30.000 a 80.000** na trilha de desastre, mais
+**R$ 0 a 25.000** na trilha de turismo. Suficiente para custear o piloto (R$ 18 a 28 mil de
+custo direto), com folga para deslocamento, impressão de cartazes e bolsa.
 
 ---
 
-## 7. Quando constituir CNPJ
+## 8. Quando constituir CNPJ
 
 **Não imediatamente.** Enquanto a captação for extensão universitária, bolsa e prêmio,
 pessoa física e vínculo com a UFOP bastam.

@@ -104,8 +104,20 @@ roadmap:** encaixa o produto exatamente no fluxo que o agente já usa.
 
 ---
 
-## Fase 4 — "inteligência de lugar"
-Ver [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md).
+## Trilha paralela — turismo e inteligência de lugar
+
+Funcionalidades leves, sem dado pessoal e sem responsabilidade de emergência, que correm em
+paralelo a partir de 2027. Ver [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md)
+e a trilha T no [14 · Roadmap](14-roadmap.md).
+
+| # | Funcionalidade |
+|---|---|
+| T1 | **Ficha de lugar** publicada como página web, por município |
+| T2 | Bloco de clima automatizado (normais do INMET) |
+| T3 | Bloco de fauna e socorro (SINAN, CNES) |
+| T4 | **Canal de WhatsApp de evento**: o que abre, onde é o posto, o que fazer se chover |
+| T5 | QR Code de entrada da cidade e de ponto turístico |
+| T6 | Curadoria local com validação (extensão UFOP, guias do Cadastur) |
 
 ---
 

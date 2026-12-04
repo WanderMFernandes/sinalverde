@@ -110,19 +110,30 @@ reputacional, e ter com a comunidade uma relação que não seja só indenizaç�
 
 ---
 
-## 5. Turista / visitante — Camada 2
-**Usaria. Pagaria pouco ou nada. Ainda não é cliente.**
+## 5. Camila · turista / visitante
+**Usa. Não paga — e isso não é problema, pela mesma razão que não é problema na Dona Maria.**
 
 Vai a Ouro Preto no inverno de bermuda. Faz trilha na Estrada Real sem saber que ali tem
-jararaca. Não conhece o costume local, o horário em que tudo fecha, nem o que fazer se a
-chuva fechar a estrada.
+jararaca. Entra numa cachoeira depois de chuva sem saber que a correnteza mudou. Não conhece
+o costume local, o horário em que tudo fecha, nem o que fazer se a chuva fechar a estrada.
 
 **Job to be done:** *"O que eu precisava saber sobre este lugar e ninguém me contou?"*
 
-Persona **real e simpática**, mas de monetização difícil: baixa frequência de uso, alta
-expectativa de gratuidade, concorrência direta com Google Maps e com o guia local.
-Tratada como expansão em [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md),
-não como alvo do MVP.
+**A dor é real e tem corpo:** o Corpo de Bombeiros de Minas atendeu **85 ocorrências de
+afogamento entre janeiro e abril de 2026**. Houve morte em cachoeira no Carnaval. Um turista
+paulista morreu em Delfinópolis. Em Grão-Mogol, o resgate exigiu helicóptero por causa da
+dificuldade das trilhas. **São visitantes se machucando em lugares onde ninguém lhes disse
+o que esperar** — o mesmo problema da Dona Maria, em outro contexto.
+
+**E o volume existe:** Ouro Preto recebeu 30 mil visitantes em um único feriado, com 90% de
+ocupação hoteleira.
+
+**Quem paga por ela:** prefeitura, secretaria de turismo, fundo municipal de turismo,
+parque, operadora de aventura — nunca ela própria. Dos 39.711 apps de viagem no iOS
+americano, apenas 0,8% faturam mais de US$ 1.000/mês. **Ela é ótima usuária e péssima
+assinante**, exatamente como a Dona Maria.
+
+Detalhada em [05 · Camada de inteligência de lugar](05-inteligencia-de-lugar.md).
 
 ---
 
@@ -134,7 +145,8 @@ não como alvo do MVP.
 | Agente de Defesa Civil | ✅ | ❌ | ❌ | ✅ *(porteiro da prefeitura)* |
 | Prefeitura | ❌ | ✅ | ✅ | ✅ |
 | Mineradora | ❌ | ✅✅ | ✅ | ✅ |
-| Turista (C2) | ✅ | ~ | ❌ | ❌ |
+| Turista / visitante | ✅ | ❌ | ❌ | ❌ |
+| Secretaria de Turismo / parque / operadora | ❌ | ✅ | ✅ | ✅ |
 
 **Leitura:** quatro atores podem vetar e só dois pagam. Por isso o piloto precisa ser desenhado
 para produzir **prova de adoção do morador** — é o único argumento que convence os outros três

@@ -269,6 +269,27 @@ a autoridade de acertar os outros.
 
 ## 7 · O que isso significa para o produto
 
+### O banco é interno. O público lê frases.
+
+**Correção de rumo, 04/12/2026.** O primeiro protótipo da ficha mostrava o dado:
+números grandes, gráfico de 12 meses, fonte e data em cada campo. O Wander cortou,
+e com razão — *"o banco de dados é nosso, o público só vê informação interessante"*.
+
+Isso não diminui a camada de dados. Inverte quem ela serve:
+
+```
+BANCO (interno)          clima diario, fauna, setorizacao, censo
+      ↓
+REGRA (interno)          "quase metade das noites < 15 C"  →  "traga casaco"
+      ↓
+FICHA (publico)          oito frases uteis, nenhum numero solto
+```
+
+E tem uma consequência estratégica boa. Na seção 1 eu escrevi que dado de API
+pública é commodity. **A frase não é.** Ela depende do banco e do critério que
+decide o que vira aviso — e esse critério é trabalho de produto, não download.
+A página fica fácil de ler e difícil de copiar.
+
 ### A promessa que dá para cumprir
 Não "o app que sabe tudo sobre qualquer lugar". Isso é o Google, e o Google ganha.
 

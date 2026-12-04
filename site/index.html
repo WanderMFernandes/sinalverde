@@ -4,255 +4,176 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha de Ouro Preto</title>
-<meta name="description" content="O que esperar de Ouro Preto: frio, chuva, ladeiras, bichos e risco de encosta. Cada dado com fonte e data. Funciona sem sinal.">
+<meta name="description" content="O que é bom saber antes de chegar em Ouro Preto: o frio, a chuva, as ladeiras e os riscos do lugar. Em frases, não em planilha.">
 <style>
 /* ---------------------------------------------------------------------------
    Ficha de Lugar · Sinal Verde
-   Layout: uma coluna de cartoes sobre fundo off-white, largura de leitura
-   contida, faixas de dado em grade de 12 meses.
-   Paleta da marca (docs/17-marca.md). Regra de semaforo respeitada:
-   vermelho/laranja/amarelo SO para risco. Dado quantitativo usa a rampa azul
-   sequencial, validada em claro e escuro.
-   Zero requisicao externa: nenhuma fonte, biblioteca ou imagem de fora.
+   Premissa: o banco de dados e interno. O visitante le FRASES, nao numeros.
+   Layout: coluna unica de avisos, cada um uma frase util, com tarja de cor
+   pela regra de semaforo da marca (docs/17-marca.md).
+   Zero requisicao externa: funciona em modo aviao depois de aberta.
    --------------------------------------------------------------------------- */
 :root{
   --verde:#1F8A4C; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
 
   --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
-  --ink:#143D2B; --ink-2:#4A6555; --ink-3:#7A9183;
-  --rule:#D3E3D7; --rule-strong:#B4CDBA;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
+  --rule:#D6E4DA; --rule-strong:#B4CDBA;
 
-  --d1:#84b9f3; --d2:#519ced; --d3:#257de0; --d4:#1b64be; --d5:#0f4a96;
-  --d-on-light:#0B2545; --d-on-dark:#FFFFFF;
-  --d1-ink:var(--d-on-light); --d2-ink:var(--d-on-light);
-  --d3-ink:var(--d-on-dark); --d4-ink:var(--d-on-dark); --d5-ink:var(--d-on-dark);
-  --d-zero:#E9F1EA; --d-zero-ink:var(--ink-3);
-  --bar:#257de0;
+  --frio0:#E9F1EA; --frio1:#84b9f3; --frio2:#257de0; --frio3:#0f4a96;
+  --frio0-ink:#7A9183; --frio1-ink:#0B2545;
+  --frio2-ink:#FFFFFF;  --frio3-ink:#FFFFFF;
 
   --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold","Helvetica Neue",
            "Arial Black",system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",
          Arial,system-ui,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
-  --r:14px; --r-sm:8px;
-  --shadow:0 1px 2px rgba(20,61,43,.06),0 8px 24px -12px rgba(20,61,43,.14);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px; --s7:56px;
+  --r:16px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(20,61,43,.05),0 10px 30px -16px rgba(20,61,43,.18);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0B120E; --surface:#101914; --surface-2:#182319;
-    --ink:#E8F0EA; --ink-2:#A7BCAF; --ink-3:#7B9183;
-    --rule:#23332A; --rule-strong:#35493B;
-    --verde:#3FAE6B; --verde-claro:#6FD398;
-    --d1:#0f4a96; --d2:#1b64be; --d3:#257de0; --d4:#519ced; --d5:#84b9f3;
-    --d1-ink:#FFFFFF; --d2-ink:#FFFFFF; --d3-ink:#FFFFFF;
-    --d4-ink:#07203D; --d5-ink:#07203D;
-    --d-zero:#182319; --d-zero-ink:var(--ink-3);
-    --bar:#519ced;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+    --bg:#0B120E; --surface:#111A14; --surface-2:#19241B;
+    --ink:#EAF2EC; --ink-2:#AEC2B5; --ink-3:#7E9486;
+    --rule:#24342B; --rule-strong:#364A3D;
+    --verde:#46B472; --verde-claro:#6FD398;
+    --frio0:#19241B; --frio1:#0f4a96; --frio2:#257de0; --frio3:#84b9f3;
+    --frio0-ink:#7E9486; --frio1-ink:#FFFFFF;
+    --frio2-ink:#FFFFFF; --frio3-ink:#07203D;
+    --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 30px -16px rgba(0,0,0,.7);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0B120E; --surface:#101914; --surface-2:#182319;
-  --ink:#E8F0EA; --ink-2:#A7BCAF; --ink-3:#7B9183;
-  --rule:#23332A; --rule-strong:#35493B;
-  --verde:#3FAE6B; --verde-claro:#6FD398;
-  --d1:#0f4a96; --d2:#1b64be; --d3:#257de0; --d4:#519ced; --d5:#84b9f3;
-  --d1-ink:#FFFFFF; --d2-ink:#FFFFFF; --d3-ink:#FFFFFF;
-  --d4-ink:#07203D; --d5-ink:#07203D;
-  --d-zero:#182319; --d-zero-ink:var(--ink-3);
-  --bar:#519ced;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  --bg:#0B120E; --surface:#111A14; --surface-2:#19241B;
+  --ink:#EAF2EC; --ink-2:#AEC2B5; --ink-3:#7E9486;
+  --rule:#24342B; --rule-strong:#364A3D;
+  --verde:#46B472; --verde-claro:#6FD398;
+  --frio0:#19241B; --frio1:#0f4a96; --frio2:#257de0; --frio3:#84b9f3;
+  --frio0-ink:#7E9486; --frio1-ink:#FFFFFF;
+  --frio2-ink:#FFFFFF; --frio3-ink:#07203D;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 30px -16px rgba(0,0,0,.7);
   color-scheme:dark;
 }
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{
-  margin:0; background:var(--bg); color:var(--ink);
-  font-family:var(--body); font-size:16px; line-height:1.55;
-  font-variant-numeric:tabular-nums;
-}
-.wrap{max-width:760px; margin:0 auto; padding:var(--s4) var(--s4) var(--s7)}
-@media (min-width:600px){ .wrap{padding:var(--s6) var(--s5) var(--s7)} }
-
-h1,h2,h3{text-wrap:balance; margin:0; font-family:var(--display); letter-spacing:-.015em}
-h1{font-size:clamp(2rem,7vw,3rem); font-weight:800; line-height:1.03}
-h2{font-size:1.3rem; font-weight:700; line-height:1.2}
-h3{font-size:1rem; font-weight:700}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--body); font-size:17px; line-height:1.55}
+.wrap{max-width:660px; margin:0 auto; padding:var(--s4) var(--s4) var(--s7)}
+@media (min-width:620px){ .wrap{padding:var(--s6) var(--s5) var(--s7)} }
+h1,h2,h3{margin:0; font-family:var(--display); text-wrap:balance;
+  letter-spacing:-.02em}
+h1{font-size:clamp(2.4rem,9vw,3.6rem); font-weight:800; line-height:1}
+h2{font-size:.78rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-3)}
+h3{font-size:clamp(1.12rem,3.4vw,1.3rem); font-weight:750; line-height:1.25}
 p{margin:0}
-a{color:var(--verde); text-decoration-thickness:1px; text-underline-offset:2px}
-:focus-visible{outline:2.5px solid var(--verde); outline-offset:2px; border-radius:3px}
+a{color:var(--verde); text-underline-offset:2px}
+:focus-visible{outline:2.5px solid var(--verde); outline-offset:3px; border-radius:4px}
 
 /* ---- marca ---- */
-.brand{display:flex; align-items:center; gap:var(--s2); margin-bottom:var(--s5)}
-.brand svg{display:block; flex:none}
-.brand b{font-family:var(--display); font-weight:800; font-size:.8rem;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--verde)}
-.brand span{font-size:.75rem; color:var(--ink-3); letter-spacing:.04em}
+.brand{display:flex; align-items:center; gap:var(--s2); margin-bottom:var(--s6)}
+.brand b{font-family:var(--display); font-weight:800; font-size:.78rem;
+  letter-spacing:.15em; text-transform:uppercase; color:var(--verde)}
 
 /* ---- cabecalho ---- */
-header .kicker{font-size:.76rem; letter-spacing:.14em; text-transform:uppercase;
-  color:var(--ink-3); font-weight:700; margin-bottom:var(--s2)}
-header .sub{margin-top:var(--s3); color:var(--ink-2); font-size:1.05rem; max-width:60ch}
-.meta{display:flex; flex-wrap:wrap; gap:var(--s2) var(--s4); margin-top:var(--s4);
-  font-size:.8rem; color:var(--ink-3)}
-.meta b{color:var(--ink-2); font-weight:600}
+.kicker{font-size:.76rem; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-3); font-weight:800; margin-bottom:var(--s2)}
+.lead{margin-top:var(--s4); font-size:1.22rem; line-height:1.45; color:var(--ink);
+  max-width:38ch; font-weight:450}
 
 /* ---- aviso de demonstracao ---- */
-.demo{
-  display:flex; gap:var(--s3); align-items:flex-start;
-  margin:var(--s5) 0; padding:var(--s3) var(--s4);
-  background:color-mix(in srgb,var(--amarelo) 18%,var(--surface));
-  border:1px solid color-mix(in srgb,var(--amarelo) 55%,var(--rule));
-  border-left:5px solid var(--amarelo);
-  border-radius:var(--r-sm); font-size:.86rem; line-height:1.45; color:var(--ink)
+.demo{display:flex; gap:var(--s3); margin:var(--s5) 0 0;
+  padding:var(--s3) var(--s4); border-radius:var(--r-sm);
+  background:color-mix(in srgb,var(--amarelo) 16%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--amarelo) 50%,var(--rule));
+  font-size:.84rem; line-height:1.45}
+.demo b{font-weight:750}
+
+/* ---- grupos ---- */
+section{margin-top:var(--s7)}
+section > h2{margin-bottom:var(--s4)}
+.cards{display:grid; gap:var(--s3)}
+
+/* ---- cartao de aviso ---- */
+.c{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r);
+  padding:var(--s5); box-shadow:var(--shadow); border-left:6px solid var(--verde-claro);
+  display:grid; gap:var(--s2)}
+@media (max-width:420px){ .c{padding:var(--s4)} }
+.c .tag{font-size:.66rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3)}
+.c p{color:var(--ink-2); font-size:.98rem; line-height:1.55}
+.c.atencao{border-left-color:var(--amarelo)}
+.c.atencao .tag{color:#9A7200}
+.c.perigo{border-left-color:var(--vermelho)}
+.c.perigo .tag{color:var(--vermelho)}
+.c.aberto{border-left-color:var(--rule-strong); background:var(--surface-2);
+  box-shadow:none}
+.c.aberto h3{color:var(--ink-2)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .c.atencao .tag{color:var(--amarelo)}
 }
-.demo .ico{flex:none; font-weight:800; font-size:1rem; line-height:1.4}
-.demo b{font-weight:700}
+:root[data-theme="dark"] .c.atencao .tag{color:var(--amarelo)}
 
-/* ---- cartoes ---- */
-section{margin-top:var(--s6)}
-.card{background:var(--surface); border:1px solid var(--rule);
-  border-radius:var(--r); padding:var(--s5); box-shadow:var(--shadow)}
-@media (max-width:420px){ .card{padding:var(--s4)} }
-.sec-head{display:flex; align-items:baseline; justify-content:space-between;
-  gap:var(--s3); flex-wrap:wrap; margin-bottom:var(--s4)}
-.sec-head .n{font-family:var(--mono); font-size:.72rem; color:var(--ink-3);
-  letter-spacing:.08em; text-transform:uppercase}
-.lede{color:var(--ink-2); margin-bottom:var(--s4); max-width:62ch}
-
-/* ---- tiles ---- */
-.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px;
-  background:var(--rule); border:1px solid var(--rule); border-radius:var(--r);
-  overflow:hidden}
-.tile{background:var(--surface); padding:var(--s4) var(--s4) var(--s3); min-width:0}
-.tile .v{font-family:var(--display); font-weight:800; font-size:2rem; line-height:1;
-  letter-spacing:-.03em; color:var(--ink)}
-.tile .v small{font-size:.9rem; font-weight:700; letter-spacing:0; color:var(--ink-2)}
-.tile .l{margin-top:var(--s2); font-size:.84rem; color:var(--ink-2); line-height:1.35}
-.tile .src{margin-top:var(--s2); font-size:.68rem; color:var(--ink-3);
-  font-family:var(--mono); letter-spacing:.02em}
-
-/* ---- grade de 12 meses ---- */
-.chart{margin-top:var(--s4)}
-.chart-title{font-size:.88rem; font-weight:700; color:var(--ink)}
-.chart-note{font-size:.76rem; color:var(--ink-3); margin-top:2px; margin-bottom:var(--s3)}
-.months{display:grid; grid-template-columns:repeat(12,1fr); gap:3px}
-.mcell{position:relative; border:0; padding:0; font:inherit; cursor:default;
-  border-radius:var(--r-sm); aspect-ratio:1/1.35; min-width:0;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:1px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.mcell .num{font-family:var(--display); font-weight:800; font-size:clamp(.7rem,2.2vw,1.05rem);
-  line-height:1; letter-spacing:-.02em}
-.mcell .mon{font-size:clamp(.5rem,1.5vw,.66rem); text-transform:uppercase;
-  letter-spacing:.04em; opacity:.85; font-weight:600}
-.mcell:hover,.mcell:focus-visible{box-shadow:inset 0 0 0 2px var(--surface),0 0 0 2px var(--ink-2)}
-.bars{display:grid; grid-template-columns:repeat(12,1fr); gap:3px;
-  align-items:end; height:84px; margin-top:var(--s2)}
-.bar{position:relative; border:0; padding:0; background:transparent; cursor:default;
-  height:100%; display:flex; flex-direction:column; justify-content:flex-end;
-  align-items:center; min-width:0}
-.bar i{display:block; width:100%; background:var(--bar);
-  border-radius:4px 4px 0 0; min-height:2px}
-.bar .vlab{font-size:.62rem; font-weight:700; color:var(--ink-2); line-height:1.1;
-  margin-bottom:3px; white-space:nowrap; letter-spacing:-.01em}
-.bar:hover i,.bar:focus-visible i{background:var(--ink)}
-.baseline{height:1px; background:var(--rule-strong); margin-top:0}
-.xlab{display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin-top:var(--s1)}
-.xlab span{font-size:clamp(.5rem,1.5vw,.66rem); color:var(--ink-3); text-align:center;
-  text-transform:uppercase; letter-spacing:.04em}
-.legend{display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap;
-  margin-top:var(--s3); font-size:.72rem; color:var(--ink-3)}
-.swatches{display:flex; gap:2px}
-.swatches i{width:22px; height:10px; border-radius:2px; display:block;
+/* ---- o ano em um olhar ---- */
+.ano{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r);
+  padding:var(--s5); box-shadow:var(--shadow)}
+@media (max-width:420px){ .ano{padding:var(--s4)} }
+.ano h3{margin-bottom:var(--s1)}
+.ano .sub{color:var(--ink-2); font-size:.94rem; margin-bottom:var(--s4)}
+.strip{display:grid; grid-template-columns:repeat(12,1fr); gap:3px}
+.mes{aspect-ratio:1/1.5; border-radius:var(--r-sm); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:5px; min-width:0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.mes .nome{font-size:clamp(.52rem,1.6vw,.68rem); font-weight:800; text-transform:uppercase;
+  letter-spacing:.03em; opacity:.9}
+.mes .pingos{display:flex; gap:2px; height:5px; align-items:center}
+.mes .pingos i{width:4px; height:4px; border-radius:50%; background:currentColor;
+  display:block; opacity:.85}
+.chaves{display:grid; gap:var(--s2); margin-top:var(--s4); font-size:.82rem;
+  color:var(--ink-2)}
+.chave{display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap}
+.chave .amostra{display:flex; gap:2px}
+.chave .amostra i{width:20px; height:11px; border-radius:3px; display:block;
   box-shadow:inset 0 0 0 1px var(--rule-strong)}
-.tip{position:fixed; z-index:50; pointer-events:none; opacity:0; transition:opacity .1s;
-  background:var(--ink); color:var(--bg); padding:var(--s2) var(--s3);
-  border-radius:var(--r-sm); font-size:.76rem; line-height:1.5; max-width:230px;
-  box-shadow:0 6px 24px -6px rgba(0,0,0,.4)}
-.tip[data-on="1"]{opacity:1}
-.tip b{display:block; font-size:.82rem; margin-bottom:2px}
-.tip dl{display:grid; grid-template-columns:auto auto; gap:1px var(--s2); margin:0}
-.tip dt{opacity:.7} .tip dd{margin:0; text-align:right; font-variant-numeric:tabular-nums}
-
-.readout{margin-top:var(--s4); padding:var(--s3) var(--s4); background:var(--surface-2);
-  border-radius:var(--r-sm); font-size:.88rem; color:var(--ink); line-height:1.5}
-.readout b{font-weight:700}
-details.table{margin-top:var(--s3)}
-details.table summary{font-size:.8rem; color:var(--ink-2); cursor:pointer; font-weight:600}
-.scroll{overflow-x:auto; margin-top:var(--s3)}
-table{border-collapse:collapse; width:100%; font-size:.8rem; min-width:460px}
-th,td{text-align:right; padding:6px var(--s2); border-bottom:1px solid var(--rule);
-  white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-thead th{color:var(--ink-3); font-weight:600; font-size:.72rem; text-transform:uppercase;
-  letter-spacing:.05em; border-bottom:1px solid var(--rule-strong)}
-
-/* ---- linhas de dado ---- */
-.rows{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule);
-  border-radius:var(--r); overflow:hidden; margin-top:var(--s4)}
-.row{background:var(--surface); padding:var(--s3) var(--s4); display:grid;
-  grid-template-columns:1fr auto; gap:var(--s2) var(--s4); align-items:baseline}
-.row .k{font-size:.88rem; color:var(--ink-2)}
-.row .v{font-weight:700; font-size:.92rem; text-align:right}
-.row .src{grid-column:1/-1; font-family:var(--mono); font-size:.66rem; color:var(--ink-3)}
-.row.empty .v{color:var(--ink-3); font-weight:600; font-style:italic}
-
-/* ---- risco ---- */
-.risk{display:flex; gap:var(--s3); align-items:flex-start; padding:var(--s4);
-  border-radius:var(--r-sm); border:1px solid var(--rule); background:var(--surface-2)}
-.risk .ico{flex:none; width:26px; height:26px; border-radius:50%; display:grid;
-  place-items:center; font-weight:800; font-size:.9rem; color:#fff}
-.risk.alto .ico{background:var(--vermelho)} 
-.risk.medio .ico{background:var(--laranja)}
-.risk.aberto .ico{background:var(--ink-3)}
-.risk h3{margin-bottom:2px}
-.risk p{font-size:.86rem; color:var(--ink-2)}
-.pill{display:inline-flex; align-items:center; gap:5px; font-size:.7rem; font-weight:700;
-  padding:2px 8px; border-radius:999px; text-transform:uppercase; letter-spacing:.06em;
-  border:1px solid currentColor}
-.pill.alto{color:var(--vermelho)} .pill.medio{color:var(--laranja)}
-.pill.aberto{color:var(--ink-3)}
+.amostra-chuva{display:flex; gap:2px}
+.amostra-chuva i{width:20px; height:11px; border-radius:3px; display:flex; gap:2px;
+  align-items:center; justify-content:center; background:var(--surface-2);
+  box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.amostra-chuva b{width:3px; height:3px; border-radius:50%; background:var(--ink-2);
+  display:block}
 
 /* ---- contribuicao ---- */
-.ask{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r);
-  padding:var(--s4); display:grid; gap:var(--s3)}
-.asks{display:grid; gap:var(--s3); margin-top:var(--s4)}
-.ask q{display:block; font-size:.98rem; font-weight:600; quotes:none; line-height:1.4}
-.ask .why{font-size:.78rem; color:var(--ink-3)}
-.ask .acts{display:flex; gap:var(--s2); flex-wrap:wrap}
-button.b{font:inherit; font-size:.84rem; font-weight:700; cursor:pointer;
-  border-radius:999px; padding:8px 16px; border:1px solid transparent;
-  background:var(--verde); color:#fff; transition:transform .06s}
+.perg{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r);
+  padding:var(--s4) var(--s5); display:grid; gap:var(--s3); box-shadow:var(--shadow)}
+@media (max-width:420px){ .perg{padding:var(--s4)} }
+.perg q{quotes:none; font-size:1.04rem; font-weight:650; line-height:1.35}
+button.b,a.b{font:inherit; font-size:.9rem; font-weight:700; cursor:pointer;
+  border-radius:999px; padding:9px 18px; border:1px solid transparent;
+  background:var(--verde); color:#fff; text-decoration:none; display:inline-block;
+  width:fit-content; transition:transform .06s}
 button.b:active{transform:translateY(1px)}
-button.b.ghost{background:transparent; color:var(--ink-2); border-color:var(--rule-strong)}
 button.b.done{background:var(--verde-claro); color:var(--verde-escuro)}
-.credits{margin-top:var(--s4); padding:var(--s4); border-radius:var(--r-sm);
-  background:var(--surface-2); font-size:.86rem; color:var(--ink-2)}
-.credits b{color:var(--ink)}
-.counter{font-family:var(--display); font-weight:800; font-size:1.6rem; color:var(--ink);
-  line-height:1}
+.convite{margin-top:var(--s4); padding:var(--s5); border-radius:var(--r);
+  background:var(--surface-2); color:var(--ink-2); font-size:.94rem; line-height:1.55}
+.convite b{color:var(--ink)}
 
-/* ---- fontes ---- */
-.srcs{margin-top:var(--s4); display:grid; gap:1px; background:var(--rule);
-  border:1px solid var(--rule); border-radius:var(--r); overflow:hidden}
-.srcs div{background:var(--surface); padding:var(--s3) var(--s4); display:grid;
-  grid-template-columns:1fr auto; gap:var(--s1) var(--s3); font-size:.82rem}
-.srcs .w{color:var(--ink-2)} 
-.srcs .d{font-family:var(--mono); font-size:.7rem; color:var(--ink-3); white-space:nowrap}
-.srcs .q{grid-column:1/-1; font-size:.72rem; color:var(--ink-3)}
-
-footer{margin-top:var(--s7); padding-top:var(--s5); border-top:1px solid var(--rule);
-  font-size:.82rem; color:var(--ink-3); display:grid; gap:var(--s3)}
+/* ---- rodape ---- */
+details.fontes{margin-top:var(--s6); border-top:1px solid var(--rule);
+  padding-top:var(--s4)}
+details.fontes summary{font-size:.86rem; font-weight:700; color:var(--ink-2);
+  cursor:pointer}
+details.fontes ul{margin:var(--s3) 0 0; padding-left:1.1em; color:var(--ink-3);
+  font-size:.82rem; line-height:1.7}
+footer{margin-top:var(--s6); padding-top:var(--s4); border-top:1px solid var(--rule);
+  font-size:.8rem; color:var(--ink-3); display:grid; gap:var(--s3)}
 footer b{color:var(--ink-2)}
-.offline{display:inline-flex; align-items:center; gap:6px; font-size:.76rem;
-  color:var(--verde); font-weight:700}
-@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
 <body>
@@ -266,548 +187,271 @@ footer b{color:var(--ink-2)}
       <circle cx="13" cy="19.4" r="3.4" fill="#4FBF7F"/>
     </svg>
     <b>Sinal Verde</b>
-    <span>ficha de lugar</span>
   </div>
 
   <header>
-    <p class="kicker">Minas Gerais · código IBGE 3146107</p>
+    <p class="kicker">Minas Gerais</p>
     <h1>Ouro Preto</h1>
-    <p class="sub">O que esperar deste lugar — não o que acontece amanhã.
-      Cada número abaixo mostra de onde veio e de quando é.</p>
-    <div class="meta">
-      <span><b>74.821</b> habitantes <small>(IBGE, Censo 2022)</small></span>
-      <span><b>1.245,9 km²</b> <small>(IBGE)</small></span>
-      <span><b>1.179 m</b> de altitude <small>(valor corrente, não verificado no IBGE)</small></span>
-      <span class="offline">
-        <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 1.5 2 4.3v3.4c0 3.6 2.4 6.1 6 7.3 3.6-1.2 6-3.7 6-7.3V4.3L8 1.5Z"
-            fill="none" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M5.4 8.1 7.2 10l3.5-3.6" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        funciona sem sinal
-      </span>
-    </div>
+    <p class="lead">Uma cidade de montanha, fria e íngreme. Oito coisas que é bom
+      saber antes de chegar.</p>
   </header>
 
   <div class="demo">
-    <span class="ico" aria-hidden="true">⚠</span>
-    <p><b>DEMONSTRAÇÃO.</b> Esta página é um protótipo da Equipe Sinal Verde.
-      As rotas e orientações de risco <b>não foram validadas pela Defesa Civil</b>.
-      Em emergência real, siga a sirene, as placas oficiais e a orientação da
-      Defesa Civil municipal.</p>
+    <p><b>Protótipo.</b> As orientações de risco desta página ainda não foram
+      validadas pela Defesa Civil. Em emergência real, siga a sirene, as placas
+      oficiais e a orientação da Defesa Civil da cidade.</p>
   </div>
 
-  <!-- ====================== 1 · o essencial ====================== -->
-  <section aria-labelledby="s1">
-    <div class="sec-head">
-      <h2 id="s1">O que quase ninguém te conta</h2>
-      <span class="n">01 / essencial</span>
+  <!-- ===================== antes de arrumar a mala ===================== -->
+  <section>
+    <h2>Antes de arrumar a mala</h2>
+    <div class="cards">
+
+      <article class="c">
+        <span class="tag">leve isso</span>
+        <h3>Traga casaco. Até em janeiro.</h3>
+        <p>Ouro Preto fica a quase 1.200 metros de altitude e esfria quase metade
+          das noites do ano. O dia pode ser de camiseta e a noite pedir blusa de
+          verdade — é o erro mais comum de quem vem pela primeira vez.</p>
+      </article>
+
+      <article class="c">
+        <span class="tag">leve isso</span>
+        <h3>Sapato baixo, com solado firme.</h3>
+        <p>A cidade inteira é ladeira de pedra irregular. Salto não funciona, e
+          solado liso escorrega na pedra, principalmente quando ela está molhada.</p>
+      </article>
+
+      <article class="c atencao">
+        <span class="tag">atenção</span>
+        <h3>De outubro a março, chove forte.</h3>
+        <p>É a estação das chuvas, e aqui ela é pesada. Leve capa de chuva em vez
+          de guarda-chuva: você vai precisar das duas mãos para subir ladeira.</p>
+      </article>
+
     </div>
-    <div class="tiles">
-      <div class="tile">
-        <p class="v">168</p>
-        <p class="l">noites por ano abaixo de 15 °C — quase metade do ano</p>
-        <p class="src">calculado · ERA5 2015–2024</p>
-      </div>
-      <div class="tile">
-        <p class="v">4,2<small> °C</small></p>
-        <p class="l">mínima registrada na última década</p>
-        <p class="src">calculado · ERA5 2015–2024</p>
-      </div>
-      <div class="tile">
-        <p class="v">10,9<small> °C</small></p>
-        <p class="l">de diferença entre o dia e a noite em setembro</p>
-        <p class="src">calculado · ERA5 2015–2024</p>
-      </div>
-      <div class="tile">
-        <p class="v">1º</p>
-        <p class="l">cidade do país em número de áreas de risco geológico mapeadas</p>
-        <p class="src">SGB, via Itatiaia</p>
-      </div>
-    </div>
-    <p class="readout" style="margin-top:var(--s4)">
-      Para comparar: <b>Mariana fica a 12 km e tem 101 noites frias por ano</b>, contra as
-      168 daqui. Mesma região, 67 noites de diferença. É esse tipo de coisa que o
-      aplicativo de previsão do tempo não responde, porque ele diz o que acontece amanhã.
-    </p>
   </section>
 
-  <!-- ====================== 2 · clima ====================== -->
-  <section aria-labelledby="s2">
-    <div class="sec-head">
-      <h2 id="s2">Quando vir, e o que trazer na mala</h2>
-      <span class="n">02 / clima</span>
-    </div>
-    <div class="card">
-      <div class="chart">
-        <p class="chart-title">Noites abaixo de 15 °C, por mês</p>
-        <p class="chart-note">média de noites frias em cada mês, dos últimos 10 anos</p>
-        <div class="months" id="heat" role="list"></div>
-        <div class="legend">
-          <span>menos frio</span>
-          <span class="swatches" aria-hidden="true">
-            <i style="background:var(--d-zero)"></i><i style="background:var(--d1)"></i>
-            <i style="background:var(--d2)"></i><i style="background:var(--d3)"></i>
-            <i style="background:var(--d4)"></i><i style="background:var(--d5)"></i>
+  <!-- ===================== o ano em um olhar ===================== -->
+  <section>
+    <h2>Quando vir</h2>
+    <div class="ano">
+      <h3>O ano em um olhar</h3>
+      <p class="sub">Quanto mais escuro o mês, mais noite fria ele tem. As bolinhas
+        são a chuva.</p>
+      <div class="strip" id="strip"></div>
+      <div class="chaves">
+        <div class="chave">
+          <span class="amostra" aria-hidden="true">
+            <i style="background:var(--frio0)"></i><i style="background:var(--frio1)"></i>
+            <i style="background:var(--frio2)"></i><i style="background:var(--frio3)"></i>
           </span>
-          <span>mais frio — o número em cada quadro é quantas noites</span>
+          <span>de <b>noite quente</b> a <b>noite fria quase todo dia</b></span>
         </div>
-      </div>
-
-      <div class="chart" style="margin-top:var(--s5)">
-        <p class="chart-title">Chuva, em milímetros por mês</p>
-        <p class="chart-note">o mais alto é dezembro, com 249 mm; o mais baixo é julho, com 9 mm</p>
-        <div class="bars" id="rain"></div>
-        <div class="baseline"></div>
-        <div class="xlab" id="rainlab"></div>
-      </div>
-
-      <p class="readout">
-        <b>Julho e agosto:</b> 30 das 31 noites abaixo de 15 °C. Agasalho não é opcional.
-        <b>De outubro a março</b> chove de verdade — 240 mm ou mais por mês — e ladeira de
-        pedra molhada é escorregadia. <b>Maio a setembro</b> é seco, e é quando faz mais frio.
-      </p>
-
-      <details class="table">
-        <summary>Ver os números em tabela</summary>
-        <div class="scroll">
-          <table>
-            <thead><tr>
-              <th>Mês</th><th>Mín. média</th><th>Máx. média</th><th>Chuva</th>
-              <th>Noites &lt; 15 °C</th><th>Noites &lt; 10 °C</th>
-            </tr></thead>
-            <tbody id="tbody"></tbody>
-          </table>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- ====================== 3 · andar ====================== -->
-  <section aria-labelledby="s3">
-    <div class="sec-head">
-      <h2 id="s3">Como é andar por aqui</h2>
-      <span class="n">03 / relevo e calçada</span>
-    </div>
-    <p class="lede">A cidade é um sobe e desce contínuo em rua de pedra. Isso muda
-      que sapato trazer, quanto tempo leva cada trajeto e se dá para ir com carrinho
-      de bebê ou cadeira de rodas.</p>
-    <div class="rows">
-      <div class="row">
-        <span class="k">Altitude da sede</span><span class="v">1.179 m</span>
-        <span class="src">valor amplamente citado · não localizado em fonte primária do IBGE</span>
-      </div>
-      <div class="row">
-        <span class="k">Pavimento dominante no centro histórico</span>
-        <span class="v">pedra irregular</span>
-        <span class="src">observação · a confirmar em campo</span>
-      </div>
-      <div class="row empty">
-        <span class="k">Declividade das principais ladeiras</span>
-        <span class="v">em coleta</span>
-        <span class="src">modelo de elevação + OpenStreetMap</span>
-      </div>
-      <div class="row empty">
-        <span class="k">Ruas com calçada, com obstáculo e com rampa</span>
-        <span class="v">em coleta</span>
-        <span class="src">IBGE · Censo 2022, entorno dos domicílios (SIDRA)</span>
-      </div>
-      <div class="row empty">
-        <span class="k">Trajeto acessível entre as igrejas do centro</span>
-        <span class="v">não existe ainda</span>
-        <span class="src">precisa de levantamento a pé</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ====================== 4 · bichos ====================== -->
-  <section aria-labelledby="s4">
-    <div class="sec-head">
-      <h2 id="s4">Que bicho tem por aqui</h2>
-      <span class="n">04 / fauna</span>
-    </div>
-    <p class="lede">Registros de coleta científica num raio de cerca de 38 km do centro.
-      Isso diz <b>qual espécie existe na região</b>, não qual é o risco de encontrar uma.</p>
-    <div class="rows">
-      <div class="row">
-        <span class="k">Jararaca <i>(Bothrops)</i> — <i>B. neuwiedi</i> e <i>B. jararaca</i></span>
-        <span class="v">117 registros</span>
-        <span class="src">GBIF · consulta de 04/12/2026</span>
-      </div>
-      <div class="row">
-        <span class="k">Aranha-armadeira <i>(Phoneutria nigriventer)</i></span>
-        <span class="v">7 registros</span>
-        <span class="src">GBIF · consulta de 04/12/2026</span>
-      </div>
-      <div class="row">
-        <span class="k">Aranha-marrom <i>(Loxosceles)</i></span>
-        <span class="v">4 registros</span>
-        <span class="src">GBIF · consulta de 04/12/2026</span>
-      </div>
-      <div class="row empty">
-        <span class="k">Acidentes notificados por animal peçonhento no município</span>
-        <span class="v">em coleta</span>
-        <span class="src">SINAN / DataSUS — esta é a fonte que mede risco de verdade</span>
-      </div>
-      <div class="row empty">
-        <span class="k">Onde tem soro antiofídico mais perto</span>
-        <span class="v">em coleta</span>
-        <span class="src">CNES — a informação que salva</span>
-      </div>
-    </div>
-    <div class="demo" style="margin-top:var(--s4)">
-      <span class="ico" aria-hidden="true">!</span>
-      <p><b>Zero registro não quer dizer zero bicho.</b> Não há nenhum registro de escorpião
-        nesta consulta, e escorpião é o animal que mais causa acidente no Brasil — foram
-        <b>344.138 notificações</b> de acidentes por animais peçonhentos em 2023, das quais
-        58,9% por escorpião. O que esses números medem é esforço de coleta de biólogo,
-        não presença do animal na sua rua.</p>
-    </div>
-  </section>
-
-  <!-- ====================== 5 · risco ====================== -->
-  <section aria-labelledby="s5">
-    <div class="sec-head">
-      <h2 id="s5">O risco deste lugar</h2>
-      <span class="n">05 / encosta e chuva</span>
-    </div>
-    <p class="lede">Esta é a seção que deu origem ao projeto, e é a menos preenchida.
-      Não por falta de dado público — por falta de validação de quem tem autoridade
-      para dizer por onde se sai.</p>
-
-    <div class="tiles" style="margin-bottom:var(--s4)">
-      <div class="tile">
-        <p class="v">184</p>
-        <p class="l">setores de risco entre médio e muito alto no plano municipal</p>
-        <p class="src">PMRR 2023, via Olhar Digital</p>
-      </div>
-      <div class="tile">
-        <p class="v">882</p>
-        <p class="l">domicílios em área de risco geológico alto ou muito alto</p>
-        <p class="src">SGB · levantamento de 2016</p>
-      </div>
-      <div class="tile">
-        <p class="v">3.006</p>
-        <p class="l">pessoas moram em área de risco geológico</p>
-        <p class="src">SGB · levantamento de 2016</p>
-      </div>
-    </div>
-
-    <div style="display:grid; gap:var(--s3)">
-      <div class="risk alto">
-        <span class="ico" aria-hidden="true">!</span>
-        <div>
-          <h3>Deslizamento de encosta <span class="pill alto">risco dominante</span></h3>
-          <p>O levantamento do Serviço Geológico do Brasil aponta predomínio de
-            instabilizações de encosta na cidade. O período de atenção coincide com a
-            estação chuvosa — de outubro a março, os mesmos meses de 240 mm ou mais
-            que aparecem na seção 02.</p>
-        </div>
-      </div>
-      <div class="risk aberto">
-        <span class="ico" aria-hidden="true">?</span>
-        <div>
-          <h3>Rota de saída do seu setor <span class="pill aberto">não preenchido</span></h3>
-          <p>Nenhuma rota é publicada nesta página. A regra do projeto é que
-            <b>nenhuma rota chega a um morador sem validação da Defesa Civil</b> ou de um
-            plano oficial. Enquanto essa validação não existir, este campo fica vazio —
-            de propósito.</p>
-        </div>
-      </div>
-      <div class="risk aberto">
-        <span class="ico" aria-hidden="true">?</span>
-        <div>
-          <h3>Pontos que alagam <span class="pill aberto">não preenchido</span></h3>
-          <p>Não há fonte aberta com essa informação na escala da rua. Quem sabe é
-            quem mora. É uma das perguntas da seção seguinte.</p>
+        <div class="chave">
+          <span class="amostra-chuva" aria-hidden="true">
+            <i></i><i><b></b></i><i><b></b><b></b><b></b></i>
+          </span>
+          <span>de <b>mês seco</b> a <b>chuva pesada</b></span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ====================== 6 · contribuicao ====================== -->
-  <section aria-labelledby="s6">
-    <div class="sec-head">
-      <h2 id="s6">O que falta aqui só quem mora sabe</h2>
-      <span class="n">06 / conhecimento local</span>
-    </div>
-    <p class="lede">Clima, bicho e censo saíram de dado público em uma tarde. O horário
-      real da igreja, a ladeira que ninguém sobe com mala e a esquina que alaga não estão
-      em nenhuma base do país. <b>Uma pergunta, dez segundos.</b></p>
+  <!-- ===================== andando por aí ===================== -->
+  <section>
+    <h2>Andando por aí</h2>
+    <div class="cards">
 
-    <div class="asks" id="asks"></div>
+      <article class="c">
+        <span class="tag">tempo</span>
+        <h3>Tudo é mais longe do que parece no mapa.</h3>
+        <p>Dois quarteirões aqui podem ser dez minutos de subida. Se você tem pouco
+          tempo, escolha um lado da cidade por vez em vez de cruzar o centro.</p>
+      </article>
 
-    <div class="credits">
-      <p><span class="counter" id="count">0</span> respostas de moradores até agora.</p>
-      <p style="margin-top:var(--s2)">Quem responde entra na lista de quem construiu esta
-        ficha, com o primeiro nome, se quiser. A resposta aparece aqui com a data e com
-        quem contou — do mesmo jeito que todo o resto da página.</p>
-      <p style="margin-top:var(--s3); font-size:.8rem">
-        <b>Construído por:</b> Wander Marcos Fernandes · Leyene Sherly Araujo Silva ·
-        Wiliam Pereira Papa. Material original do hackathon também por
-        Laura Miranda Nascimento. Mentoria de Fábio.</p>
+      <article class="c atencao">
+        <span class="tag">atenção</span>
+        <h3>Confira o horário antes de subir até a igreja.</h3>
+        <p>Muitas igrejas abrem em horário curto e fecham na hora do almoço. Subir
+          a ladeira e encontrar a porta fechada é o arrependimento mais citado por
+          quem visita.</p>
+      </article>
+
     </div>
   </section>
 
-  <!-- ====================== 7 · fontes ====================== -->
-  <section aria-labelledby="s7">
-    <div class="sec-head">
-      <h2 id="s7">De onde vem cada número</h2>
-      <span class="n">07 / procedência</span>
-    </div>
-    <p class="lede">A promessa desta página é que nada aqui aparece sem dizer de onde
-      veio e de quando é. Dado velho apresentado como atual é o jeito mais rápido de
-      perder a confiança de quem precisa dele.</p>
-    <div class="srcs">
-      <div>
-        <span class="w">Clima histórico — reanálise ERA5, via Open-Meteo</span>
-        <span class="d">2015–2024</span>
-        <span class="q">Grade de modelo, não termômetro. Em relevo de montanha ela suaviza
-          a altitude, então Ouro Preto real é provavelmente mais fria que o indicado.</span>
-      </div>
-      <div>
-        <span class="w">Previsão de 5 dias — INMET</span><span class="d">diária</span>
-        <span class="q">Não mostrada nesta página: muda todo dia e exige conexão.</span>
-      </div>
-      <div>
-        <span class="w">Fauna — GBIF</span><span class="d">consulta de 04/12/2026</span>
-        <span class="q">Mede esforço de coleta científica, não risco de encontro.</span>
-      </div>
-      <div>
-        <span class="w">Acidentes por animais peçonhentos — Ministério da Saúde / SINAN</span>
-        <span class="d">boletim de dez/2025, dados de 2023</span>
-      </div>
-      <div>
-        <span class="w">População (74.821) e área (1.245,9 km²) — IBGE</span>
-        <span class="d">Censo 2022 · área de 2010</span>
-        <span class="q">Puxados da API de agregados do IBGE em 04/12/2026. A altitude de
-          1.179 m é valor corrente em imprensa e não foi confirmada em fonte primária.</span>
-      </div>
-      <div>
-        <span class="w">Áreas de risco geológico — Serviço Geológico do Brasil</span>
-        <span class="d">levantamento de 2016</span>
-        <span class="q">Número de setores do plano municipal (184) é de 2023 e vem de
-          reportagem. Conferir no PMRR da prefeitura antes de usar em documento.</span>
-      </div>
-      <div>
-        <span class="w">Entorno dos domicílios — IBGE / SIDRA</span>
-        <span class="d">Censo 2022, divulgado em 17/04/2025</span>
-        <span class="q">Ainda não extraído para Ouro Preto.</span>
-      </div>
+  <!-- ===================== riscos do lugar ===================== -->
+  <section>
+    <h2>Riscos deste lugar</h2>
+    <div class="cards">
+
+      <article class="c perigo">
+        <span class="tag">perigo</span>
+        <h3>Esta cidade tem risco de deslizamento de encosta.</h3>
+        <p>É o risco mais presente aqui, e ele cresce na época de chuva — justamente
+          de outubro a março. Se você for se hospedar em casa de morro, repare em
+          rachadura nova em parede ou muro, em árvore ou poste inclinado e em água
+          brotando no meio do barranco. Qualquer um desses sinais: saia e avise a
+          Defesa Civil, no 199.</p>
+      </article>
+
+      <article class="c atencao">
+        <span class="tag">atenção</span>
+        <h3>Tem cobra na região, principalmente jararaca.</h3>
+        <p>Não é bicho de calçada — aparece em mato alto, quintal e trilha. Se você
+          for caminhar fora da cidade, use calçado fechado, olhe onde pisa e não
+          ponha a mão em buraco ou embaixo de pedra.</p>
+      </article>
+
+      <article class="c perigo">
+        <span class="tag">em emergência</span>
+        <h3>Se tocar sirene ou alarme, suba.</h3>
+        <p>A regra vale para enchente e para rompimento de barragem: vá para o ponto
+          mais alto que você alcançar a pé, sem pegar o carro e sem voltar para
+          buscar nada. <b>Esta página ainda não mostra a rota oficial da sua rua</b>,
+          porque ela precisa ser validada pela Defesa Civil antes de ser publicada.</p>
+      </article>
+
     </div>
   </section>
+
+  <!-- ===================== conhecimento local ===================== -->
+  <section>
+    <h2>Quem mora aqui sabe melhor</h2>
+    <p class="lead" style="font-size:1.05rem; max-width:46ch; margin-bottom:var(--s4)">
+      Tem coisa que nenhum levantamento alcança. Se você é de Ouro Preto, responda
+      uma — leva dez segundos e entra na ficha com o seu nome.</p>
+    <div class="cards" id="perguntas"></div>
+    <div class="convite">
+      <p><b>Como funciona:</b> você responde pelo WhatsApp, a gente confere e publica
+        aqui, dizendo quem contou. Nada de cadastro, nada de login. Quem responde
+        entra na lista de quem construiu esta ficha.</p>
+    </div>
+  </section>
+
+  <details class="fontes">
+    <summary>De onde vem o que está escrito aqui</summary>
+    <ul>
+      <li>Frio e chuva: dez anos de dados de clima para este ponto do mapa, em vez
+        da média do estado.</li>
+      <li>Risco de encosta: levantamento do Serviço Geológico do Brasil e plano
+        municipal de redução de riscos.</li>
+      <li>Cobras: registros de ocorrência de espécies na região.</li>
+      <li>Ladeiras, horários e pavimento: observação e relato de quem visita — é
+        a parte que estamos conferindo em campo.</li>
+      <li>Nenhuma rota de evacuação é publicada sem validação da Defesa Civil.</li>
+    </ul>
+  </details>
 
   <footer>
-    <p><b>Esta página não faz nenhuma requisição externa.</b> Nenhuma fonte, biblioteca
-      ou imagem vem de fora. Depois de aberta uma vez, ela funciona em modo avião — o que
-      importa numa cidade de morro e importa muito mais num desastre: nas enchentes do Rio
-      Grande do Sul em 2024, a rede de celular foi afetada em 226 municípios e levou mais
-      de 120 dias para ser restaurada na maior parte dos serviços.</p>
-    <p>Protótipo da <b>Equipe Sinal Verde</b>, nascido no Hackathon de Mineração do
-      II SIMPEI · Unidade EMBRAPII UFOP, em Mariana. Documentação e código abertos em
-      <a href="https://github.com/WanderMFernandes/sinalverde">github.com/WanderMFernandes/sinalverde</a>.</p>
-    <p>Dados gerados em 04/12/2026 · <b>DEMONSTRAÇÃO</b> — rotas e orientações de risco não
-      validadas pela Defesa Civil.</p>
+    <p><b>Esta página funciona sem internet</b> depois de aberta uma vez. Numa cidade
+      de morro, e ainda mais numa emergência, isso importa.</p>
+    <p>Feito pela <b>Equipe Sinal Verde</b> — Wander, Leyene e Wiliam — a partir do
+      projeto criado no Hackathon de Mineração do II SIMPEI, na UFOP, em Mariana,
+      com Laura e com a mentoria de Fábio.</p>
+    <p>Protótipo, dezembro de 2026. As orientações de risco não substituem a
+      Defesa Civil.</p>
   </footer>
 </div>
-
-<div class="tip" id="tip" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
 /* ---------------------------------------------------------------------------
-   Dados de Ouro Preto. Gerados por dados/ficha_demo.py em 04/12/2026 a partir
-   da reanalise ERA5 (Open-Meteo), 2015-2024. Embutidos de proposito: a pagina
-   nao faz nenhuma chamada de rede.
+   O banco de dados e interno. Aqui entram so os NIVEIS que viram desenho:
+   frio 0..3 e chuva 0..3 por mes, derivados em dados/ficha_demo.py.
+   Nenhum numero aparece na tela.
    --------------------------------------------------------------------------- */
-var MESES = [
-  {m:"jan", min:17.4, max:25.3, chuva:243, f15:0,  f10:0.0},
-  {m:"fev", min:17.3, max:24.9, chuva:214, f15:0,  f10:0.0},
-  {m:"mar", min:16.9, max:24.8, chuva:131, f15:3,  f10:0.0},
-  {m:"abr", min:15.3, max:23.2, chuva:63,  f15:12, f10:0.0},
-  {m:"mai", min:13.4, max:21.5, chuva:38,  f15:24, f10:2.5},
-  {m:"jun", min:12.3, max:20.6, chuva:19,  f15:28, f10:3.6},
-  {m:"jul", min:11.3, max:20.7, chuva:9,   f15:30, f10:6.5},
-  {m:"ago", min:11.6, max:21.7, chuva:26,  f15:30, f10:6.2},
-  {m:"set", min:13.8, max:24.7, chuva:56,  f15:21, f10:1.1},
-  {m:"out", min:15.7, max:24.6, chuva:159, f15:10, f10:0.0},
-  {m:"nov", min:16.0, max:23.9, chuva:240, f15:8,  f10:0.3},
-  {m:"dez", min:16.9, max:24.6, chuva:249, f15:3,  f10:0.0}
+var ANO = [
+  {m:"jan", frio:0, chuva:3}, {m:"fev", frio:0, chuva:3},
+  {m:"mar", frio:1, chuva:2}, {m:"abr", frio:2, chuva:1},
+  {m:"mai", frio:3, chuva:0}, {m:"jun", frio:3, chuva:0},
+  {m:"jul", frio:3, chuva:0}, {m:"ago", frio:3, chuva:0},
+  {m:"set", frio:2, chuva:1}, {m:"out", frio:1, chuva:2},
+  {m:"nov", frio:1, chuva:3}, {m:"dez", frio:1, chuva:3}
 ];
+var FUNDO = ["var(--frio0)","var(--frio1)","var(--frio2)","var(--frio3)"];
+var TINTA = ["var(--frio0-ink)","var(--frio1-ink)","var(--frio2-ink)","var(--frio3-ink)"];
+var DIZ_FRIO  = ["noites quentes","algumas noites frias","muitas noites frias",
+                 "noite fria quase todo dia"];
+var DIZ_CHUVA = ["mês seco","chuva fraca","chuva média","chuva pesada"];
 
-/* As cinco faixas da rampa azul foram validadas em claro e em escuro.
-   Zero recebe tom neutro porque "nunca acontece" e uma faixa de magnitude
-   sao coisas diferentes. */
-function faixa(n){
-  if(n === 0) return 0;
-  if(n <= 8)  return 1;
-  if(n <= 15) return 2;
-  if(n <= 22) return 3;
-  if(n <= 28) return 4;
-  return 5;
-}
-var FILL = ["var(--d-zero)","var(--d1)","var(--d2)","var(--d3)","var(--d4)","var(--d5)"];
-var INK  = ["var(--d-zero-ink)","var(--d1-ink)","var(--d2-ink)","var(--d3-ink)",
-            "var(--d4-ink)","var(--d5-ink)"];
-
-var tip = document.getElementById("tip");
-function mostrarTip(el, d){
-  tip.innerHTML = "<b>" + d.m + "</b><dl>" +
-    "<dt>mínima média</dt><dd>" + d.min.toFixed(1).replace(".",",") + " °C</dd>" +
-    "<dt>máxima média</dt><dd>" + d.max.toFixed(1).replace(".",",") + " °C</dd>" +
-    "<dt>chuva</dt><dd>" + d.chuva + " mm</dd>" +
-    "<dt>noites &lt; 15 °C</dt><dd>" + d.f15 + "</dd>" +
-    "<dt>noites &lt; 10 °C</dt><dd>" +
-      d.f10.toFixed(1).replace(".",",") + "</dd></dl>";
-  var r = el.getBoundingClientRect();
-  tip.setAttribute("data-on","1");
-  var t = tip.getBoundingClientRect();
-  var x = Math.min(Math.max(8, r.left + r.width/2 - t.width/2),
-                   window.innerWidth - t.width - 8);
-  var y = r.top - t.height - 8;
-  if(y < 8) y = r.bottom + 8;
-  tip.style.left = x + "px";
-  tip.style.top  = y + "px";
-}
-function esconderTip(){ tip.setAttribute("data-on","0"); }
-
-/* ---- faixa de 12 meses: noites frias ---- */
-var heat = document.getElementById("heat");
-MESES.forEach(function(d){
-  var f = faixa(d.f15);
-  var b = document.createElement("button");
-  b.type = "button";
-  b.className = "mcell";
-  b.setAttribute("role","listitem");
-  b.style.background = FILL[f];
-  b.style.color = INK[f];
-  b.innerHTML = '<span class="num">' + d.f15 + '</span>' +
-                '<span class="mon">' + d.m + '</span>';
-  b.setAttribute("aria-label",
-    d.m + ": " + d.f15 + " noites abaixo de 15 graus, " + d.chuva + " milímetros de chuva");
-  b.addEventListener("mouseenter", function(){ mostrarTip(b, d); });
-  b.addEventListener("focus",      function(){ mostrarTip(b, d); });
-  b.addEventListener("mouseleave", esconderTip);
-  b.addEventListener("blur",       esconderTip);
-  heat.appendChild(b);
-});
-
-/* ---- barras de chuva ---- */
-var rain = document.getElementById("rain");
-var lab  = document.getElementById("rainlab");
-var maxChuva = MESES.reduce(function(a,d){ return Math.max(a, d.chuva); }, 0);
-var minChuva = MESES.reduce(function(a,d){ return Math.min(a, d.chuva); }, 999);
-MESES.forEach(function(d){
-  var b = document.createElement("button");
-  b.type = "button";
-  b.className = "bar";
-  /* rotula so os extremos: o grafico nomeia os valores que ele alcanca,
-     sem um numero sobre cada barra */
-  if(d.chuva === maxChuva || d.chuva === minChuva){
-    var vlab = document.createElement("span");
-    vlab.className = "vlab";
-    vlab.textContent = d.chuva;
-    b.appendChild(vlab);
-  }
-  var i = document.createElement("i");
-  i.style.height = Math.max(2, Math.round(d.chuva / maxChuva * 64)) + "px";
-  b.appendChild(i);
-  b.setAttribute("aria-label", d.m + ": " + d.chuva + " milímetros de chuva");
-  b.addEventListener("mouseenter", function(){ mostrarTip(b, d); });
-  b.addEventListener("focus",      function(){ mostrarTip(b, d); });
-  b.addEventListener("mouseleave", esconderTip);
-  b.addEventListener("blur",       esconderTip);
-  rain.appendChild(b);
-  var s = document.createElement("span");
-  s.textContent = d.m;
-  lab.appendChild(s);
-});
-
-/* ---- tabela ---- */
-var tb = document.getElementById("tbody");
-MESES.forEach(function(d){
-  var tr = document.createElement("tr");
-  tr.innerHTML = "<td>" + d.m + "</td>" +
-    "<td>" + d.min.toFixed(1).replace(".",",") + " °C</td>" +
-    "<td>" + d.max.toFixed(1).replace(".",",") + " °C</td>" +
-    "<td>" + d.chuva + " mm</td>" +
-    "<td>" + d.f15 + "</td>" +
-    "<td>" + d.f10.toFixed(1).replace(".",",") + "</td>";
-  tb.appendChild(tr);
+var strip = document.getElementById("strip");
+ANO.forEach(function(d){
+  var cel = document.createElement("div");
+  cel.className = "mes";
+  cel.style.background = FUNDO[d.frio];
+  cel.style.color = TINTA[d.frio];
+  cel.setAttribute("title", d.m + ": " + DIZ_FRIO[d.frio] + ", " + DIZ_CHUVA[d.chuva]);
+  cel.setAttribute("aria-label", d.m + ": " + DIZ_FRIO[d.frio] + ", " + DIZ_CHUVA[d.chuva]);
+  var nome = document.createElement("span");
+  nome.className = "nome";
+  nome.textContent = d.m;
+  cel.appendChild(nome);
+  var pingos = document.createElement("span");
+  pingos.className = "pingos";
+  pingos.setAttribute("aria-hidden", "true");
+  for(var k = 0; k < d.chuva; k++){ pingos.appendChild(document.createElement("i")); }
+  cel.appendChild(pingos);
+  strip.appendChild(cel);
 });
 
 /* ---------------------------------------------------------------------------
-   Coleta de conhecimento local.
-   Sem servidor e sem orcamento: a resposta chega pelo WhatsApp da equipe.
-   Para ligar, basta preencher ZAP com o numero em formato internacional
-   (ex.: "5531900000000"). Enquanto estiver vazio, o botao copia a mensagem
-   pronta -- nada e inventado e nada falha em silencio.
+   Conhecimento local. Sem servidor: a resposta chega no WhatsApp da equipe.
+   Preencha ZAP com o numero em formato internacional (ex. "5531900000000")
+   e os botoes viram link direto. Vazio, o botao copia a mensagem pronta.
    --------------------------------------------------------------------------- */
 var ZAP = "";
 
 var PERGUNTAS = [
-  { q:"A Matriz de Nossa Senhora do Pilar abre em que horário, de verdade?",
-    why:"Horário de funcionamento é a informação mais pedida por quem chega — e não existe em nenhuma base pública do país." },
-  { q:"Tem alguma esquina ou rua que alaga quando chove forte?",
-    why:"Esta responde a seção 05. É a pergunta que transforma a ficha de turista em dado de segurança." },
-  { q:"Qual ladeira é a pior de subir com mala ou com criança no colo?",
-    why:"Nenhum mapa diz isso. Quem sobe todo dia sabe de cor." },
-  { q:"Onde no centro o celular não pega sinal?",
-    why:"Define onde o modo offline deixa de ser conforto e passa a ser necessário." },
-  { q:"O que você diria para quem desembarca aqui em julho sem agasalho?",
-    why:"São 30 noites abaixo de 15 °C naquele mês. Queremos a frase de quem mora, não a nossa." },
-  { q:"Que bicho aparece mais na sua rua, e em que época do ano?",
-    why:"O registro científico não mede o que entra no quintal." }
+  "Qual ladeira é a pior de subir com mala ou com criança no colo?",
+  "Tem alguma rua ou esquina que alaga quando chove forte?",
+  "Onde no centro o celular não pega sinal?",
+  "O que você diria para quem chega aqui em julho sem agasalho?"
 ];
 
-var asks = document.getElementById("asks");
-PERGUNTAS.forEach(function(p, i){
-  var texto = "Olá! Respondendo a ficha de Ouro Preto do Sinal Verde.\n\n" +
-              "Pergunta " + (i+1) + ": " + p.q + "\n\nMinha resposta: ";
+var caixa = document.getElementById("perguntas");
+PERGUNTAS.forEach(function(q, i){
+  var texto = "Oi! Respondendo a ficha de Ouro Preto do Sinal Verde.\n\n" +
+              q + "\n\nMinha resposta: ";
   var el = document.createElement("div");
-  el.className = "ask";
-  el.innerHTML = '<q></q><p class="why"></p><div class="acts"></div>';
-  el.querySelector("q").textContent = p.q;
-  el.querySelector(".why").textContent = p.why;
-  var acts = el.querySelector(".acts");
+  el.className = "perg";
+  var pergunta = document.createElement("q");
+  pergunta.textContent = q;
+  el.appendChild(pergunta);
 
   if(ZAP){
     var a = document.createElement("a");
-    a.href = "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(texto);
     a.className = "b";
-    a.setAttribute("role","button");
-    a.style.textDecoration = "none";
+    a.setAttribute("role", "button");
+    a.href = "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(texto);
     a.textContent = "Responder no WhatsApp";
-    acts.appendChild(a);
+    el.appendChild(a);
+  } else {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "b";
+    btn.textContent = "Copiar para responder no WhatsApp";
+    btn.addEventListener("click", function(){
+      var antes = btn.textContent;
+      function pronto(){
+        btn.textContent = "Copiado — agora é só colar";
+        btn.classList.add("done");
+        setTimeout(function(){
+          btn.textContent = antes; btn.classList.remove("done");
+        }, 2600);
+      }
+      function falhou(){
+        btn.textContent = "Não deu para copiar neste navegador";
+        setTimeout(function(){ btn.textContent = antes; }, 2600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(texto).then(pronto, falhou);
+      } else { falhou(); }
+    });
+    el.appendChild(btn);
   }
-
-  var copiar = document.createElement("button");
-  copiar.type = "button";
-  copiar.className = ZAP ? "b ghost" : "b";
-  copiar.textContent = ZAP ? "Copiar a pergunta" : "Copiar para responder no WhatsApp";
-  copiar.addEventListener("click", function(){
-    var antes = copiar.textContent;
-    function ok(){
-      copiar.textContent = "Copiado — cole no WhatsApp";
-      copiar.classList.add("done");
-      setTimeout(function(){
-        copiar.textContent = antes;
-        copiar.classList.remove("done");
-      }, 2600);
-    }
-    function falhou(){
-      copiar.textContent = "Não deu para copiar aqui";
-      setTimeout(function(){ copiar.textContent = antes; }, 2600);
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(texto).then(ok, falhou);
-    } else {
-      falhou();
-    }
-  });
-  acts.appendChild(copiar);
-  asks.appendChild(el);
+  caixa.appendChild(el);
 });
 </script>
 </body>

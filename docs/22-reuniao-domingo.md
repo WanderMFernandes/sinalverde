@@ -1,0 +1,122 @@
+# 22 · Pauta da reunião de domingo (06/12/2026)
+
+> Reunião de time: Wander, Leyene, Wiliam.
+> **Objetivo: sair com decisões e com nomes em tarefas.** Não é reunião de atualização.
+
+## Antes da reunião — 20 minutos de leitura, não mais
+
+Cada um lê **só isto**:
+
+1. [20 · Caminhos](20-caminhos.md) — as 6 opções *(10 min)*
+2. [21 · MVP sem orçamento](21-mvp-sem-orcamento.md) — o que dá para fazer com R$ 0 *(10 min)*
+
+Quem tiver mais tempo: [18 · PROX](18-prox-analise.md). **Não tentem ler os 20 documentos.**
+
+---
+
+## Roteiro — 90 minutos
+
+### 1 · A notícia nova (10 min) — *sem debate ainda*
+Alguém conta o que é o **PROX**:
+> App da Cemig com IBRAM, Mining Hub, Vale e Samarco. Rotas de fuga, pontos de encontro,
+> alerta georreferenciado. 536 barragens. Parceria com a Defesa Civil estadual de MG.
+> Sete anos no ar.
+>
+> **E chegou a 10 mil downloads. O app para gestores tem 1 avaliação.**
+
+A pergunta que fica no ar para a reunião inteira: *isso mata ou fortalece a nossa ideia?*
+
+### 2 · Decisão 1 — A gente vai seguir? (15 min)
+**A pergunta honesta, antes de qualquer plano.** As respostas de cada um, em voz alta:
+
+- Isto leva de **2 a 3 anos** para gerar renda. Alguém aqui precisa de renda antes disso?
+- Se daqui a 12 meses houver **uma cidade atendida e R$ 0 de receita**, isso é sucesso ou
+  fracasso para você?
+- O que acontece quando o primeiro de nós se formar e receber proposta de emprego?
+
+> Não existe resposta errada. Existe resposta **não dita**, e essa é a que quebra time
+> depois. Se alguém estiver dentro só por lealdade ao grupo, é melhor saber hoje.
+
+**Saída:** quem está dentro, com qual nível de dedicação (horas por semana, realista).
+
+### 3 · Decisão 2 — Qual caminho (20 min)
+Proposta na mesa, para aceitar ou mudar:
+
+```
+AGORA (dez–jun)    MVP demonstrável, R$ 0, sem depender de ninguém
+                   + extensão na UFOP (garante o piso acadêmico)
+COM A DEMO (jun)   e-mail para Mining Hub / IBRAM, com link funcionando
+DECISÃO (set/27)   mineradora (alto ticket) ou municípios (escala)
+PARALELO           ficha de Ouro Preto nos fins de semana
+```
+
+Perguntas a fechar:
+- Aceitamos que **não vamos vender nada em 2027**?
+- Aceitamos construir **sem saber ainda quem vai apoiar**?
+- Alguém defende um caminho diferente? *(C — municípios, ou D — turismo primeiro)*
+
+**Saída:** um caminho escolhido, escrito.
+
+### 4 · Decisão 3 — Quem faz o quê (20 min)
+**A decisão que mais determina o resultado.** Nome em cada linha, ou a linha não existe.
+
+| Papel | O que faz | Quem |
+|---|---|---|
+| **Produto / coordenação** | Mantém o rumo, convoca, cobra prazo | |
+| **Técnico** | Monta o MVP. **Se não houver nome, recrutar é a tarefa nº 1** | |
+| **Institucional** | UFOP, extensão, Defesa Civil, Mining Hub, editais | |
+| **Conteúdo / campo** | Guia, ficha de lugar, contato com comunidade | |
+
+> Hoje o time é de ADM e "alguém programa um pouco". **Recrutar um estudante de Computação
+> ou Sistemas da UFOP como sócio — não como ajudante — é provavelmente a decisão de maior
+> impacto desta reunião.** Definir quem vai atrás, e com que proposta.
+
+### 5 · Decisão 4 — Marca e créditos (10 min)
+- **Sinal Verde** como marca-mãe; Rota Segura como nome do produto. Fechar?
+- Registro no INPI: quem cuida, e quando?
+- **Laura:** ela participou da criação do material do hackathon. Proposta: material do
+  hackathon mantém os 4 nomes; o que for construído daqui pra frente credita quem
+  construir. **Combinar isso agora**, enquanto não há valor em jogo, é muito mais fácil
+  do que depois.
+- Acordo entre vocês três, por escrito, mesmo simples. Não precisa de advogado hoje;
+  precisa de um documento que diga quem fez o quê e como se divide se virar empresa.
+
+### 6 · Preparar a conversa com o Fábio (10 min)
+Ver [23 · Conversa com o Fábio](23-conversa-fabio.md). Fechar:
+- quem fala o quê;
+- **o que vamos pedir a ele** — e temos que pedir algo concreto;
+- data e horário da chamada.
+
+### 7 · Os próximos 30 dias (5 min)
+No máximo **3 tarefas**, cada uma com **nome e data**. Mais que três não acontece.
+
+Sugestão:
+| # | Tarefa | Quem | Até |
+|---|---|---|---|
+| 1 | Falar com 3 candidatos a integrante técnico | | 20/12 |
+| 2 | Baixar um PAEBM público e abrir no QGIS | | 10/01 |
+| 3 | Protocolar projeto de extensão na UFOP | | 15/01 |
+
+---
+
+## Os números para ter à mão na reunião
+
+| | |
+|---|---|
+| Na **ZAS**, por definição legal, **não há tempo** para a autoridade chegar | |
+| **55** barragens de mineração no Brasil são prioritárias (dano alto + risco alto) | |
+| **3 em cada 10** municípios brasileiros não têm plano de contingência | |
+| Defesa Civil Alerta já mandou **7,1 bilhões** de mensagens — nenhuma diz para onde ir | |
+| **PROX: 536 barragens cadastradas → 10 mil+ downloads em 7 anos** | |
+| **93,9%** dos internautas brasileiros usam WhatsApp | |
+| Mensagem no WhatsApp: **R$ 0,035** | |
+| MVP completo: **R$ 0** | |
+| CFEM em MG, 2025: **R$ 3,6 bilhões** · Fundação Vale: **R$ 88,9 milhões** em 43 municípios | |
+
+---
+
+## O que NÃO fazer nesta reunião
+
+- Discutir cor, logo, nome de tela ou detalhe de interface. **Tempo some nisso.**
+- Reabrir se o projeto "é bom". Isso já foi analisado; a pergunta agora é se vocês querem.
+- Sair sem nomes nas tarefas. Reunião sem dono em tarefa é reunião que não aconteceu.

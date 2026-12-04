@@ -42,6 +42,13 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 | **Time** | Wander Marcos Fernandes · Leyene Sherly Araujo Silva · Wiliam Pereira Papa |
 | **Criado no hackathon também por** | Laura Miranda Nascimento (saiu do time depois do evento) |
 
+## 📌 Esta semana
+
+| Quando | O quê | Material |
+|---|---|---|
+| **Domingo, 06/12** | Reunião do time — decisões, não atualização | [22 · Pauta da reunião](docs/22-reuniao-domingo.md) |
+| **A combinar** | Chamada com o Fábio (mentor do hackathon) | [23 · Roteiro da conversa](docs/23-conversa-fabio.md) |
+
 ---
 
 ## Índice da documentação
@@ -91,6 +98,12 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 | [16 · Plano de piloto](docs/16-plano-piloto.md) | Como fechar e rodar Barão de Cocais passo a passo |
 | [17 · Marca](docs/17-marca.md) | Sinal Verde, Verdinho, cores, tom de voz |
 
+### Conversas
+| Documento | O que tem dentro |
+|---|---|
+| [22 · Reunião de domingo](docs/22-reuniao-domingo.md) | Pauta de 90 min com as decisões que o time tem que tomar, e os nomes nas tarefas |
+| [23 · Conversa com o Fábio](docs/23-conversa-fabio.md) | Roteiro da chamada com o mentor: o que contar, o que pedir, as perguntas que ele vai fazer |
+
 ### Apoio
 | Documento | O que tem dentro |
 |---|---|
@@ -100,6 +113,8 @@ Em nenhuma das duas o usuário paga. Em ambas, quem paga é quem tem a obrigaç�
 ---
 
 ## Como ler isto pela primeira vez
+
+Se você tem uma reunião ou uma chamada marcada: [22 · Reunião de domingo](docs/22-reuniao-domingo.md) · [23 · Conversa com o Fábio](docs/23-conversa-fabio.md).
 
 Se você vai construir agora: [21 · MVP sem orçamento](docs/21-mvp-sem-orcamento.md).
 

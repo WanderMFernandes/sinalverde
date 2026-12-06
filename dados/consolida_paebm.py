@@ -67,6 +67,24 @@ def municipio_do_codigo(cod):
         return None
     return PREFIXO_MUNICIPIO.get(cod[:3].upper())
 
+MIUDAS = {"de","da","do","das","dos","e","d'agua"}
+
+def nome_municipio(s):
+    """'OURO PRETO' e 'Ouro Preto' aparecem nos MESMOS dados, vindos de KMZ
+    diferentes. Normaliza para uma forma so, sem capitalizar preposicao."""
+    if not s:
+        return None
+    s = re.sub(r"\s+", " ", s.strip())
+    if s.upper() != s and s.lower() != s:      # ja esta em caixa mista
+        return s
+    partes = []
+    for i, w in enumerate(s.lower().split(" ")):
+        if i and w in MIUDAS:
+            partes.append(w)
+        else:
+            partes.append("-".join(x.capitalize() for x in w.split("-")))
+    return " ".join(partes)
+
 def publico(cod):
     """True quando o ponto e externo (para o publico), False quando interno."""
     if not cod:
@@ -280,10 +298,13 @@ def camada_zona(base, nome_frag, tipo):
             if not g:
                 continue
             pr = limpa(ft["properties"])
+            nome = pr.get("nome") or rotulo
+            if tipo == "municipio-atingido":
+                nome = nome_municipio(nome)
             saida.append({"type": "Feature",
                           "properties": {"barragem": rotulo, "chave": chave,
                                          "tipo": tipo,
-                                         "nome": pr.get("nome") or rotulo},
+                                         "nome": nome},
                           "geometry": arredonda(g)})
     return saida
 
@@ -421,6 +442,67 @@ def camada_risco_hidro(base, dirs):
                 }, "geometry": arredonda(g)})
     return saida
 
+def lista_municipios_atingidos(base):
+    """Grava a LISTA de municipios que a mancha atinge, com codigo IBGE.
+
+    Por que lista e nao poligono: o KMZ traz os poligonos, mas em qualidade
+    grosseira e com os nomes SEM ACENTO e em caixa inconsistente
+    ("OURO PRETO" num arquivo, "Ouro Preto" noutro, "Pingo D'AGUA",
+    "Marlieria"). O contorno bom, com nome e codigo certos, ja esta em
+    mapa/base/mg-municipios.geojson, vindo do IBGE. Entao o KMZ serve so
+    para dizer QUAIS municipios, e o IBGE desenha."""
+    import unicodedata
+
+    def chave(s):
+        s = unicodedata.normalize("NFKD", s or "")
+        s = "".join(c for c in s if not unicodedata.combining(c))
+        return re.sub(r"[^A-Z]", "", s.upper())
+
+    ibge = {}
+    pb = os.path.join(SAIDA, "base", "mg-municipios.geojson")
+    if os.path.exists(pb):
+        for ft in json.load(open(pb, encoding="utf-8"))["features"]:
+            pr = ft["properties"]
+            if pr.get("nome"):
+                ibge[chave(pr["nome"])] = (pr["cod"], pr["nome"])
+
+    achados, sem_codigo = {}, []
+    for ch, (d, rotulo, mun) in FONTES.items():
+        # Singular num KMZ, plural noutro: "Municipio atingido" (Forquilhas,
+        # Xingu), "Municipio Atingido" (Doutor), "Municipios Atingidos"
+        # (Timbopeba). Tente as duas.
+        dd = os.path.join(base, d)
+        p = acha(dd, "municipio-atingido") or acha(dd, "municipios-atingidos")
+        for ft in feats(p):
+            nm = (limpa(ft["properties"]).get("nome") or "").strip()
+            if not nm:
+                continue
+            k = chave(nm)
+            if k in ibge:
+                cod, nome = ibge[k]
+                e = achados.setdefault(cod, {"cod": cod, "nome": nome,
+                                             "barragens": []})
+                if rotulo not in e["barragens"]:
+                    e["barragens"].append(rotulo)
+            elif nm not in sem_codigo:
+                sem_codigo.append(nm)
+
+    saida = {
+        "fonte": "camada 'Municipio Atingido' dos KMZ dos PAEBM da Vale, "
+                 "cruzada com a lista de municipios de MG do IBGE",
+        "nota": "O nome e o codigo vem do IBGE. O KMZ diz apenas QUAIS. "
+                "Desenhe com mapa/base/mg-municipios.geojson.",
+        "total": len(achados),
+        "municipios": sorted(achados.values(), key=lambda x: x["nome"]),
+    }
+    if sem_codigo:
+        saida["sem_correspondencia_no_ibge"] = sorted(sem_codigo)
+    pj = os.path.join(SAIDA, "municipios-atingidos.json")
+    with open(pj, "w", encoding="utf-8") as fh:
+        json.dump(saida, fh, ensure_ascii=False, indent=1)
+    print(f"  {'municipios-atingidos.json':34s} {len(achados):5d} municipios"
+          f"{'':15s}{os.path.getsize(pj)/1024:9.1f} KB")
+
 # ---------------------------------------------------------------- principal
 
 def main():
@@ -459,6 +541,7 @@ def main():
          "profundidade": ("PROFUNDIDA", "Profundida"),
          "velocidade": ("VELOCIDADE", "Velocidade")}))
     grava("estruturas-zas.geojson", camada_estruturas(base))
+    lista_municipios_atingidos(base)
     grava("risco-hidrodinamico.geojson", camada_risco_hidro(base, {
         "doutor": "geo_doutor-kmz-rh",
         "timbopeba": "geo_timbopeba-kmz-rh",

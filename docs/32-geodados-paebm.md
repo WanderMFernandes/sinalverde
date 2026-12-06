@@ -234,6 +234,41 @@ nem no SNISB — está no SIGBM, e muda com o tempo. Ver [30](30-barragens-ouro-
 
 ---
 
+## A base cartográfica
+
+Os KMZ dão o risco. Faltava o fundo do mapa. `dados/malhas_ibge.py` baixa da API de
+malhas do IBGE (pública, sem chave):
+
+| Arquivo | O que é |
+|---|---|
+| `dados/mapa/base/mg-contorno.geojson` | Contorno de Minas Gerais, 876 pontos |
+| `dados/mapa/base/mg-municipios.geojson` | Os 853 municípios de MG, linha de fundo |
+| `dados/mapa/base/municipios-piloto.geojson` | Ouro Preto, Mariana e Itabirito em qualidade máxima |
+| `dados/mapa/municipios-atingidos.json` | **Os 26 municípios que a mancha atinge**, com código IBGE |
+
+Ouro Preto é atingida pelas **quatro** barragens: Doutor, Timbopeba, Xingu e o
+complexo Forquilha. Mariana por três. Barra Longa, Ponte Nova, Rio Doce e Santa Cruz
+do Escalvado por duas.
+
+### Mais quatro armadilhas, essas da API do IBGE
+
+1. O parâmetro é `qualidade` e aceita **só** `minima`, `intermediaria` ou `maxima`.
+   Passar `qualidade=4` devolve HTTP 400 — e o `curl -o` grava a mensagem de erro
+   como se fosse o GeoJSON. Arquivo de 125 bytes, nenhum aviso.
+2. Para um estado, `intrarregiao` **não** aceita `UF`. Para só o contorno, omita.
+3. A malha vem com uma única propriedade, `codarea`. **Nome de município não vem** —
+   é preciso cruzar com `/api/v1/localidades/estados/31/municipios`.
+4. **Itabirito é 3131901. 3131307 é Ipatinga.** As duas estão na mancha do Doutor,
+   a 250 km uma da outra. Trocar uma pela outra não dá erro em lugar nenhum: a API
+   devolve 200 e um polígono válido do município errado. Descobrimos porque o
+   cruzamento com a lista do IBGE discordou do que havíamos escrito à mão.
+
+Essa última é o tipo de erro que, num mapa de emergência, manda a pessoa para o lado
+errado. Serve de lembrete: **todo código de município neste projeto tem que vir de
+consulta, nunca de memória.**
+
+---
+
 ## Fonte
 
 Portal: <https://vale.com/esg/paebm> · Arquivos: `valpaebmstorage.blob.core.windows.net`

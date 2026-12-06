@@ -3,18 +3,45 @@
 > Reunião de time: Wander, Leyene, Wiliam.
 > **Objetivo: sair com decisões e com nomes em tarefas.** Não é reunião de atualização.
 
-## Antes da reunião — 20 minutos de leitura, não mais
+## Antes da reunião — 15 minutos, não mais
 
-Cada um lê **só isto**:
+Cada um abre **só isto**:
 
-1. [20 · Caminhos](20-caminhos.md) — as 6 opções *(10 min)*
-2. [21 · MVP sem orçamento](21-mvp-sem-orcamento.md) — o que dá para fazer com R$ 0 *(10 min)*
+1. **A ficha de Ouro Preto, no celular:**
+   [wandermfernandes.github.io/sinalverde/site](https://wandermfernandes.github.io/sinalverde/site/) *(2 min)*
+2. [25 · A definição do projeto](25-definicao.md) — o que o projeto é, em uma frase *(5 min)*
+3. [20 · Caminhos](20-caminhos.md) — as 6 opções estratégicas *(8 min)*
 
-Quem tiver mais tempo: [18 · PROX](18-prox-analise.md). **Não tentem ler os 20 documentos.**
+**Não tentem ler os 25 documentos.** Eles existem para consulta, não para leitura.
+
+---
+
+## ⚠️ Um aviso sobre como conduzir esta reunião
+
+O Wander passou a semana nisto e chega com 25 documentos e um protótipo no ar.
+A Leyene e o Wiliam chegam sem esse contexto.
+
+> **Se a reunião virar uma apresentação do Wander, o time acaba hoje** — não numa
+> briga, mas porque duas pessoas vão sair se sentindo passageiras de um projeto que
+> era das quatro.
+
+Três regras simples para evitar isso:
+- **O Wander fala por último** em cada decisão. Pergunta primeiro, opina depois.
+- A ficha de Ouro Preto é **rascunho para criticar**, não entrega para aprovar. Peça
+  explicitamente o que está errado nela.
+- Se alguém discordar da estratégia, **isso é a reunião funcionando.** O material foi
+  escrito por uma pessoa e uma IA numa semana; está cheio de furo.
 
 ---
 
 ## Roteiro — 90 minutos
+
+### 0 · Abrir a ficha, em silêncio (5 min)
+Cada um abre [a ficha de Ouro Preto](https://wandermfernandes.github.io/sinalverde/site/)
+no próprio celular, sem ninguém explicar nada. Depois, uma volta na mesa:
+**o que você entendeu, e o que ficou estranho?**
+
+Começar pelo produto, e não pelo slide, muda o tom da reunião inteira.
 
 ### 1 · A notícia nova (10 min) — *sem debate ainda*
 Alguém conta o que é o **PROX**:
@@ -25,6 +52,12 @@ Alguém conta o que é o **PROX**:
 > **E chegou a 10 mil downloads. O app para gestores tem 1 avaliação.**
 
 A pergunta que fica no ar para a reunião inteira: *isso mata ou fortalece a nossa ideia?*
+
+E a resposta que a gente chegou, para testar com o grupo:
+> O PROX é um **app de risco**. Para chegar nele, a pessoa precisa primeiro admitir que
+> corre risco, depois procurar solução, depois instalar. Quase ninguém faz isso.
+> Por isso a nossa definição é outra: **fazer a informação do risco chegar a quem nem
+> a procura** — no meio do que a pessoa já ia ler. Ver [25 · A definição](25-definicao.md).
 
 ### 2 · Decisão 1 — A gente vai seguir? (15 min)
 **A pergunta honesta, antes de qualquer plano.** As respostas de cada um, em voz alta:
@@ -127,6 +160,48 @@ Sugestão:
 | Mensagem no WhatsApp: **R$ 0,035** | |
 | MVP completo: **R$ 0** | |
 | CFEM em MG, 2025: **R$ 3,6 bilhões** · Fundação Vale: **R$ 88,9 milhões** em 43 municípios | |
+
+---
+
+## Ata — preencher durante, não depois
+
+Copiar isto para o grupo do WhatsApp **antes de todo mundo levantar**. Reunião sem
+registro é reunião que vai ser refeita.
+
+```
+ATA · Sinal Verde · 06/12/2026
+
+1. QUEM ESTÁ DENTRO, E COM QUANTAS HORAS/SEMANA
+   Wander ......... h/sem
+   Leyene ......... h/sem
+   Wiliam ......... h/sem
+
+2. CAMINHO ESCOLHIDO
+   (  ) MVP + extensão UFOP agora, parceria depois   (proposta na mesa)
+   (  ) Outro: ______________________________
+
+3. PAPÉIS
+   Produto / coordenação ....
+   Técnico ................. (se vazio: recrutar é a tarefa nº 1)
+   Institucional ...........
+   Conteúdo / campo ........
+
+4. O AVISO NÃO ESTÁ À VENDA?   ( ) sim, fechado   ( ) ainda em aberto
+
+5. MARCA: "Sinal Verde" como marca-mãe?   ( ) sim   ( ) não
+
+6. LAURA: crédito combinado como? ______________________________
+
+7. AS TRÊS TAREFAS DOS PRÓXIMOS 30 DIAS
+   1. ____________________  quem: ______  até: ____
+   2. ____________________  quem: ______  até: ____
+   3. ____________________  quem: ______  até: ____
+
+8. CHAMADA COM O FÁBIO: dia ____/____ às ____h
+```
+
+As mensagens para enviar logo após a reunião — recrutamento, Fábio e Laura — já estão
+escritas em [26 · Mensagens prontas](26-mensagens.md).
 
 ---
 

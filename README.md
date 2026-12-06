@@ -146,7 +146,8 @@ protótipos.
 
 | Quando | O quê | Material |
 |---|---|---|
-| **Domingo, 06/12** | Reunião do time — decisões, não atualização | [22 · Pauta da reunião](docs/22-reuniao-domingo.md) |
+| **Hoje, 06/12** | Reunião do time — decisões, não atualização | [22 · Pauta](docs/22-reuniao-domingo.md) |
+| **Hoje, depois** | Mandar as mensagens enquanto a decisão está quente | [26 · Mensagens prontas](docs/26-mensagens.md) |
 | **A combinar** | Chamada com o Fábio | [23 · Roteiro da conversa](docs/23-conversa-fabio.md) |
 
 ---
@@ -209,7 +210,8 @@ protótipos.
 ### Conversas
 | Documento | O que tem dentro |
 |---|---|
-| [22 · Reunião de domingo](docs/22-reuniao-domingo.md) | Pauta de 90 min com as decisões que o time tem que tomar, e os nomes nas tarefas |
+| [22 · Reunião de domingo](docs/22-reuniao-domingo.md) | Pauta de 90 min com as decisões que o time tem que tomar, os nomes nas tarefas e a ata para preencher |
+| [**26 · Mensagens prontas**](docs/26-mensagens.md) | **Para enviar no mesmo dia.** Recrutar o integrante técnico, marcar com o Fábio, combinar o crédito da Laura, procurar orientador |
 | [23 · Conversa com o Fábio](docs/23-conversa-fabio.md) | Roteiro da chamada com o mentor: o que contar, o que pedir, as perguntas que ele vai fazer |
 
 ### Apoio

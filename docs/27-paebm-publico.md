@@ -52,6 +52,16 @@ Também aparecem publicados, sem login (vistos em resultado de busca, **não bai
 ArcelorMittal Serra Azul (Seção II CEDEC, com mapa de PA e ZAS), Anglo American Dique 2
 (Seção II, nov/2025), Gerdau e Hydro.
 
+> ### ⚠️ Corrigido em 06/12/2026, mais tarde no mesmo dia
+> O time trouxe um **PAEBM da Vale** (Barragem 5 / Mutuca, Nova Lima, abril/2026, **tarjado**).
+> O parágrafo abaixo continua verdadeiro sobre o **site** da Vale, mas a conclusão que eu
+> tirei dele estava curta: o PAEBM da Vale **chega ao público**, por outro canal e com
+> tarjas. Ver [29 · PAEBM da Vale](29-paebm-vale-mutuca.md).
+>
+> Também estava incompleto dizer que há "seções". São **cinco** — I Caracterização,
+> II Defesa Civil, III Ambiental, IV Patrimônio Cultural, V Animais de Produção (esta
+> última **só em Minas**). Ninguém publica as cinco.
+
 **A Vale é a exceção visível.** A URL de PAEBM que a busca apontou (`vale.com/paebm1`)
 retorna **404**. A página de PAEBM da Vale que existe trata de **agenda de seminários e
 audiências públicas**, não de documento para download. O PAEBM da Sul Superior — a barragem

@@ -195,6 +195,8 @@ estudamos é do Paraná.
 
 | | Situação |
 |---|---|
+| **Portaria SEDEC/MI nº 187, de 26/10/2016** | 🟢 **Achada depois, via [29 · PAEBM da Vale](29-paebm-vale-mutuca.md).** É o *"Caderno de Orientações para Apoio à Elaboração de Planos de Contingência Municipais para Barragens"* — o documento canônico que faltava aqui. **Ler antes de prometer qualquer PLANCON** |
+| **Resolução GMG nº 83/2024 (MG)** | 🔴 Citada como vinculante para a Defesa Civil mineira. Não lida |
 | **O modelo é do Paraná, não de Minas** | 🔴 Minas tem modelo próprio, na página de Planos e Modelos da Defesa Civil estadual. **Numeração e campos podem ser outros.** Conferir antes de vender |
 | **Decreto MG 48.078/2020** | 🟡 O PAEBM da Samarco cita esse decreto, que trata da inclusão de ações de proteção à comunidade. Está no portal da ALMG. **Não consegui abrir** — ver lacuna abaixo |
 | **Cobertura real PAEBM → PLANCON** | 🟡 A tabela da seção 3 é leitura comparada, não medição. Testar numa barragem real, campo a campo |

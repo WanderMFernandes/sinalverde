@@ -48,6 +48,11 @@ header .marca{font-family:var(--display); font-weight:700; letter-spacing:-.01em
 header .marca span{color:var(--verde-claro)}
 header .trilha{font-size:.82rem; color:#B9D4C3; margin-left:auto}
 header .trilha b{color:#fff; font-weight:600}
+header .voltar{font-size:.78rem; font-weight:700; color:var(--verde-claro);
+  text-decoration:none; border:1px solid rgba(79,191,127,.45); border-radius:999px;
+  padding:.2rem .6rem; white-space:nowrap}
+header .voltar:hover{background:rgba(79,191,127,.16)}
+@media (max-width:620px){ header .trilha{width:100%; margin-left:0; order:3} }
 
 /* ------------------------------------------------------------------- abas */
 nav{
@@ -150,6 +155,19 @@ table.ficha td b{font-weight:700}
   aside{max-height:48vh}
 }
 
+#camadas{
+  position:absolute; right:.6rem; top:.6rem; background:rgba(255,255,255,.94);
+  border:1px solid var(--rule); border-radius:10px; padding:.45rem .55rem;
+  font-size:.74rem; backdrop-filter:blur(4px); display:none;
+}
+#camadas.ativo{display:block}
+#camadas b{display:block; font-size:.66rem; text-transform:uppercase;
+  letter-spacing:.05em; color:var(--ink-3); margin-bottom:.3rem}
+#camadas label{display:flex; align-items:center; gap:.35rem; cursor:pointer;
+  padding:.12rem 0; white-space:nowrap}
+#camadas input{margin:0; accent-color:var(--verde)}
+@media (max-width:899px){ #camadas{font-size:.7rem; right:.4rem; top:.4rem} }
+
 #carregando{position:absolute; inset:0; display:none; align-items:center; justify-content:center;
   background:rgba(242,247,242,.8); font-size:.85rem; color:var(--ink-2); font-weight:600}
 #carregando.ativo{display:flex}
@@ -160,6 +178,7 @@ table.ficha td b{font-weight:700}
 <header>
   <div class="marca">Sinal <span>Verde</span></div>
   <div class="trilha" id="trilha"></div>
+  <a class="voltar" href="index.html">Ficha de Ouro Preto</a>
 </header>
 
 <nav id="abas">
@@ -173,6 +192,7 @@ table.ficha td b{font-weight:700}
   <div id="palco">
     <svg id="mapa" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="grade"></div>
+    <div id="camadas"></div>
     <div id="legenda"></div>
     <div id="carregando">carregando camada…</div>
   </div>
@@ -427,6 +447,33 @@ function fichaBarragem(m){
    ====================================================================== */
 var grade = document.getElementById("grade");
 var carregando = document.getElementById("carregando");
+var caixaCamadas = document.getElementById("camadas");
+
+/* Camadas opcionais: o plano (doc 31) separa "risco geral", que vai na
+   ficha, de "risco menor", que aparece so no mapa e conforme o zoom.
+   Cada vista declara as suas; o pacote so e baixado quando a pessoa liga. */
+var ligadas = {};
+function ligada(id){ return !!ligadas[id]; }
+
+function montaCamadas(v){
+  var ops = v.opcionais || [];
+  if(!ops.length){ caixaCamadas.classList.remove("ativo"); return; }
+  caixaCamadas.classList.add("ativo");
+  caixaCamadas.innerHTML = "<b>Camadas</b>";
+  ops.forEach(function(o){
+    if(!(o.id in ligadas)) ligadas[o.id] = !!o.padrao;
+    var l = document.createElement("label");
+    var i = document.createElement("input");
+    i.type = "checkbox"; i.checked = ligadas[o.id];
+    i.addEventListener("change", function(){
+      ligadas[o.id] = i.checked;
+      vai(atual);
+    });
+    l.appendChild(i);
+    l.appendChild(document.createTextNode(o.rotulo));
+    caixaCamadas.appendChild(l);
+  });
+}
 var marcadores_ = C.marcadores.estruturas;
 
 function porChave(chave){
@@ -488,11 +535,23 @@ var VISTAS = {
   regiao: {
     titulo: "Ouro Preto e Mariana",
     pacotes: ["barragens"],
+    opcionais: [
+      {id:"deslizamento", rotulo:"Deslizamento", pacote:"deslizamento"},
+      {id:"zss", rotulo:"Zona secundária", pacote:"contexto"}
+    ],
     desenha: function(){
       defineVB(folga(caixa(C.piloto), 0.04));
       var g = el("g", {}); svg.appendChild(g);
       poligonos(g, C.piloto, {fill:"var(--surface-2)", stroke:"var(--rule-strong)",
         "stroke-width":1.3});
+      if(ligada("zss") && C.zss){
+        poligonos(g, C.zss, {fill:"var(--amarelo)", "fill-opacity":.16,
+          stroke:"var(--amarelo)", "stroke-width":.6});
+      }
+      if(ligada("deslizamento") && C.deslizamento){
+        poligonos(g, C.deslizamento, {fill:"#8a5a2b", "fill-opacity":.5,
+          stroke:"#5e3c18", "stroke-width":.7});
+      }
       poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.42,
         stroke:"var(--vermelho)", "stroke-width":.8});
       poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
@@ -515,12 +574,15 @@ var VISTAS = {
       rotulo(svg, -43.4166, -20.3777, "Mariana", raio(14), 12);
       rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -raio(9), 10);
 
-      mostraLegenda([
+      var leg = [
         ["rgba(224,49,49,.45)", "Até onde a lama chega (modelo oficial)", "var(--vermelho)"],
         ["transparent", "Zona de autossalvamento", "var(--laranja)"],
         ["var(--vermelho)", "Barragem"],
         ["var(--ink-2)", "Localidade atingida"]
-      ]);
+      ];
+      if(ligada("deslizamento")) leg.push(["rgba(138,90,43,.55)", "Setor de perigo de deslizamento", "#5e3c18"]);
+      if(ligada("zss")) leg.push(["rgba(245,197,66,.25)", "Zona de segurança secundária", "var(--amarelo)"]);
+      mostraLegenda(leg);
       painel.innerHTML =
         "<h2>A mancha não respeita o município</h2>" +
         '<p class="sub">Ouro Preto, Mariana e Catas Altas</p>' +
@@ -532,6 +594,11 @@ var VISTAS = {
         "<b>" + (C.municipios_atingidos ? C.municipios_atingidos.total : 27) +
         " municípios atingidos</b> — e o risco é publicado município por município, " +
         "nunca junto.</div>" +
+        (ligada("deslizamento") ?
+          "<p>Em marrom, os <b>429 setores de perigo de deslizamento</b> " +
+          "mapeados em Ouro Preto pelo Serviço Geológico do Brasil. É o risco " +
+          "mais presente da cidade, e não tem nada a ver com barragem: " +
+          "aparece na encosta, na época de chuva.</p>" : "") +
         "<p>Toque numa barragem, ou abra <b>Antônio Pereira</b>: é o distrito " +
         "com gente morando dentro da zona de autossalvamento.</p>" +
         '<p class="fonte">Geometria extraída dos KMZ dos PAEBM publicados pelos ' +
@@ -761,8 +828,12 @@ function vai(nome){
     (nome !== "minas" ? " › <b>" + v.titulo + "</b>" : "");
 
   carregando.classList.add("ativo");
-  var faltando = (v.pacotes || []).filter(function(p){ return !carregados[p]; });
-  Promise.all((v.pacotes || []).map(carrega)).then(function(){
+  montaCamadas(v);
+  var precisa = (v.pacotes || []).slice();
+  (v.opcionais || []).forEach(function(o){
+    if(ligada(o.id) && o.pacote) precisa.push(o.pacote);
+  });
+  Promise.all(precisa.map(carrega)).then(function(){
     carregando.classList.remove("ativo");
     svg.classList.add("trocando");
     setTimeout(function(){
@@ -795,8 +866,15 @@ window.addEventListener("resize", function(){
   tm = setTimeout(function(){ if(atual) vai(atual); }, 220);
 });
 
-vai((location.hash || "#minas").slice(1) in VISTAS ?
-    (location.hash || "#minas").slice(1) : "minas");
+// A ficha linka para ca pedindo uma camada ja ligada, p.ex.
+// mapa.html?camada=deslizamento#regiao — assim o botao da ficha entrega o
+// que promete em vez de abrir um mapa onde o risco citado nao aparece.
+(function(){
+  var m = /[?&]camada=([a-z]+)/.exec(location.search);
+  if(m) ligadas[m[1]] = true;
+  var h = (location.hash || "#minas").slice(1);
+  vai(h in VISTAS ? h : "minas");
+})();
 })();
 </script>
 </body>

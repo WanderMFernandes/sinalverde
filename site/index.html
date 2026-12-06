@@ -146,6 +146,15 @@ section > h2{margin-bottom:var(--s4)}
 .c.atencao .tag{color:#9A7200}
 .c.perigo{border-left-color:var(--vermelho)}
 .c.perigo .tag{color:var(--vermelho)}
+/* Botao que liga a ficha ao mapa. O plano (doc 31) pedia: cada risco geral
+   da ficha vira botao que abre o mapa no lugar certo. */
+.c .vermapa{justify-self:start; display:inline-flex; align-items:center; gap:.4rem;
+  font:inherit; font-size:.84rem; font-weight:700; text-decoration:none;
+  padding:.42rem .8rem; border-radius:999px; margin-top:.15rem;
+  background:var(--verde); color:#fff; border:1px solid var(--verde)}
+.c .vermapa:hover{background:var(--verde-escuro); border-color:var(--verde-escuro)}
+.c .vermapa::after{content:"\203A"; font-weight:800; font-size:1.05em; line-height:1}
+.c.atencao .vermapa{background:transparent; color:var(--ink); border-color:var(--rule-strong)}
 .c.aberto{border-left-color:var(--rule-strong); background:var(--surface-2);
   box-shadow:none}
 .c.aberto h3{color:var(--ink-2)}
@@ -329,6 +338,7 @@ footer b{color:var(--ink-2)}
           rachadura nova em parede ou muro, em árvore ou poste inclinado e em água
           brotando no meio do barranco. Qualquer um desses sinais: saia e avise a
           Defesa Civil, no 199.</p>
+        <a class="vermapa" href="mapa.html?camada=deslizamento#regiao">Ver os setores no mapa</a>
       </article>
 
       <article class="c atencao" id="cobra">
@@ -339,13 +349,27 @@ footer b{color:var(--ink-2)}
           ponha a mão em buraco ou embaixo de pedra.</p>
       </article>
 
+      <article class="c perigo" id="barragem">
+        <span class="tag">perigo</span>
+        <h3>Tem barragem de mineração acima de parte da cidade.</h3>
+        <p>Nove estruturas ficam em Ouro Preto e nos municípios vizinhos, e hoje
+          seis delas estão em alerta ou em emergência. Isso não quer dizer que vão
+          romper: quer dizer que estão sendo acompanhadas de perto e que já existe
+          plano de evacuação, com sirene, rota de fuga e ponto de encontro
+          definidos. O que falta é alguém te contar onde ficam — principalmente se
+          você for ao distrito de Antônio Pereira ou a uma trilha da região.</p>
+        <a class="vermapa" href="mapa.html#regiao">Ver no mapa onde elas estão</a>
+      </article>
+
       <article class="c perigo" id="sirene">
         <span class="tag">em emergência</span>
         <h3>Se tocar sirene ou alarme, suba.</h3>
         <p>A regra vale para enchente e para rompimento de barragem: vá para o ponto
           mais alto que você alcançar a pé, sem pegar o carro e sem voltar para
-          buscar nada. <b>Esta página ainda não mostra a rota oficial da sua rua</b>,
-          porque ela precisa ser validada pela Defesa Civil antes de ser publicada.</p>
+          buscar nada. Em Antônio Pereira, as rotas de fuga e os pontos de encontro
+          do plano oficial já estão no mapa desta página — com o endereço que o
+          documento escreveu, palavra por palavra.</p>
+        <a class="vermapa" href="mapa.html#antonio">Ver as rotas e os pontos de encontro</a>
       </article>
 
     </div>

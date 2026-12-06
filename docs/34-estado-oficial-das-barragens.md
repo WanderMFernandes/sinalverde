@@ -247,7 +247,7 @@ conclui, errado, que a barragem não está citada).
 Checagem de qualidade cruzando `pontos-encontro.geojson` com a grade de risco: **algum
 ponto de encontro oficial cai dentro da mancha de inundação modelada?**
 
-Resultado: **90 dos 95 pontos estão fora. Nenhum dos 14 pontos públicos está dentro.**
+Resultado: **90 dos 95 pontos estão fora. Nenhum dos 24 pontos públicos está dentro.**
 
 Os cinco que caem dentro são todos `interno` — pontos de reunião de equipe, não de
 população:
@@ -265,8 +265,8 @@ borda da mancha. Nossa grade pinta a célula inteira de 20 m quando qualquer par
 atingida, então um ponto na borda cai dentro por construção. **A leitura honesta é que
 isso é efeito da nossa grade, não defeito do plano.**
 
-O achado que vale é o contrário do alarmante: **os pontos de encontro da população estão
-todos fora da área inundável no próprio modelo oficial.** Isso valida duas coisas — o
+O achado que vale é o contrário do alarmante: **os 24 pontos de encontro de população estão
+todos fora da área inundável no próprio modelo oficial.** Os 71 restantes são pontos de equipe. Isso valida duas coisas — o
 plano, e o nosso pipeline. Se tivéssemos errado a projeção, o sinal da longitude ou a
 leitura dos KMZ, pontos públicos apareceriam espalhados dentro da mancha.
 

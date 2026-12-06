@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa de risco · Ouro Preto e Mariana</title>
+<meta name="description" content="Onde está cada risco em Ouro Preto e Mariana: barragens, zona de autossalvamento, rotas de fuga e pontos de encontro, do dado oficial.">
+<style>
+/* ===========================================================================
+   Mapa de risco · Sinal Verde
+   -------------------------------------------------------------------------
+   UM espaco de coordenadas para tudo: x = lon * cos(19deg), y = -lat.
+   Zoom e so mudar o viewBox. Isso evita reprojetar camada por camada e
+   garante que todas as camadas se sobrepoem exatamente, em qualquer nivel.
+
+   Tracos usam vector-effect:non-scaling-stroke para ter espessura constante
+   em pixel, independente do zoom. Marcadores (circulos) NAO escalam assim,
+   entao o raio deles e recalculado em unidades de viewBox a cada vista.
+
+   Zero requisicao externa: os dados vem de <script src="dados/*.js">, que
+   funciona em file:// (fetch nao funciona: o navegador bloqueia por CORS,
+   e a apresentacao pode ser de pendrive, sem servidor).
+   =========================================================================== */
+:root{
+  --verde:#1F8A4C; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
+  --rule:#D6E4DA; --rule-strong:#B4CDBA;
+  --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold","Helvetica Neue",system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--body);
+  font-size:16px; line-height:1.5; -webkit-text-size-adjust:100%;
+  min-height:100vh; display:flex; flex-direction:column;
+}
+
+/* ---------------------------------------------------------------- cabecalho */
+header{
+  padding:.7rem 1rem .6rem; background:var(--verde-escuro); color:#fff;
+  display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap;
+}
+header .marca{font-family:var(--display); font-weight:700; letter-spacing:-.01em}
+header .marca span{color:var(--verde-claro)}
+header .trilha{font-size:.82rem; color:#B9D4C3; margin-left:auto}
+header .trilha b{color:#fff; font-weight:600}
+
+/* ------------------------------------------------------------------- abas */
+nav{
+  display:flex; gap:.3rem; padding:.5rem .7rem; background:var(--surface);
+  border-bottom:1px solid var(--rule); overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
+nav button{
+  flex:0 0 auto; font:inherit; font-size:.84rem; font-weight:600;
+  padding:.45rem .8rem; border-radius:999px; cursor:pointer;
+  border:1px solid var(--rule-strong); background:var(--surface-2);
+  color:var(--ink-2); white-space:nowrap;
+}
+nav button[aria-current="true"]{background:var(--verde); border-color:var(--verde); color:#fff}
+nav button.tese{border-color:var(--laranja); color:#8a4a09}
+nav button.tese[aria-current="true"]{background:var(--laranja); border-color:var(--laranja); color:#3a1f02}
+
+/* ------------------------------------------------------------------- palco */
+main{flex:1; display:flex; min-height:0; flex-direction:column}
+@media (min-width:900px){ main{flex-direction:row} }
+
+#palco{
+  position:relative; flex:1; min-height:52vh; background:var(--surface);
+  overflow:hidden; touch-action:manipulation;
+}
+#mapa{display:block; width:100%; height:100%}
+#mapa.trocando{opacity:0}
+#mapa{transition:opacity .18s ease}
+
+#grade{display:none; padding:1rem; gap:.8rem; overflow:auto;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); align-content:start}
+#grade.ativa{display:grid}
+
+/* -------------------------------------------------------------- legenda */
+#legenda{
+  position:absolute; left:.6rem; bottom:.6rem; background:rgba(255,255,255,.93);
+  border:1px solid var(--rule); border-radius:10px; padding:.5rem .6rem;
+  font-size:.72rem; line-height:1.35; max-width:min(15rem,52%);
+  backdrop-filter:blur(4px); pointer-events:none;
+}
+#legenda b{display:block; font-size:.7rem; text-transform:uppercase;
+  letter-spacing:.05em; color:var(--ink-3); margin-bottom:.3rem}
+#legenda div{display:flex; align-items:center; gap:.35rem; margin-top:.15rem}
+#legenda i{width:.8rem; height:.8rem; border-radius:3px; flex:0 0 auto; display:block}
+
+/* --------------------------------------------------------------- painel */
+aside{
+  background:var(--surface); border-top:1px solid var(--rule);
+  padding:.9rem 1rem 1.4rem; overflow-y:auto; max-height:44vh;
+}
+@media (min-width:900px){
+  aside{width:23rem; flex:0 0 23rem; border-top:0; border-left:1px solid var(--rule); max-height:none}
+}
+aside h2{font-family:var(--display); font-size:1.12rem; margin:0 0 .15rem; letter-spacing:-.01em}
+aside .sub{font-size:.8rem; color:var(--ink-3); margin:0 0 .7rem}
+aside p{margin:.5rem 0; font-size:.9rem}
+aside .dica{font-size:.84rem; color:var(--ink-2); background:var(--surface-2);
+  border-radius:8px; padding:.55rem .7rem; margin:.6rem 0}
+
+.tarja{display:inline-block; font-size:.7rem; font-weight:700; padding:.16rem .5rem;
+  border-radius:999px; letter-spacing:.02em; vertical-align:middle}
+.ne2{background:var(--vermelho); color:#fff}
+.ne1{background:var(--laranja); color:#2b1500}
+.alerta{background:var(--amarelo); color:#4a3a00}
+.sem{background:var(--surface-2); color:var(--ink-2); border:1px solid var(--rule-strong)}
+
+table.ficha{width:100%; border-collapse:collapse; font-size:.82rem; margin:.5rem 0}
+table.ficha th,table.ficha td{text-align:left; padding:.3rem .2rem; border-bottom:1px solid var(--rule)}
+table.ficha th{color:var(--ink-3); font-weight:600; width:9.5rem}
+table.ficha td b{font-weight:700}
+
+.fonte{font-size:.72rem; color:var(--ink-3); margin-top:.8rem; line-height:1.4}
+.fonte a{color:var(--verde)}
+
+.vazio{border:2px dashed var(--laranja); border-radius:12px; padding:1.1rem .9rem;
+  text-align:center; color:#8a4a09; background:#FFF8EF; margin:.6rem 0}
+.vazio > b:first-child{display:block; font-family:var(--display); font-size:1rem; margin-bottom:.3rem}
+.vazio span b{font-weight:800}
+.vazio span{font-size:.82rem}
+
+/* ------------------------------------------------------- cartoes da grade */
+.cartao{background:var(--surface); border:1px solid var(--rule); border-radius:12px;
+  padding:.6rem; display:flex; flex-direction:column; gap:.35rem}
+.cartao.ausente{border:2px dashed var(--laranja); background:#FFF8EF}
+.cartao h3{font-family:var(--display); font-size:.9rem; margin:0; letter-spacing:-.01em}
+.cartao .meta{font-size:.68rem; color:var(--ink-3)}
+.cartao svg{display:block; width:100%; height:92px; background:var(--surface-2); border-radius:7px}
+.cartao .semmapa{height:92px; border-radius:7px; background:repeating-linear-gradient(
+    45deg,#FFF3E2,#FFF3E2 7px,#FFE8CC 7px,#FFE8CC 14px);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.7rem; font-weight:700; color:#8a4a09; text-align:center; padding:.4rem}
+
+/* No celular a legenda roubava quase um terco do mapa. Ela encolhe e some
+   o rotulo "Legenda", que nao informa nada que a lista ja nao diga. */
+@media (max-width:899px){
+  #palco{min-height:46vh}
+  #legenda{font-size:.66rem; padding:.4rem .45rem; left:.4rem; bottom:.4rem;
+    max-width:60%; border-radius:8px}
+  #legenda b{display:none}
+  #legenda i{width:.65rem; height:.65rem}
+  aside{max-height:48vh}
+}
+
+#carregando{position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+  background:rgba(242,247,242,.8); font-size:.85rem; color:var(--ink-2); font-weight:600}
+#carregando.ativo{display:flex}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">Sinal <span>Verde</span></div>
+  <div class="trilha" id="trilha"></div>
+</header>
+
+<nav id="abas">
+  <button data-vista="minas">Minas Gerais</button>
+  <button data-vista="regiao">Ouro Preto e Mariana</button>
+  <button data-vista="antonio">Antônio Pereira</button>
+  <button data-vista="aguafria" class="tese">O que o morador acha</button>
+</nav>
+
+<main>
+  <div id="palco">
+    <svg id="mapa" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="grade"></div>
+    <div id="legenda"></div>
+    <div id="carregando">carregando camada…</div>
+  </div>
+  <aside id="painel"></aside>
+</main>
+
+<script src="dados/nucleo.js"></script>
+<script src="dados/tabelas.js"></script>
+<script>
+"use strict";
+(function(){
+var SV = window.SV || (window.SV = {});
+var C  = SV.camadas;
+
+/* ======================================================================
+   1. Decodificacao da geometria
+   O inverso exato de dados/geocodec.py. Se mudar um, muda o outro:
+   geocodec.py tem um teste que compara as duas implementacoes.
+   ====================================================================== */
+function pontos(cod, casas){
+  var f = Math.pow(10, casas), i = 0, x = 0, y = 0, saida = [], r, desl, b;
+  while(i < cod.length){
+    r = 0; desl = 0;
+    do { b = cod.charCodeAt(i++) - 63; r |= (b & 31) << desl; desl += 5; } while(b >= 32);
+    x += (r & 1) ? ~(r >> 1) : (r >> 1);
+    r = 0; desl = 0;
+    do { b = cod.charCodeAt(i++) - 63; r |= (b & 31) << desl; desl += 5; } while(b >= 32);
+    y += (r & 1) ? ~(r >> 1) : (r >> 1);
+    saida.push([x / f, y / f]);
+  }
+  return saida;
+}
+function remonta(est, pts, pos){
+  if(typeof est === "number"){
+    var fatia = pts.slice(pos.i, pos.i + est); pos.i += est; return fatia;
+  }
+  return est.map(function(e){ return remonta(e, pts, pos); });
+}
+
+/* ======================================================================
+   2. Projecao
+   x = lon * cos(19deg), y = -lat. Latitude de referencia unica para todos
+   os niveis: entre o centro de Minas (-19) e Ouro Preto (-20,3) a distorcao
+   e de 0,8%, invisivel na tela, e em troca TODAS as camadas vivem no mesmo
+   espaco e o zoom e so trocar o viewBox.
+   ====================================================================== */
+var COS0 = Math.cos(19 * Math.PI / 180);
+function px(lon){ return lon * COS0; }
+function py(lat){ return -lat; }
+
+/* ======================================================================
+   3. Geometria -> caminho SVG
+   ====================================================================== */
+function anel(pts, fechar){
+  var d = "", i;
+  for(i = 0; i < pts.length; i++){
+    d += (i ? "L" : "M") + px(pts[i][0]).toFixed(5) + " " + py(pts[i][1]).toFixed(5);
+  }
+  return d + (fechar ? "Z" : "");
+}
+function caminho(ft, casas){
+  var pts = pontos(ft.c, casas), est = ("s" in ft) ? ft.s : 1, t = ft.t;
+  if(t === "Point") return null;
+  var fechar = (t === "Polygon" || t === "MultiPolygon");
+  var arv = remonta(est, pts, {i:0});
+  if(t === "LineString") return anel(arv, false);
+  if(t === "Polygon" || t === "MultiLineString"){
+    return arv.map(function(a){ return anel(a, fechar); }).join("");
+  }
+  if(t === "MultiPolygon"){
+    return arv.map(function(poly){
+      return poly.map(function(a){ return anel(a, true); }).join("");
+    }).join("");
+  }
+  return null;
+}
+function pontoDe(ft, casas){ return pontos(ft.c, casas)[0]; }
+
+function caixa(camada, filtro){
+  var cs = camada.p, x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  camada.f.forEach(function(ft){
+    if(filtro && !filtro(ft.d || {})) return;
+    pontos(ft.c, cs).forEach(function(p){
+      var X = px(p[0]), Y = py(p[1]);
+      if(X<x0)x0=X; if(X>x1)x1=X; if(Y<y0)y0=Y; if(Y>y1)y1=Y;
+    });
+  });
+  return [x0,y0,x1,y1];
+}
+function folga(b, pct){
+  var w = b[2]-b[0], h = b[3]-b[1], m = Math.max(w,h) * pct;
+  return [b[0]-m, b[1]-m, b[2]+m, b[3]+m];
+}
+
+/* ======================================================================
+   4. Carregamento sob demanda
+   A primeira carga sao 48 KB (nucleo + tabelas). Cada camada pesada entra
+   so quando a vista que a usa e aberta. Em file:// isto tambem funciona,
+   porque e <script src>, nao fetch.
+   ====================================================================== */
+var carregados = {};
+function carrega(pacote){
+  if(carregados[pacote]) return carregados[pacote];
+  carregados[pacote] = new Promise(function(res, rej){
+    var s = document.createElement("script");
+    s.src = "dados/" + pacote + ".js";
+    s.onload = function(){ res(); };
+    s.onerror = function(){ rej(new Error("falhou: " + pacote)); };
+    document.head.appendChild(s);
+  });
+  return carregados[pacote];
+}
+
+/* ======================================================================
+   5. Desenho
+   ====================================================================== */
+var svg = document.getElementById("mapa");
+var NS = "http://www.w3.org/2000/svg";
+var vbAtual = null;
+
+function el(nome, attrs){
+  var e = document.createElementNS(NS, nome);
+  for(var k in attrs) if(attrs[k] != null) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function limpa(){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
+
+function defineVB(b){
+  var w = b[2]-b[0], h = b[3]-b[1];
+  vbAtual = {x:b[0], y:b[1], w:w, h:h};
+  svg.setAttribute("viewBox", b[0]+" "+b[1]+" "+w+" "+h);
+}
+/* Raio de marcador em unidades de viewBox, para dar `alvo` pixels na tela.
+   Sem isto, um circulo desenhado no nivel "Minas" vira uma bolha gigante no
+   nivel "Antonio Pereira", porque o viewBox encolheu 300 vezes. */
+function raio(alvoPx){
+  var larguraPx = svg.clientWidth || svg.getBoundingClientRect().width || 360;
+  return (vbAtual.w / larguraPx) * alvoPx;
+}
+
+function poligonos(grupo, camada, attrs, filtro){
+  camada.f.forEach(function(ft){
+    if(filtro && !filtro(ft.d || {})) return;
+    var d = caminho(ft, camada.p);
+    if(!d) return;
+    var a = {d:d, "vector-effect":"non-scaling-stroke"};
+    for(var k in attrs) a[k] = attrs[k];
+    var p = el("path", a);
+    if(ft.d) p.__dados = ft.d;
+    grupo.appendChild(p);
+  });
+}
+function marcadores(grupo, camada, r, attrs, filtro, aoClicar){
+  camada.f.forEach(function(ft){
+    if(filtro && !filtro(ft.d || {})) return;
+    var p = pontoDe(ft, camada.p);
+    var a = {cx:px(p[0]).toFixed(5), cy:py(p[1]).toFixed(5), r:r,
+             "vector-effect":"non-scaling-stroke"};
+    for(var k in attrs) a[k] = attrs[k];
+    var c = el("circle", a);
+    if(ft.d && aoClicar){
+      c.style.cursor = "pointer";
+      c.addEventListener("click", function(){ aoClicar(ft.d); });
+    }
+    grupo.appendChild(c);
+  });
+}
+function rotulo(grupo, lon, lat, texto, dy, tam){
+  var g = el("g", {});
+  var t = el("text", {x:px(lon).toFixed(5), y:(py(lat) + (dy||0)).toFixed(5),
+    "font-size":raio(tam||11), "text-anchor":"middle",
+    "font-family":"var(--display)", "font-weight":"700",
+    fill:"var(--ink)", stroke:"#fff", "stroke-width":raio(3),
+    "paint-order":"stroke fill", "pointer-events":"none"});
+  t.textContent = texto;
+  g.appendChild(t);
+  grupo.appendChild(g);
+}
+
+/* ======================================================================
+   6. Painel e legenda
+   ====================================================================== */
+var painel = document.getElementById("painel");
+var legenda = document.getElementById("legenda");
+function mostraLegenda(itens){
+  if(!itens || !itens.length){ legenda.style.display = "none"; return; }
+  legenda.style.display = "block";
+  legenda.innerHTML = "<b>Legenda</b>" + itens.map(function(i){
+    return '<div><i style="background:'+i[0]+(i[2]?';border:1.5px solid '+i[2]:'')+'"></i>'+i[1]+'</div>';
+  }).join("");
+}
+function tarjaDe(nivel){
+  if(nivel === "NE-2") return '<span class="tarja ne2">Emergência 2</span>';
+  if(nivel === "NE-1") return '<span class="tarja ne1">Emergência 1</span>';
+  if(nivel === "NE-3") return '<span class="tarja ne2">Emergência 3</span>';
+  if(nivel === "Alerta") return '<span class="tarja alerta">Alerta</span>';
+  return '<span class="tarja sem">Sem emergência</span>';
+}
+function dataBR(iso){
+  if(!iso) return "";
+  var p = iso.split("-"); return p[2]+"/"+p[1]+"/"+p[0];
+}
+
+function fichaBarragem(m){
+  var h = "<h2>"+m.nome+"</h2>";
+  h += '<p class="sub">'+m.municipio+" · "+m.empreendedor+"</p>";
+  h += "<p>"+tarjaDe(m.nivel_emergencia)+"</p>";
+  h += '<table class="ficha">';
+  h += "<tr><th>Nível de emergência</th><td><b>"+m.nivel_emergencia+"</b><br>"+
+       '<span style="color:var(--ink-3);font-size:.76rem">'+m.nivel_fonte+
+       ", ref. "+dataBR(m.nivel_data)+"</span></td></tr>";
+  h += "<tr><th>Categoria de risco</th><td>"+m.cri+"</td></tr>";
+  h += "<tr><th>Dano potencial</th><td>"+m.dpa+
+       (m.dpa === "Alto" ? '<br><span style="color:var(--ink-3);font-size:.76rem">'+
+        "é sobre quem está embaixo, não sobre a chance de romper</span>" : "")+"</td></tr>";
+  if(m.metodo_construtivo){
+    h += "<tr><th>Método construtivo</th><td>"+m.metodo_construtivo+
+      (/montante/i.test(m.metodo_construtivo) ?
+        '<br><span style="color:var(--ink-3);font-size:.76rem">'+
+        "o mesmo de Fundão (2015) e da B1 (2019)</span>" : "")+"</td></tr>";
+  }
+  h += "<tr><th>Altura</th><td>"+m.altura_m+" m</td></tr>";
+  h += "<tr><th>Volume</th><td>"+m.volume_hm3+" hm³</td></tr>";
+  h += "<tr><th>Fase</th><td>"+(m.fase||"—")+"</td></tr>";
+  if(m.dce_set2026){
+    h += "<tr><th>Estabilidade<br>(campanha set/2026)</th><td><b>"+m.dce_set2026+"</b>"+
+      (m.sem_estabilidade_declarada ?
+        '<br><span style="color:var(--ink-3);font-size:.76rem">'+
+        "consta do Anexo I da ANM: barragens sem estabilidade declarada</span>" : "")+
+      "</td></tr>";
+  }
+  h += "</table>";
+  if(m.paebm_publico){
+    h += '<div class="dica">O plano de emergência desta estrutura é público, e a '+
+         "geometria dele está neste mapa: mancha, zona de autossalvamento, "+
+         "rotas e pontos de encontro.</div>";
+  } else {
+    h += '<div class="vazio"><b>Não achamos o mapa dela</b><span>'+
+      "O plano existe — o cadastro nacional registra plano de emergência para "+
+      "esta barragem. O que não encontramos foi como uma pessoa comum chega "+
+      "até ele.</span></div>";
+  }
+  h += '<p class="fonte">Fontes: SNISB (coordenada, risco, porte) · '+
+       "ANM, Boletim Mensal de Barragens de Mineração (nível, com data) · "+
+       "ANM, Campanha DCE 2º/2026 (estabilidade)"+
+       (m.paebm_publico ? " · PAEBM do empreendedor (geometria)" : "")+".</p>";
+  return h;
+}
+
+/* ======================================================================
+   7. As vistas
+   ====================================================================== */
+var grade = document.getElementById("grade");
+var carregando = document.getElementById("carregando");
+var marcadores_ = C.marcadores.estruturas;
+
+function porChave(chave){
+  return function(d){ return d.chave === chave; };
+}
+function chavesDe(vista){
+  return vista === "antonio" ? ["doutor","timbopeba"] : null;
+}
+
+var VISTAS = {
+
+  /* ---------------------------------------------------- nivel 1: Minas */
+  minas: {
+    titulo: "Minas Gerais",
+    pacotes: ["mg"],
+    desenha: function(){
+      defineVB(folga(caixa(C.mg_contorno), 0.02));
+      var g = el("g", {}); svg.appendChild(g);
+      poligonos(g, C.mg_municipios, {fill:"var(--surface-2)",
+        stroke:"var(--rule)", "stroke-width":.5});
+      poligonos(g, C.mg_contorno, {fill:"none", stroke:"var(--ink-3)",
+        "stroke-width":1.2});
+      poligonos(g, C.piloto, {fill:"var(--verde-claro)", "fill-opacity":.55,
+        stroke:"var(--verde)", "stroke-width":1.6});
+
+      var r = raio(5);
+      marcadores_.forEach(function(m){
+        var c = el("circle", {cx:px(m.lon).toFixed(5), cy:py(m.lat).toFixed(5),
+          r:r, fill: m.chave_geo ? "var(--vermelho)" : "var(--laranja)",
+          stroke:"#fff", "stroke-width":1.4,
+          "vector-effect":"non-scaling-stroke"});
+        c.style.cursor = "pointer";
+        c.addEventListener("click", function(){ painel.innerHTML = fichaBarragem(m); });
+        svg.appendChild(c);
+      });
+      rotulo(svg, -43.62, -20.60, "Ouro Preto e Mariana", 0, 13);
+
+      mostraLegenda([
+        ["var(--verde-claro)", "Os três municípios do piloto", "var(--verde)"],
+        ["var(--vermelho)", "Barragem com mapa de emergência"],
+        ["var(--laranja)", "Barragem sem mapa que a gente ache"]
+      ]);
+      painel.innerHTML =
+        "<h2>853 municípios. Nove estruturas.</h2>" +
+        '<p class="sub">Minas Gerais, dezembro de 2026</p>' +
+        "<p>As nove barragens deste mapa estão em <b>três municípios vizinhos</b> " +
+        "— Ouro Preto, Mariana e Catas Altas. O destaque verde é o recorte do piloto.</p>" +
+        '<div class="dica">Na campanha de estabilidade de setembro de 2026, a ANM ' +
+        "publicou uma lista de <b>34 barragens no Brasil sem estabilidade declarada</b>. " +
+        "Catorze são de Minas. <b>Cinco estão aqui dentro.</b></div>" +
+        "<p>Toque numa barragem para ver a ficha dela, ou abra " +
+        "<b>Ouro Preto e Mariana</b> para chegar perto.</p>" +
+        '<p class="fonte">Base cartográfica: IBGE, malhas municipais 2024. ' +
+        "Barragens: SNISB e ANM.</p>";
+    }
+  },
+
+  /* ------------------------------------- nivel 2: Ouro Preto + Mariana */
+  regiao: {
+    titulo: "Ouro Preto e Mariana",
+    pacotes: ["barragens"],
+    desenha: function(){
+      defineVB(folga(caixa(C.piloto), 0.04));
+      var g = el("g", {}); svg.appendChild(g);
+      poligonos(g, C.piloto, {fill:"var(--surface-2)", stroke:"var(--rule-strong)",
+        "stroke-width":1.3});
+      poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.42,
+        stroke:"var(--vermelho)", "stroke-width":.8});
+      poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
+        "stroke-width":1.6, "stroke-dasharray":"5 3"});
+
+      marcadores(svg, C.localidades, raio(3), {fill:"var(--ink-2)",
+        stroke:"#fff", "stroke-width":1});
+
+      var r = raio(6);
+      marcadores_.forEach(function(m){
+        var c = el("circle", {cx:px(m.lon).toFixed(5), cy:py(m.lat).toFixed(5),
+          r:r, fill: m.chave_geo ? "var(--vermelho)" : "var(--laranja)",
+          stroke:"#fff", "stroke-width":1.6,
+          "vector-effect":"non-scaling-stroke"});
+        c.style.cursor = "pointer";
+        c.addEventListener("click", function(){ painel.innerHTML = fichaBarragem(m); });
+        svg.appendChild(c);
+      });
+      rotulo(svg, -43.5035, -20.3856, "Ouro Preto", raio(14), 12);
+      rotulo(svg, -43.4166, -20.3777, "Mariana", raio(14), 12);
+      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -raio(9), 10);
+
+      mostraLegenda([
+        ["rgba(224,49,49,.45)", "Até onde a lama chega (modelo oficial)", "var(--vermelho)"],
+        ["transparent", "Zona de autossalvamento", "var(--laranja)"],
+        ["var(--vermelho)", "Barragem"],
+        ["var(--ink-2)", "Localidade atingida"]
+      ]);
+      painel.innerHTML =
+        "<h2>A mancha não respeita o município</h2>" +
+        '<p class="sub">Ouro Preto, Mariana e Catas Altas</p>' +
+        "<p>O vermelho é a <b>extensão modelada da lama</b> em cada plano de " +
+        "emergência oficial. O tracejado laranja é a <b>zona de autossalvamento</b>: " +
+        "a faixa onde não há tempo de esperar socorro.</p>" +
+        '<div class="dica">A mancha da Barragem Doutor desce o Gualaxo do Norte e ' +
+        "segue por mais de 100 km. Os planos do nosso recorte citam " +
+        "<b>" + (C.municipios_atingidos ? C.municipios_atingidos.total : 27) +
+        " municípios atingidos</b> — e o risco é publicado município por município, " +
+        "nunca junto.</div>" +
+        "<p>Toque numa barragem, ou abra <b>Antônio Pereira</b>: é o distrito " +
+        "com gente morando dentro da zona de autossalvamento.</p>" +
+        '<p class="fonte">Geometria extraída dos KMZ dos PAEBM publicados pelos ' +
+        "empreendedores. Limites municipais: IBGE.</p>";
+    }
+  },
+
+  /* ----------------------------------- nivel 3: Antonio Pereira (distrito) */
+  antonio: {
+    titulo: "Antônio Pereira",
+    pacotes: ["barragens"],
+    desenha: function(){
+      // viewBox explicito e fixo: o DISTRITO. Nao pode sair da caixa da
+      // mancha, porque a mancha da Doutor desce o Gualaxo por mais de 100 km
+      // e enquadrar por ela deixaria Antonio Pereira do tamanho de um ponto.
+      // Atencao a ordem: py() INVERTE o sinal da latitude, entao a latitude
+      // MAIS AO NORTE (-20,262) e a que da o menor y. Passar na ordem
+      // geografica intuitiva (sul primeiro) gera altura negativa no viewBox,
+      // e o SVG simplesmente nao desenha nada, sem erro no console.
+      defineVB([px(-43.510), py(-20.265), px(-43.450), py(-20.315)]);
+
+      var alvo = ["doutor","timbopeba"];
+      var soNossas = function(d){ return alvo.indexOf(d.chave) >= 0; };
+
+      var g = el("g", {}); svg.appendChild(g);
+      poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.38,
+        stroke:"var(--vermelho)", "stroke-width":1}, soNossas);
+      poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
+        "stroke-width":2, "stroke-dasharray":"6 4"}, soNossas);
+      poligonos(g, C.rotas, {fill:"none", stroke:"var(--verde-escuro)",
+        "stroke-width":1.8, "stroke-linecap":"round"}, soNossas);
+
+      marcadores(svg, C.sirenes, raio(4), {fill:"var(--amarelo)",
+        stroke:"var(--verde-escuro)", "stroke-width":1.2}, soNossas);
+      marcadores(svg, C.pontos_encontro, raio(6.5), {fill:"var(--verde)",
+        stroke:"#fff", "stroke-width":1.8},
+        function(d){ return soNossas(d) && d.publico; },
+        function(d){
+          painel.innerHTML = "<h2>Ponto de encontro "+d.codigo+"</h2>" +
+            '<p class="sub">'+d.municipio+" · plano da Barragem "+d.barragem+"</p>" +
+            "<p>"+(d.referencia||"")+"</p>" +
+            '<table class="ficha">' +
+            (d.populacao ? "<tr><th>População esperada</th><td>"+d.populacao+" pessoas</td></tr>" : "") +
+            (d.zoneamento ? "<tr><th>Zoneamento</th><td>"+d.zoneamento+"</td></tr>" : "") +
+            "<tr><th>Uso</th><td>Público</td></tr></table>" +
+            '<div class="dica">Este endereço é o que está no plano oficial, ' +
+            "palavra por palavra. A gente não reescreveu.</div>" +
+            '<p class="fonte">PAEBM da Barragem '+d.barragem+", Seção II.</p>";
+        });
+      marcadores(svg, C.pontos_encontro, raio(3.5), {fill:"#fff",
+        stroke:"var(--ink-3)", "stroke-width":1.2},
+        function(d){ return soNossas(d) && !d.publico; });
+
+      // a Pinguela: ponto turistico dentro da classe mais severa
+      var pg = el("circle", {cx:px(-43.467415).toFixed(5), cy:py(-20.277464).toFixed(5),
+        r:raio(6), fill:"var(--laranja)", stroke:"#fff", "stroke-width":1.8,
+        "vector-effect":"non-scaling-stroke"});
+      pg.style.cursor = "pointer";
+      pg.addEventListener("click", function(){
+        painel.innerHTML = "<h2>Cachoeira do Pinguela</h2>" +
+          '<p class="sub">Antônio Pereira, Ouro Preto</p>' +
+          '<p><span class="tarja ne2">Classe H6</span> a mais severa das seis</p>' +
+          "<p>A cachoeira cai dentro da mancha de <b>duas</b> barragens ao mesmo " +
+          "tempo — Doutor e Timbopeba — e nas duas na classe mais severa.</p>" +
+          '<div class="dica">A legenda oficial da classe H6, em português, diz: ' +
+          "<i>“todos os tipos de edifícios considerados vulneráveis a falhas”</i>. " +
+          "Numa trilha não existe edifício nenhum.</div>" +
+          "<p>Não há sirene na cachoeira, não há ponto de encontro na trilha, e " +
+          "quem chega de fora não tem como saber disso. <b>É o mesmo buraco que " +
+          "o turismo e a segurança têm.</b></p>" +
+          '<p class="fonte">Classe lida da grade de risco hidrodinâmico ' +
+          "(célula de 20 m) dos PAEBM Doutor e Timbopeba.</p>";
+      });
+      svg.appendChild(pg);
+
+      // localidades nomeadas que caem no enquadramento
+      var cx = C.localidades;
+      cx.f.forEach(function(ft){
+        var d = ft.d || {}, pt = pontoDe(ft, cx.p);
+        if(pt[0] < -43.510 || pt[0] > -43.450) return;
+        if(pt[1] < -20.315 || pt[1] > -20.265) return;
+        if(!d.nome || d.nome === "Antônio Pereira") return;
+        svg.appendChild(el("circle", {cx:px(pt[0]).toFixed(5), cy:py(pt[1]).toFixed(5),
+          r:raio(3), fill:"var(--ink-2)", stroke:"#fff", "stroke-width":1,
+          "vector-effect":"non-scaling-stroke"}));
+        rotulo(svg, pt[0], pt[1], d.nome, raio(12), 8);
+      });
+      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -raio(10), 11);
+      rotulo(svg, -43.467415, -20.277464, "Pinguela", raio(15), 9);
+
+      mostraLegenda([
+        ["rgba(224,49,49,.4)", "Até onde a lama chega", "var(--vermelho)"],
+        ["transparent", "Zona de autossalvamento", "var(--laranja)"],
+        ["var(--verde-escuro)", "Rota de fuga oficial"],
+        ["var(--verde)", "Ponto de encontro público"],
+        ["#fff", "Ponto de encontro de equipe", "var(--ink-3)"],
+        ["var(--amarelo)", "Sirene", "var(--verde-escuro)"]
+      ]);
+      painel.innerHTML =
+        "<h2>Um lugar de verdade</h2>" +
+        '<p class="sub">Antônio Pereira · Ouro Preto</p>' +
+        "<p>Tudo nesta tela é <b>linha e ponto do plano oficial</b>, não desenho " +
+        "nosso: as rotas de fuga como linha, os pontos de encontro com o endereço " +
+        "que o documento escreveu, as sirenes com coordenada.</p>" +
+        '<div class="dica">Dos 95 pontos de encontro dos planos do nosso recorte, ' +
+        "<b>24 são públicos e 71 são de equipe</b>. Nenhum dos 24 públicos cai " +
+        "dentro da área inundável — o plano, nisso, está certo, e foi assim que " +
+        "a gente conferiu que o nosso mapa também está.</div>" +
+        "<p>Toque no ponto laranja: é a <b>Cachoeira do Pinguela</b>, e é a tela " +
+        "que explica por que isso é um produto.</p>" +
+        '<p class="fonte">PAEBM das barragens Doutor e Timbopeba (Vale), Seção II.</p>';
+    }
+  },
+
+  /* ------------------------------------------- a tese: o que o morador acha */
+  aguafria: {
+    titulo: "O que o morador acha",
+    pacotes: ["barragens"],
+    grade: true,
+    desenha: function(){
+      mostraLegenda(null);
+      grade.innerHTML = "";
+
+      // uma caixinha por estrutura do piloto, com a mancha dela
+      var porGeo = {};
+      C.mancha.f.forEach(function(ft){
+        var k = (ft.d||{}).chave; if(!k) return;
+        (porGeo[k] = porGeo[k] || []).push(ft);
+      });
+
+      marcadores_.filter(function(m){ return m.escopo === "piloto"; })
+        .forEach(function(m){
+          var card = document.createElement("div");
+          card.className = "cartao" + (m.chave_geo ? "" : " ausente");
+          var h = "<h3>"+m.nome+"</h3>";
+          h += '<div class="meta">'+m.municipio+" · "+m.cri+" / "+m.dpa+"</div>";
+          card.innerHTML = h;
+
+          if(m.chave_geo && porGeo[m.chave_geo]){
+            var fts = porGeo[m.chave_geo];
+            var s = document.createElementNS(NS, "svg");
+            var b = {x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+            fts.forEach(function(ft){
+              pontos(ft.c, C.mancha.p).forEach(function(p){
+                var X=px(p[0]), Y=py(p[1]);
+                if(X<b.x0)b.x0=X; if(X>b.x1)b.x1=X;
+                if(Y<b.y0)b.y0=Y; if(Y>b.y1)b.y1=Y;
+              });
+            });
+            var mg = Math.max(b.x1-b.x0, b.y1-b.y0) * 0.08;
+            s.setAttribute("viewBox", (b.x0-mg)+" "+(b.y0-mg)+" "+
+              ((b.x1-b.x0)+2*mg)+" "+((b.y1-b.y0)+2*mg));
+            s.setAttribute("preserveAspectRatio","xMidYMid meet");
+            fts.forEach(function(ft){
+              var d = caminho(ft, C.mancha.p);
+              if(d) s.appendChild(el("path", {d:d, fill:"var(--vermelho)",
+                "fill-opacity":.5, stroke:"var(--vermelho)", "stroke-width":1,
+                "vector-effect":"non-scaling-stroke"}));
+            });
+            card.appendChild(s);
+            var pe = C.pontos_encontro.f.filter(function(ft){
+              return (ft.d||{}).chave === m.chave_geo && ft.d.publico; }).length;
+            var rt = C.rotas.f.filter(function(ft){
+              return (ft.d||{}).chave === m.chave_geo; }).length;
+            var leg = document.createElement("div");
+            leg.className = "meta";
+            leg.innerHTML = (m.complexo
+              ? "mancha do <b>" + m.complexo + "</b>, compartilhada<br>"
+              : "") +
+              "mancha · ZAS · <b>"+rt+"</b> rotas · <b>"+pe+"</b> pontos públicos";
+            card.appendChild(leg);
+          } else {
+            var vz = document.createElement("div");
+            vz.className = "semmapa";
+            vz.textContent = "nenhum mapa público";
+            card.appendChild(vz);
+            var leg2 = document.createElement("div");
+            leg2.className = "meta";
+            leg2.innerHTML = "<b>0</b> rotas · <b>0</b> pontos · sem mancha";
+            card.appendChild(leg2);
+          }
+          card.style.cursor = "pointer";
+          card.addEventListener("click", function(){ painel.innerHTML = fichaBarragem(m); });
+          grade.appendChild(card);
+        });
+
+      var af = marcadores_.filter(function(m){ return m.nome === "Água Fria"; })[0];
+      painel.innerHTML =
+        "<h2>Seis barragens. Cinco mapas.</h2>" +
+        '<p class="sub">O que uma pessoa consegue achar sozinha</p>' +
+        "<p>Cada caixa é uma das seis barragens do piloto, com a mancha de " +
+        "inundação que o plano de emergência dela publica.</p>" +
+        '<div class="vazio"><b>A Água Fria não tem caixa</b><span>' +
+        "Mesma categoria de risco <b>Alto</b>. Mesmo dano potencial <b>Alto</b>. " +
+        "Mesmo alteamento a montante. Em Emergência 1 desde junho. E nenhum " +
+        "mapa que a gente tenha conseguido achar.</span></div>" +
+        "<p>O cadastro nacional registra que ela <b>tem</b> plano de emergência. " +
+        "A diferença é que as outras cinco são da Vale, que publica os planos num " +
+        "site aberto. A Água Fria é da Topazio Imperial, e não encontramos " +
+        "equivalente público — nem mancha, nem rota, nem ponto de encontro.</p>" +
+        '<div class="dica">A pergunta que a gente leva, e não a acusação: ' +
+        "<b>onde o morador deve procurar?</b> Vale perguntar à ANM e à Defesa " +
+        "Civil de Ouro Preto.</div>" +
+        "<p>É isso que o produto resolve. Não redesenhar o mapa que já existe: " +
+        "<b>entregar o que existe, e dizer com honestidade o que não existe.</b></p>" +
+        '<p class="fonte">SNISB (registro de PAE) · ANM, Campanha DCE 2º/2026 · ' +
+        "acervo de PAEBM da Vale · busca em fonte pública, dezembro de 2026.</p>";
+    }
+  }
+};
+
+/* ======================================================================
+   8. Navegacao
+   ====================================================================== */
+var abas = document.getElementById("abas");
+var trilha = document.getElementById("trilha");
+var atual = null;
+
+function vai(nome){
+  var v = VISTAS[nome];
+  if(!v) return;
+  atual = nome;
+  Array.prototype.forEach.call(abas.children, function(b){
+    b.setAttribute("aria-current", b.dataset.vista === nome ? "true" : "false");
+  });
+  trilha.innerHTML = "Minas Gerais" +
+    (nome !== "minas" ? " › <b>" + v.titulo + "</b>" : "");
+
+  carregando.classList.add("ativo");
+  var faltando = (v.pacotes || []).filter(function(p){ return !carregados[p]; });
+  Promise.all((v.pacotes || []).map(carrega)).then(function(){
+    carregando.classList.remove("ativo");
+    svg.classList.add("trocando");
+    setTimeout(function(){
+      limpa();
+      grade.classList.toggle("ativa", !!v.grade);
+      svg.style.display = v.grade ? "none" : "block";
+      if(!v.grade) grade.innerHTML = "";
+      v.desenha();
+      svg.classList.remove("trocando");
+    }, 60);
+    try { history.replaceState(null, "", "#" + nome); } catch(e){}
+  }).catch(function(e){
+    carregando.classList.remove("ativo");
+    painel.innerHTML = "<h2>Não consegui carregar a camada</h2>" +
+      "<p>" + e.message + "</p>" +
+      '<div class="dica">Se você abriu este arquivo direto do disco, a pasta ' +
+      "<b>dados/</b> precisa estar do lado dele.</div>";
+  });
+}
+
+abas.addEventListener("click", function(ev){
+  var b = ev.target.closest("button[data-vista]");
+  if(b) vai(b.dataset.vista);
+});
+
+// redesenha ao girar o celular: o raio dos marcadores depende da largura
+var tm;
+window.addEventListener("resize", function(){
+  clearTimeout(tm);
+  tm = setTimeout(function(){ if(atual) vai(atual); }, 220);
+});
+
+vai((location.hash || "#minas").slice(1) in VISTAS ?
+    (location.hash || "#minas").slice(1) : "minas");
+})();
+</script>
+</body>
+</html>

@@ -187,14 +187,19 @@ encontro — que dependem do PAEBM.
 | # | O quê | Onde | Status |
 |---|---|---|---|
 | 1 | **Níveis de emergência** (NE-1/2/3) das Forquilha e demais | **SIGBM / ANM** — não está no SNISB | 🔴 Aberto |
-| 2 | **As ZAS de Forquilha II e III estão evacuadas? Há gente removida?** | Defesa Civil municipal · imprensa local | 🔴 Aberto, e é o mais importante |
-| 3 | PAEBM de Forquilha, Doutor, Timbopeba, Germano — com **ponto de encontro de comunidade** | Site da Vale e da Samarco · acervo da ALMG · LAI | 🔴 **É o portão da Fase 0** |
+| 2 | **As ZAS de Forquilha II e III estão evacuadas? Há gente removida?** | KMZ do PAEBM — inventário de edificações | ✅ **Respondido em [32](32-geodados-paebm.md).** Nas Forquilhas, 16 evacuadas + 15 desativadas de 34, **2 ainda ocupadas**. No Doutor, 494 de 564 evacuadas e **1 ocupada em processo judicial** |
+| 3 | PAEBM de Forquilha, Doutor, Timbopeba, Germano — com **ponto de encontro de comunidade** | `vale.com/esg/paebm` → `valpaebmstorage.blob.core.windows.net` | ✅ **Baixados.** 75 pontos de encontro com coordenada e 503 trechos de rota de fuga em `dados/mapa/` — [32](32-geodados-paebm.md) |
 | 4 | Prazos de descaracterização (2029 e 2035) | SIGBM · comunicado das empresas | 🟡 |
 | 5 | As duas CGH sem PAE declarado: lacuna de cadastro ou de plano? | ANEEL · empreendedor | 🟡 |
 | 6 | Ouro Preto tem PLANCON de barragem? | LAI à Defesa Civil municipal — [28 · PLANCON](28-plancon-municipal.md) | 🔴 |
 
 > **A regra continua:** nada entra em apresentação sem a fonte do lado. O que veio do SNISB
 > pode ir com ✅. O nível de emergência **não pode**, até o SIGBM confirmar.
+
+**Fechado em 06/12/2026:** os itens 2 e 3 saíram do vermelho. O portão da Fase 0 está
+aberto — ver [32 · A geometria oficial do risco](32-geodados-paebm.md), que também
+derruba a premissa de que o morador da ZAS de Ouro Preto é o nosso usuário: ele não mora
+mais lá. O usuário é quem passa.
 
 ---
 

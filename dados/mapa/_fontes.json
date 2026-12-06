@@ -1,0 +1,81 @@
+{
+  "projeto": "Sinal Verde / Rota Segura",
+  "camadas_geradas_em": "2026-12-06",
+  "gerado_por": "dados/consolida_paebm.py",
+  "aviso": "Geometria e atributos reproduzidos de documentos publicos (PAEBM Seção II). Nenhuma rota, ponto de encontro ou tempo aqui foi validado pela Defesa Civil municipal para uso por morador. Nao publicar como orientacao oficial sem o campo validada_por preenchido.",
+  "classificacao_original": "CLASSIFICAÇÃO DA INFORMAÇÃO: PÚBLICA (impressa no proprio documento da Vale)",
+  "origem": {
+    "portal": "https://vale.com/esg/paebm",
+    "repositorio_de_arquivos": "https://valpaebmstorage.blob.core.windows.net",
+    "metodo": "O portal serve um ZIP por barragem, de 270 MB a 2,4 GB. Nao e preciso baixar o ZIP: o Azure Blob aceita HTTP Range. dados/scripts/zipdir.py le a cauda do arquivo, acha o End of Central Directory e lista o conteudo; dados/scripts/zipget.py busca so o intervalo de bytes de um arquivo interno. Todos os arquivos que nos interessam estao armazenados sem compressao (method 0), entao o intervalo de bytes JA E o PDF ou o KMZ. 6,0 GB de arquivo viraram 60 MB de download."
+  },
+  "arquivos_lidos": [
+    {
+      "barragem": "Doutor",
+      "mina": "Timbopeba",
+      "municipio": "Ouro Preto",
+      "zip": "/mariana-brucutu-e-agua-limpa/mina-timbopeba/Doutor.zip",
+      "zip_bytes": 1986628787,
+      "itens": [
+        { "interno": "Doutor/Doutor_Seção II (Capítulo 1)_Julho.26/KMZ/C04-BDR0151-SII-KMZ1C1-V7_KMZGeral_Rev6.kmz", "offset": 214840018, "bytes": 17815692 },
+        { "interno": "Doutor/Doutor_Seção II (Capítulo 1)_Julho.26/KMZ/C04-BDR0151-SII-KMZ2C1-V7_KMZRH_Rev6.kmz", "offset": 232655851, "bytes": 1612546 },
+        { "interno": "Doutor/Doutor_Seção II (Capítulo 2)_2024.2025/25.02_Fevereiro 2025/C04-BDR0151-SII-PLC2-V7-Ouro_Preto.pdf", "offset": 309167605, "bytes": 10883364, "nota": "PLANCON de Ouro Preto, 46 paginas" },
+        { "interno": "Doutor/Doutor_Seção II (Capítulo 2)_2024.2025/25.01_Janeiro 2025/23053-0000-MOG-RL018-2_Mariana.pdf", "offset": 288698294, "bytes": 1846078, "nota": "17 paginas, Mariana" }
+      ]
+    },
+    {
+      "barragem": "Timbopeba",
+      "mina": "Timbopeba",
+      "municipio": "Ouro Preto",
+      "zip": "/mariana-brucutu-e-agua-limpa/mina-timbopeba/Timbopeba.zip",
+      "itens": [
+        { "interno": "Timbopeba/Timbopeba_Seção II (Capítulo 1)_Julho.26/KMZ/C04-BTB0149-SII-KMZ1C1-V7_KMZGeral_Rev4.kmz", "offset": 122022211, "bytes": 2685836 },
+        { "interno": "Timbopeba/Timbopeba_Seção II (Capítulo 1)_Julho.26/KMZ/C04-BTB0149-SII-KMZ2C1-V7_KMZRH_Rev3.kmz", "offset": 124708194, "bytes": 508158 }
+      ]
+    },
+    {
+      "barragem": "Xingu",
+      "mina": "Alegria",
+      "municipio": "Mariana",
+      "zip": "/mariana-brucutu-e-agua-limpa/mina-alegria/Xingu.zip",
+      "itens": [
+        { "interno": "Xingu/Xingu_Seção II (Capítulo 1)_Julho.26/KMZ/C04-BXING-SII-KMZ1C1-V4_Rev0.kmz", "offset": 59490524, "bytes": 255159 },
+        { "interno": "Xingu/Xingu_Seção II (Capítulo 1)_Julho.26/KMZ/C04-BXING-SII-KMZ2C1-V4_Rev0.kmz", "offset": 59745811, "bytes": 680374 }
+      ]
+    },
+    {
+      "barragem": "Forquilha I, II, III, IV, Grupo e Dique de Pedra",
+      "mina": "Fábrica",
+      "municipio": "Ouro Preto / Itabirito",
+      "zip": "/paraopeba/Forquilhas I, II, III, IV, Grupo e Dique de Pedra-PAEBM.zip",
+      "itens": [
+        { "interno": "02 SECAO II/MAPAS/02 KMZ/C01-F1-F2-F3-F4-GR-DPEDR-SII-C1-KMZ-UN-V4-RV11..kmz", "offset": 2031983045, "bytes": 33327980 },
+        { "interno": "02 SECAO II/MAPAS/02 KMZ/C01-F1-F2-F3-F4-GR-DPEDR-SII-C1-KMZ-RH-V4-RV04.kmz", "offset": 2030220744, "bytes": 1762180 },
+        { "interno": "02 SECAO II/MAPAS/01 PDF/C01-F1-F2-F3-F4-GR-DPEDR-SII-C1-MP-GER-V4-RV08.pdf", "offset": 1487500865, "bytes": 4046620 },
+        { "interno": "02 SECAO II/ANEXO C/C01-F1-SII-C1-ANC-V4_RV00 (Ouro Preto - Tarjado).pdf", "offset": 411318135, "bytes": 312330 }
+      ]
+    }
+  ],
+  "camadas": {
+    "mancha-inundacao.geojson": "Extensao da mancha de inundacao modelada, por barragem. Simplificada a ~35 m.",
+    "zas.geojson": "Zona de Autossalvamento. A pessoa que esta aqui tem que sair por conta propria: nao da tempo de a Defesa Civil chegar.",
+    "zss.geojson": "Zona de Seguranca Secundaria. 259 poligonos no caso do Doutor, um por trecho de municipio ao longo do rio Doce.",
+    "pontos-encontro.geojson": "Ponto de encontro oficial. Campo publico=true e externo (para a populacao), false e interno (dentro da mina).",
+    "rotas-fuga.geojson": "Rota de fuga oficial, como linha. Um ponto de encontro tem varios trechos.",
+    "sirenes.geojson": "Sirene do sistema de alerta sonoro, com coordenada.",
+    "localidades.geojson": "Localidade atingida, com o osm_id de origem.",
+    "publico-flutuante.geojson": "Local de publico flutuante declarado no plano. Sao DOIS registros, o mesmo lugar duas vezes: a Cachoeira do Pinguela.",
+    "pontos-sensiveis.geojson": "Escola, posto de saude, prefeitura, ETA e afins, na ZSS.",
+    "barramentos.geojson": "O barramento em si.",
+    "pontos-referencia.geojson": "Ponto de referencia da modelagem hidrodinamica (RF-01, RF-02...), onde o estudo calcula tempo de chegada, profundidade e velocidade.",
+    "estruturas-zas.geojson": "Inventario de edificacoes na ZAS, com uso e status de ocupacao. Sem nome de morador: o documento oficial traz NOME_ESTAB='NA' para residencia.",
+    "risco-hidrodinamico.geojson": "Classes H1 a H6 do risco hidrodinamico. H6 e a mais severa."
+  },
+  "armadilhas": [
+    "Os KML saem do Google Earth Pro com o prefixo xsi: usado e nao declarado. Todo parser XML quebra em 'unbound prefix: line 3'.",
+    "Os nomes de campo vem truncados em 10 caracteres pelo shapefile de origem: 'Referênci', 'Populaçã', 'LOCALIZAÇ'. E assim no documento oficial.",
+    "Lat/Long da tabela de atributos nao sao confiaveis. OUPPE002 tem Long '43,484' sem o sinal de menos; a Cachoeira do Pinguela no KMZ do Timbopeba tem Latitude e Longitude trocadas. A geometria <coordinates> esta certa nos dois casos.",
+    "Pedir 'zas' por fragmento de nome de arquivo devolve a grade de articulacao de folha, com 4 retangulos, em vez do poligono da ZAS. O mapa sai vazio sem dar erro.",
+    "Doutor, Timbopeba e Natividade compartilham a ZAS de Antonio Pereira e repetem os mesmos pontos de encontro. Deduplique por codigo mais coordenada."
+  ]
+}

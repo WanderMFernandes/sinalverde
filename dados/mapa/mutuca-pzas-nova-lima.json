@@ -1,0 +1,39 @@
+{
+  "origem": "PAEBM Barragem 5 (Mutuca), Vale, Nova Lima/MG — Seção II, mapas enviados pelo Wander em 06/12/2026",
+  "arquivos": [
+    "C01-TB5-SII-C1-MP-PZAS-V9-RV00_FL_1_de2.pdf (mapa de pontos de encontro e rotas, ZAS)",
+    "C01-TB5-SII-C1-MP-GER-V9-RV00_FL_1_de1.pdf (mapa geral)"
+  ],
+  "classificacao_original": "CLASSIFICAÇÃO DA INFORMAÇÃO: PÚBLICA",
+  "projecao_do_mapa": "UTM Fuso 23S / SIRGAS 2000",
+  "por_que_esta_aqui": "Nova Lima esta fora do piloto (Ouro Preto + Mariana), mas este e o par de mapas que mostrou que a Secao II traz tabela de ponto de referencia COM tempo de chegada, profundidade e velocidade, e que as sirenes tarjadas na Secao I aparecem plotadas no mapa GERAL. Foi o que nos levou a procurar os KMZ.",
+  "colunas_da_tabela_oficial": [
+    "CÓDIGO", "DESCRIÇÃO PONTO DE REFERÊNCIA", "TEMPO CHEGADA (HH:MM)",
+    "PROFUNDIDADE (M)", "VELOCIDADE (M/S)", "NOME",
+    "DESCRIÇÃO DA LOCALIDADE DO PONTO DE ENCONTRO", "LATITUDE", "LONGITUDE"
+  ],
+  "pontos_de_referencia": [
+    { "codigo": "RF-01", "referencia": "Área rural de Nova Lima", "tempo_chegada": "00:00", "profundidade_m": 25.59, "velocidade_ms": 10.94,
+      "ponto_encontro": { "codigo": "NOLPE037", "descricao": "Defesa Civil - Unidade Macacos", "lat": -20.045347, "lon": -43.917021 } },
+    { "codigo": "RF-02", "referencia": "Área rural de Nova Lima", "tempo_chegada": "00:06", "profundidade_m": 38.45, "velocidade_ms": 6.60,
+      "ponto_encontro": { "codigo": "NOLPE038", "descricao": "Igreja no centro de Macacos", "lat": -20.043548, "lon": -43.915173 } },
+    { "codigo": "RF-03", "referencia": "Via Interna da (antiga) ECJ", "tempo_chegada": "00:12", "profundidade_m": 38.15, "velocidade_ms": 9.84,
+      "ponto_encontro": { "codigo": "NOLPE039", "descricao": "Sentido Vila Castelo", "lat": -20.041935, "lon": -43.913508 } },
+    { "codigo": "RF-04", "referencia": "Estrada para São Sebastião das Águas Claras", "tempo_chegada": "00:18", "profundidade_m": 17.10, "velocidade_ms": 3.73,
+      "ponto_encontro": { "codigo": "NOLPE041", "descricao": "Bifurcação Estrada São Sebastião das Águas Claras", "lat": -20.042096, "lon": -43.920479 } },
+    { "codigo": "RF-05", "referencia": "Área urbana do Vilarejo de Macacos", "tempo_chegada": "00:30", "profundidade_m": 5.85, "velocidade_ms": 1.60,
+      "ponto_encontro": { "codigo": "NOLPE125", "descricao": "Próximo à Pousada Maria Bonita", "lat": -20.045641, "lon": -43.919852 } },
+    { "codigo": "RF-06", "referencia": "Próximo a Capela Velha", "tempo_chegada": "00:14", "profundidade_m": 21.27, "velocidade_ms": 5.81,
+      "pontos_encontro_internos": [
+        { "codigo": "NOLPEI011", "descricao": "Ombreira Esquerda", "lat": -20.024531, "lon": -43.942169 },
+        { "codigo": "NOLPEI012", "descricao": "Ombreira Direita", "lat": -20.028368, "lon": -43.944648 },
+        { "codigo": "NOLPEI013", "descricao": "Estrada de Acesso a Barragem", "lat": -20.028158, "lon": -43.943358 }
+      ] }
+  ],
+  "sirenes_plotadas_no_mapa_geral": [
+    "MUT-S05", "MUT-S06", "MUT-S08", "MUT-S09", "MUT-S10",
+    "MUT-S11", "MUT-S12", "MUT-S16", "MUT-S17"
+  ],
+  "nota_sobre_as_sirenes": "As coordenadas destas sirenes estao TARJADAS na Secao I do mesmo PAEBM, mas as sirenes aparecem plotadas no mapa GERAL da Secao II. O que e secreto num documento e publico no mapa do lado.",
+  "leitura": "docs/29-paebm-vale-mutuca.md"
+}

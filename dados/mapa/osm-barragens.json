@@ -1,0 +1,19 @@
+{
+  "nota": "Geometria de barragem no OpenStreetMap. O SNISB da ponto; o OSM da POLIGONO, que desenha melhor no mapa. Consultado via Nominatim /lookup (o Overpass nao passa pelo proxy desta sessao).",
+  "consultado_em": "2026-12-06",
+  "user_agent_usado": "SinalVerde-research/1.0 (sem dado pessoal: ver regra de privacidade do projeto)",
+  "feicoes": [
+    {
+      "osm_id": "W680087131",
+      "nome": "Barragem Forquilha II",
+      "distrito": "Miguel Burnier",
+      "municipio": "Ouro Preto",
+      "tags": { "waterway": "dam", "area": "yes" },
+      "wikidata": "Q62012848",
+      "centro": { "lat": -20.4075432, "lon": -43.8519594 },
+      "bbox": { "sul": -20.4089988, "norte": -20.4060375, "oeste": -43.8537480, "leste": -43.8494618 },
+      "origem_do_link": "https://mapcarta.com/pt/W680087131 — enviado pelo Wander em 06/12/2026",
+      "cruzamento": "A ZAS das Forquilhas no KMZ da Vale cobre lon -43.882..-43.796 / lat -20.427..-20.346, o que contem este poligono."
+    }
+  ]
+}

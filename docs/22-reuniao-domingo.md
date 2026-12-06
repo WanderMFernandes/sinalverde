@@ -73,22 +73,65 @@ E a resposta que a gente chegou, para testar com o grupo:
 **Saída:** quem está dentro, com qual nível de dedicação (horas por semana, realista).
 
 ### 3 · Decisão 2 — Qual caminho (20 min)
-Proposta na mesa, para aceitar ou mudar:
+
+> **Atualizado em 06/12 na própria reunião.** O Wander levantou: *nosso negócio é turismo
+> e segurança, a prefeitura se interessaria.* Isso reordenou os caminhos.
+> Detalhe completo em [20 · Caminhos](20-caminhos.md).
+
+**O argumento, em uma frase:** todo comprador compra metade do produto, menos um.
+
+| Comprador | Turismo | Segurança |
+|---|---|---|
+| Mineradora | ❌ | ✅ paga caro |
+| Fundo de Turismo | ✅ | 🟡 risco atrapalha a vitrine |
+| **Prefeitura** | ✅ | ✅ |
+
+A prefeitura tem Secretaria de Turismo **e** Defesa Civil, e responde por lei pelas duas.
+É o único comprador em que as duas metades caem no mesmo orçamento. E o mecanismo é:
+**o turismo paga a segurança.**
+
+Proposta revisada na mesa:
 
 ```
-AGORA (dez–jun)    MVP demonstrável, R$ 0, sem depender de ninguém
-                   + extensão na UFOP (garante o piso acadêmico)
-COM A DEMO (jun)   e-mail para Mining Hub / IBRAM, com link funcionando
-DECISÃO (set/27)   mineradora (alto ticket) ou municípios (escala)
-PARALELO           ficha de Ouro Preto nos fins de semana
+AGORA (dez–mar)    MVP — já está no ar
+                   extensão na UFOP, em OURO PRETO (piso + porta da prefeitura)
+                   diagnóstico: versão morador + versão visitante
+MAR–AGO/27         prefeitura de Ouro Preto: Turismo + Defesa Civil na MESMA reunião
+                   Mining Hub / IBRAM em paralelo (custa um e-mail)
+2027               fechar contrato municipal — a janela é 2027
+                   ⚠️ 2028 é ano eleitoral: contrato novo trava e gestão nova pode cancelar
+2028 +             mineradora (usando a prefeitura como referência)
 ```
 
 Perguntas a fechar:
-- Aceitamos que **não vamos vender nada em 2027**?
-- Aceitamos construir **sem saber ainda quem vai apoiar**?
-- Alguém defende um caminho diferente? *(C — municípios, ou D — turismo primeiro)*
+- Aceitamos que **a prefeitura é o primeiro cliente**, e a mineradora o segundo?
+- Aceitamos que **a janela é 2027** e que 2028 é ano perdido para venda pública?
+- Alguém defende começar pela mineradora mesmo assim?
 
 **Saída:** um caminho escolhido, escrito.
+
+### 3b · Decisão 2b — Cidade-piloto: Ouro Preto ou Barão de Cocais? (10 min)
+*Decisão nova, que caiu da Decisão 2.*
+
+Barão de Cocais foi escolhida quando a tese era **barragem primeiro**. A tese mudou.
+
+| | Ouro Preto | Barão de Cocais |
+|---|---|---|
+| Deslocamento | **R$ 0 — moramos lá** | ~2h por visita |
+| Cidade de turismo | ✅ vive disso | ❌ |
+| Risco mapeado | ✅ **mais áreas de risco do Brasil** | 🟡 barragem |
+| UFOP na cidade | ✅ | ❌ |
+| Ficha já no ar | ✅ | ❌ |
+| Caso de barragem | 🟡 | ✅ Sul Superior, ZAS evacuada |
+
+**Proposta:** Ouro Preto vira a cidade-piloto. Barão de Cocais fica guardada como o caso de
+barragem para a conversa com mineradora — nada do material se perde.
+
+**O contra-argumento honesto:** Ouro Preto está com caixa apertado; o prefeito atribuiu a
+crise à paralisação da Mina de Fábrica. Mas isso também é argumento de venda: a receita de
+mineração está caindo e **o turismo é o que sobra.**
+
+**Saída:** uma cidade escrita no papel.
 
 ### 4 · Decisão 3 — Quem faz o quê (20 min)
 **A decisão que mais determina o resultado.** Nome em cada linha, ou a linha não existe.

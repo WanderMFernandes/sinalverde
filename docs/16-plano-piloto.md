@@ -2,6 +2,22 @@
 
 > Documento operacional. O que fazer, com quem falar, o que levar, o que medir.
 
+> ## ⚠️ Status revisado em 06/12/2026
+>
+> Este plano foi escrito quando a tese era **barragem primeiro**. A tese mudou:
+> ver [25 · Definição](25-definicao.md) e a revisão de
+> [20 · Caminhos](20-caminhos.md).
+>
+> **Barão de Cocais deixou de ser a cidade-piloto candidata** e passou a ser **o caso de
+> barragem do Caminho A** — o material a levar quando a conversa com mineradora chegar.
+> A cidade-piloto proposta agora é **Ouro Preto**: o time mora lá, é cidade de turismo,
+> tem o maior número de áreas de risco geológico mapeadas do país, e a ficha pública já
+> está no ar.
+>
+> **Nada aqui foi descartado.** Este continua sendo o melhor caso de emergência de
+> barragem documentado pelo time, e o plano operacional abaixo vale integralmente quando
+> o Caminho A for ativado.
+
 ---
 
 ## Por que Barão de Cocais

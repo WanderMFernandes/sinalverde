@@ -137,7 +137,7 @@ protótipos.
 | **No ar** | [Ficha de Ouro Preto](https://wandermfernandes.github.io/sinalverde/site/) · [script da camada de dados](dados/) |
 | **Ainda não existe** | Backend, bot real, rota validada. Ver [roadmap](docs/14-roadmap.md) |
 | **Orçamento** | R$ 0. Ver [21 · MVP sem orçamento](docs/21-mvp-sem-orcamento.md) |
-| **Cidade-piloto alvo** | Barão de Cocais/MG |
+| **Cidade-piloto alvo** | **Ouro Preto/MG** *(em decisão — ver [20 · Caminhos](docs/20-caminhos.md))*. Barão de Cocais fica como caso de barragem |
 | **Time** | Wander Marcos Fernandes · Leyene Sherly Araujo Silva · Wiliam Pereira Papa |
 | **Criado no hackathon também por** | Laura Miranda Nascimento (saiu do time depois do evento) |
 | **Mentoria** | Fábio |
@@ -204,7 +204,7 @@ protótipos.
 | [**20 · Os caminhos possíveis**](docs/20-caminhos.md) | **Comece por aqui se for decidir algo.** As 6 opções estratégicas, com ticket, velocidade e risco de cada uma |
 | [19 · Decisão de canal](docs/19-decisao-canal.md) | App, WhatsApp ou web? A pergunta respondida com os números do PROX |
 | [15 · Arquitetura técnica](docs/15-arquitetura.md) | Stack, custo de infra, WhatsApp API, como construir barato |
-| [16 · Plano de piloto](docs/16-plano-piloto.md) | Como fechar e rodar Barão de Cocais passo a passo |
+| [16 · Plano de piloto](docs/16-plano-piloto.md) | Como fechar e rodar Barão de Cocais passo a passo (caso de barragem) |
 | [17 · Marca](docs/17-marca.md) | Sinal Verde, Verdinho, cores, tom de voz |
 
 ### Conversas

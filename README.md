@@ -202,6 +202,7 @@ protótipos.
 | [14 · Roadmap](docs/14-roadmap.md) | Fases 0 a 4, com o que o time consegue fazer de verdade |
 | [**21 · MVP sem orçamento**](docs/21-mvp-sem-orcamento.md) | **O que construir com R$ 0 e sem depender de ninguém.** Stack, peças, cronograma de fins de semana |
 | [**20 · Os caminhos possíveis**](docs/20-caminhos.md) | **Comece por aqui se for decidir algo.** As 6 opções estratégicas, com ticket, velocidade e risco de cada uma |
+| [31 · Plano até terça 08/12](docs/31-plano-ate-terca.md) | As quatro telas para o Fábio, as fases, o que corta primeiro e o plano B |
 | [30 · As barragens de Ouro Preto](docs/30-barragens-ouro-preto.md) | Forquilha I, II, III e Doutor. O dossiê da cidade-piloto proposta |
 | [29 · O PAEBM da Vale — Barragem 5 (Mutuca)](docs/29-paebm-vale-mutuca.md) | A ZAS recebe sirene e carro de som. Mais nada. A cadeia inteira documentada |
 | [28 · O PLANCON municipal](docs/28-plancon-municipal.md) | O plano do município e o da mineradora não conversam. Esse é o encaixe |

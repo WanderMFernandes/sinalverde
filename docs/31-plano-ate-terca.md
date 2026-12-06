@@ -3,6 +3,16 @@
 > Escrito domingo, 06/12/2026. **Alvo: apresentação para o Fábio na terça à tarde.**
 > Janela real: domingo à noite, segunda inteira, terça de manhã.
 
+
+> **Atualização de 06/12:** a Fase 0 fechou, e duas coisas mudaram este plano.
+> (1) A geometria oficial do risco está no repositório — ZAS, 503 rotas de fuga, 75
+> pontos de encontro, 429 setores de deslizamento: ver [32](32-geodados-paebm.md).
+> (2) Os riscos que a demo mostra estão definidos e categorizados em
+> [33 · A taxonomia de riscos](33-taxonomia-de-riscos.md): a demo leva **quatro**,
+> um por regime — barragem (`emergencia`), deslizamento (`permanente`), cabeça
+> d'água (`episodico`) e buraco/piso escorregadio (`cronico`). A tela que fecha a
+> apresentação é a Cachoeira do Pinguela: uma trilha, dois riscos, o mesmo gesto.
+
 ---
 
 ## O alvo: quatro telas

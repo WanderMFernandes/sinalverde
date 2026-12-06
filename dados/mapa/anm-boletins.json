@@ -1,0 +1,696 @@
+{
+ "fonte": "ANM - Boletim Mensal de Barragens de Mineracao",
+ "url_base": "https://www.gov.br/anm/pt-br/assuntos/barragens/boletim-de-barragens-de-mineracao",
+ "escopo": [
+  "OURO PRETO",
+  "MARIANA",
+  "CATAS ALTAS"
+ ],
+ "aviso": "O boletim traz CRI, DPA e nivel de alerta/emergencia. NAO traz PAEBM nem atestado de estabilidade. Afirmacoes sobre estabilidade nao atestada ou embargo vem de outra fonte.",
+ "edicoes": [
+  {
+   "boletim": "junho/2026",
+   "mes_numero": 6,
+   "data_referencia": "2026-06-01",
+   "arquivo": "t-junho.txt",
+   "barragens": [
+    {
+     "barragem": "Dicão Leste",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Dique Santa Cruz",
+     "empreendedor": "MINERACAO SANTA CRUZ LTDA",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha I",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha II",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha III",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha IV",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Xingu",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Água Fria",
+     "empreendedor": "Topazio Imperial Mineração Comercio e Industria Ltda",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    }
+   ]
+  },
+  {
+   "boletim": "julho/2026",
+   "mes_numero": 7,
+   "data_referencia": "2026-08-03",
+   "arquivo": "t-julho.txt",
+   "barragens": [
+    {
+     "barragem": "Dicão Leste",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Dique Santa Cruz",
+     "empreendedor": "MINERACAO SANTA CRUZ LTDA",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha I",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha II",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha III",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha IV",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Xingu",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Água Fria",
+     "empreendedor": "Topazio Imperial Mineração Comercio e Industria Ltda",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    }
+   ]
+  },
+  {
+   "boletim": "agosto/2026",
+   "mes_numero": 8,
+   "data_referencia": "2026-09-01",
+   "arquivo": "t-agosto.txt",
+   "barragens": [
+    {
+     "barragem": "Dicão Leste",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Dique Santa Cruz",
+     "empreendedor": "MINERACAO SANTA CRUZ LTDA",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha I",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": "NE-2",
+     "nivel": "NE-1",
+     "mudou_no_mes": true
+    },
+    {
+     "barragem": "Forquilha II",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha III",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha IV",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Xingu",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Água Fria",
+     "empreendedor": "Topazio Imperial Mineração Comercio e Industria Ltda",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    }
+   ]
+  },
+  {
+   "boletim": "setembro/2026",
+   "mes_numero": 9,
+   "data_referencia": "2026-10-01",
+   "arquivo": "t-setembro.txt",
+   "barragens": [
+    {
+     "barragem": "Dicão Leste",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Dique Santa Cruz",
+     "empreendedor": "MINERACAO SANTA CRUZ LTDA",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": "NE-1",
+     "nivel": "Sem emergencia",
+     "mudou_no_mes": true
+    },
+    {
+     "barragem": "Forquilha I",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha II",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha III",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha IV",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Xingu",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Água Fria",
+     "empreendedor": "Topazio Imperial Mineração Comercio e Industria Ltda",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    }
+   ]
+  },
+  {
+   "boletim": "outubro/2026",
+   "mes_numero": 10,
+   "data_referencia": "2026-11-01",
+   "arquivo": "t-outubro.txt",
+   "barragens": [
+    {
+     "barragem": "Dicão Leste",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha I",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha II",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha III",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha IV",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Xingu",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Água Fria",
+     "empreendedor": "Topazio Imperial Mineração Comercio e Industria Ltda",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    }
+   ]
+  },
+  {
+   "boletim": "novembro/2026",
+   "mes_numero": 11,
+   "data_referencia": "2026-12-02",
+   "arquivo": "t-novembro.txt",
+   "barragens": [
+    {
+     "barragem": "Dicão Leste",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "Alerta",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha I",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha II",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha III",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-2",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Forquilha IV",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": "Alerta",
+     "nivel": "Sem emergencia",
+     "mudou_no_mes": true
+    },
+    {
+     "barragem": "Xingu",
+     "empreendedor": "VALE S.A.",
+     "municipio": "Mariana",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    },
+    {
+     "barragem": "Água Fria",
+     "empreendedor": "Topazio Imperial Mineração Comercio e Industria Ltda",
+     "municipio": "Ouro Preto",
+     "nivel_anterior": null,
+     "nivel": "NE-1",
+     "mudou_no_mes": false
+    }
+   ]
+  }
+ ],
+ "serie_por_barragem": [
+  {
+   "barragem": "Dicão Leste",
+   "empreendedor": "VALE S.A.",
+   "municipio": "Mariana",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-11-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-12-02",
+     "nivel": "Alerta"
+    }
+   ]
+  },
+  {
+   "barragem": "Xingu",
+   "empreendedor": "VALE S.A.",
+   "municipio": "Mariana",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-11-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-12-02",
+     "nivel": "NE-1"
+    }
+   ]
+  },
+  {
+   "barragem": "Dique Santa Cruz",
+   "empreendedor": "MINERACAO SANTA CRUZ LTDA",
+   "municipio": "Ouro Preto",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "Sem emergencia"
+    }
+   ]
+  },
+  {
+   "barragem": "Forquilha I",
+   "empreendedor": "VALE S.A.",
+   "municipio": "Ouro Preto",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-11-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-12-02",
+     "nivel": "NE-1"
+    }
+   ]
+  },
+  {
+   "barragem": "Forquilha II",
+   "empreendedor": "VALE S.A.",
+   "municipio": "Ouro Preto",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-11-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-12-02",
+     "nivel": "NE-2"
+    }
+   ]
+  },
+  {
+   "barragem": "Forquilha III",
+   "empreendedor": "VALE S.A.",
+   "municipio": "Ouro Preto",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-11-01",
+     "nivel": "NE-2"
+    },
+    {
+     "data": "2026-12-02",
+     "nivel": "NE-2"
+    }
+   ]
+  },
+  {
+   "barragem": "Forquilha IV",
+   "empreendedor": "VALE S.A.",
+   "municipio": "Ouro Preto",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-11-01",
+     "nivel": "Alerta"
+    },
+    {
+     "data": "2026-12-02",
+     "nivel": "Sem emergencia"
+    }
+   ]
+  },
+  {
+   "barragem": "Água Fria",
+   "empreendedor": "Topazio Imperial Mineração Comercio e Industria Ltda",
+   "municipio": "Ouro Preto",
+   "historico": [
+    {
+     "data": "2026-06-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-08-03",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-09-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-10-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-11-01",
+     "nivel": "NE-1"
+    },
+    {
+     "data": "2026-12-02",
+     "nivel": "NE-1"
+    }
+   ]
+  }
+ ],
+ "mudancas": [
+  {
+   "data": "2026-09-01",
+   "boletim": "agosto/2026",
+   "barragem": "Forquilha I",
+   "municipio": "Ouro Preto",
+   "de": "NE-2",
+   "para": "NE-1"
+  },
+  {
+   "data": "2026-10-01",
+   "boletim": "setembro/2026",
+   "barragem": "Dique Santa Cruz",
+   "municipio": "Ouro Preto",
+   "de": "NE-1",
+   "para": "Sem emergencia"
+  },
+  {
+   "data": "2026-12-02",
+   "boletim": "novembro/2026",
+   "barragem": "Forquilha IV",
+   "municipio": "Ouro Preto",
+   "de": "Alerta",
+   "para": "Sem emergencia"
+  }
+ ]
+}

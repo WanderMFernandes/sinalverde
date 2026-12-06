@@ -116,14 +116,22 @@ RISCOS = [
   ["permanente", "emergencia"], "area", ["pessoa", "patrimonio", "ambiente", "animal"],
   "SAIR", "paebm", "oficial_bruto", "em_mao",
   ["dados/mapa/zas.geojson", "dados/mapa/mancha-inundacao.geojson",
-   "dados/mapa/rotas-fuga.geojson", "dados/mapa/pontos-encontro.geojson"],
-  "Nível de emergência (1, 2 ou 3) NÃO está aqui: só no SIGBM, e muda. "
-  "Nunca inferir."),
+   "dados/mapa/rotas-fuga.geojson", "dados/mapa/pontos-encontro.geojson",
+   "dados/mapa/risco-hidrodinamico.json", "dados/mapa/anm-boletins.json",
+   "dados/mapa/anm-estabilidade.json"],
+  "Escopo do piloto, seis barragens: Forquilha I, II e III e Agua Fria "
+  "(Ouro Preto); Xingu e Dicao Leste (Mariana). Doutor e Timbopeba entram "
+  "por carregarem a ZAS de Antonio Pereira. CORRECAO de uma nota anterior "
+  "deste arquivo, que dizia que o nivel de emergencia so existe no SIGBM e "
+  "nao podia ser obtido: ele e publicado todo mes no Boletim Mensal de "
+  "Barragens de Mineracao da ANM, e esta em anm-boletins.json com data de "
+  "referencia. O que continua valendo: nunca INFERIR o nivel. Ler do "
+  "boletim, com a data, ou nao mostrar."),
  ("deslizamento-planar", "ambiental", "Deslizamento",
   ["permanente", "sazonal"], "area", ["pessoa", "patrimonio"],
   "NAO_ENTRAR", "cprm", "oficial_bruto", "em_mao",
   ["dados/mapa/perigo-deslizamento-ouro-preto.geojson"],
-  "420 setores em Ouro Preto. Zoneamento de perigo: diz onde, não quando."),
+  "429 setores em Ouro Preto. Zoneamento de perigo: diz onde, não quando."),
  ("queda-de-blocos", "ambiental", "Queda de blocos",
   ["permanente"], "area", ["pessoa"], "NAO_ENTRAR", "cprm", "oficial_bruto",
   "em_mao", ["dados/mapa/perigo-deslizamento-ouro-preto.geojson"],

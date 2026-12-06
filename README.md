@@ -202,8 +202,9 @@ protótipos.
 | [14 · Roadmap](docs/14-roadmap.md) | Fases 0 a 4, com o que o time consegue fazer de verdade |
 | [**21 · MVP sem orçamento**](docs/21-mvp-sem-orcamento.md) | **O que construir com R$ 0 e sem depender de ninguém.** Stack, peças, cronograma de fins de semana |
 | [**20 · Os caminhos possíveis**](docs/20-caminhos.md) | **Comece por aqui se for decidir algo.** As 6 opções estratégicas, com ticket, velocidade e risco de cada uma |
+| [**34 · O estado oficial das seis barragens**](docs/34-estado-oficial-das-barragens.md) | **Seis de seis em alerta ou emergência. Cinco das seis na lista da ANM de barragens sem estabilidade declarada. E a Água Fria, que tem plano mas não tem como achar** |
 | [**33 · A taxonomia de riscos**](docs/33-taxonomia-de-riscos.md) | **O que o app cobre: 5 categorias, 43 riscos, 5 eixos. Por que não existe mapa de crime. Como abrir categoria nova** |
-| [**32 · A geometria oficial do risco**](docs/32-geodados-paebm.md) | **Os KMZ dos PAEBM têm mancha, ZAS, 75 pontos de encontro e 140 km de rota de fuga. E a ZAS de Ouro Preto já está evacuada** |
+| [**32 · A geometria oficial do risco**](docs/32-geodados-paebm.md) | **Os KMZ dos PAEBM têm mancha, ZAS, 95 pontos de encontro e 606 rotas de fuga. E a ZAS de Ouro Preto já está evacuada** |
 | [31 · Plano até terça 08/12](docs/31-plano-ate-terca.md) | As quatro telas para o Fábio, as fases, o que corta primeiro e o plano B |
 | [30 · As barragens de Ouro Preto e Mariana](docs/30-barragens-ouro-preto.md) | 52 barragens com coordenada, verificadas no SNISB. O dossiê das duas cidades |
 | [29 · O PAEBM da Vale — Barragem 5 (Mutuca)](docs/29-paebm-vale-mutuca.md) | A ZAS recebe sirene e carro de som. Mais nada. A cadeia inteira documentada |

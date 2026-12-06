@@ -4,9 +4,17 @@
 > Janela real: domingo à noite, segunda inteira, terça de manhã.
 
 
-> **Atualização de 06/12:** a Fase 0 fechou, e duas coisas mudaram este plano.
-> (1) A geometria oficial do risco está no repositório — ZAS, 503 rotas de fuga, 75
+> **Atualização de 06/12:** a Fase 0 fechou, e três coisas mudaram este plano.
+> (1) A geometria oficial do risco está no repositório — ZAS, 606 rotas de fuga, 95
 > pontos de encontro, 429 setores de deslizamento: ver [32](32-geodados-paebm.md).
+> (3) O escopo virou **seis barragens**, e o estado oficial delas é mais forte do que
+> esperávamos: seis de seis em alerta ou emergência em 02/12/2026, e **cinco das seis
+> na lista da ANM de barragens sem estabilidade declarada** na campanha de setembro de
+> 2026 — 5 das 14 de todo o estado de Minas. Ver
+> [34 · O estado oficial das seis barragens](34-estado-oficial-das-barragens.md). Isso
+> acrescenta **duas telas candidatas**: a linha do tempo dos boletins mensais (a camada
+> que ninguém mantém) e a Água Fria (mesma criticidade das outras, mapa vazio porque o
+> plano não é alcançável). A segunda provavelmente é a tela mais forte da apresentação.
 > (2) Os riscos que a demo mostra estão definidos e categorizados em
 > [33 · A taxonomia de riscos](33-taxonomia-de-riscos.md): a demo leva **quatro**,
 > um por regime — barragem (`emergencia`), deslizamento (`permanente`), cabeça

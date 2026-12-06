@@ -1,0 +1,37 @@
+{
+  "titulo": "Classes de risco hidrodinâmico H1 a H6",
+  "o_que_e": "Classificação do perigo de uma onda de rejeito pela combinação de profundidade (H, em metros) e velocidade (V, em m/s). H6 é a mais severa.",
+  "fonte": "Texto reproduzido do próprio KMZ do PAEBM das barragens Forquilha I, II, III, IV, Grupo e Dique de Pedra (Vale / Fugro, 2024), campos `risco` e `efeito` da camada de risco hidrodinâmico. Arquivo: C01-F1-F2-F3-F4-GR-DPEDR-SII-C1-KMZ-RH-V4-RV04.kmz",
+  "nota": "Alguns PAEBM chamam as classes de R1..R6 em vez de H1..H6. É a mesma coisa: o KMZ das Forquilhas traz os dois rótulos, `classe`=R4 e `Simbology`=H4 na mesma feição.",
+  "por_que_importa": "O documento oficial JÁ TRAZ o significado de cada classe em português corrido. O app não precisa inventar texto: cita.",
+  "classes": [
+    { "classe": "H1", "equivalente": "R1", "ordem": 1,
+      "criterio": "V<2,0 m/s; H<0,3 m; (HxV) <0,3 m²/s",
+      "efeito_oficial": "Geralmente seguro para veículos, pessoas e edifícios",
+      "em_palavra_de_gente": "Água rasa e lenta. Dá para sair andando." },
+    { "classe": "H2", "equivalente": "R2", "ordem": 2,
+      "criterio": "V<2,0 m/s; H<0,5 m; (HxV) <0,6 m²/s",
+      "efeito_oficial": "Inseguro para veículos pequenos",
+      "em_palavra_de_gente": "Na altura do joelho. Carro pequeno não passa; pessoa adulta passa." },
+    { "classe": "H3", "equivalente": "R3", "ordem": 3,
+      "criterio": "V<2,0 m/s; H<1,2 m; (HxV) <0,6 m²/s",
+      "efeito_oficial": "Inseguro para veículos, crianças e idosos",
+      "em_palavra_de_gente": "Na altura do peito. Criança e idoso não atravessam." },
+    { "classe": "H4", "equivalente": "R4", "ordem": 4,
+      "criterio": "V<2,0 m/s; H<2,0 m; (HxV) <1,0 m²/s",
+      "efeito_oficial": "Inseguro para veículos e pessoas",
+      "em_palavra_de_gente": "Mais alta que gente. Ninguém atravessa a pé." },
+    { "classe": "H5", "equivalente": "R5", "ordem": 5,
+      "criterio": "V<4,0 m/s; H<4,0 m; (HxV) <4,0 m²/s",
+      "efeito_oficial": "Inseguro para veículos e pessoas. Todos os edifícios vulneráveis a danos estruturais. Alguns edifícios menos robustos, sujeitos a falhas",
+      "em_palavra_de_gente": "A casa racha. A mais fraca cai." },
+    { "classe": "H6", "equivalente": "R6", "ordem": 6,
+      "criterio": "(HxV) > 4,0 m²/s",
+      "efeito_oficial": "Inseguro para veículos e pessoas. Todos os tipos de edifícios considerados vulneráveis a falhas",
+      "em_palavra_de_gente": "Nenhuma construção resiste. Estar dentro de casa não protege." }
+  ],
+  "erros_no_original": [
+    "O campo `efeito` da classe H3 traz 'cirancas' em vez de 'crianças' no arquivo publicado.",
+    "O texto do original vem sem acento em todos os campos (veiculos, edificios, vulneraveis)."
+  ]
+}

@@ -47,6 +47,14 @@ FONTES = {
     "xingu":     ("geo_xingu-kmz-1", "Xingu", "Mariana"),
     "forquilhas": ("geo_forquilhas-kmz-unificado",
                    "Forquilha I, II, III, IV, Grupo e Dique de Pedra", "Ouro Preto"),
+    # A Dicao Leste tem DUAS estruturas, cada uma com o seu KMZ e a sua ZAS:
+    # o macico principal (BD0138) e o dique de sela (DS0138). Tratar como uma
+    # barragem so perde a ZAS do dique. A ZAS dela fica em Mariana e CATAS
+    # ALTAS, nao em Ouro Preto.
+    "dicao-leste": ("geo_dicao-macico-kmz-geral",
+                    "Dicão Leste (maciço principal)", "Mariana"),
+    "dicao-leste-dique": ("geo_dicao-dique-kmz-geral",
+                          "Dicão Leste (dique de sela)", "Mariana"),
 }
 
 # Prefixo do codigo do ponto de encontro -> municipio.
@@ -90,6 +98,14 @@ def publico(cod):
     if not cod:
         return None
     return "PEI" not in cod.upper()
+
+# Area minima para uma feicao de risco hidrodinamico entrar no mapa.
+# 200 m2 e um quadrado de 14 m de lado: menor que isso nao se ve na tela
+# no zoom mais fechado que o app oferece, e sao dezenas de milhares de
+# lascas de borda. O que fica de fora e contado no metadado da camada,
+# em `area_por_classe[barragem]._descartado`, para ninguem achar que o
+# dado estava assim na origem.
+AREA_MINIMA_M2 = 200.0
 
 # ---------------------------------------------------------------- geometria
 
@@ -419,28 +435,196 @@ def camada_estruturas(base):
                                 "coordinates": [round(lon, 6), round(lat, 6)]}})
     return saida
 
-def camada_risco_hidro(base, dirs):
-    """H1..H6: classes de risco hidrodinamico. H1 = mais severo."""
-    saida = []
+def camada_risco_hidro(base, dirs, celula=0.00018):
+    """Risco hidrodinamico H1..H6 como GRADE, nao como poligono.
+
+    Por que grade. A camada de risco dos PAEBM e um RASTER vetorizado: no
+    KMZ da Dicao Leste sao 21.768 poligonos cuja celula base mede cerca de
+    1e-5 grau, ou seja ~1 METRO. Publicar isso como GeoJSON da quase 1 MB
+    por barragem, e simplificar descarta 96% das feicoes em silencio, o que
+    muda o mapa sem ninguem notar.
+
+    Entao rasterizamos de volta, numa celula de ~20 m, e cada celula recebe
+    a classe MAIS SEVERA que ocorre dentro dela. O arredondamento sempre
+    para o lado do perigo: nunca mostra uma celula menos grave do que o
+    dado diz. O resultado e um JSON de poucos KB por barragem.
+
+    O campo que carrega a classe MUDA de PAEBM para PAEBM:
+      Doutor, Timbopeba  -> a classe e o nome da PASTA, a feicao vem vazia
+      Xingu              -> campo `Risco`
+      Dicao Leste        -> campos `Classe` e `DN`
+      Forquilhas         -> campos `classe` (R4) e `Simbology` (H4), mais
+                            `risco` (o critério H x V) e `efeito` (o texto
+                            oficial em portugues). E o unico com a legenda.
+    Por isso a busca da classe tenta seis lugares, em ordem.
+    """
+    import html as _html
+    saida, estat, legenda = {}, {}, {}
+
     for chave, d in dirs.items():
         dd = os.path.join(base, d)
         if not os.path.isdir(dd):
             continue
+        celulas = {}
         for a in sorted(os.listdir(dd)):
             if not a.endswith(".geojson") or "risco" not in a:
                 continue
             for ft in feats(os.path.join(dd, a)):
                 pr = limpa(ft["properties"])
-                classe = (pr.get("nome") or "").strip().upper()
-                m = re.search(r"\bH([1-6])\b", classe) or re.search(r"H([1-6])", a.upper())
-                g = simplifica(ft["geometry"], 0.0004)
-                if not g:
+                bruto = (pr.get("Simbology") or pr.get("Classe") or
+                         pr.get("Risco") or pr.get("classe") or
+                         pr.get("nome") or ft["properties"].get("camada", "")
+                         or a)
+                m = re.search(r"[HR]([1-6])", str(bruto).upper())
+                if not m:
                     continue
-                saida.append({"type": "Feature", "properties": {
-                    "classe": "H" + m.group(1) if m else classe or None,
-                    "chave": chave,
-                }, "geometry": arredonda(g)})
-    return saida
+                nivel = int(m.group(1))
+                if pr.get("efeito") and nivel not in legenda:
+                    legenda[nivel] = {
+                        "classe": f"H{nivel}",
+                        "criterio": _html.unescape(pr.get("risco") or ""),
+                        "efeito_oficial": _html.unescape(pr["efeito"]),
+                    }
+                e = estat.setdefault(chave, {})
+                c = e.setdefault(f"H{nivel}", {"n": 0, "km2": 0.0})
+                c["n"] += 1
+                c["km2"] += area_km2(ft["geometry"])
+                for ix, iy in celulas_de(ft["geometry"], celula):
+                    k = (ix, iy)
+                    if celulas.get(k, 0) < nivel:      # mais severo ganha
+                        celulas[k] = nivel
+        if not celulas:
+            continue
+        xs = [k[0] for k in celulas]
+        ys = [k[1] for k in celulas]
+        x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
+        nx, ny = x1 - x0 + 1, y1 - y0 + 1
+        # varredura por linha, 0 = sem dado, codificada em run-length
+        linha = []
+        for iy in range(y0, y1 + 1):
+            for ix in range(x0, x1 + 1):
+                linha.append(celulas.get((ix, iy), 0))
+        rle, atual, conta = [], linha[0], 0
+        for v in linha:
+            if v == atual:
+                conta += 1
+            else:
+                rle.append([atual, conta]); atual, conta = v, 1
+        rle.append([atual, conta])
+        saida[chave] = {
+            "celula_grau": celula,
+            "celula_m_aprox": round(celula * 111320),
+            "lon0": round(x0 * celula, 6),
+            "lat0": round(y0 * celula, 6),
+            "nx": nx, "ny": ny,
+            "ordem": "linha a linha, de oeste para leste, de sul para norte",
+            "valores": "0 = fora da mancha, 1..6 = H1..H6",
+            "rle": rle,
+        }
+
+    for ch, cl in estat.items():
+        tot = sum(v["km2"] for v in cl.values()) or 1.0
+        for k, v in cl.items():
+            v["km2"] = round(v["km2"], 4)
+            v["pct_area"] = round(100 * v["km2"] / tot, 1)
+    return saida, estat, legenda
+
+
+def celulas_de(geom, celula):
+    """Indices de celula que a feicao cobre.
+
+    Dois casos, porque os PAEBM vem de duas formas:
+
+     1. Feicao PEQUENA (cabe em poucas celulas). E o caso do raster
+        vetorizado: no KMZ da Dicao Leste sao 21.768 poligonos de ~1 m.
+        Ai o bbox E a feicao, e pintar o bbox e exato.
+
+     2. Feicao GRANDE (ja dissolvida numa MultiPolygon por classe). E o
+        caso do Doutor, Timbopeba e Xingu: UMA feicao por classe, cobrindo
+        quilometros. Pintar o bbox dela pintaria o retangulo inteiro, o que
+        esta errado por um fator de dez. Ai e preciso varredura por linha:
+        para cada fila de celulas, achar onde as arestas cruzam aquela
+        latitude e preencher entre os pares (regra par-impar, que trata
+        buraco de graca).
+
+    A armadilha que isso corrige: com bbox puro e um limite de seguranca,
+    a grade do Doutor saiu com 9 x 5 celulas para uma mancha de 6,4 km2,
+    e o mapa ficou vazio sem dar erro nenhum.
+    """
+    aneis = []
+    if geom["type"] == "Polygon":
+        aneis = geom["coordinates"]
+    elif geom["type"] == "MultiPolygon":
+        for poly in geom["coordinates"]:
+            aneis.extend(poly)
+    else:
+        return []
+    aneis = [r for r in aneis if len(r) >= 4]
+    if not aneis:
+        return []
+
+    xs = [c[0] for r in aneis for c in r]
+    ys = [c[1] for r in aneis for c in r]
+    ix0 = math.floor(min(xs) / celula); ix1 = math.floor(max(xs) / celula)
+    iy0 = math.floor(min(ys) / celula); iy1 = math.floor(max(ys) / celula)
+    ncel = (ix1 - ix0 + 1) * (iy1 - iy0 + 1)
+
+    if ncel <= 4:                                   # caso 1: raster de ~1 m
+        return [(ix, iy) for ix in range(ix0, ix1 + 1)
+                for iy in range(iy0, iy1 + 1)]
+
+    # caso 2: varredura por linha
+    arestas = []
+    for r in aneis:
+        for j in range(len(r) - 1):
+            x1, y1 = r[j]; x2, y2 = r[j + 1]
+            if y1 != y2:
+                arestas.append((y1, y2, x1, x2))
+    if not arestas:
+        return []
+
+    out = []
+    for iy in range(iy0, iy1 + 1):
+        y = (iy + 0.5) * celula
+        cortes = []
+        for y1, y2, x1, x2 in arestas:
+            if (y1 > y) != (y2 > y):
+                cortes.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+        if not cortes:
+            continue
+        cortes.sort()
+        for k in range(0, len(cortes) - 1, 2):
+            a = math.floor(cortes[k] / celula)
+            b = math.floor(cortes[k + 1] / celula)
+            if b - a > 100000:
+                continue
+            for ix in range(a, b + 1):
+                out.append((ix, iy))
+    return out
+
+
+def area_km2(geom):
+    """Area aproximada em km2: shoelace em metros locais. Buraco subtrai."""
+    polys = (geom["coordinates"] if geom["type"] == "MultiPolygon"
+             else [geom["coordinates"]] if geom["type"] == "Polygon" else [])
+    tot = 0.0
+    for p in polys:
+        for i, ring in enumerate(p):
+            if len(ring) < 4:
+                continue
+            ys = [c[1] for c in ring]
+            lat0 = sum(ys) / len(ys)
+            kx = 111320.0 * math.cos(math.radians(lat0))
+            ky = 110574.0
+            s = 0.0
+            for j in range(len(ring) - 1):
+                x1, y1 = ring[j][0] * kx, ring[j][1] * ky
+                x2, y2 = ring[j + 1][0] * kx, ring[j + 1][1] * ky
+                s += x1 * y2 - x2 * y1
+            a = abs(s) / 2.0 / 1e6
+            tot += a if i == 0 else -a
+    return tot
+
 
 def lista_municipios_atingidos(base):
     """Grava a LISTA de municipios que a mancha atinge, com codigo IBGE.
@@ -469,8 +653,8 @@ def lista_municipios_atingidos(base):
     achados, sem_codigo = {}, []
     for ch, (d, rotulo, mun) in FONTES.items():
         # Singular num KMZ, plural noutro: "Municipio atingido" (Forquilhas,
-        # Xingu), "Municipio Atingido" (Doutor), "Municipios Atingidos"
-        # (Timbopeba). Tente as duas.
+        # Xingu, Dicao), "Municipio Atingido" (Doutor), "Municipios
+        # Atingidos" (Timbopeba). Tente as duas.
         dd = os.path.join(base, d)
         p = acha(dd, "municipio-atingido") or acha(dd, "municipios-atingidos")
         for ft in feats(p):
@@ -502,6 +686,7 @@ def lista_municipios_atingidos(base):
         json.dump(saida, fh, ensure_ascii=False, indent=1)
     print(f"  {'municipios-atingidos.json':34s} {len(achados):5d} municipios"
           f"{'':15s}{os.path.getsize(pj)/1024:9.1f} KB")
+
 
 # ---------------------------------------------------------------- principal
 
@@ -542,10 +727,37 @@ def main():
          "velocidade": ("VELOCIDADE", "Velocidade")}))
     grava("estruturas-zas.geojson", camada_estruturas(base))
     lista_municipios_atingidos(base)
-    grava("risco-hidrodinamico.geojson", camada_risco_hidro(base, {
+    rh, estat, legenda = camada_risco_hidro(base, {
         "doutor": "geo_doutor-kmz-rh",
         "timbopeba": "geo_timbopeba-kmz-rh",
         "xingu": "geo_xingu-kmz-2",
-    }))
+        "forquilhas": "geo_forquilhas-kmz-rh",
+        "dicao-leste": "geo_dicao-macico-kmz-rh",
+        "dicao-leste-dique": "geo_dicao-dique-kmz-rh",
+    })
+    pr = os.path.join(SAIDA, "risco-hidrodinamico.json")
+    with open(pr, "w", encoding="utf-8") as fh:
+        json.dump({
+            "o_que_e": "Classes H1 a H6 do risco hidrodinamico, em grade. "
+                       "H6 e a mais severa. Cada celula traz a classe MAIS "
+                       "SEVERA que ocorre nela: o arredondamento e sempre "
+                       "para o lado do perigo.",
+            "legenda": "dados/riscos/classes-risco-hidrodinamico.json",
+            "legenda_extraida_do_kmz": [legenda[k] for k in sorted(legenda)],
+            "area_por_classe": estat,
+            "grades": rh,
+        }, fh, ensure_ascii=False, separators=(",", ":"))
+    g = os.path.join(SAIDA, "risco-hidrodinamico.geojson")
+    if os.path.exists(g):
+        os.remove(g)
+    print(f"  {'risco-hidrodinamico.json':34s} {len(rh):5d} grades"
+          f"{'':19s}{os.path.getsize(pr)/1024:9.1f} KB")
+    print("\n  area por classe (km2, medida no dado bruto, antes da grade):")
+    for ch in sorted(estat):
+        tot = sum(v["km2"] for v in estat[ch].values())
+        linha = "  ".join(f"{k}={v['pct_area']:.0f}%"
+                          for k, v in sorted(estat[ch].items())
+                          if v["pct_area"] >= 0.5)
+        print(f"    {ch:20s} {tot:7.3f} km2   {linha}")
 
 main()

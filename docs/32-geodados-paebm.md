@@ -48,23 +48,41 @@ offsets, está em `dados/mapa/_fontes.json` — dá para reproduzir byte a byte.
 
 ## O que entrou no repositório
 
-`dados/mapa/`, 812 KB no total, gerado por `dados/consolida_paebm.py`:
+`dados/mapa/`, gerado por `dados/consolida_paebm.py`:
 
 | Camada | Feições | O que é |
 |---|---:|---|
-| `mancha-inundacao.geojson` | 6 | Extensão modelada da lama, por barragem |
-| `zas.geojson` | 6 | Zona de Autossalvamento |
-| `zss.geojson` | 259 | Zona de Segurança Secundária (um polígono por trecho de município) |
-| `risco-hidrodinamico.geojson` | 12 | Classes H1–H6 |
-| `pontos-encontro.geojson` | 75 | Ponto de encontro oficial, com referência de rua e população esperada |
-| `rotas-fuga.geojson` | 503 | **Rota de fuga oficial, como linha** — 140 km somados |
-| `sirenes.geojson` | 57 | Sirene com coordenada |
+| `mancha-inundacao.geojson` | 10 | Extensão modelada da lama, por barragem |
+| `zas.geojson` | 8 | Zona de Autossalvamento |
+| `zss.geojson` | 260 | Zona de Segurança Secundária (um polígono por trecho de município) |
+| `risco-hidrodinamico.json` | 6 grades | Classes H1–H6 em grade de 20 m (ver abaixo) |
+| `pontos-encontro.geojson` | 95 | Ponto de encontro oficial, com referência de rua e população esperada |
+| `rotas-fuga.geojson` | 606 | **Rota de fuga oficial, como linha** |
+| `sirenes.geojson` | 70 | Sirene com coordenada |
 | `pontos-referencia.geojson` | 165 | Onde a modelagem calcula tempo, profundidade e velocidade |
-| `estruturas-zas.geojson` | 566 | Inventário de edificações na ZAS, com status de ocupação |
-| `localidades.geojson` | 33 | Localidade atingida |
+| `estruturas-zas.geojson` | 612 | Inventário de edificações na ZAS, com status de ocupação |
+| `localidades.geojson` | 35 | Localidade atingida |
 | `pontos-sensiveis.geojson` | 37 | Escola, posto, prefeitura, ETA na ZSS |
-| `publico-flutuante.geojson` | 2 | Local de público flutuante declarado |
-| `barramentos.geojson` | 10 | O barramento |
+| `publico-flutuante.geojson` | 5 | Local de público flutuante declarado |
+| `barramentos.geojson` | 12 | O barramento |
+| `municipios-atingidos.json` | 27 | Municípios citados nos PAEBM do escopo |
+| `anm-boletins.json` | 6 edições | Série mensal de nível de emergência (ANM) |
+| `anm-estabilidade.json` | 6 + 4 | Situação de DCE/DCO por barragem (ANM) |
+| `perigo-deslizamento-ouro-preto.geojson` | 429 | Setores de perigo de deslizamento (SGB-CPRM) |
+
+### Por que a camada de risco deixou de ser GeoJSON
+
+A versão GeoJSON tinha 43.805 polígonos. Simplificada para caber na página, virou
+1.927 — **96 % descartados, sem um aviso**. O mapa mudava de forma invisível, e mudava
+na direção errada (ver a correção de número mais abaixo).
+
+Trocamos por uma **grade com run-length encoding**, célula de 20 m, regra "a classe mais
+severa ganha a célula". A grade é construída sobre a geometria bruta, por varredura de
+linha com regra par-ímpar, o que trata os buracos dos polígonos dissolvidos.
+Resultado: **109 KB para as seis barragens**, sem descartar nada.
+
+Erra para o lado do perigo, de propósito: a mancha da Doutor dá 7,30 km² na grade contra
+6,381 km² na geometria bruta, porque qualquer encosto na célula pinta a célula inteira.
 
 As quatro barragens: **Doutor** e **Timbopeba** (mina Timbopeba, Ouro Preto),
 **Forquilha I, II, III, IV, Grupo e Dique de Pedra** (mina Fábrica, Ouro Preto e
@@ -163,27 +181,67 @@ Turismo e segurança não são dois produtos. São o mesmo buraco.
 
 ---
 
-## O mapa de risco oficial tem seis cores e usa uma
+## O mapa de risco oficial tem seis cores. Quantas usa depende da barragem
 
 As classes H1–H6 do risco hidrodinâmico (profundidade × velocidade) vêm separadas no
-KMZ, com rampa de cor azul → verde → amarelo → laranja. H6 é a mais severa.
+KMZ, com rampa de cor azul → verde → amarelo → laranja. H6 é a mais severa: *todos os
+tipos de edifícios considerados vulneráveis a falhas*. A legenda oficial, em português,
+está transcrita em `dados/riscos/classes-risco-hidrodinamico.json`.
 
-A área de cada classe:
+Área de cada classe, em km², medida na grade de 20 m (`dados/mapa/risco-hidrodinamico.json`):
 
-| Barragem | H1 | H3 | H4 | H5 | **H6** | H6 / total |
-|---|---:|---:|---:|---:|---:|---:|
-| Doutor | — | — | 0,003 | 0,109 | **5,995 km²** | **98,2 %** |
-| Timbopeba | 0,025 | 0,010 | 0,006 | 0,141 | **4,999 km²** | **96,5 %** |
-| Xingu | — | 0,003 | 0,009 | 0,040 | **0,384 km²** | **88,1 %** |
+| Barragem | H1 | H2 | H3 | H4 | H5 | **H6** | total | **H6 / total** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Doutor | 0,028 | 0,023 | 0,025 | 0,064 | 0,374 | **5,867** | 6,381 | **91,9 %** |
+| Timbopeba | 0,043 | 0,012 | 0,052 | 0,073 | 0,334 | **4,923** | 5,437 | **90,5 %** |
+| Xingu | 0,004 | 0,004 | 0,015 | 0,015 | 0,044 | **0,377** | 0,460 | **81,9 %** |
+| Forquilhas | 0,211 | 0,123 | 0,215 | 0,172 | 1,072 | **7,950** | 9,743 | **81,6 %** |
+| Dicão Leste (maciço) | 0,130 | 0,094 | 0,216 | 0,186 | 0,319 | **0,123** | 1,068 | **11,5 %** |
+| Dicão Leste (dique de sela) | 0,018 | 0,013 | 0,047 | 0,043 | 0,149 | **0,029** | 0,298 | **9,7 %** |
 
-Em rejeito, não existe gradiente. Quase toda a mancha é a classe em que *toda
+### Correção de um número que publicamos errado
+
+A primeira versão deste documento dizia 98,2 % / 96,5 % / 88,1 % para Doutor, Timbopeba
+e Xingu. Estava errado, e errado numa direção só.
+
+Aqueles percentuais foram medidos sobre a geometria **simplificada** (Douglas-Peucker),
+que havia descartado 96 % dos polígonos. Os polígonos descartados eram os pequenos, e os
+pequenos são justamente a franja de classes baixas na borda da mancha. Simplificar
+apagou a franja e inflou a classe H6.
+
+A lição não é "simplificamos demais". É que **uma perda de dado silenciosa tem direção**,
+e a direção dela aqui empurrava para o lado de parecer mais perigoso do que o dado
+oficial diz. Num projeto cuja tese é "o dado existe e ninguém entrega direito", publicar
+número inflado é o pior erro possível. Os valores da tabela acima vêm da grade, que é
+construída sobre a geometria bruta e não descarta nada.
+
+### O gradiente acompanha o tamanho da barragem
+
+| | altura | volume | H6 |
+|---|---:|---:|---:|
+| Doutor, Timbopeba, Forquilhas, Xingu | 34–94 m | 2,5–22,8 hm³ | 82–92 % |
+| Dicão Leste | 13,25 m | 0,731 hm³ | 9,7–11,5 % |
+
+Nas quatro grandes, não existe gradiente: quase toda a mancha é a classe em que *toda
 edificação é vulnerável a colapso*. As outras cinco classes são uma franja de poucos
 metros na borda.
 
-**Consequência para a interface:** desenhar seis cores de risco é honesto no arquivo e
-mentiroso na tela. Para o morador e para o visitante, a informação útil é binária —
-**dentro ou fora**. Nosso mapa mostra uma borda, não um degradê. Quem quiser o detalhe
-clica e vê as classes.
+Na Dicão Leste, existe gradiente de verdade. A classe mais comum é H5 (29,8 %), e
+H1+H2+H3 somam 41,2 % da mancha — ou seja, em dois quintos da área inundável da Dicão
+as classes oficiais dizem que o problema é o carro pequeno ou a criança a pé, não o
+colapso da casa. **Dentro da mancha da Dicão Leste existem lugares onde se sobrevive.**
+
+**Consequência para a interface — e a regra:** não escolhemos entre "binário" e
+"degradê" por estilo. A escolha sai do dado, por barragem:
+
+- **H6 ≥ ~80 % da mancha** → mostrar **borda, não degradê**. Seis cores aqui seriam
+  honestas no arquivo e mentirosas na tela: sugerem que existe um lado menos ruim onde
+  não existe. A informação útil é binária: **dentro ou fora**.
+- **H6 minoritária** (Dicão Leste) → mostrar **as classes**. Esconder o gradiente aqui
+  jogaria fora a única informação que muda o que a pessoa faz.
+
+Quem quiser o detalhe sempre pode clicar e ver as classes, nos dois casos. O que muda é
+o que aparece sem clique.
 
 ---
 

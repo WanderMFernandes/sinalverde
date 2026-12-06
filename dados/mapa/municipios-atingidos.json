@@ -1,7 +1,7 @@
 {
  "fonte": "camada 'Municipio Atingido' dos KMZ dos PAEBM da Vale, cruzada com a lista de municipios de MG do IBGE",
  "nota": "O nome e o codigo vem do IBGE. O KMZ diz apenas QUAIS. Desenhe com mapa/base/mg-municipios.geojson.",
- "total": 26,
+ "total": 27,
  "municipios": [
   {
    "cod": "3105707",
@@ -37,6 +37,13 @@
    "nome": "Caratinga",
    "barragens": [
     "Doutor"
+   ]
+  },
+  {
+   "cod": "3115359",
+   "nome": "Catas Altas",
+   "barragens": [
+    "Dicão Leste (maciço principal)"
    ]
   },
   {
@@ -87,7 +94,9 @@
    "barragens": [
     "Doutor",
     "Timbopeba",
-    "Xingu"
+    "Xingu",
+    "Dicão Leste (maciço principal)",
+    "Dicão Leste (dique de sela)"
    ]
   },
   {

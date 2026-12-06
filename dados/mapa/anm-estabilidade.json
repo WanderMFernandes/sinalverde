@@ -1,0 +1,231 @@
+{
+  "_sobre": "Situacao regulatoria das barragens do escopo do Sinal Verde, extraida das campanhas de DCE e DCO publicadas pela propria ANM. Valores conferidos a mao contra o PDF: sao poucas linhas e o layout do PDF quebra cada linha em tres, o que torna um parser automatico menos confiavel que a conferencia direta. O comando de extracao e os checksums estao em _reproduzir.",
+  "_aviso_de_uso": "Nenhum campo aqui e uma acusacao. Todos sao o texto publicado pela ANM, com o titulo da lista em que a barragem aparece. Ao mostrar no app, citar sempre o nome e a data da campanha junto do status.",
+  "_reproduzir": {
+    "comando": "curl -sL -o dce.pdf <url> && pdftotext -layout dce.pdf dce.txt && grep -n -i 'gua Fria\\|Forquilha\\|Xingu' dce.txt",
+    "fontes": [
+      {
+        "nome": "Campanha DCE 2o/2026 (setembro de 2026)",
+        "url": "https://www.gov.br/anm/pt-br/assuntos/barragens/dce-e-dco/resumo-campanha-entrega-dce-set.pdf",
+        "sha256": "71eb1348a00277d92eed49fd04f6de7c3798dd48b95ac3996f0bd61ab6943632",
+        "anexo_citado": "ANEXO I - LISTA DAS BARRAGENS SEM ESTABILIDADE DECLARADA NA CAMPANHA DE SETEMBRO DE 2026."
+      },
+      {
+        "nome": "Campanha DCE 1o/2026 (marco de 2026)",
+        "url": "https://www.gov.br/anm/pt-br/assuntos/barragens/dce-e-dco/resumo-campanha-entrega-dce-marco-2026.pdf",
+        "sha256": "761b471d28a127fffe53d781c0561b5f3afb5870d91802b2eb2539817a6250a6"
+      },
+      {
+        "nome": "Campanha DCO 2026 (junho de 2026)",
+        "url": "https://www.gov.br/anm/pt-br/assuntos/barragens/dce-e-dco/campanha-dco-2026.pdf",
+        "sha256": "c1c9890bc242ec6a9cb25491c122c7c82439a70b9b7c1ea0083a52665f7c8b63",
+        "anexo_citado": "ANEXO I - BARRAGENS COM DCO NAO ENVIADA OU NAO ATESTADA"
+      },
+      {
+        "nome": "Boletim Mensal de Barragens de Mineracao - novembro de 2026 (ref. 02/12/2026)",
+        "url": "https://www.gov.br/anm/pt-br/assuntos/barragens/boletim-de-barragens-de-mineracao/boletim-mensal-novembro-2026.pdf",
+        "sha256": "53546f4c47c52370d5c8e361d6847159e5a8fa45a0eed862f0f145554b56fef1"
+      }
+    ]
+  },
+  "_glossario": {
+    "DCE": "Declaracao de Condicao de Estabilidade. Duas campanhas por ano (marco e setembro). O empreendedor contrata um auditor externo, que atesta ou nao atesta a estabilidade da estrutura.",
+    "DCO": "Declaracao de Condicoes de Operacao.",
+    "CRI": "Categoria de Risco. Depende das caracteristicas da estrutura e do historico de conformidade.",
+    "DPA": "Dano Potencial Associado. Depende de quem e o que esta a jusante. Alto NAO quer dizer que a barragem va romper: quer dizer que, se romper, o dano e grande.",
+    "Alteamento a montante": "Metodo construtivo em que a barragem cresce sobre o proprio rejeito. E o metodo de Fundao (Mariana, 2015) e da B1 (Brumadinho, 2019). Proibido para novas estruturas pela Lei 14.066/2020.",
+    "NE-1 / NE-2 / NE-3": "Niveis de emergencia. NE-1: anomalia com risco nao controlado. NE-2: situacao nao controlada, ZAS evacuada. NE-3: ruptura iminente ou em curso.",
+    "Saiu da PNSB": "A estrutura deixou de ser enquadrada na Politica Nacional de Seguranca de Barragens. Sai das listas e dos boletins. NAO quer dizer que ficou segura: quer dizer que nao e mais acompanhada por esse regime."
+  },
+  "campanha_referencia": "DCE 2o/2026 (setembro de 2026)",
+  "barragens": [
+    {
+      "id_anm": "8283",
+      "nome": "Forquilha I",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Ouro Preto",
+      "metodo_construtivo": "Alteamento a montante",
+      "cri": "Alto",
+      "dpa": "Alto",
+      "status_dce_set2026": "Nao Atestado",
+      "sem_estabilidade_declarada": true,
+      "situacao_operacional": "Em descaracterizacao (projeto/obras/monitoramento)",
+      "nivel_emergencia_02dez2026": "NE-1",
+      "historico_nivel_emergencia": [
+        {"data": "2026-06-01", "nivel": "NE-2"},
+        {"data": "2026-08-03", "nivel": "NE-2"},
+        {"data": "2026-09-01", "nivel": "NE-1"},
+        {"data": "2026-10-01", "nivel": "NE-1"},
+        {"data": "2026-11-01", "nivel": "NE-1"},
+        {"data": "2026-12-02", "nivel": "NE-1"}
+      ],
+      "paebm_publico": true,
+      "paebm_fonte": "https://www.vale.com/esg/paebm"
+    },
+    {
+      "id_anm": "8286",
+      "nome": "Forquilha II",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Ouro Preto",
+      "metodo_construtivo": "Alteamento a montante",
+      "cri": "Alto",
+      "dpa": "Alto",
+      "status_dce_set2026": "Nao Atestado",
+      "sem_estabilidade_declarada": true,
+      "situacao_operacional": "Em descaracterizacao (projeto/obras/monitoramento)",
+      "nivel_emergencia_02dez2026": "NE-2",
+      "historico_nivel_emergencia": [
+        {"data": "2026-06-01", "nivel": "NE-2"},
+        {"data": "2026-08-03", "nivel": "NE-2"},
+        {"data": "2026-09-01", "nivel": "NE-2"},
+        {"data": "2026-10-01", "nivel": "NE-2"},
+        {"data": "2026-11-01", "nivel": "NE-2"},
+        {"data": "2026-12-02", "nivel": "NE-2"}
+      ],
+      "paebm_publico": true,
+      "paebm_fonte": "https://www.vale.com/esg/paebm"
+    },
+    {
+      "id_anm": "8290",
+      "nome": "Forquilha III",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Ouro Preto",
+      "metodo_construtivo": "Alteamento a montante",
+      "cri": "Alto",
+      "dpa": "Alto",
+      "status_dce_set2026": "Nao Atestado",
+      "sem_estabilidade_declarada": true,
+      "situacao_operacional": "Em descaracterizacao (projeto/obras/monitoramento)",
+      "nivel_emergencia_02dez2026": "NE-2",
+      "historico_nivel_emergencia": [
+        {"data": "2026-06-01", "nivel": "NE-2"},
+        {"data": "2026-08-03", "nivel": "NE-2"},
+        {"data": "2026-09-01", "nivel": "NE-2"},
+        {"data": "2026-10-01", "nivel": "NE-2"},
+        {"data": "2026-11-01", "nivel": "NE-2"},
+        {"data": "2026-12-02", "nivel": "NE-2"}
+      ],
+      "paebm_publico": true,
+      "paebm_fonte": "https://www.vale.com/esg/paebm"
+    },
+    {
+      "id_anm": "9353",
+      "nome": "Agua Fria",
+      "empreendedor": "Topazio Imperial Mineracao Comercio e Industria Ltda",
+      "municipio": "Ouro Preto",
+      "metodo_construtivo": "Alteamento a montante",
+      "cri": "Alto",
+      "dpa": "Alto",
+      "status_dce_set2026": "Nao Enviado",
+      "sem_estabilidade_declarada": true,
+      "situacao_operacional": "Em descaracterizacao (projeto/obras/monitoramento)",
+      "nivel_emergencia_02dez2026": "NE-1",
+      "status_dco_2026": "Nao Atestado",
+      "historico_dce_5_campanhas": [
+        {"campanha": "DCE Set 2024", "resultado": "Atestou"},
+        {"campanha": "DCE Mar 2025", "resultado": "Atestou"},
+        {"campanha": "DCE Set 2025", "resultado": "Atestou"},
+        {"campanha": "DCE Mar 2026", "resultado": "Nao atestou"},
+        {"campanha": "DCE Set 2026", "resultado": "Nao enviou"}
+      ],
+      "historico_nivel_emergencia": [
+        {"data": "2026-06-01", "nivel": "NE-1"},
+        {"data": "2026-08-03", "nivel": "NE-1"},
+        {"data": "2026-09-01", "nivel": "NE-1"},
+        {"data": "2026-10-01", "nivel": "NE-1"},
+        {"data": "2026-11-01", "nivel": "NE-1"},
+        {"data": "2026-12-02", "nivel": "NE-1"}
+      ],
+      "paebm_publico": false,
+      "paebm_observacao": "O SNISB registra POSSUI_PAE = Sim. A empresa nao mantem portal publico de PAEBM e nao esta no acervo da Vale. Nao localizamos as rotas de fuga nem os pontos de encontro em fonte publica. Caminhos abertos: pedido de LAI a ANM (PAEBM protocolado no SIGBM) e a Defesa Civil de Ouro Preto (PLANCON).",
+      "atencao": "Unica das seis que nao e da Vale, e a unica sem geometria oficial disponivel. E o caso que da nome ao problema do projeto."
+    },
+    {
+      "id_anm": "9534",
+      "nome": "Xingu",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Mariana",
+      "metodo_construtivo": "Alteamento a montante",
+      "cri": "Alto",
+      "dpa": "Alto",
+      "status_dce_set2026": "Nao Atestado",
+      "sem_estabilidade_declarada": true,
+      "situacao_operacional": "Em descaracterizacao (projeto/obras/monitoramento)",
+      "nivel_emergencia_02dez2026": "NE-1",
+      "historico_dce_5_campanhas": [
+        {"campanha": "DCE Set 2024", "resultado": "Nao atestou"},
+        {"campanha": "DCE Mar 2025", "resultado": "Nao atestou"},
+        {"campanha": "DCE Set 2025", "resultado": "Nao atestou"},
+        {"campanha": "DCE Mar 2026", "resultado": "Nao atestou"},
+        {"campanha": "DCE Set 2026", "resultado": "Nao atestou"}
+      ],
+      "historico_nivel_emergencia": [
+        {"data": "2026-06-01", "nivel": "NE-1"},
+        {"data": "2026-08-03", "nivel": "NE-1"},
+        {"data": "2026-09-01", "nivel": "NE-1"},
+        {"data": "2026-10-01", "nivel": "NE-1"},
+        {"data": "2026-11-01", "nivel": "NE-1"},
+        {"data": "2026-12-02", "nivel": "NE-1"}
+      ],
+      "paebm_publico": true,
+      "paebm_fonte": "https://www.vale.com/esg/paebm",
+      "atencao": "Cinco campanhas seguidas sem estabilidade atestada, a serie mais longa do escopo."
+    },
+    {
+      "id_anm": null,
+      "nome": "Dicao Leste",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Mariana",
+      "metodo_construtivo": null,
+      "cri": "Baixo",
+      "dpa": "Medio",
+      "status_dce_set2026": "Atestou",
+      "sem_estabilidade_declarada": false,
+      "situacao_operacional": "Em operacao",
+      "nivel_emergencia_02dez2026": "Alerta",
+      "historico_nivel_emergencia": [
+        {"data": "2026-06-01", "nivel": "Alerta"},
+        {"data": "2026-08-03", "nivel": "Alerta"},
+        {"data": "2026-09-01", "nivel": "Alerta"},
+        {"data": "2026-10-01", "nivel": "Alerta"},
+        {"data": "2026-11-01", "nivel": "Alerta"},
+        {"data": "2026-12-02", "nivel": "Alerta"}
+      ],
+      "paebm_publico": true,
+      "paebm_fonte": "https://www.vale.com/esg/paebm",
+      "atencao": "NAO aparece no Anexo I: atestou estabilidade normalmente. E a unica das seis em operacao, a unica fora da categoria de risco Alto, e a unica cuja mancha tem gradiente real de risco hidrodinamico. A ZAS dela alcanca Catas Altas."
+    }
+  ],
+  "fora_do_escopo_mas_relevantes": [
+    {
+      "nome": "Forquilha IV",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Ouro Preto",
+      "nota": "Estava em Nivel de Alerta de junho a novembro de 2026 e saiu para 'sem emergencia' no boletim de novembro (ref. 02/12/2026). Tem ZAS e pontos de encontro nos KMZ do PAEBM das Forquilhas."
+    },
+    {
+      "nome": "Dique Santa Cruz",
+      "empreendedor": "Mineracao Santa Cruz Ltda",
+      "municipio": "Ouro Preto",
+      "nota": "Estava em NE-1 ate o boletim de setembro de 2026. Saiu da lista, mas o resumo da campanha DCE de setembro registra o motivo: 'Saiu da PNSB'. Deixou de ser acompanhada, o que nao e o mesmo que ter ficado segura. E o melhor exemplo de por que o app precisa explicar o que a ausencia de um dado significa."
+    },
+    {
+      "nome": "Doutor",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Ouro Preto",
+      "nota": "Fora da lista das seis, mas carrega a ZAS de Antonio Pereira e a Cachoeira do Pinguela. Operacoes encerradas em 2019, em descaracterizacao. Tem PAEBM publico com geometria completa."
+    },
+    {
+      "nome": "Timbopeba",
+      "empreendedor": "Vale S.A.",
+      "municipio": "Ouro Preto",
+      "nota": "Fora da lista das seis. Mancha sobreposta a da Doutor na regiao de Antonio Pereira. Tem PAEBM publico com geometria completa."
+    }
+  ],
+  "contexto_nacional_dce_set2026": {
+    "barragens_sem_estabilidade_declarada_no_brasil": 34,
+    "em_minas_gerais": 14,
+    "em_ouro_preto_e_mariana": 5,
+    "leitura": "Cinco das 14 estruturas de Minas Gerais sem estabilidade declarada na campanha de setembro de 2026 estao em Ouro Preto e Mariana, dois municipios vizinhos. Todas as cinco sao de alteamento a montante, CRI Alto e DPA Alto."
+  }
+}

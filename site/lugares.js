@@ -83,7 +83,11 @@
   var ATALHO = {
     "ouro-preto": "cidade", "mariana": "mariana",
     "antonio-pereira": "antonio", "passagem-de-mariana": "centro",
-    "santa-rita-durao": "antonio", "camargos": "mariana"
+    "santa-rita-durao": "antonio", "camargos": "mariana",
+    /* Catas Altas entrou na terceira rodada, quando o Wander pediu as três
+       divisas verdes do mapa. A sede dela fica ao norte de Antônio
+       Pereira, no mesmo vale da Dicão e da Xingu. */
+    "catas-altas": "antonio", "morro-d-agua-quente": "antonio"
   };
   function atalhoDe(f) {
     return ATALHO[chaveDe(f.nome)] || (f.sede ? "cidade" : "regiao");
@@ -326,15 +330,23 @@
 
     var fichas = lista();
     if (!fichas.length) { alvo.innerHTML = ""; return; }
+    var d = (dados().fichas && dados().fichas.municipios) || {};
 
     var porChave = {};
     fichas.forEach(function (f) { porChave[chaveDe(f.nome)] = f; });
 
-    /* As duas cidades em cima, sempre visíveis; os 21 distritos dentro de
-       um <details> por município. A primeira versão punha os 23 botões
+    /* As cidades em cima, sempre visíveis; os distritos dentro de um
+       <details> por município. A primeira versão punha os 23 botões
        abertos e empurrava o título da ficha para fora da primeira tela --
-       numa página cuja razão de existir é a primeira impressão. */
-    var MUNS = ["Ouro Preto", "Mariana"];
+       numa página cuja razão de existir é a primeira impressão.
+       A lista de municípios sai do DADO, e não daqui: quando Catas Altas
+       entrou, a lista escrita à mão teria deixado os dois distritos dela
+       no arquivo e fora da tela, sem erro nenhum para avisar. */
+    var MUNS = Object.keys(d).sort(function (a, b) {
+      var na = fichas.filter(function (f) { return f.municipio === a; }).length;
+      var nb = fichas.filter(function (f) { return f.municipio === b; }).length;
+      return nb - na;
+    });
     var html = '<div class="linha-municipios">';
     MUNS.forEach(function (mun) {
       var sede = fichas.filter(function (f) {
@@ -350,7 +362,9 @@
       });
       if (!resto.length) return;
       html += '<details class="grupo-lugar" data-municipio="' + esc(mun) +
-        '"><summary>os outros ' + resto.length + " distritos de " +
+        '"><summary>' + (resto.length === 1 ? "o outro distrito de "
+                                       : "os outros " + resto.length +
+                                         " distritos de ") +
         esc(mun) + "</summary><div>" + resto.map(function (f) {
           return '<button type="button" data-lugar="' + chaveDe(f.nome) +
             '">' + esc(f.nome) + "</button>";

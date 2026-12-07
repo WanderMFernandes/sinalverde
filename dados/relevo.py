@@ -368,26 +368,30 @@ def altura_em(grade, x0, y0, larg, alt, lon, lat, raio_km=0.0):
 # arquivo vira milhares de tracinhos soltos e nao cabe no orcamento.
 INTERVALO_M = 50
 GRADE_CURVA = 700
-# A curva so e desenhada abaixo de 13 km de tela, e abaixo de 13 km a tela so
-# alcanca dois lugares: a sede e Antonio Pereira. Tracar os 70 km do piloto
-# inteiro custou 4 MB -- cinquenta vezes o orcamento -- para entregar linhas
-# que ninguem nunca ve. O recorte nao perde nada: perde peso.
-# As MESMAS caixas de dados/ruas.py, na mesma ordem -- repetidas aqui, e nao
-# importadas, porque os dois programas rodam sozinhos e um nao deve quebrar
-# por causa do outro. (Aqui a tupla e (oeste, sul, leste, norte); la e (sul,
-# oeste, norte, leste). Confira antes de copiar.)
+# A curva so e desenhada abaixo de 13 km de tela, entao tracar os 70 km do
+# piloto inteiro custaria 4 MB -- cinquenta vezes o orcamento -- para
+# entregar linhas que ninguem nunca ve. O recorte nao perde nada: perde peso.
 #
-# Tem de ser as mesmas: curva de nivel que para numa reta no meio do mapa e
-# o mesmo defeito do retangulo de relevo cortando o municipio, so que pior,
-# porque a reta cai justo onde comecam as ruas de Mariana.
-CAIXAS_CURVA = [
-    ("sede",     (-43.57, -20.45, -43.43, -20.33)),
-    ("mariana",  (-43.43, -20.45, -43.34, -20.33)),
-    ("antonio",  (-43.53, -20.34, -43.43, -20.26)),
-    ("camargos", (-43.43, -20.33, -43.34, -20.26)),
-    ("caraca",   (-43.53, -20.26, -43.43, -20.20)),
-    ("bento",    (-43.43, -20.26, -43.34, -20.20)),
-]
+# O recorte tem de ser EXATAMENTE o mesmo das ruas. Curva de nivel que para
+# numa reta no meio do mapa e o mesmo defeito do retangulo de relevo
+# cortando o municipio, so que pior, porque a reta cai justo onde comecam as
+# ruas. A primeira versao disto eram seis caixas copiadas de dados/ruas.py a
+# mao, com um aviso aqui de que a tupla estava em outra ordem -- convite a
+# divergir. Agora os ladrilhos vem do PROPRIO ruas.py: a lista e uma so, e
+# nao ha o que conferir.
+#
+# Importar ruas.py e seguro: tudo que ele faz de rede esta dentro de main().
+# E o mesmo que dados/fichas.py ja faz com este arquivo aqui.
+sys.path.insert(0, AQUI)   # -I tira o diretorio do script do sys.path
+import ruas as _ruas       # noqa: E402
+
+
+def caixas_curva():
+    """Os ladrilhos das ruas, na ordem de tupla que curvas_de() espera.
+
+    La e (sul, oeste, norte, leste); aqui e (oeste, sul, leste, norte)."""
+    m = _ruas.Mascara(_ruas.divisas())
+    return [(nome, (o, s, l, n)) for nome, s, o, n, l in _ruas.ladrilhos(m)]
 # Douglas-Peucker. A fonte tem ~30 m de passo: guardar desvio de 12 m e
 # guardar ruido de amostragem com cara de precisao. 25 m fica abaixo do que
 # a fonte resolve e acima do que o olho ve numa tela de 3,6 km.
@@ -646,7 +650,7 @@ def main():
 
     print("\n4. traçando as curvas de nível")
     linhas_curva = []
-    for nome_c, recorte in CAIXAS_CURVA:
+    for nome_c, recorte in caixas_curva():
         parte = curvas_de(campo, SAIDA_L, SAIDA_A, CAIXA, recorte)
         print(f"   {nome_c:8s} {len(parte):4d} curvas, "
               f"{sum(len(l) for _, l in parte):6d} vértices")

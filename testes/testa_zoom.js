@@ -747,6 +747,135 @@ async function vaiNaVista(pag, nome){
   ok(custo < 150, 'dez giros de roda no centro custam menos de 150ms',
      `${custo}ms -- um elemento por feicao custava 195ms`);
 
+  /* ================================================================== [15]
+     O que a malha dos tres municipios trouxe junto, e o que o Wander pediu
+     depois: a lama separada por barragem e a HUD do lugar.
+
+     O teto de NOS de SVG, acima, nao ve nada disto. A coleta passou de
+     3 037 para 6 903 vias e de 887 para 6 350 curvas sem mexer em um unico
+     no: tudo entra no mesmo atributo `d`. No centro historico, antes da
+     janela, eram 4 208 KB de caminho no DOM para uma tela de 2 km -- e os
+     401 nos continuavam 401. Entao aqui se mede o TAMANHO DO CAMINHO, que
+     e o que cresce quando a area cresce. */
+  console.log('\n[15] a janela, a HUD e a lama de cada barragem');
+
+  const TETO_D = { centro: 2600, mariana: 2600, antonio: 2600 };
+  for (const vista of Object.keys(TETO_D)) {
+    await vaiNaVista(pag, vista);
+    await pag.waitForTimeout(700);
+    const kb = await pag.evaluate(() => {
+      let n = 0;
+      document.querySelectorAll('#mapa path').forEach(
+        e => { n += (e.getAttribute('d') || '').length; });
+      return Math.round(n / 1024);
+    });
+    ok(kb <= TETO_D[vista],
+       `${vista}: o caminho desenhado cabe em ${TETO_D[vista]} KB`,
+       `${kb} KB -- a janela de desenho parou de recortar?`);
+  }
+
+  /* A janela tem de SEGUIR a vista. Se ela fosse aberta uma vez e nunca
+     mais, o mapa ficaria leve e vazio: arrastar para o lado mostraria
+     chao sem rua nenhuma, sem erro de console nenhum. */
+  await vaiNaVista(pag, 'centro');
+  await pag.waitForTimeout(600);
+  const janela = await pag.evaluate(async () => {
+    const g = document.querySelector('g[data-camada=ruas]');
+    const antes = +g.getAttribute('data-vias');
+    SV.nav.vaiCaixa(-43.66, -20.38, -43.63, -20.34, 0);   // Cachoeira do Campo
+    await new Promise(r => setTimeout(r, 900));
+    return { antes, depois: +g.getAttribute('data-vias') };
+  });
+  ok(janela.antes > 0 && janela.depois > 0 && janela.antes !== janela.depois,
+     'a janela de desenho segue a vista: outra cidade, outras vias',
+     `${janela.antes} vias no centro, ${janela.depois} em Cachoeira do Campo`);
+
+  /* ---- a HUD: "seria interessante o mapa identificar a cidade que estou
+     vendo". Ponto dentro do poligono, nao centro mais proximo: Passagem de
+     Mariana fica a 4 km da sede de Ouro Preto e e de Mariana. */
+  const LUGARES = [
+    ['Antônio Pereira',     'Ouro Preto', -43.4829, -20.3006],
+    ['Cachoeira do Campo',  'Ouro Preto', -43.6477, -20.3615],
+    ['Mariana',             'Mariana',    -43.4163, -20.3778],
+    ['Passagem de Mariana', 'Mariana',    -43.4631, -20.4074],
+    ['Catas Altas',         'Catas Altas', -43.4082, -20.0748],
+  ];
+  const vistos = [];
+  for (const [nome, mun, lon, lat] of LUGARES) {
+    const r = await pag.evaluate(async ([lon, lat]) => {
+      SV.nav.vaiCaixa(lon - 0.015, lat - 0.012, lon + 0.015, lat + 0.012, 0);
+      await new Promise(r => setTimeout(r, 900));
+      const h = document.getElementById('hud');
+      return { txt: h.innerText, oculto: h.hidden,
+               meses: h.querySelectorAll('.tira .m').length,
+               alt: (h.innerText.match(/de ([\d.]+) m a ([\d.]+) m/) || []).slice(1) };
+    }, [lon, lat]);
+    ok(!r.oculto && r.txt.indexOf(nome) >= 0 && r.txt.indexOf(mun) >= 0,
+       `a HUD reconhece ${nome} (${mun})`, r.txt.split('\n').slice(0, 2).join(' / '));
+    ok(r.meses === 12, `${nome}: o mostrador de frio e chuva tem os 12 meses`,
+       r.meses + ' células');
+    ok(r.alt.length === 2, `${nome}: a HUD diz a faixa de altitude da tela`,
+       r.alt.join('–') || 'nenhuma');
+    vistos.push(r.alt.join('-'));
+    /* O defeito do "— true" na ficha de distrito foi este: um campo com
+       formato inesperado nao quebra a pagina, ele IMPRIME. */
+    ok(!/undefined|NaN|\[object|null/.test(r.txt),
+       `${nome}: a HUD não imprime undefined, NaN nem [object Object]`,
+       (r.txt.match(/undefined|NaN|\[object|null/) || [''])[0]);
+  }
+  ok(new Set(vistos).size >= 4,
+     'a altitude muda de lugar para lugar — não é um número fixo',
+     vistos.join(' | '));
+
+  /* ---- a lama, barragem por barragem. "A lama do Bento Rodrigues e de
+     Antonio Pereira sao diferentes": sao, e o mapa pintava as duas de
+     vermelho. */
+  await pag.evaluate(() => {
+    SV.nav.vaiCaixa(-43.95, -20.65, -43.10, -19.99, 0);
+    const i = [...document.querySelectorAll('#camadas input')]
+      .find(x => /lama/i.test(x.closest('label').innerText));
+    if (i && !i.checked) i.click();
+  });
+  await pag.waitForTimeout(1600);
+  const lama = await pag.evaluate(() => ({
+    cores: [...document.querySelectorAll('g[data-camada=mancha] path[data-lama]')]
+      .map(e => e.getAttribute('fill')),
+    chaves: [...document.querySelectorAll('g[data-camada=mancha] path[data-lama]')]
+      .map(e => e.getAttribute('data-lama')),
+    nomes: [...document.querySelectorAll('g[data-camada=mancha] text')]
+      .map(t => t.textContent),
+  }));
+  ok(new Set(lama.cores).size >= 5,
+     'cada barragem pinta a mancha dela com a sua cor',
+     new Set(lama.cores).size + ' cores em ' + lama.chaves.length + ' manchas');
+  ok(['Doutor', 'Timbopeba', 'Forquilhas', 'Xingu', 'Dicão Leste']
+       .every(n => lama.nomes.includes(n)),
+     'e leva o nome da barragem escrito em cima — a cor nunca é o único sinal',
+     lama.nomes.join(', '));
+
+  /* A legenda nomeia SO as manchas na tela. E a mesma regra que ja tinha
+     consertado a legenda que anunciava sirene em Mariana: legenda
+     contradizendo o painel ao lado e a primeira coisa que alguem aponta. */
+  const soForquilhas = await pag.evaluate(async () => {
+    SV.nav.vaiCaixa(-43.90, -20.45, -43.78, -20.34, 0);     // Miguel Burnier
+    await new Promise(r => setTimeout(r, 900));
+    return [...document.querySelectorAll('#legenda div')]
+      .map(d => d.textContent.trim()).filter(x => /Lama/.test(x));
+  });
+  ok(soForquilhas.length === 1 && /Forquilhas/.test(soForquilhas[0]),
+     'em Miguel Burnier a legenda só nomeia a lama que está ali',
+     soForquilhas.join(' / ') || 'nenhuma');
+
+  const dupla = await pag.evaluate(async () => {
+    SV.nav.vaiCaixa(-43.53, -20.33, -43.44, -20.25, 0);     // Antônio Pereira
+    await new Promise(r => setTimeout(r, 900));
+    return [...document.querySelectorAll('#legenda div')]
+      .map(d => d.textContent.trim()).filter(x => /Lama/.test(x));
+  });
+  ok(dupla.some(x => /Doutor/.test(x)) && dupla.some(x => /Timbopeba/.test(x)),
+     'em Antônio Pereira ela nomeia as duas que saem dali, Doutor e Timbopeba',
+     dupla.join(' / ') || 'nenhuma');
+
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;
 

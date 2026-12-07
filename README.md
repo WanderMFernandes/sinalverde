@@ -32,15 +32,32 @@ Está no ar, é público, abre no celular. São **duas abas**:
 
 | | |
 |---|---|
-| **Ficha** | O que é bom saber antes de chegar num lugar, em frases. [Ouro Preto](https://wandermfernandes.github.io/sinalverde/site/#lugar=ouro-preto) escrita à mão, frase por frase, com fonte para cada uma — e mais **22 fichas de distrito** calculadas do dado: [Antônio Pereira](https://wandermfernandes.github.io/sinalverde/site/#lugar=antonio-pereira), [Mariana](https://wandermfernandes.github.io/sinalverde/site/#lugar=mariana), [Santa Rita Durão](https://wandermfernandes.github.io/sinalverde/site/#lugar=santa-rita-durao), [Passagem de Mariana](https://wandermfernandes.github.io/sinalverde/site/#lugar=passagem-de-mariana)… |
-| **[Mapa](https://wandermfernandes.github.io/sinalverde/site/mapa.html)** | O mesmo recorte, desenhado. Um mapa só, de Minas Gerais até a rua: 853 municípios, 168 setores de perigo geológico, as barragens com a mancha e a zona de autossalvamento, o plano de fuga, o relevo medido e **3 037 vias** do corredor Ouro Preto – Passagem – Mariana – Antônio Pereira. |
+| **Ficha** | O que é bom saber antes de chegar num lugar, em frases. [Ouro Preto](https://wandermfernandes.github.io/sinalverde/site/#lugar=ouro-preto) escrita à mão, frase por frase, com fonte para cada uma — e mais **24 fichas de distrito** calculadas do dado: [Antônio Pereira](https://wandermfernandes.github.io/sinalverde/site/#lugar=antonio-pereira), [Mariana](https://wandermfernandes.github.io/sinalverde/site/#lugar=mariana), [Santa Rita Durão](https://wandermfernandes.github.io/sinalverde/site/#lugar=santa-rita-durao), [Passagem de Mariana](https://wandermfernandes.github.io/sinalverde/site/#lugar=passagem-de-mariana), [Catas Altas](https://wandermfernandes.github.io/sinalverde/site/#lugar=catas-altas)… |
+| **[Mapa](https://wandermfernandes.github.io/sinalverde/site/mapa.html)** | O mesmo recorte, desenhado. Um mapa só, de Minas Gerais até a rua: 853 municípios, 168 setores de perigo geológico, as barragens com a mancha **de cada uma na sua cor**, a zona de autossalvamento, o plano de fuga, o relevo medido e **6 903 vias** de Ouro Preto, Mariana e Catas Altas inteiras. |
+
+No canto do mapa, uma caixa responde três perguntas sobre o pedaço de chão que
+está na tela — e as três mudam quando você arrasta: **que lugar é este**
+(ponto dentro do polígono oficial, não "a cidade mais próxima"), **que altura
+tem o chão aqui** (a faixa real do que está enquadrado: na tela do centro de
+Ouro Preto o chão vai de 1 010 m a 1 460 m, e entre a Praça Tiradentes e o pico
+do Itacolomi o modelo mede 616 m de diferença) e **como é o tempo neste ponto**
+(dez anos de normais, lugar por lugar — Antônio Pereira tem 104 noites frias
+por ano e Lavras Novas, 232 m mais alta, tem 252: são 148 noites de diferença
+entre dois distritos do mesmo município).
+
+**A lama de cada barragem tem a sua cor.** Eram todas o mesmo vermelho, e isso
+apagava a pergunta: a lama da Doutor desce o vale e sai do município; a da
+Timbopeba vai para o outro lado, pelo Rio do Carmo; a das Forquilhas nem chega
+perto. A cor nunca é o único sinal — cada mancha leva o nome da barragem
+escrito em cima, a legenda só nomeia as que estão na tela, e clicar abre a
+ficha da estrutura.
 
 Na ficha de Ouro Preto, na primeira tela e sem rolar: o nome da cidade e seis
 símbolos — frio, chuva, ladeira, deslizamento, cobra, sirene. Toque em qualquer
 um e a página leva até a explicação.
 
 **As fichas de distrito não são prosa — são o cruzamento.** Escrever oito frases
-sobre cada um dos 23 distritos, de cabeça, numa noite, seria produzir exatamente
+sobre cada um dos 25 distritos, de cabeça, numa noite, seria produzir exatamente
 o que este projeto existe para combater. Então cada ficha pergunta ao dado: qual
 barragem tem mancha que entra aqui, este lugar está dentro de zona de
 autossalvamento, quantos setores de perigo caem aqui, quantas sirenes, onde é o

@@ -1,4 +1,4 @@
-/* As duas abas e as 23 fichas de lugar.
+/* As duas abas e as fichas de lugar, uma por distrito oficial.
  *
  * O que isto pega e o que nenhum outro teste pega: a ficha de distrito e
  * GERADA do dado (site/lugares.js), entao um campo com formato inesperado
@@ -10,7 +10,19 @@
  */
 const { chromium } = require('playwright');
 const path = require('path');
-const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/site/';
+const fs = require('fs');
+const PROJ = path.resolve(__dirname, '..');
+const RAIZ = 'file://' + PROJ + '/site/';
+
+/* O numero de lugares sai do DADO, nao de uma constante aqui. Quando Catas
+   Altas entrou, este teste pedia "23" em tres lugares e teria falhado com
+   25 fichas corretas na tela -- teste vermelho por estar desatualizado e
+   nao por haver defeito e teste que a gente aprende a ignorar. */
+const FICHAS = JSON.parse(
+  fs.readFileSync(path.join(PROJ, 'dados', 'mapa', 'fichas.json'), 'utf8'));
+const N_LUGARES = Object.values(FICHAS.municipios)
+  .reduce((n, lista) => n + lista.length, 0);
+const N_MUNICIPIOS = Object.keys(FICHAS.municipios).length;
 
 let falhas = 0, feitos = 0;
 function ok(cond, nome, extra) {
@@ -44,20 +56,21 @@ function ok(cond, nome, extra) {
        `${arq}: as abas apontam uma para a outra`, destinos);
   }
 
-  /* ------------------------------------------------ [2] os 23 lugares */
+  /* --------------------------------------------------- [2] os lugares */
   console.log('\n[2] os lugares oficiais, e cada ficha de pé');
   await pg.goto(RAIZ + 'index.html', { waitUntil: 'load' });
   await pg.waitForTimeout(1000);
   const lugares = await pg.evaluate(() =>
     [...document.querySelectorAll('#seletor-lugar button')]
       .map(b => b.dataset.lugar));
-  ok(lugares.length === 23,
-     'o seletor traz os 23 distritos oficiais dos dois municípios',
+  ok(lugares.length === N_LUGARES,
+     `o seletor traz os ${N_LUGARES} distritos oficiais dos ` +
+     `${N_MUNICIPIOS} municípios`,
      lugares.length + ' botões');
   ok(lugares.includes('antonio-pereira') && lugares.includes('mariana') &&
      lugares.includes('ouro-preto') && lugares.includes('passagem-de-mariana') &&
-     lugares.includes('santa-rita-durao'),
-     'entre eles Antônio Pereira, Mariana, Passagem e Santa Rita Durão');
+     lugares.includes('santa-rita-durao') && lugares.includes('catas-altas'),
+     'entre eles Antônio Pereira, Mariana, Passagem, Santa Rita e Catas Altas');
 
   /* Cada ficha tem de desenhar, sem erro, com um titulo e o aviso. E
      NENHUMA pode imprimir "true"/"false"/"undefined"/"null" -- sinal de
@@ -80,7 +93,7 @@ function ok(cond, nome, extra) {
     if (r.cru) cru.push(chave);
     if (r.n < 400 || !r.h1) vazias.push(chave);
   }
-  ok(!vazias.length, 'todas as 23 fichas desenham com título e corpo',
+  ok(!vazias.length, `todas as ${N_LUGARES} fichas desenham com título e corpo`,
      vazias.join(', '));
   ok(!semAviso.length,
      'todas trazem o aviso de não-validação da Defesa Civil',
@@ -159,9 +172,11 @@ function ok(cond, nome, extra) {
   ok(un.fichaVisivel, 'a aba Ficha abre a seção da ficha dentro do arquivo');
   /* Aqui lugares.js e embutido no corpo da ficha, que entra no documento
      em "</main>" -- ANTES do bloco de dados. Guardando SV.camadas na
-     entrada do modulo, ele ficava {} para sempre: 23 lugares no arquivo,
-     zero botao na tela, e nenhum erro de console para dizer por que. */
-  ok(un.lugares === 23, 'e os 23 lugares estão lá também', un.lugares + ' botões');
+     entrada do modulo, ele ficava {} para sempre: todos os lugares no
+     arquivo, zero botao na tela, e nenhum erro de console para dizer por
+     que. */
+  ok(un.lugares === N_LUGARES, `e os ${N_LUGARES} lugares estão lá também`,
+     un.lugares + ' botões');
 
   await pg.evaluate(() => {
     document.querySelectorAll('#seletor-lugar details').forEach(d => d.open = true);

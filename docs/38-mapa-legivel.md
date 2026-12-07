@@ -617,3 +617,138 @@ corpo da ficha, que entra no documento em `</main>` — **antes** do bloco de
 dados, que entra junto com o script do mapa. Guardando `SV.camadas` na entrada
 do módulo, ele era `{}` para sempre: 23 lugares no arquivo, zero botão na tela,
 e nenhum erro de console para dizer por quê.
+
+## 10. Três pedidos do Wander sobre a foto do mapa de municípios
+
+A foto trazia três regiões verdes — Ouro Preto, Mariana e Catas Altas — e o
+pedido vinha em três frases, cada uma um problema de engenharia diferente:
+
+1. *"separe até onde a lama chega por cores diferentes, pq a lama do Bento
+   Rodrigues e Antônio Pereira são diferentes"*
+2. *"se possível faça todas as ruas e cidades e distritos que cobrem essas 3
+   divisões verdes"*
+3. *"seria interessante o mapa identificar a cidade que estou vendo, e colocar
+   na HUD aquele mostrador de chuva e frio que tem na ficha, e uma informação
+   da altitude da cidade dependendo da área, pq Ouro Preto tem área de
+   diferença de uns 400 m de altura"*
+
+### 10.1 Uma cor por barragem — e por que a cor nunca é o único sinal
+
+A mancha era **uma** camada vermelha. Ela nunca foi uma coisa só: são seis
+geometrias de seis barragens diferentes, e a pergunta do Wander é exata — a
+lama que chegaria em Antônio Pereira vem da Doutor e da Timbopeba; a que
+chegaria em Bento Rodrigues vem de outra barragem, outro volume, outro tempo
+de chegada. Pintar as duas da mesma cor dizia que era a mesma ameaça.
+
+Agora cada barragem tem a sua cor, numa tabela única (`LAMA`, em `mapa.html`)
+de onde saem o desenho, o rótulo e a legenda. Seis chaves, cinco cores: a
+Dicão Leste tem duas geometrias (a barragem e o dique) e elas compartilham a
+cor, porque são a mesma água.
+
+Três decisões que parecem detalhe e não são:
+
+- **A cor nunca viaja sozinha.** O nome da barragem é escrito **em cima** da
+  mancha, no vértice mais próximo da média dos vértices dela — não no centro
+  da caixa, que para uma mancha que desce um rio cai num morro a 20 km da
+  água. Quem é daltônico, quem imprime em preto e branco e quem olha de longe
+  leem o nome. A legenda nomeia só o que está **na tela**, feição por feição:
+  no Miguel Burnier ela diz Forquilhas e mais nada; em Antônio Pereira diz
+  Doutor e Timbopeba.
+- **A ZAS continua laranja em todas.** A Zona de Autossalvamento é o tracejado
+  laranja, e ela é laranja na Doutor, na Timbopeba e na Forquilhas igualmente.
+  Não é a cor da barragem: é a cor de *"aqui não dá tempo de esperar aviso"*.
+  Se ela mudasse de cor junto com a mancha, a única informação que vale
+  decisão de vida viraria enfeite.
+- **Clicar na mancha abre o grupo da barragem.** A cor levanta a pergunta
+  ("por que esta é outra?"), e a resposta tem de estar a um toque: volume,
+  alteamento, data da declaração de condição de estabilidade.
+
+### 10.2 Os três municípios inteiros — e o paradoxo de ficar mais leve
+
+O pedido anterior tinha sido "o corredor até Antônio Pereira", e eu havia
+deixado o leste de Mariana de fora de propósito, por economia. O Wander pediu
+de novo, agora com a foto: os três verdes, inteiros. Então são os três
+inteiros.
+
+`dados/ruas.py` não coleta mais seis caixas escolhidas a mão. Ele lê a malha
+municipal do IBGE, constrói uma **máscara** dos três municípios com duas
+células de folga, ladrilha a área em 38 quadrados e, em cada um, joga fora
+toda via que não passe dentro da máscara. Essa peneira é o que impede o mapa
+de ganhar a malha de Itabirito e de Santa Bárbara de brinde: a API do OSM
+devolve a via **inteira** quando um nó dela cai na caixa pedida. Foram 5 170
+vias descartadas por esse motivo. As caixas das curvas de nível deixaram de
+ser uma segunda lista copiada: `relevo.py` importa `ruas.py` e usa as mesmas.
+
+| | antes | depois |
+|---|---|---|
+| vias | 3 037 | **6 903** (Ouro Preto 3 732, Mariana 2 317, Catas Altas 530) |
+| vértices de via | — | 53 761 |
+| curvas de nível | 887 | **6 350** |
+| `ruas.json` cru | — | 1 310 KB |
+| `curvas.json` cru | 391 KB | 2 694 KB |
+| **pacotes somados** | 3 165 KB | **2 402 KB** |
+| primeira carga | 48,5 KB | 48,5 KB |
+
+Mais que o dobro das ruas, sete vezes as curvas, e o site ficou **763 KB mais
+leve**. Isso não é mágica, são duas medidas, e as duas vieram de medir e não
+de supor:
+
+- **O orçamento que eu tinha estava medindo a coisa errada.** O teste de
+  desempenho contava **nós** do DOM, porque foi um nó por feição que travou a
+  tela do Wander. Dobrar as ruas não mexeu no número de nós — continuou 401 no
+  centro, porque cada grupo de estilo é um `<path>` só. O que explodiu foi o
+  tamanho do atributo `d`: 2,5 MB → **4 208 KB** de texto de caminho numa
+  tela. Um orçamento cego para o que cresceu. Hoje há um segundo teto,
+  `TETO_D`, em quilobytes de dado de caminho.
+- **Desenhar só o que está perto da tela.** Ruas e curvas agora declaram
+  `janela: true`: desenham apenas as feições cuja caixa cruza a tela inflada
+  em 100% para cada lado, e redesenham 180 ms depois de a mão parar, e só se a
+  vista saiu da janela guardada. Centro: 4 208 KB → **1 479 KB** de caminho.
+- **Guardar linha como delta, não como texto.** Um par `[lon, lat]` custa ~20
+  caracteres em JSON e 2–3 como delta varint em base64 (o mesmo codec das
+  polilinhas do Google, que o mapa já sabia ler). `curvas.js` 2 694 → 458,7
+  KB; `ruas.js` 1 310 → 403,3 KB. O programa de empacotamento confere o
+  arredondamento item por item: pior erro em todas as camadas, 0,00005 grau
+  (~5 m).
+
+### 10.3 A HUD: que lugar é este, que chão é este, que clima é este
+
+Três perguntas, três fontes, uma caixa no canto da tela.
+
+**Que lugar é este.** Resolvido por ponto-dentro-do-polígono, com o contorno
+real do município e do distrito (`dados/mapa/contornos.json`, gerado por
+`fichas.py`). Não por centro mais próximo — e a diferença aparece exatamente
+onde a pergunta importa: **Passagem de Mariana fica a 4 km da sede de Ouro
+Preto e pertence a Mariana.** Centro mais próximo erraria ali, na divisa, que
+é o único lugar onde alguém de fato precisa saber em que município está.
+Quatro distritos não têm polígono no OSM e entram por raio de 4 km em volta
+da sede; "dentro do município, fora de distrito mapeado" é resposta legítima e
+a HUD a escreve.
+
+**Que chão é este.** O Wander disse "uns 400 m de diferença" e o dado diz mais
+que isso. `dados/altimetria.py` varre a grade nativa de relevo (2 816 × 2 304
+pixels, em coordenadas Mercator de ladrilho, não lon/lat linear) e guarda uma
+grade grossa de 160 × 128 células com o mínimo e o máximo de cada uma,
+arredondados para fora, em passos de 10 m — 53 KB, 20 480 células, nenhuma sem
+dado. A HUD lê as células que o viewBox cobre e escreve a faixa:
+
+| tela | o chão vai de | a | diferença |
+|---|---|---|---|
+| centro de Ouro Preto | 1 010 m | 1 460 m | **450 m** |
+| Antônio Pereira | 720 m | 1 460 m | **740 m** |
+| Mariana | 670 m | 1 340 m | **670 m** |
+| Catas Altas | 710 m | 1 250 m | **540 m** |
+
+A verificação compara a célula grossa com a grade **fina** no mesmo ponto, e
+não com a cota publicada do levantamento — o modelo digital lê o Itacolomi 17 m
+e a Praça Tiradentes 40 m abaixo da cota oficial, por construção. Comparar com
+a cota daria "fora" nos dois pontos certos. A cota sai impressa ao lado, como
+informação.
+
+**Que clima é este.** `dados/clima.py` busca dez anos de reanálise ERA5
+(2015–2024) para o centro de cada distrito e reduz a doze pares — nível de
+frio e nível de chuva por mês — na mesma escala de quatro níveis do mostrador
+que já existia na ficha, para que a tira da HUD e a tira da ficha sejam a
+mesma coisa e não duas parecidas. A frase embaixo é derivada, não escrita:
+conta meses de noite fria quase todo dia e meses secos, e por isso muda de
+lugar para lugar.

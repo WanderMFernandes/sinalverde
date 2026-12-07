@@ -51,6 +51,13 @@
      Preto sao caminho de verdade, e por isso entram -- tracejadas, para nao
      prometerem que passa carro. */
   --via-pe:#AFBCB4;
+  /* As mesmas quatro do mostrador de frio da ficha, com os mesmos nomes.
+     Repetidas e nao importadas porque as duas paginas sao independentes --
+     mas se divergirem, o mesmo mes sai de uma cor na ficha e de outra no
+     mapa, e a pessoa conclui que sao dados diferentes. */
+  --frio0:#E9F1EA; --frio1:#84b9f3; --frio2:#257de0; --frio3:#0f4a96;
+  --frio0-ink:#7A9183; --frio1-ink:#0B2545;
+  --frio2-ink:#FFFFFF; --frio3-ink:#FFFFFF;
   --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold","Helvetica Neue",system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -299,6 +306,61 @@ table.ficha td b{font-weight:700}
 #carregando{position:absolute; inset:0; display:none; align-items:center; justify-content:center;
   background:rgba(242,247,242,.8); font-size:.85rem; color:var(--ink-2); font-weight:600}
 #carregando.ativo{display:flex}
+/* A lista de manchas do painel: a amostra de cor ao lado do nome da
+   barragem. Sem ela, "uma cor por barragem" seria uma frase sobre uma
+   coisa que a pessoa teria de adivinhar olhando o mapa. */
+ul.lamas{list-style:none; margin:.6rem 0 0; padding:0; font-size:.86rem}
+ul.lamas li{display:flex; align-items:center; gap:.5rem; margin-top:.3rem}
+ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
+  display:block}
+
+/* ------------------------------------------------------------------ HUD
+   "Seria interessante o mapa identificar a cidade que estou vendo." E o
+   mapa nao identificava: a trilha de cima dizia "Centro historico" ou
+   "Antonio Pereira", que sao ATALHOS DE CAMERA, nao lugares. Arrastar para
+   Cachoeira do Campo deixava a trilha dizendo "Ouro Preto" e mais nada.
+
+   Esta caixa responde tres perguntas sobre o pedaco de chao que esta na
+   tela agora, e as tres mudam quando a tela muda:
+     que lugar e este        -> ponto dentro de poligono, nao centro mais proximo
+     que altura tem o chao   -> a faixa real do que esta enquadrado
+     como e o tempo aqui     -> dez anos de normais daquele ponto
+
+   Fica em cima e a esquerda porque e onde o olho vai primeiro e porque os
+   outros tres cantos ja tem dono: camadas e zoom em cima a direita,
+   legenda embaixo a esquerda, painel a direita. */
+#hud{
+  position:absolute; left:.7rem; top:.7rem; max-width:min(17.5rem,58%);
+  background:rgba(255,255,255,.975); border:1px solid var(--rule);
+  border-radius:11px; padding:.55rem .7rem; color:var(--ink);
+  box-shadow:0 2px 12px rgba(16,42,27,.13); backdrop-filter:blur(5px);
+  pointer-events:none; font-size:.84rem; line-height:1.4;
+}
+#hud[hidden]{display:none}
+#hud .rot{display:block; font-size:.68rem; text-transform:uppercase;
+  letter-spacing:.07em; color:var(--ink-3); font-weight:700}
+#hud .lugar{display:block; font-family:var(--display); font-weight:800;
+  font-size:1.02rem; line-height:1.2; margin-top:.08rem}
+#hud .mun{display:block; font-size:.76rem; color:var(--ink-2); margin-top:.1rem}
+#hud .alt{margin-top:.42rem; padding-top:.38rem; border-top:1px solid var(--rule);
+  font-size:.78rem; color:var(--ink-2)}
+#hud .alt b{color:var(--ink); font-variant-numeric:tabular-nums}
+#hud .tira{display:grid; grid-template-columns:repeat(12,1fr); gap:2px;
+  margin-top:.42rem}
+#hud .tira .m{aspect-ratio:1/1.45; border-radius:3px; display:flex;
+  flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-width:0; box-shadow:inset 0 0 0 1px rgba(0,0,0,.07); font-size:.5rem;
+  font-weight:800; text-transform:uppercase; letter-spacing:.01em}
+#hud .tira .m .p{display:flex; gap:1px; height:3px; align-items:center}
+#hud .tira .m .p i{width:2.5px; height:2.5px; border-radius:50%;
+  background:currentColor; display:block; opacity:.85}
+#hud .nota{margin-top:.3rem; font-size:.7rem; color:var(--ink-3)}
+@media (max-width:760px){
+  #hud{font-size:.76rem; padding:.42rem .55rem; left:.45rem; top:.45rem;
+    max-width:62%; border-radius:9px}
+  #hud .lugar{font-size:.9rem}
+  #hud .tira{display:none}
+}
 </style>
 </head>
 <body>
@@ -341,6 +403,7 @@ table.ficha td b{font-weight:700}
         <button id="reset">Reenquadrar</button>
       </div>
     </div>
+    <div id="hud" hidden aria-live="polite"></div>
     <div id="legenda"></div>
     <div id="carregando">carregando camada…</div>
   </div>
@@ -682,6 +745,8 @@ function aplicaVB(){
   if(typeof ajustaDetalhe === "function") ajustaDetalhe(larguraKm());
   if(typeof agendaLegenda === "function") agendaLegenda();
   if(typeof agendaRotulos === "function") agendaRotulos();
+  if(typeof agendaJanelas === "function") agendaJanelas();
+  if(typeof agendaHUD === "function") agendaHUD();
   if(botaoReset){
     var longe = vbBase && Math.abs(vbAtual.w / vbBase.w - 1) > 0.02;
     botaoReset.classList.toggle("visivel", !!longe);
@@ -793,6 +858,23 @@ function rotulo(grupo, lon, lat, texto, dyPx, tamPx, extra){
   t.textContent = texto;
   grupo.appendChild(t);
   return t;
+}
+
+/* A curva de nivel e a via chegam CODIFICADAS -- delta em varint base64, o
+   mesmo codec do resto do projeto (ver dados/empacota_site.py, lista
+   LINHAS). Foi o que tirou o pacote das curvas de 2 694 KB para 459 e o das
+   ruas de 1 310 para 403: um par [lon,lat] em JSON gasta uns 20 caracteres,
+   e o delta entre dois vertices vizinhos de uma curva cabe quase sempre em
+   dois. Decodifica UMA vez e guarda no proprio objeto: a janela pergunta a
+   caixa de todas as feicoes, mas desenha so algumas, e decodificar de novo
+   a cada arrasto seria trocar bytes por milissegundos. */
+function linhaDe(o, casas){
+  // `o.c` vazio e um caso real, nao um defeito: o distrito sede nao tem
+  // poligono no OSM e entra com a lista de pontos vazia. Testar por
+  // "verdadeiro" em vez de "existe" mandava esse caso para `o.l`, que o
+  // empacotador ja tinha removido -- e a HUD quebrava na sede, que e o
+  // primeiro lugar onde alguem abre o mapa.
+  return o._l || (o._l = (o.c != null ? pontos(o.c, casas) : (o.l || [])));
 }
 
 /* ======================================================================
@@ -1034,6 +1116,78 @@ function tarjaDe(nivel){
 function dataBR(iso){
   if(!iso) return "";
   var p = iso.split("-"); return p[2]+"/"+p[1]+"/"+p[0];
+}
+
+/* ================================================================== a LAMA
+   Ate aqui toda mancha era do mesmo vermelho. Isso apagava a pergunta que o
+   Wander fez olhando o mapa: "a lama do Bento Rodrigues e a de Antonio
+   Pereira nao sao a mesma". Nao sao mesmo -- nem na origem nem no destino.
+   Da Doutor a lama desce o vale e some rio abaixo por mais de 100 km,
+   atravessando mais municipios do que qualquer outra; da Timbopeba ela vai
+   pelo Rio do Carmo; a das Forquilhas nem chega perto, e sai pelo outro
+   lado de Ouro Preto. Pintadas da mesma cor as tres viravam uma mancha
+   vermelha so, e o mapa respondia "tem lama" quando a pergunta era "lama de
+   quem, indo para onde".
+
+   A COR NAO E O UNICO SINAL, e isso e regra do projeto -- a propria ficha
+   diz "nunca so pela cor". Aqui ela seria um sinal especialmente ruim: seis
+   manchas e seis cores viram teste de memoria. Entao cada mancha leva o
+   NOME da barragem escrito em cima, a legenda nomeia SO as que estao na
+   tela, e clicar na mancha abre a ficha da estrutura que a produziu.
+
+   Dicao Leste aparece com duas geometrias -- o macico principal e o dique
+   de sela -- porque o plano modela os dois rompimentos. E uma barragem so,
+   entao e uma cor so: separa-las por cor sugeriria duas barragens.
+
+   A ZAS CONTINUA LARANJA, uma cor so. Ela nao e o rastro: e a fronteira
+   legal do "aqui voce sai por conta propria, porque nao da tempo de
+   avisar". Esse significado e o mesmo venha a lama de quem vier, e
+   submete-lo a cor da barragem seria trocar o que a linha QUER DIZER pelo
+   lugar de onde ela vem. */
+var LAMA = {
+  "forquilhas":        {cor:"#C92A2A", fundo:"rgba(201,42,42,.34)",
+                        nome:"Forquilhas", rotulo:"Lama das Forquilhas"},
+  "doutor":            {cor:"#C2255C", fundo:"rgba(194,37,92,.34)",
+                        nome:"Doutor", rotulo:"Lama da Doutor"},
+  "timbopeba":         {cor:"#E8590C", fundo:"rgba(232,89,12,.34)",
+                        nome:"Timbopeba", rotulo:"Lama da Timbopeba"},
+  "xingu":             {cor:"#5F3DC4", fundo:"rgba(95,61,196,.34)",
+                        nome:"Xingu", rotulo:"Lama da Xingu"},
+  "dicao-leste":       {cor:"#0B7285", fundo:"rgba(11,114,133,.34)",
+                        nome:"Dicão Leste", rotulo:"Lama da Dicão Leste"},
+  "dicao-leste-dique": {cor:"#0B7285", fundo:"rgba(11,114,133,.34)",
+                        nome:"Dicão Leste", rotulo:"Lama da Dicão Leste"}
+};
+/* Da maior mancha para a menor. Desenhar nesta ordem e o que impede a
+   Doutor, que cobre um vale inteiro, de enterrar a Xingu, que cabe num
+   morro. */
+var ORDEM_LAMA = ["doutor", "timbopeba", "forquilhas", "dicao-leste",
+                  "dicao-leste-dique", "xingu"];
+/* A geometria do dique de sela nao tem marcador proprio: ela e um segundo
+   cenario da MESMA estrutura. Clicar nela tem de abrir a ficha da Dicao. */
+function grupoDaLama(ch){ return ch === "dicao-leste-dique" ? "dicao-leste" : ch; }
+function corLama(ch){ return (LAMA[ch] && LAMA[ch].cor) || "var(--vermelho)"; }
+function abreLama(ch){
+  var alvo = grupoDaLama(ch);
+  var achado = null;
+  grupos().forEach(function(g){ if(g.chave === alvo) achado = g; });
+  if(achado) { abreGrupo(achado); travaPainel(); }
+}
+/* Quantos municipios cada barragem cita no proprio plano. Nao e numero
+   escrito a mao: sai de municipios-atingidos.json, que e a camada
+   "Municipio Atingido" dos KMZ cruzada com a lista do IBGE. */
+function municipiosDaLama(ch){
+  if(!C.municipios_atingidos) return 0;
+  var nome = null;
+  (C.mancha && C.mancha.f || []).forEach(function(ft){
+    if(ft.d && ft.d.chave === ch) nome = ft.d.barragem;
+  });
+  if(!nome) return 0;
+  var n = 0;
+  C.municipios_atingidos.municipios.forEach(function(m){
+    if((m.barragens || []).indexOf(nome) >= 0) n++;
+  });
+  return n;
 }
 
 function fichaBarragem(m){
@@ -1523,15 +1677,22 @@ var CAMADAS = [
       ? ["transparent", "Divisa de município", "var(--verde)", null, true] : null;
   }},
 
-  {id:"curvas", liga:"relevo", pacote:"curvas", de:0, ate:DISTRITO,
+  {id:"curvas", liga:"relevo", pacote:"curvas", de:0, ate:DISTRITO, janela:true,
    desenha:function(g){
     /* Duas espessuras, dois caminhos -- nao 348. A cada 100 m a linha
        engrossa: e assim que se le carta topografica sem contar linha uma a
        uma. */
+    /* Por janela, pela mesma razao das ruas, e aqui pesa ainda mais: a
+       curva e desenhada em Bezier, que gasta o triplo de caracteres por
+       vertice. Medido no centro historico antes da janela, o <path> das
+       curvas sozinho tinha 1 054 KB -- cinco vezes o das ruas. */
+    while(g.firstChild) g.removeChild(g.firstChild);
     var mestras = [], finas = [];
-    (C.curvas.curvas || []).forEach(function(c){
-      ((c.m % 100) === 0 ? mestras : finas).push(suave(c.l));
+    naJanela("curvas", C.curvas.curvas || [],
+             function(c){ return linhaDe(c, C.curvas.p); }).forEach(function(c){
+      ((c.m % 100) === 0 ? mestras : finas).push(suave(linhaDe(c, C.curvas.p)));
     });
+    g.setAttribute("data-curvas", mestras.length + finas.length);
     [[finas, 0.55], [mestras, 1.0]].forEach(function(par){
       if(!par[0].length) return;
       g.appendChild(el("path", {d:par[0].join(""), fill:"none",
@@ -1570,10 +1731,61 @@ var CAMADAS = [
       ["#1d6fb8", "Fluxo de detritos — saia"]]; }},
 
   {id:"mancha", liga:"mancha", pacote:"barragens", de:0, ate:ESTADO, desenha:function(g){
-    poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.40,
-      stroke:"var(--vermelho)", "stroke-width":.8});
-  }, legenda:function(){ return ["rgba(224,49,49,.45)",
-      "Até onde a lama chega (modelo oficial)", "var(--vermelho)"]; }},
+    // Uma passada por barragem. Ver a tabela LAMA, la em cima, para a razao
+    // de cada mancha ter cor propria e de o nome vir escrito junto.
+    ORDEM_LAMA.forEach(function(ch){
+      var r = LAMA[ch];
+      var antes = g.childNodes.length;
+      poligonos(g, C.mancha, {fill:r.cor, "fill-opacity":.34,
+        stroke:r.cor, "stroke-width":1, "data-lama":ch},
+        function(d){ return d.chave === ch; });
+      if(g.childNodes.length > antes){
+        var caminhoDaLama = g.childNodes[antes];
+        caminhoDaLama.style.cursor = "pointer";
+        caminhoDaLama.addEventListener("click", function(){ abreLama(ch); });
+      }
+    });
+    /* O nome da barragem, escrito SOBRE a propria mancha.
+       Nao no centro da caixa: a mancha da Doutor e um rio, e o centro da
+       caixa de um rio cai num morro a 20 km da agua. O rotulo vai no
+       vertice mais proximo da media dos vertices -- ponto que, por
+       construcao, esta no contorno da mancha. */
+    ORDEM_LAMA.forEach(function(ch){
+      if(ch === "dicao-leste-dique") return;      // mesma barragem, mesmo nome
+      var todos = [];
+      C.mancha.f.forEach(function(ft){
+        if(!ft.d || ft.d.chave !== ch) return;
+        var ps = pontos(ft.c, C.mancha.p);
+        for(var i = 0; i < ps.length; i += 4) todos.push(ps[i]);
+      });
+      if(todos.length < 3) return;
+      var mx = 0, my = 0;
+      todos.forEach(function(q){ mx += q[0]; my += q[1]; });
+      mx /= todos.length; my /= todos.length;
+      var melhor = todos[0], perto = Infinity;
+      todos.forEach(function(q){
+        var d = (q[0]-mx)*(q[0]-mx) + (q[1]-my)*(q[1]-my);
+        if(d < perto){ perto = d; melhor = q; }
+      });
+      rotulo(g, melhor[0], melhor[1], LAMA[ch].nome, 0, 9.5,
+             {fill:corLama(ch), _peso:55});
+    });
+  }, legenda:function(){
+    /* So as barragens cuja mancha esta NA TELA. Listar as seis sempre seria
+       a mesma falha que a legenda ja cometeu uma vez: anunciar sirene em
+       Mariana enquanto o painel ao lado diz que Mariana nao tem sirene. */
+    var naTela_ = chavesNaTela("mancha", C.mancha);
+    var vistos = {}, fora = [];
+    ORDEM_LAMA.forEach(function(ch){
+      if(!naTela_[ch]) return;
+      var r = LAMA[ch];
+      if(!r || vistos[r.rotulo]) return;
+      vistos[r.rotulo] = 1;
+      fora.push([r.fundo, r.rotulo, r.cor]);
+    });
+    if(!fora.length) return null;
+    return fora;
+  }},
   /* A ZAS tem interruptor PROPRIO e nasce ligada. Ela dividia o da mancha,
      e desligar o rastro da lama apagava junto o limite legal de
      autossalvamento -- que nao e a mesma coisa nem de longe. O rastro e uma
@@ -1727,39 +1939,9 @@ var CAMADAS = [
      Cada nivel entra na sua escala. Ladeira e escadaria so abaixo de
      2,5 km, se nao a sede vira um novelo; rua onde se mora abaixo de
      6 km; via de ligacao e de circulacao sempre que ha malha. */
-  {id:"ruas", liga:"cidade", pacote:"ruas", de:0, ate:DISTRITO,
-   desenha:function(g){
-    var LARG = {1:[7.5, 4.6], 2:[6, 3.6], 3:[4.4, 2.6], 4:[0, 1.5]};
-    var ATE  = {1:DISTRITO, 2:DISTRITO, 3:6, 4:2.5};
-    var vias = (C.ruas && C.ruas.vias) || [];
-    [0, 1].forEach(function(passada){
-      [1, 2, 3, 4].forEach(function(nivel){
-        var sub = el("g", {"data-nivel":nivel, "data-passada":passada});
-        sub.setAttribute("data-ate", ATE[nivel]);
-        var w = LARG[nivel][passada];
-        if(w){
-          var ds = [];
-          vias.forEach(function(v){
-            if(v.n !== nivel) return;
-            ds.push(v.l.map(function(q, i){
-              return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " +
-                     py(q[1]).toFixed(6);
-            }).join(""));
-          });
-          if(ds.length){
-            var a = {d:ds.join(""), fill:"none", "stroke-width":w,
-              stroke:(passada ? (nivel === 4 ? "var(--via-pe)" : "#fff")
-                              : "var(--via-borda)"),
-              "stroke-linecap":"round", "stroke-linejoin":"round",
-              "vector-effect":"non-scaling-stroke"};
-            if(nivel === 4 && passada) a._dashpx = "3 2.5";
-            sub.appendChild(el("path", a));
-          }
-        }
-        g.appendChild(sub);
-      });
-    });
-  }, aoReescalar:function(g, km){
+  {id:"ruas", liga:"cidade", pacote:"ruas", de:0, ate:DISTRITO, janela:true,
+   desenha:function(g){ desenhaRuas(g); },
+   aoReescalar:function(g, km){
     /* Cada subgrupo acende na escala dele. E uma camada so porque o dado e
        um so e a ordem de pintura das duas passadas tem de ser respeitada. */
     var subs = g.querySelectorAll("g[data-ate]");
@@ -1919,13 +2101,17 @@ var prontos = {};   // pacotes ja carregados
    lia "0 setores de perigo geologico" e nao via o balanco -- numero falso,
    que e pior que numero ausente. Agora a faixa pede o que o texto dela usa,
    e o painel se repinta quando o dado chega. */
+/* "hud" esta em todas menos na de Minas: e o pacote da HUD (contornos,
+   clima, altimetria), e a HUD aparece assim que o mapa sai da escala do
+   estado. Em Minas inteira ela so diz "Minas Gerais", que nao precisa de
+   dado nenhum. */
 var PACOTE_TEXTO = {
   minas:   [],
-  regiao:  ["barragens"],
-  cidade:  ["deslizamento", "barragens", "taxonomia"],
-  centro:  ["deslizamento", "cidade"],
-  antonio: ["barragens"],
-  mariana: ["barragens", "cidade", "ruas"]
+  regiao:  ["barragens", "hud"],
+  cidade:  ["deslizamento", "barragens", "taxonomia", "hud"],
+  centro:  ["deslizamento", "cidade", "hud"],
+  antonio: ["barragens", "hud"],
+  mariana: ["barragens", "cidade", "ruas", "hud"]
 };
 
 /* ---------------------------------------------------------------- pintura */
@@ -1959,6 +2145,10 @@ function atualiza(){
     if(!travado) faixaAnterior = null;
     _quadros = {};          // chegou geometria: os quadros podem ter mudado
     _caixasFeic = {};       // e as caixas por feicao, pela mesma razao
+    _caixasChave = {};      // e as caixas por barragem
+    _caixaLinha = {};       // e as caixas das vias e das curvas
+    _grade = null;          // e a grade de altitude, que pode ter chegado agora
+    _hudAnterior = "";      // forca a HUD a repintar com o dado novo
     pinta(larguraKm());
   }).catch(function(e){
     carregando.classList.remove("ativo");
@@ -1989,6 +2179,121 @@ function pinta(km){
   agendaRotulos();
   montaLegenda(km);
   sincronizaFaixa(km);
+  montaHUD();
+}
+
+/* ------------------------------------------------ a malha viaria, por janela
+   A coleta passou de 3 037 vias para 6 903, porque o Wander pediu os tres
+   municipios inteiros em vez do corredor. Desenhadas de uma vez, as 53 761
+   coordenadas viram mais de 2 MB de atributo `d` no DOM -- para uma tela
+   que mostra 2 km de cidade.
+
+   Juntar tudo num <path> so, que foi o que tirou o travamento da primeira
+   vez, resolve o numero de NOS; nao resolve o numero de VERTICES quando a
+   malha triplica. Entao a camada desenha so o que cai numa JANELA: a tela
+   atual inflada 100% para cada lado. Enquanto a vista fica dentro da
+   janela nao se redesenha nada -- arrastar um pouco nao pode disparar um
+   redesenho a cada quadro. Quando sai, a camada se refaz com a janela nova.
+
+   Cinco casas decimais, e nao seis, no caminho: o dado de origem foi
+   quantizado em 5 casas de longitude (1,1 m). A sexta casa do caminho nao
+   carrega informacao nenhuma -- so bytes. */
+var FOLGA_JANELA = 1.0;
+var janelas = {};          // id da camada -> retangulo ja desenhado
+var _caixaLinha = {};      // id -> caixa de cada feicao, calculada uma vez
+
+function janelaDaTela(){
+  var f = FOLGA_JANELA;
+  return {x0: vbAtual.x - vbAtual.w * f, y0: vbAtual.y - vbAtual.h * f,
+          x1: vbAtual.x + vbAtual.w * (1 + f),
+          y1: vbAtual.y + vbAtual.h * (1 + f)};
+}
+
+/* Recebe a lista de feicoes e uma funcao que diz onde estao os pontos de
+   cada uma; devolve so as que caem na janela, e guarda a janela usada. */
+function naJanela(id, lista, pontosDe){
+  var j = janelas[id] = janelaDaTela();
+  if(!_caixaLinha[id]){
+    _caixaLinha[id] = lista.map(function(f){
+      var ps = pontosDe(f);
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for(var i = 0; i < ps.length; i++){
+        var x = px(ps[i][0]), y = py(ps[i][1]);
+        if(x < x0) x0 = x; if(x > x1) x1 = x;
+        if(y < y0) y0 = y; if(y > y1) y1 = y;
+      }
+      return [x0, y0, x1, y1];
+    });
+  }
+  var cx = _caixaLinha[id], fora = [];
+  for(var i = 0; i < lista.length; i++){
+    var c = cx[i];
+    if(c[0] <= j.x1 && c[2] >= j.x0 && c[1] <= j.y1 && c[3] >= j.y0)
+      fora.push(lista[i]);
+  }
+  return fora;
+}
+
+function janelaValida(id){
+  var j = janelas[id];
+  return !!j && vbAtual.x >= j.x0 && vbAtual.x + vbAtual.w <= j.x1 &&
+         vbAtual.y >= j.y0 && vbAtual.y + vbAtual.h <= j.y1;
+}
+
+function desenhaRuas(g){
+  while(g.firstChild) g.removeChild(g.firstChild);
+  var dentro = naJanela("ruas", (C.ruas && C.ruas.vias) || [],
+                        function(v){ return linhaDe(v, C.ruas.p); });
+  g.setAttribute("data-vias", dentro.length);
+  var LARG = {1:[7.5, 4.6], 2:[6, 3.6], 3:[4.4, 2.6], 4:[0, 1.5]};
+  var ATE  = {1:DISTRITO, 2:DISTRITO, 3:6, 4:2.5};
+  [0, 1].forEach(function(passada){
+    [1, 2, 3, 4].forEach(function(nivel){
+      var sub = el("g", {"data-nivel":nivel, "data-passada":passada});
+      sub.setAttribute("data-ate", ATE[nivel]);
+      var w = LARG[nivel][passada];
+      if(w){
+        var ds = [];
+        dentro.forEach(function(v){
+          if(v.n !== nivel) return;
+          ds.push(linhaDe(v, C.ruas.p).map(function(q, i){
+            return (i ? "L" : "M") + px(q[0]).toFixed(5) + " " +
+                   py(q[1]).toFixed(5);
+          }).join(""));
+        });
+        if(ds.length){
+          var a = {d:ds.join(""), fill:"none", "stroke-width":w,
+            stroke:(passada ? (nivel === 4 ? "var(--via-pe)" : "#fff")
+                            : "var(--via-borda)"),
+            "stroke-linecap":"round", "stroke-linejoin":"round",
+            "vector-effect":"non-scaling-stroke"};
+          if(nivel === 4 && passada) a._dashpx = "3 2.5";
+          sub.appendChild(el("path", a));
+        }
+      }
+      g.appendChild(sub);
+    });
+  });
+}
+
+/* O redesenho espera a mao parar. Refazer a janela no meio de um arrasto
+   custaria mais do que desenhar a malha inteira de uma vez -- seria
+   trocar um problema por outro pior. */
+var tmJanela;
+function agendaJanelas(){
+  clearTimeout(tmJanela);
+  tmJanela = setTimeout(function(){
+    if(!vbAtual) return;
+    var mudou = false;
+    CAMADAS.forEach(function(c){
+      if(!c.janela || !c.visivel || !c.feita) return;
+      if(janelaValida(c.id)) return;
+      c.desenha(c.g);
+      if(c.aoReescalar) c.aoReescalar(c.g, larguraKm());
+      mudou = true;
+    });
+    if(mudou) reescala();
+  }, 180);
 }
 
 /* De qual conjunto de feicoes cada camada e feita. So precisa estar aqui a
@@ -2038,6 +2343,31 @@ function caixasDe(id, camada){
   _caixasFeic[id] = saida;
   return saida;
 }
+/* Como caixasDe, mas agrupando por `chave` -- a barragem de onde a lama
+   vem. E o que deixa a legenda nomear SO as manchas que estao na tela. */
+var _caixasChave = {};
+function chavesNaTela(id, camada){
+  if(!_caixasChave[id]){
+    var caixas = {};
+    (camada && camada.f || []).forEach(function(ft){
+      var ch = (ft.d && ft.d.chave) || "?";
+      var ps = pontos(ft.c, camada.p);
+      if(!ps.length) return;
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for(var i = 0; i < ps.length; i++){
+        var x = px(ps[i][0]), y = py(ps[i][1]);
+        if(x < x0) x0 = x; if(x > x1) x1 = x;
+        if(y < y0) y0 = y; if(y > y1) y1 = y;
+      }
+      (caixas[ch] || (caixas[ch] = [])).push([x0, y0, x1, y1]);
+    });
+    _caixasChave[id] = caixas;
+  }
+  var por = _caixasChave[id], saida = {};
+  for(var k in por) if(algumaCaixaNaTela(por[k])) saida[k] = 1;
+  return saida;
+}
+
 function algumaCaixaNaTela(caixas){
   for(var i = 0; i < caixas.length; i++){
     var c = caixas[i];
@@ -2189,6 +2519,223 @@ function sincronizaFaixa(km){
   trilhaDe(f);
 }
 
+/* ======================================================================
+   A HUD: que lugar e este, que altura tem, e como e o tempo aqui
+   ----------------------------------------------------------------------
+   Tudo aqui responde ao CENTRO DA TELA, nao ao atalho de camera que a
+   pessoa clicou. Arrastar o mapa muda a resposta -- que e o que se espera
+   de um mapa que diz onde voce esta.
+   ====================================================================== */
+var hud = document.getElementById("hud");
+var COS19 = Math.cos(19 * Math.PI / 180);
+function lonDe(x){ return x / COS19; }
+function latDe(y){ return -y; }
+
+/* Ponto dentro de poligono, raycasting. A alternativa barata seria "o
+   centro mais proximo", e ela erra exatamente onde a pergunta importa: na
+   divisa. Em Passagem de Mariana, que fica a 4 km da sede, o centro mais
+   proximo responderia "Ouro Preto" de dentro de Mariana. */
+function dentroDoAnel(anel, lon, lat){
+  var dentro = false, n = anel.length, j = n - 1;
+  for(var i = 0; i < n; i++){
+    var xi = anel[i][0], yi = anel[i][1], xj = anel[j][0], yj = anel[j][1];
+    if((yi > lat) !== (yj > lat) &&
+       lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) dentro = !dentro;
+    j = i;
+  }
+  return dentro;
+}
+function kmEntre(lon0, lat0, lon1, lat1){
+  var dx = (lon1 - lon0) * 111.320 * COS19, dy = (lat1 - lat0) * 110.57;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+function lugarNoPonto(lon, lat){
+  var c = C.contornos;
+  if(!c) return null;
+  var mun = null;
+  (c.municipios || []).forEach(function(m){
+    if(mun) return;
+    var anel = linhaDe(m, c.p);
+    if(anel.length > 2 && dentroDoAnel(anel, lon, lat)) mun = m.nome;
+  });
+  var achado = null;
+  (c.lugares || []).forEach(function(lg){
+    if(achado) return;
+    if(lg.caixa && (lon < lg.caixa[0] || lon > lg.caixa[2] ||
+                    lat < lg.caixa[1] || lat > lg.caixa[3])) return;
+    var anel = linhaDe(lg, c.p);
+    if(anel.length > 2){
+      if(dentroDoAnel(anel, lon, lat)) achado = lg;
+    } else if(lg.raio_km &&
+              kmEntre(lg.centro[0], lg.centro[1], lon, lat) <= lg.raio_km){
+      achado = lg;
+    }
+  });
+  /* Sem distrito mas dentro do municipio e uma resposta legitima: os
+     poligonos do OSM nao cobrem o municipio inteiro sem buracos, e dizer
+     "Ouro Preto" e verdade enquanto "Cachoeira do Campo" seria chute. */
+  if(!achado && !mun) return null;
+  return {lugar: achado, municipio: mun || (achado && achado.municipio)};
+}
+
+/* A grade de altitude chega em base64, um byte por altura, em degraus de
+   10 m: mínimo arredondado para baixo e máximo para cima, de modo que a
+   faixa anunciada CONTEM o terreno. Ver dados/altimetria.py. */
+var _grade = null;
+function gradeAltitude(){
+  if(_grade !== null) return _grade;
+  var a = C.altimetria;
+  if(!a){ return null; }
+  function bytes(s){
+    var b = atob(s), u = new Uint8Array(b.length);
+    for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  _grade = {nx:a.grade[0], ny:a.grade[1], passo:a.passo_m, cx:a.caixa,
+            vazio:a.sem_dado, lo:bytes(a.min), hi:bytes(a.max)};
+  return _grade;
+}
+
+function altitudeNaTela(){
+  var g = gradeAltitude();
+  if(!g) return null;
+  var c = g.cx;
+  var lo0 = lonDe(vbAtual.x), lo1 = lonDe(vbAtual.x + vbAtual.w);
+  var la1 = latDe(vbAtual.y), la0 = latDe(vbAtual.y + vbAtual.h);
+  function col(lon){ return Math.floor((lon - c.lon0) / (c.lon1 - c.lon0) * g.nx); }
+  function lin(lat){ return Math.floor((c.lat1 - lat) / (c.lat1 - c.lat0) * g.ny); }
+  var i0 = Math.max(0, col(lo0)), i1 = Math.min(g.nx - 1, col(lo1));
+  var j0 = Math.max(0, lin(la1)), j1 = Math.min(g.ny - 1, lin(la0));
+  if(i1 < i0 || j1 < j0) return null;
+  var menor = 1e9, maior = -1e9, n = 0;
+  for(var j = j0; j <= j1; j++){
+    var base = j * g.nx;
+    for(var i = i0; i <= i1; i++){
+      var a = g.lo[base + i];
+      if(a === g.vazio) continue;
+      var b = g.hi[base + i];
+      if(a < menor) menor = a;
+      if(b > maior) maior = b;
+      n++;
+    }
+  }
+  if(!n) return null;
+  return {min: menor * g.passo, max: maior * g.passo, celulas: n};
+}
+
+var MES_CURTO = ["jan","fev","mar","abr","mai","jun",
+                 "jul","ago","set","out","nov","dez"];
+function tiraDoClima(meses){
+  var niveis = (C.clima && C.clima.niveis) || {frio:[], chuva:[]};
+  var h = '<div class="tira" aria-hidden="true">';
+  for(var i = 0; i < 12; i++){
+    var frio = meses[i][0], chuva = meses[i][1], pingos = "";
+    for(var k = 0; k < chuva; k++) pingos += "<i></i>";
+    var diz = MES_CURTO[i] + ": " + (niveis.frio[frio] || "") + ", " +
+              (niveis.chuva[chuva] || "");
+    h += '<div class="m" style="background:var(--frio' + frio +
+         ');color:var(--frio' + frio + '-ink)" title="' + diz + '">' +
+         MES_CURTO[i].charAt(0).toUpperCase() +
+         '<span class="p">' + pingos + "</span></div>";
+  }
+  return h + "</div>";
+}
+/* A primeira versao desta frase dizia "no mês mais frio, noite fria quase
+   todo dia" -- e dizia isso em TODO LUGAR, porque em julho faz 30 noites
+   abaixo de 15 graus tanto em Lavras Novas quanto em Furquim. Frase
+   verdadeira e inútil: o mostrador existe para dizer que um lugar nao e o
+   outro. O que separa os dois e QUANTOS meses sao assim -- cinco em Lavras
+   Novas, dois em Mariana. */
+function fraseDoClima(c){
+  var r = c.resumo || {};
+  var frios = 0, secos = 0;
+  c.meses.forEach(function(m){
+    if(m[0] === 3) frios++;
+    if(m[1] === 0) secos++;
+  });
+  var a = frios
+    ? "<b>" + frios + (frios > 1 ? " meses" : " mês") +
+      "</b> de noite fria quase todo dia"
+    : "<b>nenhum mês</b> de noite fria constante";
+  var b = secos
+    ? "<b>" + secos + (secos > 1 ? " meses secos" : " mês seco") + "</b>"
+    : "<b>nenhum mês seco</b>";
+  return a + ", " + b + ". Chove mais em " + (r.mes_mais_chuvoso || "—") + ".";
+}
+
+var _hudAnterior = "";
+function montaHUD(){
+  if(!vbAtual || !hud) return;
+  var km = larguraKm();
+  var lon = lonDe(vbAtual.x + vbAtual.w / 2);
+  var lat = latDe(vbAtual.y + vbAtual.h / 2);
+  var onde = lugarNoPonto(lon, lat);
+  var partes = [];
+
+  /* Acima da escala do municipio o mapa mostra Minas inteira e nomear um
+     distrito seria precisao falsa: o ponto central cai em algum lugar, mas
+     a tela nao e sobre ele. */
+  var soMunicipio = km > 28;
+  var titulo, sub;
+  if(!onde){
+    titulo = "Minas Gerais";
+    sub = km > 250 ? "853 municípios" : "fora dos três municípios do mapa";
+  } else if(soMunicipio || !onde.lugar){
+    titulo = onde.municipio || "—";
+    sub = onde.lugar && !soMunicipio
+      ? onde.lugar.nome
+      : (onde.municipio ? "município" : "");
+  } else {
+    titulo = onde.lugar.nome;
+    sub = onde.lugar.sede
+      ? onde.municipio + " · sede"
+      : onde.municipio + " · distrito";
+  }
+  partes.push('<span class="rot">Você está vendo</span>' +
+              '<span class="lugar">' + titulo + "</span>" +
+              (sub ? '<span class="mun">' + sub + "</span>" : ""));
+
+  /* A altitude so aparece onde a grade existe. Dizer "407 a 2 076 m" com
+     Minas inteira na tela seria verdade sobre o arquivo e nada sobre o
+     lugar. */
+  if(km <= 100){
+    var a = altitudeNaTela();
+    if(a){
+      partes.push('<div class="alt">Nesta tela o chão vai de <b>' +
+        a.min.toLocaleString("pt-BR") + " m</b> a <b>" +
+        a.max.toLocaleString("pt-BR") + " m</b> — <b>" +
+        (a.max - a.min).toLocaleString("pt-BR") + " m</b> de diferença.</div>");
+    }
+  }
+
+  /* O mostrador de frio e chuva e do LUGAR, nao do municipio: Antonio
+     Pereira tem 104 noites frias por ano e Lavras Novas, 232 m mais alta,
+     tem 252 -- 148 de diferenca, e os dois sao Ouro Preto. Um mostrador por
+     municipio apagaria justamente isso. */
+  var cl = C.clima && onde && onde.lugar &&
+           C.clima.lugares[onde.lugar.chave];
+  if(cl && !soMunicipio){
+    partes.push(tiraDoClima(cl.meses));
+    partes.push('<div class="nota">' + fraseDoClima(cl) +
+      " Dez anos de reanálise para este ponto.</div>");
+  } else if(onde && onde.lugar && C.clima && !soMunicipio){
+    partes.push('<div class="nota">Não temos o clima deste lugar.</div>');
+  }
+
+  var html = partes.join("");
+  if(html === _hudAnterior) return;
+  _hudAnterior = html;
+  hud.innerHTML = html;
+  hud.hidden = false;
+}
+
+var tmHud;
+function agendaHUD(){
+  clearTimeout(tmHud);
+  tmHud = setTimeout(montaHUD, 160);
+}
+
 function trilhaDe(f){
   trilha.innerHTML = "Minas Gerais" +
     (f === "minas" ? "" : " › <b>" + NOME_FAIXA[f] + "</b>");
@@ -2227,11 +2774,35 @@ var TEXTOS = {
   regiao: function(){ return "" +
     "<h2>A mancha não respeita o município</h2>" +
     '<p class="sub">Ouro Preto, Mariana e Catas Altas</p>' +
-    "<p>O vermelho é a <b>extensão modelada da lama</b> em cada plano de " +
-    "emergência oficial. O tracejado laranja é a <b>zona de autossalvamento</b>: " +
-    "a faixa onde não há tempo de esperar socorro.</p>" +
-    '<div class="dica">A mancha da Barragem Doutor desce o Gualaxo do Norte e ' +
-    "segue por mais de 100 km. Os planos do nosso recorte citam <b>" +
+    "<p>Cada mancha colorida é a <b>extensão modelada da lama</b> de uma " +
+    "barragem, no plano de emergência dela. <b>Uma cor por barragem</b>, " +
+    "porque a lama de uma não é a da outra: sai de lugares diferentes e " +
+    "desce vales diferentes. O tracejado laranja é a <b>zona de " +
+    "autossalvamento</b> — essa é laranja em todas, porque quer dizer a " +
+    "mesma coisa venha a lama de quem vier: ali não dá tempo de esperar " +
+    "socorro.</p>" +
+    /* A lista sai do dado, barragem por barragem. Escrever "a Doutor
+       atinge 20 municípios" a mão seria um número para envelhecer sozinho
+       no dia em que o plano mudar. */
+    (function(){
+      if(!C.mancha || !C.municipios_atingidos) return "";
+      var linhas = [];
+      ORDEM_LAMA.forEach(function(ch){
+        if(ch === "dicao-leste-dique") return;
+        var n = municipiosDaLama(ch);
+        if(!n) return;
+        linhas.push('<li><i style="background:' + LAMA[ch].fundo +
+          ";border:1.5px solid " + LAMA[ch].cor + '"></i><b>' +
+          LAMA[ch].nome + "</b> — " + n +
+          (n > 1 ? " municípios no plano" : " município no plano") + "</li>");
+      });
+      return linhas.length
+        ? '<ul class="lamas">' + linhas.join("") + "</ul>"
+        : "";
+    })() +
+    '<div class="dica">A mancha da Barragem Doutor é a que vai mais longe: ' +
+    "desce o vale e segue por mais de 100 km. Somadas, as barragens deste " +
+    "recorte citam <b>" +
     (C.municipios_atingidos ? C.municipios_atingidos.total : 27) +
     " municípios atingidos</b> — e o risco é publicado município por município, " +
     "nunca junto.</div>" +
@@ -2352,12 +2923,15 @@ var TEXTOS = {
      nao tem sirene nenhuma -- porque a lama de 2015 desceu pelo Gualaxo,
      nao por aqui. Dizer isso e tao informativo quanto dizer o contrario. */
   mariana: function(){
-    var vias = 0, nomeadas = 0;
-    if(C.ruas){
-      (C.ruas.vias || []).forEach(function(v){
-        vias++; if(v.nome) nomeadas++;
-      });
-    }
+    /* "2 811 vias desenhadas" era a conta de TODAS as vias do arquivo, e
+       isso estava certo enquanto o arquivo era o corredor. Agora ele tem os
+       tres municipios inteiros, e repetir a conta total aqui diria que
+       Mariana tem 6 903 ruas -- numero verdadeiro sobre o arquivo e falso
+       sobre a cidade. A coleta ja separa por municipio; e esse numero que
+       vale nesta tela. */
+    var vias = 0;
+    if(C.ruas && C.ruas.vias_por_municipio)
+      vias = C.ruas.vias_por_municipio["Mariana"] || 0;
     return "" +
     "<h2>Mariana não está na mancha, e isso é informação</h2>" +
     '<p class="sub">Mariana · sede</p>' +
@@ -2371,9 +2945,10 @@ var TEXTOS = {
     "<b>Bento Rodrigues</b>, distrito de Santa Rita Durão, 20 km ao norte " +
     "daqui — e esse sim está dentro da zona de autossalvamento de cinco " +
     "barragens.</div>" +
-    (vias ? "<p>São <b>" + vias + " vias desenhadas</b> no corredor Ouro " +
-            "Preto – Passagem de Mariana – Mariana – Antônio Pereira, " +
-            nomeadas + " delas com nome.</p>" : "") +
+    (vias ? "<p>São <b>" + vias + " vias desenhadas dentro de Mariana</b> — " +
+            "a sede, Passagem de Mariana, Camargos, Santa Rita Durão e o " +
+            "resto do município. O mapa cobre as três divisas da primeira " +
+            "tela: Ouro Preto, Mariana e Catas Altas.</p>" : "") +
     '<p class="fonte">Manchas e zonas: PAEBM das barragens. Vias: ' +
     "OpenStreetMap (ODbL). Distâncias medidas sobre a geometria publicada.</p>";
   }
@@ -2463,6 +3038,14 @@ SV.nav.rotulos = function(){
 SV.nav.caixaEm = function(lon0, lat0, lon1, lat1){
   return {x:px(lon0), y:py(lat1),
           w:px(lon1) - px(lon0), h:py(lat0) - py(lat1)};
+};
+/* Pousa a camera numa caixa de lon/lat. caixaEm so CALCULA a caixa, e
+   quem escreveu o primeiro teste da HUD achou que ela movia o mapa: as
+   sete telas que o teste visitava deram a mesma resposta, que era a
+   resposta certa para a tela em que o mapa ja estava. Teste verde sem
+   testar nada. */
+SV.nav.vaiCaixa = function(lon0, lat0, lon1, lat1, ms){
+  voaPara([px(lon0), py(lat1), px(lon1), py(lat0)], ms == null ? 700 : (ms || 1));
 };
 SV.dados = C;
 SV.nav.camadas = function(){

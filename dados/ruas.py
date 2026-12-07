@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-dados/ruas.py — a malha viaria de Ouro Preto e Mariana, do OpenStreetMap.
+dados/ruas.py — a malha viaria de Ouro Preto, Mariana e Catas Altas.
 
 POR QUE ESTE ARQUIVO EXISTE
 ---------------------------
@@ -12,7 +12,7 @@ localizar", que foi o pedido, e preciso a malha.
 
 DE ONDE VEM
 -----------
-Da API oficial do OpenStreetMap (/api/0.6/map), por CAIXA. Pegamos as vias
+Da API oficial do OpenStreetMap (/api/0.6/map), por LADRILHO. Pegamos as vias
 por CLASSE (highway=*), nao por nome: nome a nome o Nominatim devolve um
 trecho e para por ai. Licenca ODbL, credito obrigatorio e ja esta na pagina.
 
@@ -23,9 +23,34 @@ desta coleta os espelhos kumi.systems e private.coffee responderam HTTP 200
 com "runtime error: open64: 2 No such file or directory
 /opt/osm/db//osm3s_osm_base" -- a base deles fora do ar.
 
-Se uma caixa nao vier inteira ela NAO entra no arquivo, e o mapa nao desenha
-rua nenhuma la. Meia malha e pior que nenhuma: a pessoa olha, nao acha a rua
-dela, e conclui que a rua dela nao existe.
+Se um ladrilho nao vier inteiro ele NAO entra no arquivo, e o mapa nao
+desenha rua nenhuma la. Meia malha e pior que nenhuma: a pessoa olha, nao
+acha a rua dela, e conclui que a rua dela nao existe.
+
+QUE AREA
+--------
+A primeira coleta foram duas caixas, Ouro Preto sede e Antonio Pereira.
+A segunda foram seis, o corredor ate Mariana e Santa Rita Durao. Nessa
+segunda eu deixei o leste de Mariana de fora e escrevi aqui a razao: rua so
+e desenhada abaixo de 13 km de tela, e baixar 2 000 km2 para nunca desenhar
+99% deles seria pedir a um servico publico de graca um trabalho que a gente
+joga fora.
+
+O Wander olhou o mapa das tres divisas -- Ouro Preto, Mariana, Catas Altas --
+e pediu "todas as ruas e cidades e distritos que cobrem essas 3 divisoes
+verdes, pra essa area estar bem detalhada". E o pedido dele vale mais que a
+minha economia: o mapa desenha as tres divisas desde a primeira tela, e uma
+divisa desenhada e uma promessa de que ali dentro o mapa sabe de alguma
+coisa. Paracatu de Baixo e Gesteira, que a lama de 2015 levou, estavam
+dentro da divisa e fora da malha.
+
+O que mudou para a conta fechar: em vez de retangulos escolhidos a mao, a
+area agora e LADRILHADA e cada ladrilho so e pedido se tocar um dos tres
+municipios -- a caixa-uniao tem 5 900 km2 e os tres municipios somam 2 700,
+entao quase metade dos ladrilhos nem chega a virar requisicao. E a via so
+entra no arquivo se passar DENTRO de um dos tres (com 500 m de folga, que
+estrada de acesso costuma correr colada na divisa). Assim nao baixamos nem
+guardamos a malha de Itabirito, Santa Barbara e Acaiaca de brinde.
 
 O QUE ENTRA, E O QUE NAO
 ------------------------
@@ -40,13 +65,6 @@ Entram as classes que servem para se achar e para sair a pe:
 Nao entram `service` (acesso de garagem, patio), `track` (estrada de terra de
 fazenda) nem `path` sem nome: sao dezenas de milhares de tracinhos que
 engordam o arquivo e nao ajudam ninguem a se localizar.
-
-A malha e cortada em DUAS caixas, as mesmas das curvas de nivel: a sede e
-Antonio Pereira. Nao e preguica -- e a mesma razao das curvas. Rua so e
-desenhada abaixo de 13 km de tela, e abaixo de 13 km a tela so alcanca esses
-dois lugares. Baixar os 1 200 km2 do municipio inteiro para nunca desenhar
-99% deles seria pedir a um servico publico de graca um trabalho que a gente
-joga fora.
 """
 import io
 import json
@@ -60,6 +78,7 @@ import urllib.request
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(AQUI, "mapa", "ruas.json")
+MALHA = os.path.join(AQUI, "mapa", "base", "mg-municipios.geojson")
 
 # Sem dado pessoal: o servidor so precisa saber que programa esta pedindo.
 UA = {"User-Agent": "sinal-verde-mapa-de-risco/1.0"}
@@ -79,45 +98,23 @@ UA = {"User-Agent": "sinal-verde-mapa-de-risco/1.0"}
 API = "https://api.openstreetmap.org/api/0.6/map?bbox=%f,%f,%f,%f"
 PROFUNDIDADE = 4             # quantas vezes uma caixa pode ser partida
 
-# (nome, sul, oeste, norte, leste) -- as mesmas caixas das curvas de nivel
-# As caixas, do sul para o norte. Cada uma e um retangulo (sul, oeste,
-# norte, leste) que vem INTEIRO ou nao vem: ver a regra la em cima.
-#
-# Na primeira coleta eram duas -- Ouro Preto sede e Antonio Pereira. O
-# Wander pediu "as ruas de Mariana tambem, Passagem de Mariana, Mariana
-# toda e caminho ate Antonio Pereira, toda essa area com ruas", e isso e
-# um corredor, nao dois pontos: quem sai de Ouro Preto para Mariana passa
-# por Passagem; quem sai de Mariana para Antonio Pereira sobe pelo norte.
-# Malha que para no meio do caminho nao serve para se orientar num
-# caminho.
-#
-# Bento Rodrigues e Santa Rita Durao estao alem do que foi pedido ao pe da
-# letra, e entram assim mesmo: Bento e o lugar de que este projeto trata,
-# esta na zona de autossalvamento da Doutor, e fica a 8 km de Antonio
-# Pereira no mesmo vale. A caixa deles e barata -- e serra, tem pouca via.
-#
-# O que NAO entra: o leste de Mariana (Paracatu, Barra Longa, Gesteira,
-# Paracatu de Baixo). Sao 2 000 km2 de municipio e a rua so e desenhada
-# abaixo de 13 km de tela; baixar tudo para nunca desenhar seria pedir a
-# um servico publico de graca um trabalho que a gente joga fora. Quando o
-# mapa ganhar atalho para la, a caixa entra aqui e o resto funciona
-# sozinho.
-CAIXAS = [
-    # Ouro Preto: centro historico, Morro do Cruzeiro, saida para Mariana.
-    # Passagem de Mariana (-20,381 / -43,457) ja cai dentro desta.
-    ("sede",     -20.45, -43.57, -20.33, -43.43),
-    # Mariana sede e a entrada da cidade pela BR-356.
-    ("mariana",  -20.45, -43.43, -20.33, -43.34),
-    # Antonio Pereira e Vila Samarco.
-    ("antonio",  -20.34, -43.53, -20.26, -43.43),
-    # O vao entre Mariana e o norte: Camargos, e a estrada que sobe.
-    ("camargos", -20.33, -43.43, -20.26, -43.34),
-    # Subida de Antonio Pereira para Santa Rita Durao.
-    ("caraca",   -20.26, -43.53, -20.20, -43.43),
-    # Bento Rodrigues, Fazenda Santa Luzia e Santa Rita Durao.
-    ("bento",    -20.26, -43.43, -20.20, -43.34),
-]
+# Os tres municipios do mapa. O nome e o do IBGE, como esta na malha.
+MUNICIPIOS = ["Ouro Preto", "Mariana", "Catas Altas"]
 
+# Tamanho do ladrilho, em graus. 0,10 x 0,11 da 0,011 grau quadrado, bem
+# abaixo do teto de 0,25 da API, e e MENOR que a maior caixa da coleta
+# anterior (0,12 x 0,14), que veio inteira em 10,9 MB sem precisar partir.
+PASSO_LAT = 0.10
+PASSO_LON = 0.11
+
+# A mascara das divisas: celula de 0,002 grau (~220 m) e 500 m de folga para
+# fora. A folga nao e descuido -- a estrada que leva a um distrito costuma
+# correr colada na divisa, as vezes do lado de fora dela por algumas
+# centenas de metros, e cortar essa estrada deixaria o distrito sem acesso
+# desenhado. Melhor um pedaco de Santa Barbara do que um Santa Rita Durao
+# que ninguem alcanca no mapa.
+CELULA = 0.002
+FOLGA_CELULAS = 2
 CLASSES = {
     "motorway", "trunk", "primary", "secondary", "tertiary",
     "residential", "unclassified", "living_street",
@@ -165,7 +162,7 @@ def baixa_caixa(sul, oeste, norte, leste, nivel=0):
         raise
 
 
-def vias_do_xml(corpo, vias, vistos):
+def vias_do_xml(corpo, vias, vistos, mascara, descartadas):
     """Le o XML em fluxo e guarda so as vias de rua, com a geometria.
 
     O /map devolve nos, vias e relacoes na ordem em que o banco os tem: os
@@ -204,6 +201,15 @@ def vias_do_xml(corpo, vias, vistos):
                 # do OSM impede que a outra metade entre como via nova.
                 if len(pts) >= 2:
                     vistos.add(ident)
+                    # A via so entra se passar dentro de um dos tres
+                    # municipios (com a folga da mascara). O /map devolve a
+                    # via INTEIRA quando um no dela cai na caixa pedida, e
+                    # sem esta peneira a coleta guardaria a malha de
+                    # Itabirito e de Santa Barbara de brinde.
+                    if not any(mascara.tem(a, b) for a, b in pts):
+                        descartadas[0] += 1
+                        el.clear()
+                        continue
                     pts = simplifica(pts, TOLERANCIA_M / 111320.0)
                     via = {"n": NIVEL[classe],
                            "l": [[round(a, CASAS), round(b, CASAS)]
@@ -247,11 +253,192 @@ def simplifica(pts, tol_graus):
     return [p for p, m in zip(pts, manter) if m]
 
 
+
+
+# ---------------------------------------------------------------- divisas
+def divisas():
+    """Os aneis dos tres municipios, da malha do IBGE que o mapa ja desenha.
+
+    Usar a MESMA malha que a tela desenha nao e detalhe: se a divisa da
+    coleta fosse outra, haveria rua fora da linha verde e linha verde sem
+    rua, e as duas coisas parecem defeito para quem olha."""
+    with io.open(MALHA, encoding="utf-8") as f:
+        col = json.load(f)
+    achados = {}
+    for ft in col["features"]:
+        nome = ft["properties"].get("nome")
+        if nome not in MUNICIPIOS:
+            continue
+        g = ft["geometry"]
+        aneis = [g["coordinates"][0]] if g["type"] == "Polygon" \
+            else [p[0] for p in g["coordinates"]]
+        achados.setdefault(nome, []).extend(aneis)
+    faltam = [m for m in MUNICIPIOS if m not in achados]
+    if faltam:
+        raise SystemExit("nao achei na malha: " + ", ".join(faltam))
+    return achados
+
+
+def dentro_do_anel(anel, lon, lat):
+    """Raycasting. O anel vem fechado do IBGE; o algoritmo nao se importa."""
+    dentro = False
+    n = len(anel)
+    j = n - 1
+    for i in range(n):
+        xi, yi = anel[i][0], anel[i][1]
+        xj, yj = anel[j][0], anel[j][1]
+        if (yi > lat) != (yj > lat):
+            if lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+                dentro = not dentro
+        j = i
+    return dentro
+
+
+class Mascara(object):
+    """Os tres municipios rasterizados, com folga, para perguntar rapido.
+
+    Perguntar "este vertice esta dentro de um dos tres?" por raycasting
+    custa ~3 000 comparacoes por vertice; sao milhoes de vertices. A grade
+    responde em tempo constante, e a folga de 500 m sai de graca: e dilatar
+    a grade, nao inflar o poligono."""
+
+    def __init__(self, aneis_por_municipio):
+        todos = [a for v in aneis_por_municipio.values() for a in v]
+        xs = [p[0] for a in todos for p in a]
+        ys = [p[1] for a in todos for p in a]
+        self.lon0, self.lon1 = min(xs), max(xs)
+        self.lat0, self.lat1 = min(ys), max(ys)
+        folga = CELULA * FOLGA_CELULAS
+        self.lon0 -= folga; self.lat0 -= folga
+        self.lon1 += folga; self.lat1 += folga
+        self.nx = int(math.ceil((self.lon1 - self.lon0) / CELULA)) + 1
+        self.ny = int(math.ceil((self.lat1 - self.lat0) / CELULA)) + 1
+        bruta = bytearray(self.nx * self.ny)
+        for nome, aneis in aneis_por_municipio.items():
+            for anel in aneis:
+                self._pinta(bruta, anel)
+        self.bits = self._dilata(bruta, FOLGA_CELULAS)
+
+    def _pinta(self, grade, anel):
+        """Varredura por linha: para cada fileira de celulas, os cruzamentos
+        do anel com aquela latitude, ordenados, dois a dois."""
+        ys = [p[1] for p in anel]
+        j0 = max(0, int((min(ys) - self.lat0) / CELULA))
+        j1 = min(self.ny - 1, int((max(ys) - self.lat0) / CELULA) + 1)
+        n = len(anel)
+        for j in range(j0, j1 + 1):
+            lat = self.lat0 + j * CELULA
+            cortes = []
+            k = n - 1
+            for i in range(n):
+                xi, yi = anel[i][0], anel[i][1]
+                xk, yk = anel[k][0], anel[k][1]
+                if (yi > lat) != (yk > lat):
+                    cortes.append((xk - xi) * (lat - yi) / (yk - yi) + xi)
+                k = i
+            cortes.sort()
+            for p in range(0, len(cortes) - 1, 2):
+                i0 = max(0, int(math.floor((cortes[p] - self.lon0) / CELULA)))
+                i1 = min(self.nx - 1,
+                         int(math.ceil((cortes[p + 1] - self.lon0) / CELULA)))
+                base = j * self.nx
+                for i in range(i0, i1 + 1):
+                    grade[base + i] = 1
+
+    def _dilata(self, grade, raio):
+        """Dilatacao por dois passes de 1D, que e o que separa 500 m de
+        folga de um laco quadratico."""
+        nx, ny = self.nx, self.ny
+        a = bytearray(grade)
+        b = bytearray(nx * ny)
+        for j in range(ny):
+            base = j * nx
+            # prefixo: quantas celulas acesas ate aqui
+            soma = [0] * (nx + 1)
+            for i in range(nx):
+                soma[i + 1] = soma[i] + a[base + i]
+            for i in range(nx):
+                i0 = max(0, i - raio); i1 = min(nx, i + raio + 1)
+                if soma[i1] - soma[i0]:
+                    b[base + i] = 1
+        c = bytearray(nx * ny)
+        for i in range(nx):
+            soma = [0] * (ny + 1)
+            for j in range(ny):
+                soma[j + 1] = soma[j] + b[j * nx + i]
+            for j in range(ny):
+                j0 = max(0, j - raio); j1 = min(ny, j + raio + 1)
+                if soma[j1] - soma[j0]:
+                    c[j * nx + i] = 1
+        return c
+
+    def tem(self, lon, lat):
+        if lon < self.lon0 or lon > self.lon1 or lat < self.lat0 or lat > self.lat1:
+            return False
+        i = int((lon - self.lon0) / CELULA)
+        j = int((lat - self.lat0) / CELULA)
+        if i < 0 or j < 0 or i >= self.nx or j >= self.ny:
+            return False
+        return self.bits[j * self.nx + i] == 1
+
+    def alguma_em(self, sul, oeste, norte, leste):
+        """Vale a pena pedir este ladrilho a API?"""
+        i0 = max(0, int((oeste - self.lon0) / CELULA))
+        i1 = min(self.nx - 1, int((leste - self.lon0) / CELULA))
+        j0 = max(0, int((sul - self.lat0) / CELULA))
+        j1 = min(self.ny - 1, int((norte - self.lat0) / CELULA))
+        for j in range(j0, j1 + 1):
+            base = j * self.nx
+            if 1 in self.bits[base + i0:base + i1 + 1]:
+                return True
+        return False
+
+
+def ladrilhos(m):
+    """A caixa-uniao cortada em pedacos pedíveis, do sul para o norte.
+
+    Ladrilho que nao toca nenhum dos tres municipios nao vira requisicao:
+    e o que impede a coleta de baixar Itabirito e Santa Barbara inteiras
+    so porque elas caem dentro do retangulo que contem os tres."""
+    fora = []
+    lat = m.lat0
+    linha = 0
+    while lat < m.lat1:
+        lon = m.lon0
+        coluna = 0
+        while lon < m.lon1:
+            s, o = lat, lon
+            n, l = min(lat + PASSO_LAT, m.lat1), min(lon + PASSO_LON, m.lon1)
+            if m.alguma_em(s, o, n, l):
+                fora.append(("l%02d-c%02d" % (linha, coluna), s, o, n, l))
+            lon += PASSO_LON
+            coluna += 1
+        lat += PASSO_LAT
+        linha += 1
+    return fora
+
+
 def main():
-    print("baixando a malha viaria do OpenStreetMap (API oficial)")
+    print("malha viaria do OpenStreetMap (API oficial), tres municipios")
+    aneis = divisas()
+    for nome in MUNICIPIOS:
+        print("  %-12s %d anel(eis)" % (nome, len(aneis[nome])))
+    m = Mascara(aneis)
+    acesas = sum(m.bits)
+    print("  mascara %dx%d celulas de %.0f m, %d acesas (~%.0f km2 com folga)"
+          % (m.nx, m.ny, CELULA * 111320, acesas,
+             acesas * (CELULA * 111.320) ** 2))
+    lads = ladrilhos(m)
+    todos = int(math.ceil((m.lat1 - m.lat0) / PASSO_LAT)) * \
+        int(math.ceil((m.lon1 - m.lon0) / PASSO_LON))
+    print("  %d ladrilhos de %d tocam as divisas; %d nem viram requisicao"
+          % (len(lads), todos, todos - len(lads)))
+
     vias, vistos, prontas, faltando = [], set(), [], []
-    for nome, sul, oeste, norte, leste in CAIXAS:
-        print("  %s (%.2f,%.2f)-(%.2f,%.2f)" % (nome, sul, oeste, norte, leste))
+    fora_da_divisa = [0]
+    for i, (nome, sul, oeste, norte, leste) in enumerate(lads, 1):
+        print("  [%d/%d] %s (%.3f,%.3f)-(%.3f,%.3f)"
+              % (i, len(lads), nome, sul, oeste, norte, leste))
         try:
             pedacos = baixa_caixa(sul, oeste, norte, leste)
         except Exception as e:                          # noqa: BLE001
@@ -260,7 +447,7 @@ def main():
             continue
         antes = len(vias)
         for corpo in pedacos:
-            vias_do_xml(corpo, vias, vistos)
+            vias_do_xml(corpo, vias, vistos, m, fora_da_divisa)
         print("    %d vias novas, de %d pedaco(s)"
               % (len(vias) - antes, len(pedacos)))
         prontas.append(nome)
@@ -276,10 +463,22 @@ def main():
     vertices = sum(len(v["l"]) for v in vias)
     com_nome = sum(1 for v in vias if "nome" in v)
 
+    # Quantas vias por municipio -- so para conferir que nenhum dos tres
+    # ficou de fora por engano. O primeiro vertice basta: a pergunta aqui e
+    # "chegou malha neste municipio?", nao "a qual deles esta via pertence".
+    conta_mun = {}
+    for nome_mun, lista in aneis.items():
+        n = 0
+        for v in vias:
+            x, y = v["l"][0]
+            if any(dentro_do_anel(a, x, y) for a in lista):
+                n += 1
+        conta_mun[nome_mun] = n
+
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
     with io.open(SAIDA, "w", encoding="utf-8") as f:
         json.dump({
-            "fonte": "OpenStreetMap via Overpass",
+            "fonte": "OpenStreetMap, API oficial /api/0.6/map",
             "licenca": "ODbL — © colaboradores do OpenStreetMap",
             "aviso": ("Malha de orientação, não de roteamento: as vias foram "
                       "simplificadas em %d m e não carregam sentido, "
@@ -288,26 +487,30 @@ def main():
                       % TOLERANCIA_M),
             "niveis": {"1": "via de ligação", "2": "via de circulação",
                        "3": "rua", "4": "caminho de pedestre ou escadaria"},
-            # SO as caixas que vieram inteiras. O mapa desenha rua apenas
-            # dentro delas: assim, onde ha malha ela e completa, e onde nao ha
-            # o mapa nao desenha meia rua nem finge cobertura que nao tem.
-            "caixas": [{"nome": c[0], "sul": c[1], "oeste": c[2],
-                        "norte": c[3], "leste": c[4]}
-                       for c in CAIXAS if c[0] in prontas],
+            "municipios": MUNICIPIOS,
+            "vias_por_municipio": conta_mun,
+            # SO os ladrilhos que vieram inteiros. O mapa desenha rua apenas
+            # dentro deles: assim, onde ha malha ela e completa, e onde nao
+            # ha o mapa nao desenha meia rua nem finge cobertura que nao tem.
+            "caixas": [{"nome": c[0], "sul": round(c[1], 4),
+                        "oeste": round(c[2], 4), "norte": round(c[3], 4),
+                        "leste": round(c[4], 4)}
+                       for c in lads if c[0] in prontas],
             "caixas_faltando": faltando,
             "vias": vias,
         }, f, ensure_ascii=False, separators=(",", ":"))
 
-    tam = os.path.getsize(SAIDA)
-    print("\n-> %s  (%d KB)" % (SAIDA, tam // 1024))
+    kb = os.path.getsize(SAIDA) // 1024
+    print("\n-> %s  (%d KB)" % (SAIDA, kb))
     print("   %d vias, %d vértices, %d com nome" % (len(vias), vertices, com_nome))
-    print("   por nível: " + ", ".join("%d=%d" % (k, por_nivel[k])
+    print("   por nível: " + ", ".join("%s=%d" % (k, por_nivel[k])
                                        for k in sorted(por_nivel)))
+    print("   por município (1o vértice): " +
+          ", ".join("%s=%d" % (k, conta_mun[k]) for k in MUNICIPIOS))
+    print("   %d vias descartadas por cair fora das três divisas" % fora_da_divisa[0])
     if faltando:
-        print("\n   ATENCAO: nao veio a malha de " + ", ".join(faltando) + ".")
-        print("   Essas caixas NAO entraram no arquivo, entao o mapa nao vai")
-        print("   desenhar rua nenhuma la -- em vez de desenhar metade. Rode")
-        print("   de novo mais tarde para completar.")
+        print("   LADRILHOS QUE NAO VIERAM: " + ", ".join(faltando))
+        print("   o mapa nao desenha rua la, e isso esta dito no arquivo.")
     return 0
 
 

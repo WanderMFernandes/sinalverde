@@ -44,9 +44,15 @@ PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
            # risco. Pesam, e e por isso que no site eles descem sob demanda —
            # aqui nao ha sob demanda que valha, entao entram.
            "relevo", "cidade", "curvas", "ruas",
-           # As 23 fichas de lugar. Vivem do lado da ficha, nao do mapa,
-           # mas aqui as duas paginas sao a mesma.
-           "lugares"]
+           # As fichas de distrito. Vivem do lado da ficha, nao do mapa, mas
+           # aqui as duas paginas sao a mesma.
+           "lugares",
+           # O pacote da HUD: contornos de municipio e de distrito, clima e a
+           # grade de altimetria. Faltava, e o arquivo de pendrive abria com
+           # a HUD muda -- sem erro de console, sem dizer por que. O nome era
+           # "lugar", a um caractere de "lugares": dois pacotes diferentes
+           # com nomes quase iguais e armadilha, por isso virou "hud".
+           "hud"]
 
 
 def embute_locais(html):

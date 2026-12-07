@@ -38,6 +38,8 @@ acompanha toda ficha que cite rota, sirene ou ponto de encontro.
 
 import io
 import json
+import re
+import unicodedata
 import math
 import os
 import statistics
@@ -46,11 +48,30 @@ import sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 MAPA = os.path.join(AQUI, "mapa")
 SAIDA = os.path.join(MAPA, "fichas.json")
+# O contorno de cada lugar, simplificado, num arquivo separado. Quem abre a
+# FICHA nao precisa dele -- a ficha e texto. Quem abre o MAPA precisa, e por
+# uma razao so: a HUD tem de responder "que lugar e este que estou vendo?",
+# e a unica resposta honesta a essa pergunta e ponto-dentro-de-poligono. O
+# centro mais proximo erraria perto da divisa, que e justamente onde a
+# pergunta importa.
+SAIDA_CONTORNO = os.path.join(MAPA, "contornos.json")
+# ~150 m. O contorno aqui nao e desenhado: e so usado para dizer de que lado
+# da divisa esta o centro da tela. Guardar vertice de 10 m para isso seria
+# guardar precisao que a resposta nao usa.
+TOLERANCIA_CONTORNO_M = 150
 
 # -I tira o diretório do script do sys.path. Reposto de propósito e só ele:
 # relevo.py é código nosso, no mesmo repositório, não coisa baixada.
 sys.path.insert(0, AQUI)
 import relevo                                                    # noqa: E402
+
+
+def chave(s):
+    """A MESMA chave que site/lugares.js e dados/clima.py usam. Se as tres
+    divergirem, a HUD mostra o clima de um lugar com o nome de outro."""
+    s = unicodedata.normalize("NFD", s or "")
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
 def le(nome):
@@ -328,6 +349,73 @@ def principal():
                      n_set, n_areas, n_sir, len(pontos), n_rot,
                      "  rua" if tem_rua else ""))
         saida[mun] = fichas
+
+    # --------------------------------------------------- os contornos
+    contornos = []
+    for mun, v in dist["municipios"].items():
+        for d in v["distritos"]:
+            if not d.get("centro"):
+                continue
+            anel = d.get("contorno")
+            if anel:
+                anel = relevo._simplifica(
+                    [[round(a, 4), round(b, 4)] for a, b in anel],
+                    TOLERANCIA_CONTORNO_M / 111320.0)
+            contornos.append({
+                "chave": chave(d["nome"]), "nome": d["nome"],
+                "municipio": mun, "sede": bool(d.get("sede")),
+                "centro": [round(d["centro"][0], 5), round(d["centro"][1], 5)],
+                "caixa": ([round(x, 4) for x in d["caixa"]]
+                          if d.get("caixa") else None),
+                # Sem anel, o lugar responde por um raio de 4 km em volta do
+                # ponto da cidade -- a mesma regra da ficha, dita do mesmo
+                # jeito, para as duas nunca discordarem.
+                "raio_km": None if anel else 4.0,
+                "l": anel or [],
+            })
+    # E as divisas dos proprios municipios, da mesma malha que o mapa
+    # desenha. Sem elas a HUD so sabe responder quando o centro da tela cai
+    # dentro de um distrito -- e entre dois distritos, ou dentro da sede
+    # que nao tem poligono, ela ficaria muda bem no meio da cidade.
+    with io.open(os.path.join(MAPA, "base", "mg-municipios.geojson"),
+                 encoding="utf-8") as f:
+        malha = json.load(f)
+    quero = set(dist["municipios"])
+    divisas = []
+    for ft in malha["features"]:
+        nome_m = ft["properties"].get("nome")
+        if nome_m not in quero:
+            continue
+        g = ft["geometry"]
+        aneis = ([g["coordinates"][0]] if g["type"] == "Polygon"
+                 else [a[0] for a in g["coordinates"]])
+        for anel in aneis:
+            divisas.append({
+                "nome": nome_m, "chave": chave(nome_m),
+                "l": relevo._simplifica(
+                    [[round(a, 4), round(b, 4)] for a, b in anel],
+                    TOLERANCIA_CONTORNO_M / 111320.0)})
+    faltam_div = quero - {d["nome"] for d in divisas}
+    if faltam_div:
+        raise SystemExit("sem divisa para: " + ", ".join(sorted(faltam_div)))
+
+    com_anel = sum(1 for c in contornos if c["l"])
+    with io.open(SAIDA_CONTORNO, "w", encoding="utf-8") as f:
+        json.dump({
+            "fonte": "IBGE (lista) e OpenStreetMap/Nominatim (polígono)",
+            "aviso": ("Contorno simplificado em %d m, para dizer em que "
+                      "lugar está o centro da tela. Não é limite "
+                      "cartográfico e não serve para medir área."
+                      % TOLERANCIA_CONTORNO_M),
+            "tolerancia_m": TOLERANCIA_CONTORNO_M,
+            "municipios": divisas,
+            "lugares": contornos,
+        }, f, ensure_ascii=False, separators=(",", ":"))
+    print("\n-> %s  (%d KB, %d municípios, %d lugares, %d com polígono, "
+          "%d por raio)"
+          % (SAIDA_CONTORNO, os.path.getsize(SAIDA_CONTORNO) // 1024,
+             len(divisas), len(contornos), com_anel,
+             len(contornos) - com_anel))
 
     with io.open(SAIDA, "w", encoding="utf-8") as f:
         json.dump({

@@ -74,7 +74,7 @@ DISTRITOS = ("https://servicodados.ibge.gov.br/api/v1/localidades/municipios/"
 NOMINATIM = ("https://nominatim.openstreetmap.org/search"
              "?format=jsonv2&limit=5&polygon_geojson=1&countrycodes=br&q=")
 
-QUERO = ["Ouro Preto", "Mariana"]
+QUERO = ["Ouro Preto", "Mariana", "Catas Altas"]
 CLASSES_OK = {"place", "boundary"}
 
 
@@ -151,11 +151,30 @@ def area_caixa(c):
     return abs(c[2] - c[0]) * abs(c[3] - c[1])
 
 
+# O IBGE e o OpenStreetMap escrevem o mesmo lugar de dois jeitos. A peneira
+# de nome e IGUALDADE, nao continencia -- foi assim que "Mariana" parou de
+# casar com "Passagem de Mariana" e de dar a elas o mesmo poligono. Afrouxar
+# a peneira para resolver um caso de grafia seria reabrir aquele erro.
+#
+# Entao os casos de grafia ficam aqui, um por um, com a diferenca a vista:
+# quem le confere que sao o mesmo lugar, e nao uma peneira generosa demais.
+#
+#   IBGE "Morro D'Água Quente"  <->  OSM "Morro da Água Quente"
+#   Distrito de Catas Altas. E o unico lugar com esse nome no municipio;
+#   o Nominatim devolve "place=suburb" na mesma coordenada.
+APELIDOS = {
+    "morro d agua quente": ["Morro da Água Quente"],
+}
+
+
 def procura(nome_distrito, nome_municipio, poligono_mun, caixa_mun):
     """O distrito no Nominatim, passado pelas peneiras."""
-    consultas = ["%s, %s, Minas Gerais" % (nome_distrito, nome_municipio),
-                 "%s, Minas Gerais" % nome_distrito]
-    alvo = chave(nome_distrito)
+    nomes = [nome_distrito] + APELIDOS.get(chave(nome_distrito), [])
+    consultas = []
+    for n in nomes:
+        consultas.append("%s, %s, Minas Gerais" % (n, nome_municipio))
+        consultas.append("%s, Minas Gerais" % n)
+    aceitos = {chave(n) for n in nomes}
     for q in consultas:
         try:
             res = pega(NOMINATIM + urllib.parse.quote(q), PAUSA)
@@ -178,7 +197,7 @@ def procura(nome_distrito, nome_municipio, poligono_mun, caixa_mun):
             # e os dois distritos saiam com o mesmo poligono: a ficha de
             # Mariana sede desenhava Passagem e ninguem percebia, porque
             # Passagem fica a 4 km da sede e o mapa parecia plausivel.
-            if chave(r.get("name", "")) != alvo:
+            if chave(r.get("name", "")) not in aceitos:
                 continue
             geom = r.get("geojson")
             centro, caixa = centro_e_caixa(geom, ponto)
@@ -244,11 +263,26 @@ def principal():
     if faltam:
         raise SystemExit("nao achei em MG: " + ", ".join(faltam))
 
+    # A geometria do municipio vem do piloto quando ele esta la (e a malha
+    # mais detalhada que temos) e da malha estadual quando nao esta. Catas
+    # Altas entrou na terceira rodada e nao e piloto: sem este segundo
+    # caminho o programa morria com KeyError e nenhum dos 25 distritos saia.
     piloto = json.load(io.open(
         os.path.join(MAPA, "base", "municipios-piloto.geojson"),
         encoding="utf-8"))
     geom_mun = {f["properties"].get("nome"): f["geometry"]
                 for f in piloto["features"]}
+    if any(q not in geom_mun for q in QUERO):
+        estado = json.load(io.open(
+            os.path.join(MAPA, "base", "mg-municipios.geojson"),
+            encoding="utf-8"))
+        for f in estado["features"]:
+            nome_f = f["properties"].get("nome")
+            if nome_f in QUERO and nome_f not in geom_mun:
+                geom_mun[nome_f] = f["geometry"]
+    faltam_geo = [q for q in QUERO if q not in geom_mun]
+    if faltam_geo:
+        raise SystemExit("sem geometria para: " + ", ".join(faltam_geo))
 
     print("\n2. onde cada um fica, no OpenStreetMap")
     saida, sem_lugar, repetidos = {}, [], []

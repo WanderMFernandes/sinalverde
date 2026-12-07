@@ -111,17 +111,6 @@ TABELAS = [
     ("cidade.js", [
         ("pontos_cidade", "pontos-cidade.json"),
     ]),
-    # As curvas de nivel. Pacote separado do sombreado porque vivem em
-    # escalas diferentes: o sombreado some quando a tela aperta e a curva so
-    # aparece ali. Quem fica no municipio nunca baixa este arquivo.
-    ("curvas.js", [
-        ("curvas", "curvas.json"),
-    ]),
-    # A malha viaria. Tambem so desce abaixo de 13 km: nao ha rua desenhada
-    # na escala do municipio, entao quem fica la nunca baixa este arquivo.
-    ("ruas.js", [
-        ("ruas", "ruas.json"),
-    ]),
     # As fichas de lugar: os 23 distritos oficiais de Ouro Preto e Mariana
     # com o que cada um tem de risco, calculado em dados/fichas.py a partir
     # dos dados que ja estao aqui. Pacote proprio porque a ficha usa e o
@@ -136,6 +125,42 @@ TABELAS = [
         # dela e porque as duas telas que o usam sao as mesmas.
         ("cobertura", "cobertura-riscos.json"),
     ]),
+    # O que a HUD do mapa mostra alem do nome: o mostrador de frio e chuva
+    # do lugar (normais de dez anos, por ponto) e a grade grossa de
+    # altitude, que responde a faixa do que esta na tela. Vao no mesmo
+    # pacote dos contornos: sao tres perguntas da mesma caixinha, e separar
+    # daria tres requisicoes para desenhar uma coisa so.
+    ("hud.js", [
+        ("clima", "clima.json"),
+        ("altimetria", "altimetria.json"),
+    ]),
+]
+
+# Arquivos que nao sao FeatureCollection mas sao cheios de POLILINHA: as
+# curvas de nivel e a malha viaria. Entravam inteiros, como tabela, e eram
+# os dois maiores pacotes do projeto -- 2 694 KB de curva e 1 310 KB de rua,
+# contra 166 KB do pacote das barragens, que passa pelo codec.
+#
+# O par [lon, lat] escrito em JSON com 4 casas gasta uns 20 caracteres. O
+# mesmo par, como delta em varint base64 (o codec que o resto do projeto ja
+# usa, e cujo decodificador ja esta na pagina), gasta dois ou tres: uma
+# curva de nivel anda devagar, e o delta entre vertices vizinhos cabe quase
+# sempre num caractere so. Nao e compressao: e parar de escrever o valor
+# absoluto 134 mil vezes.
+#
+# (nome.js, [(nome_na_js, arquivo, campo_da_lista, casas), ...])
+LINHAS = [
+    # Pacote separado do sombreado porque vivem em escalas diferentes: o
+    # sombreado some quando a tela aperta e a curva so aparece ali. Quem
+    # fica na escala do municipio nunca baixa este arquivo.
+    ("curvas.js", [("curvas", "curvas.json", "curvas", 4)]),
+    # A malha viaria, tambem so abaixo de 13 km.
+    ("ruas.js", [("ruas", "ruas.json", "vias", 5)]),
+    # Os contornos que a HUD usa para responder "que lugar e este?".
+    # Municipio e distrito na mesma lista de pacote, porque a HUD precisa
+    # dos dois na mesma pergunta.
+    ("hud.js", [("contornos", "contornos.json",
+                   ["municipios", "lugares"], 4)]),
 ]
 
 # Campos de atributo que nao servem para nada na tela e so pesam.
@@ -212,6 +237,7 @@ def codifica_colecao(d, casas):
 def principal():
     os.makedirs(SAIDA, exist_ok=True)
     relatorio = []
+    saidas = {}
 
     for nome_js, casas, camadas in PACOTES:
         partes = []
@@ -226,7 +252,7 @@ def principal():
             partes.append("SV.camadas[%s]=%s;" % (json.dumps(chave), compacto))
             relatorio.append((nome_js, chave, len(pacote["f"]), pontos,
                               bruto, len(compacto), pior))
-        escreve(nome_js, partes)
+        acumula(saidas, nome_js, partes)
 
     for nome_js, imagens in IMAGENS:
         import base64
@@ -249,7 +275,48 @@ def principal():
             relatorio.append((nome_js, chave, "-", "-", len(png),
                               len(compacto), 0.0))
         if partes:
-            escreve(nome_js, partes)
+            acumula(saidas, nome_js, partes)
+
+    for nome_js, listas in LINHAS:
+        partes = []
+        for chave, origem, campo, casas in listas:
+            caminho = os.path.normpath(os.path.join(MAPA, origem))
+            with open(caminho, encoding="utf-8") as f:
+                d = json.load(f)
+            bruto = len(json.dumps(d, ensure_ascii=False,
+                                   separators=(",", ":")))
+            pontos = 0
+            pior = 0.0
+            feicoes = 0
+            # `campo` pode ser mais de uma lista no mesmo arquivo: os
+            # contornos trazem as divisas dos municipios e as dos distritos
+            # lado a lado, e as duas sao polilinha.
+            campos = [campo] if isinstance(campo, str) else campo
+            for nome_campo in campos:
+              for item in d.get(nome_campo, []):
+                linha = item.pop("l")
+                feicoes += 1
+                pontos += len(linha)
+                if not linha:
+                    item["c"] = ""
+                    continue
+                _, _, cod = geocodec.codifica_geometria(
+                    {"type": "LineString", "coordinates": linha}, casas)
+                # Ida e volta conferida item a item: uma curva de nivel
+                # errada nao da erro nenhum, so desenha o morro no lugar
+                # errado, e isso ninguem ve numa revisao.
+                volta = geocodec.decodifica_geometria(
+                    "LineString", len(linha), cod, casas)["coordinates"]
+                for a, b in zip(linha, volta):
+                    pior = max(pior, abs(a[0] - b[0]), abs(a[1] - b[1]))
+                item["c"] = cod
+            d["p"] = casas
+            compacto = json.dumps(d, ensure_ascii=False,
+                                  separators=(",", ":"))
+            partes.append("SV.camadas[%s]=%s;" % (json.dumps(chave), compacto))
+            relatorio.append((nome_js, chave, feicoes, pontos,
+                              bruto, len(compacto), pior))
+        acumula(saidas, nome_js, partes)
 
     for nome_js, tabelas in TABELAS:
         partes = []
@@ -261,7 +328,10 @@ def principal():
             partes.append("SV.camadas[%s]=%s;" % (json.dumps(chave), compacto))
             relatorio.append((nome_js, chave, "-", "-", len(compacto),
                               len(compacto), 0.0))
-        escreve(nome_js, partes)
+        acumula(saidas, nome_js, partes)
+
+    for nome_js in sorted(saidas):
+        escreve(nome_js, saidas[nome_js])
 
     print("%-17s %-21s %6s %7s %8s %8s %7s" % (
         "pacote", "camada", "feic", "pontos", "antes KB", "depois", "ganho"))
@@ -286,6 +356,12 @@ def principal():
     maior = max((p for *_, p in relatorio))
     print("Pior erro de quantizacao em todas as camadas: %.9f grau" % maior)
     print("(1 quantum a 5 casas = 0,000010 grau = ~1,1 m)")
+
+
+def acumula(saidas, nome_js, partes):
+    """Varias listas podem alimentar o MESMO .js. Sem isto, a segunda
+    chamada de escreve() apagava o que a primeira tinha posto la."""
+    saidas.setdefault(nome_js, []).extend(partes)
 
 
 def escreve(nome_js, partes):

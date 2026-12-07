@@ -41,7 +41,11 @@ body{
 
 /* ---------------------------------------------------------------- cabecalho */
 header{
-  padding:.7rem 1rem .6rem; background:var(--verde-escuro); color:#fff;
+  /* viewport-fit=cover faz o app do iOS desenhar a pagina por baixo da barra
+     do topo. Sem este respiro, o nome do projeto fica embaixo do relogio. */
+  padding:calc(.7rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
+          .6rem calc(1rem + env(safe-area-inset-left));
+  background:var(--verde-escuro); color:#fff;
   display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap;
 }
 header .marca{font-family:var(--display); font-weight:700; letter-spacing:-.01em}
@@ -100,7 +104,10 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
 /* --------------------------------------------------------------- painel */
 aside{
   background:var(--surface); border-top:1px solid var(--rule);
-  padding:.9rem 1rem 1.4rem; overflow-y:auto; max-height:44vh;
+  padding:.9rem calc(1rem + env(safe-area-inset-right))
+          calc(1.4rem + env(safe-area-inset-bottom))
+          calc(1rem + env(safe-area-inset-left));
+  overflow-y:auto; max-height:44vh;
 }
 @media (min-width:900px){
   aside{width:23rem; flex:0 0 23rem; border-top:0; border-left:1px solid var(--rule); max-height:none}

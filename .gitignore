@@ -7,3 +7,6 @@ __pycache__/
 
 # tiles de elevacao baixadas para gerar o relevo; o produto e o PNG, nao a materia-prima
 dados/_tiles/
+
+# pasta montada por dados/publica_artefato.py; o que vale e o site/ e o programa
+build/

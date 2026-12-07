@@ -111,6 +111,17 @@ TABELAS = [
     ("cidade.js", [
         ("pontos_cidade", "pontos-cidade.json"),
     ]),
+    # As curvas de nivel. Pacote separado do sombreado porque vivem em
+    # escalas diferentes: o sombreado some quando a tela aperta e a curva so
+    # aparece ali. Quem fica no municipio nunca baixa este arquivo.
+    ("curvas.js", [
+        ("curvas", "curvas.json"),
+    ]),
+    # A malha viaria. Tambem so desce abaixo de 13 km: nao ha rua desenhada
+    # na escala do municipio, entao quem fica la nunca baixa este arquivo.
+    ("ruas.js", [
+        ("ruas", "ruas.json"),
+    ]),
     ("taxonomia.js", [
         ("taxonomia", "../riscos/taxonomia.json"),
         # O balanco de cobertura: 43 riscos, a situacao de cada um e por que

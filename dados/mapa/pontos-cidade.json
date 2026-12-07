@@ -10,7 +10,8 @@
    "lon": -43.50362,
    "lat": -20.38577,
    "osm": "place/square",
-   "km_da_ancora": 0.02
+   "km_da_ancora": 0.02,
+   "curto": "Praça Tiradentes"
   },
   {
    "chave": "sao_francisco",
@@ -19,7 +20,8 @@
    "lon": -43.50278,
    "lat": -20.38687,
    "osm": "amenity/place_of_worship",
-   "km_da_ancora": 0.16
+   "km_da_ancora": 0.16,
+   "curto": "São Francisco"
   },
   {
    "chave": "pilar",
@@ -28,7 +30,8 @@
    "lon": -43.50751,
    "lat": -20.3868,
    "osm": "amenity/place_of_worship",
-   "km_da_ancora": 0.44
+   "km_da_ancora": 0.44,
+   "curto": "N. S. do Pilar"
   },
   {
    "chave": "carmo",
@@ -37,7 +40,8 @@
    "lon": -43.50423,
    "lat": -20.38612,
    "osm": "amenity/place_of_worship",
-   "km_da_ancora": 0.1
+   "km_da_ancora": 0.1,
+   "curto": "N. S. do Carmo"
   },
   {
    "chave": "conceicao",
@@ -46,7 +50,8 @@
    "lon": -43.50117,
    "lat": -20.38622,
    "osm": "amenity/place_of_worship",
-   "km_da_ancora": 0.25
+   "km_da_ancora": 0.25,
+   "curto": "N. S. da Conceição"
   },
   {
    "chave": "efigenia",
@@ -55,7 +60,8 @@
    "lon": -43.49546,
    "lat": -20.3881,
    "osm": "amenity/place_of_worship",
-   "km_da_ancora": 0.88
+   "km_da_ancora": 0.88,
+   "curto": "Santa Efigênia"
   },
   {
    "chave": "merces",
@@ -64,7 +70,8 @@
    "lon": -43.50203,
    "lat": -20.38778,
    "osm": "amenity/place_of_worship",
-   "km_da_ancora": 0.29
+   "km_da_ancora": 0.29,
+   "curto": "N. S. das Mercês"
   },
   {
    "chave": "rosario",
@@ -73,7 +80,8 @@
    "lon": -43.51014,
    "lat": -20.38357,
    "osm": "amenity/place_of_worship",
-   "km_da_ancora": 0.73
+   "km_da_ancora": 0.73,
+   "curto": "N. S. do Rosário"
   },
   {
    "chave": "ufop_cruzeiro",
@@ -82,7 +90,8 @@
    "lon": -43.50875,
    "lat": -20.3965,
    "osm": "amenity/university",
-   "km_da_ancora": 0.0
+   "km_da_ancora": 0.0,
+   "curto": "UFOP"
   },
   {
    "chave": "escola_minas",
@@ -91,7 +100,8 @@
    "lon": -43.50882,
    "lat": -20.39821,
    "osm": "building/university",
-   "km_da_ancora": 1.5
+   "km_da_ancora": 1.5,
+   "curto": "Escola de Minas"
   },
   {
    "chave": "ifmg",
@@ -100,7 +110,8 @@
    "lon": -43.50171,
    "lat": -20.39507,
    "osm": "amenity/university",
-   "km_da_ancora": 1.06
+   "km_da_ancora": 1.06,
+   "curto": "IFMG"
   },
   {
    "chave": "rodoviaria",
@@ -109,7 +120,8 @@
    "lon": -43.50768,
    "lat": -20.38071,
    "osm": "amenity/bus_station",
-   "km_da_ancora": 0.69
+   "km_da_ancora": 0.69,
+   "curto": "Rodoviária"
   },
   {
    "chave": "santa_casa",
@@ -118,7 +130,8 @@
    "lon": -43.50982,
    "lat": -20.40708,
    "osm": "amenity/hospital",
-   "km_da_ancora": 2.47
+   "km_da_ancora": 2.47,
+   "curto": "Santa Casa"
   },
   {
    "chave": "inconfidencia",
@@ -127,7 +140,8 @@
    "lon": -43.50381,
    "lat": -20.38619,
    "osm": "tourism/museum",
-   "km_da_ancora": 0.07
+   "km_da_ancora": 0.07,
+   "curto": "Museu da Inconfidência"
   },
   {
    "chave": "chico_rei",
@@ -136,7 +150,8 @@
    "lon": -43.49925,
    "lat": -20.38627,
    "osm": "historic/mine",
-   "km_da_ancora": 0.45
+   "km_da_ancora": 0.45,
+   "curto": "Mina Chico Rei"
   },
   {
    "chave": "itacolomi",
@@ -145,7 +160,8 @@
    "lon": -43.46682,
    "lat": -20.44061,
    "osm": "leisure/nature_reserve",
-   "km_da_ancora": 0.0
+   "km_da_ancora": 0.0,
+   "curto": "Parque do Itacolomi"
   },
   {
    "chave": "r_bobadela",
@@ -177,7 +193,8 @@
      -20.3855
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "Rua Conde de Bobadela"
   },
   {
    "chave": "r_sao_jose",
@@ -225,7 +242,8 @@
      -20.38542
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "Rua São José"
   },
   {
    "chave": "r_padre_rolim",
@@ -325,7 +343,8 @@
      -20.38027
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "Rua Padre Rolim"
   },
   {
    "chave": "r_xavier_veiga",
@@ -425,7 +444,8 @@
      -20.38884
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "Rua Xavier da Veiga"
   },
   {
    "chave": "r_barao_camargos",
@@ -465,7 +485,8 @@
      -20.38338
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "Rua Barão de Camargos"
   },
   {
    "chave": "r_getulio",
@@ -541,7 +562,8 @@
      -20.38376
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "Rua Getúlio Vargas"
   },
   {
    "chave": "av_jk",
@@ -613,7 +635,8 @@
      -20.4006
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "Av. Juscelino Kubitschek"
   },
   {
    "chave": "br356",
@@ -641,7 +664,8 @@
      -20.37464
     ]
    ],
-   "linha_tipo": "LineString"
+   "linha_tipo": "LineString",
+   "curto": "BR-356"
   }
  ],
  "nao_encontrados": [

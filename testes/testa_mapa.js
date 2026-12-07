@@ -19,7 +19,7 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
     await pagina.waitForTimeout(900);
 
     console.log('===== ' + alvo.nome + ' (' + alvo.viewport.width + 'px)');
-    for (const vista of ['minas', 'regiao', 'cidade', 'antonio', 'aguafria']) {
+    for (const vista of ['minas', 'regiao', 'cidade', 'centro', 'antonio', 'aguafria']) {
       await pagina.click('button[data-vista="' + vista + '"]');
       await pagina.waitForTimeout(950);
       const i = await pagina.evaluate(() => {

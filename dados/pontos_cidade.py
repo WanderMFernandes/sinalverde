@@ -153,6 +153,64 @@ def km_entre(lon1, lat1, lon2, lat2):
     return math.sqrt(dx * dx + dy * dy)
 
 
+# ----------------------------------------------------------------------
+# O nome do mapa nao e o nome do cartorio
+# ----------------------------------------------------------------------
+# O OSM guarda "Igreja de Nossa Senhora do Rosario dos Pretos". Esse nome
+# esta certo e fica guardado -- aparece quando a pessoa toca no ponto. Mas
+# como RoTULO ele atropela os vizinhos: no centro historico sao oito igrejas
+# num quadrado de 700 m, e duas legendas sobrepostas informam zero.
+#
+# A reducao e por REGRA, nao escolhida a dedo ponto a ponto, para que
+# continue valendo quando a coleta rodar de novo com nomes novos. Siglas sao
+# a unica excecao, e sao quatro, porque "UFOP" nao se deriva de nada.
+SIGLAS = {
+    "Universidade Federal de Ouro Preto": "UFOP",
+    "Instituto Federal Minas Gerais Campus Ouro Preto": "IFMG",
+    "Santa Casa de Misericórdia de Ouro Preto": "Santa Casa",
+    "Rodoviária de Ouro Preto": "Rodoviária",
+}
+# Depois de encurtar, se ainda for longo, corta no primeiro conectivo que
+# venha depois do miolo: "N. S. da Conceição de Antônio Dias" -> a invocação
+# basta, que e como as pessoas chamam.
+CONECTIVOS = (" de ", " dos ", " das ", " do ", " da ", " e ")
+LIMITE = 20
+
+
+def encurta(nome, tipo=None):
+    """Nome de rotulo a partir do nome oficial. Determinístico.
+
+    O tipo importa: numa igreja o que distingue vem na frente ("N. S. do
+    Rosário dos Pretos" -> a invocação basta), numa rua vem no fim ("Rua
+    Conde de Bobadela" -> cortar no "de" devolve "Rua Conde", que nao e
+    lugar nenhum). Entao rua so perde o titulo, nunca o nome."""
+    if nome in SIGLAS:
+        return SIGLAS[nome]
+    if tipo == "eixo":
+        for titulo, abrev in (("Avenida ", "Av. "), ("Rodovia ", "Rod. ")):
+            if nome.startswith(titulo):
+                return abrev + nome[len(titulo):]
+        return nome
+    curto = nome
+    for artigo in ("do", "da", "das", "dos"):
+        alvo = f"Nossa Senhora {artigo} "
+        if alvo in curto:
+            curto = curto.replace(alvo, f"N. S. {artigo} ")
+    for prefixo in ("Igreja de ", "Igreja ", "Basílica de ", "Capela de ",
+                    "Parque Estadual do ", "Parque Estadual da "):
+        if curto.startswith(prefixo):
+            curto = ("Parque do " if "Parque" in prefixo else "") + \
+                    curto[len(prefixo):]
+            break
+    if len(curto) > LIMITE:
+        for c in CONECTIVOS:
+            i = curto.find(c, 8)
+            if i > 0:
+                curto = curto[:i]
+                break
+    return curto
+
+
 def reduz(geom, casas=5):
     """Arredonda coordenadas. 5 casas = ~1 m, que e fino demais para erro e
     grosso o bastante para o arquivo nao inchar."""
@@ -202,6 +260,7 @@ def main():
         item = {
             "chave": chave,
             "nome": consulta.split(",")[0],
+            "curto": encurta(consulta.split(",")[0], tipo),
             "tipo": tipo,
             "lon": round(float(escolhido["lon"]), 5),
             "lat": round(float(escolhido["lat"]), 5),
@@ -242,5 +301,23 @@ def main():
     return 0
 
 
+def so_curtos():
+    """Re-deriva o campo `curto` do arquivo ja coletado, sem tocar na rede.
+    Serve para quando a REGRA muda e os pontos nao: refazer a coleta inteira
+    por causa de rotulo seria 24 pedidos a um servico publico por nada."""
+    with open(SAIDA, encoding="utf-8") as f:
+        d = json.load(f)
+    for ponto in d["pontos"]:
+        ponto["curto"] = encurta(ponto["nome"], ponto.get("tipo"))
+    with open(SAIDA, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    for ponto in d["pontos"]:
+        print(f"  {ponto['curto']:<22} <- {ponto['nome']}")
+    print(f"\n{len(d['pontos'])} nomes curtos -> {SAIDA}")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--so-curtos" in sys.argv:
+        sys.exit(so_curtos())
     sys.exit(main())

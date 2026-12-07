@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 /* Os atalhos de camera. Nao sao vistas que se substituem -- e um mapa so --
    mas o aviso de nao-validacao tem de sobreviver a todos eles. */
-const VISTAS = ['minas', 'regiao', 'cidade', 'antonio', 'aguafria'];
+const VISTAS = ['minas', 'regiao', 'cidade', 'centro', 'antonio', 'aguafria'];
 
 const path = require('path');
 /* Raiz do repositorio, deduzida do proprio arquivo: assim o teste roda em
@@ -30,6 +30,9 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
     }
     console.log((todas ? '  ok   ' : '  FALHA ') + arq + ': aviso presente nos ' + VISTAS.length + ' atalhos, inclusive após clique');
   }
-  console.log('erros: ' + erros.length);
+  /* Imprimir o NUMERO de erros e esconder a mensagem fez este teste passar
+     por verde com dois erros de pagina dentro. Numero nao se investiga. */
+  console.log('erros: ' + (erros.length ? '\n  ' + erros.join('\n  ') : '0'));
+  if (erros.length) process.exitCode = 1;
   await nav.close();
 })();

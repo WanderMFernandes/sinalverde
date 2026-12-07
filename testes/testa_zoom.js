@@ -115,36 +115,56 @@ async function vaiNaVista(pag, nome){
 
   // ------------------------------- 3. marcadores e rotulos nao incham
   console.log('\n[3] marcadores e rotulos ficam do mesmo tamanho em pixel');
-  /* De Minas inteira os unicos circulos sao os cachos, e eles se apagam
+  /* De Minas inteira os unicos marcadores sao os cachos, e eles se apagam
      ao aproximar -- medir ali compararia 52px com um elemento escondido.
-     De Ouro Preto/Mariana (97km) para 12km nenhuma camada de circulo se
-     apaga, entao da para medir o MESMO elemento nas duas pontas. */
+     De Ouro Preto/Mariana (97km) para 12km nenhuma camada de marcador se
+     apaga, entao da para medir o MESMO elemento nas duas pontas.
+
+     O marcador nao e mais necessariamente um <circle>: a barragem virou
+     alfinete, que e um <g> com translate+scale. O teste pergunta pelo
+     TAMANHO DECLARADO EM PIXEL, que e a regra, e nao pela tag, que e
+     detalhe de desenho -- quando ela mudou, este teste quebrou dizendo
+     "nao ha marcador", o que era falso. */
   await vaiNaVista(pag, 'regiao');
   const achou = await pag.evaluate(`(() => {
     const vis = ${VISIVEL};
     const svg = document.getElementById('mapa');
-    window.__c = [...svg.querySelectorAll('circle[data-rpx]')].find(vis) || null;
+    window.__c = [...svg.querySelectorAll('circle[data-rpx],[data-ipx]')].find(vis) || null;
     window.__t = [...svg.querySelectorAll('text[data-fpx]')].find(vis) || null;
     return !!(window.__c && window.__t);
   })()`);
-  const medir = () => pag.evaluate(() => ({
-    raio:  window.__c ? window.__c.getBoundingClientRect().width : null,
-    fonte: window.__t ? parseFloat(getComputedStyle(window.__t).fontSize) : null,
-    rpx:   window.__c ? +window.__c.dataset.rpx : null
-  }));
+  const medir = () => pag.evaluate(() => {
+    const c = window.__c;
+    if (!c) return { raio: null, fonte: null, px: null };
+    /* Circulo: a largura E 2r, exato. Icone: a caixa autorada tem 24x24 e
+       o desenho nao a preenche toda -- o alfinete ocupa 18 de 24 na
+       horizontal e 23,5 na vertical. Entao o tamanho declarado e um TETO,
+       nao uma igualdade, e medir a largura de um alfinete contra o ipx
+       falharia sempre, por desenho e nao por defeito. */
+    const r = c.getBoundingClientRect();
+    return {
+      raio: Math.max(r.width, r.height),
+      fonte: window.__t ? parseFloat(getComputedStyle(window.__t).fontSize) : null,
+      px: c.dataset.rpx ? +c.dataset.rpx * 2 : +c.dataset.ipx,
+      exato: !!c.dataset.rpx
+    };
+  });
   ok(achou, 'ha marcador e rotulo desenhados para medir');
   const m0 = await medir();
   await pag.evaluate(() => SV.nav.zoom(1 / 8, { x: SV.nav.vb().x + SV.nav.vb().w / 2,
                                                 y: SV.nav.vb().y + SV.nav.vb().h / 2 }));
   await pag.waitForTimeout(200);
   const m1 = await medir();
-  ok(perto(m0.raio, m1.raio, 1.2), 'o raio do marcador nao muda com 8x de zoom',
+  ok(perto(m0.raio, m1.raio, 1.2), 'o marcador nao muda de tamanho com 8x de zoom',
      `${m0.raio && m0.raio.toFixed(2)}px -> ${m1.raio && m1.raio.toFixed(2)}px`);
   ok(perto(m0.fonte, m1.fonte, 1.2), 'o corpo da fonte do rotulo nao muda',
      `${m0.fonte && m0.fonte.toFixed(2)}px -> ${m1.fonte && m1.fonte.toFixed(2)}px`);
-  ok(m0.raio !== null && perto(m0.raio, m0.rpx * 2, 2),
-     'o raio desenhado bate com o declarado em pixel',
-     `rpx=${m0.rpx} => esperado ~${m0.rpx * 2}px, medido ${m0.raio && m0.raio.toFixed(2)}px`);
+  ok(m0.raio !== null && (m0.exato
+       ? perto(m0.raio, m0.px, 2)
+       : m0.raio <= m0.px + 2 && m0.raio >= m0.px * 0.5),
+     'o tamanho desenhado cabe no declarado em pixel',
+     `declarado ${m0.px}px, medido ${m0.raio && m0.raio.toFixed(2)}px` +
+     (m0.exato ? '' : ' (icone: o declarado e o teto da caixa)'));
 
   // ------------------------------------------------------- 4. limites
   console.log('\n[4] limites de zoom');
@@ -236,7 +256,7 @@ async function vaiNaVista(pag, nome){
   const centroClicavel = () => pag.evaluate(`(() => {
     const vis = ${VISIVEL};
     const svg = document.getElementById('mapa');
-    const todos = [...svg.querySelectorAll('circle[data-rpx]')];
+    const todos = [...svg.querySelectorAll('circle[data-rpx],[data-ipx]')];
     const c = todos.find(e => vis(e) && getComputedStyle(e).cursor === 'pointer');
     if (!c) return null;
     const r = c.getBoundingClientRect();
@@ -305,7 +325,7 @@ async function vaiNaVista(pag, nome){
 
   // --------------------------------------- 10. as quatro vistas e a grade
   console.log('\n[10] os atalhos de camera');
-  for (const v of ['minas', 'regiao', 'cidade', 'antonio', 'aguafria']) {
+  for (const v of ['minas', 'regiao', 'cidade', 'centro', 'antonio', 'aguafria']) {
     await vaiNaVista(pag, v);
     /* #navmapa agora mora dentro de #canto, e a folha de comparacao
        esconde o PAI. O display proprio do filho continua "flex", entao
@@ -403,8 +423,29 @@ async function vaiNaVista(pag, nome){
   ok(!cEstado.includes('cacho') && cEstado.includes('barragens'),
      'passando de ' + L.estado + 'km a bolha se abre nos marcadores',
      cEstado.join(' '));
-  ok(cEstado.includes('mancha') && cEstado.includes('zas'),
-     'e a mancha e a zona de autossalvamento entram junto');
+  /* Nem a mancha nem a zona de autossalvamento entram sozinhas, e esta e a
+     regra que o pedido mudou: o que a lama alcanca e opcao, nao abertura.
+     O mapa abre como cidade -- relevo, pontos, alfinetes de barragem; quem
+     perguntar "ate onde?" liga o interruptor. */
+  ok(!cEstado.includes('mancha') && !cEstado.includes('zas'),
+     'o alcance da lama nao se acende sozinho: e opcao, nao abertura',
+     cEstado.join(' '));
+  const comMancha = await pag.evaluate(async () => {
+    const r = [...document.querySelectorAll('#camadas label')]
+      .find(l => /lama/i.test(l.textContent));
+    if (!r) return null;
+    r.querySelector('input').click();
+    await new Promise(f => setTimeout(f, 400));
+    return SV.nav.camadas();
+  });
+  ok(comMancha && comMancha.includes('mancha'),
+     'e quando a pessoa liga o interruptor, ela entra',
+     comMancha ? comMancha.join(' ') : 'nao achei o interruptor da lama');
+  await pag.evaluate(async () => {
+    const r = [...document.querySelectorAll('#camadas label')]
+      .find(l => /lama/i.test(l.textContent));
+    if (r) { r.querySelector('input').click(); await new Promise(f => setTimeout(f, 400)); }
+  });
 
   const cMunic = await emKm(pag, L.municipio * 0.9);
   ok(cMunic.includes('deslizamento') && cMunic.includes('localidades'),
@@ -419,12 +460,20 @@ async function vaiNaVista(pag, nome){
        'abaixo de ' + L.distrito + 'km aparece: ' + id, cDist.join(' '));
   });
 
-  // ---- cada atalho pousa na sua propria faixa
-  for (const [v, f] of [['minas', 'estado'], ['regiao', 'regiao'],
-                        ['cidade', 'municipio'], ['antonio', 'distrito']]) {
+  /* ---- cada atalho pousa no proprio nome
+
+     O mapa deixou de nomear o lugar pela ESCALA e passou a nomear pelo
+     LUGAR: nao ha mais "faixa do municipio", ha "Ouro Preto". A diferenca
+     nao e de vocabulario -- o centro historico e Antonio Pereira vivem na
+     mesma escala em lugares diferentes, e uma regra de escala acenderia
+     "Antonio Pereira" com a camera em cima da Praca Tiradentes.
+
+     Entao a assercao e exatamente esta: o atalho X pousa em X. Qualquer
+     outro resultado e o mapa dizendo a pessoa que ela esta noutro lugar. */
+  for (const v of ['minas', 'regiao', 'cidade', 'centro', 'antonio']) {
     await vaiNaVista(pag, v);
     const r = await pag.evaluate(() => ({ f: SV.nav.faixa(), km: SV.nav.km() }));
-    ok(r.f === f, `o atalho "${v}" pousa na faixa "${f}"`,
+    ok(r.f === v, `o atalho "${v}" pousa no lugar "${v}"`,
        `caiu em "${r.f}" com ${r.km.toFixed(1)}km`);
   }
 
@@ -462,7 +511,7 @@ async function vaiNaVista(pag, nome){
      a pagina inteira rolava, esse texto esticava a coluna, levava o mapa
      junto e empurrava a legenda para baixo da dobra -- na escala da cidade
      ela ficava cortada pela borda inferior. Agora quem rola e o painel. */
-  for (const v of ['minas', 'regiao', 'cidade', 'antonio']) {
+  for (const v of ['minas', 'regiao', 'cidade', 'centro', 'antonio']) {
     await vaiNaVista(pag, v);
     await pag.waitForTimeout(400);
     const enq = await pag.evaluate(() => {
@@ -511,6 +560,113 @@ async function vaiNaVista(pag, nome){
   const assumiu = await pag.evaluate(() => ({ voando: SV.nav.voando(), km: SV.nav.km() }));
   ok(!assumiu.voando, 'girar a roda no meio do voo cancela o voo',
      'km=' + assumiu.km.toFixed(1));
+
+  // --------------------------------- 13. a base de orientacao
+  console.log('\n[13] a base que faz a pessoa se achar');
+
+  /* ---- o alfinete da barragem nao se apaga nunca
+
+     E o item 3 do pedido: "que fique claro onde tem barragem". Antes ele
+     era um circulo vermelho debaixo da mancha vermelha. Agora e alfinete,
+     pintado por ultimo e sem interruptor -- e nenhuma camada de risco pode
+     cobri-lo. Teste: acenda TUDO o que o mapa oferece e ele continua la,
+     inteiro, do mesmo tamanho. */
+  await vaiNaVista(pag, 'regiao');
+  const pinoAntes = await pag.evaluate(() => {
+    const g = document.querySelector('g[data-camada="barragens"] [data-ipx]');
+    const r = g.getBoundingClientRect();
+    return { px: +g.dataset.ipx, h: r.height, n:
+      document.querySelectorAll('g[data-camada="barragens"] [data-ipx]').length };
+  });
+  await pag.evaluate(async () => {
+    for (const l of document.querySelectorAll('#camadas input')) {
+      if (!l.checked) { l.click(); await new Promise(f => setTimeout(f, 250)); }
+    }
+  });
+  await pag.waitForTimeout(600);
+  const pinoDepois = await pag.evaluate(() => {
+    const vis = e => e.checkVisibility() && e.getBoundingClientRect().height > 0;
+    const ns = [...document.querySelectorAll('g[data-camada="barragens"] [data-ipx]')];
+    const v = ns.filter(vis);
+    return { n: v.length, h: v.length ? v[0].getBoundingClientRect().height : 0,
+             switches: document.querySelectorAll('#camadas input:checked').length };
+  });
+  ok(pinoDepois.n === pinoAntes.n,
+     'com TODAS as camadas acesas, nenhum alfinete de barragem some',
+     `${pinoAntes.n} antes, ${pinoDepois.n} depois, ` +
+     `${pinoDepois.switches} interruptores ligados`);
+  ok(perto(pinoAntes.h, pinoDepois.h, 1),
+     'e nenhum muda de tamanho', `${pinoAntes.h.toFixed(1)} -> ${pinoDepois.h.toFixed(1)}`);
+  /* desliga de volta o que nao nasce ligado, para nao contaminar o resto */
+  await pag.reload();
+  await pag.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(), null, { timeout: 20000 });
+  await assentou(pag);
+
+  /* ---- nenhum rotulo atropela outro, em escala nenhuma */
+  for (const v of ['cidade', 'centro', 'antonio']) {
+    await vaiNaVista(pag, v);
+    await pag.waitForTimeout(500);
+    const r = await pag.evaluate(() => SV.nav.rotulos());
+    let cruz = null;
+    for (let i = 0; i < r.caixas.length && !cruz; i++) {
+      for (let j = i + 1; j < r.caixas.length; j++) {
+        const a = r.caixas[i], b = r.caixas[j];
+        if (a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0) {
+          cruz = `${r.visiveis[i]} x ${r.visiveis[j]}`; break;
+        }
+      }
+    }
+    ok(!cruz, `em "${v}" nenhum rotulo visivel cruza com outro`,
+       cruz ? 'cruzam: ' + cruz : `${r.visiveis.length} rotulos`);
+  }
+
+  /* ---- a rua tem espessura que o olho ve
+
+     Os oito eixos ja estiveram no DOM, com a cor certa e a geometria certa,
+     desenhados com 0,0002 px de espessura: data-spx converte pixel para
+     unidade de viewBox e vector-effect manda tratar o numero como pixel --
+     as duas juntas se cancelam. Nenhum teste pegou, porque todos
+     perguntavam "existe?" e nenhum perguntava "da para ver?". */
+  await vaiNaVista(pag, 'centro');
+  await pag.waitForTimeout(400);
+  const via = await pag.evaluate(() => {
+    const g = document.querySelector('g[data-camada="ruas"]');
+    if (!g || g.style.display === 'none') return null;
+    const p = g.querySelector('g[data-nivel="3"] path');
+    if (!p) return null;
+    // espessura REAL na tela, nao o atributo
+    const w = parseFloat(getComputedStyle(p).strokeWidth);
+    const fator = p.getAttribute('vector-effect') === 'non-scaling-stroke'
+      ? 1 : (p.getBoundingClientRect().width / (p.getBBox().width || 1));
+    return { tela: w * fator, n: g.querySelectorAll('path').length / 2 };
+  });
+  ok(via && via.tela >= 1.5,
+     'a rua e desenhada com espessura que o olho enxerga',
+     via ? `${via.tela.toFixed(2)}px na tela` : 'camada ausente');
+  /* Oito eixos pescados nome a nome nao sao "as ruas" -- era esse o estado
+     anterior, e e exatamente o que o pedido recusou. A malha do centro
+     historico tem de ter ordem de grandeza de centenas. */
+  ok(via && via.n >= 400,
+     'e a malha tem centenas de vias, nao um punhado de eixos nomeados',
+     via ? `${via.n} vias desenhadas` : 'camada ausente');
+
+  /* ---- o relevo esta ancorado na caixa que ele mesmo declara */
+  await vaiNaVista(pag, 'cidade');
+  await pag.waitForTimeout(400);
+  const rel = await pag.evaluate(() => {
+    const im = document.querySelector('g[data-camada="relevo"] image');
+    if (!im) return null;
+    const c = SV.dados.relevo.caixa;
+    return { x: +im.getAttribute('x'), y: +im.getAttribute('y'),
+             w: +im.getAttribute('width'), h: +im.getAttribute('height'),
+             esperado: SV.nav.caixaEm(c.lon0, c.lat0, c.lon1, c.lat1) };
+  });
+  ok(rel && perto(rel.x, rel.esperado.x, 1e-6) && perto(rel.y, rel.esperado.y, 1e-6) &&
+     perto(rel.w, rel.esperado.w, 1e-6) && perto(rel.h, rel.esperado.h, 1e-6),
+     'a imagem de relevo ocupa exatamente a caixa que o dado declara',
+     rel ? `desenhada ${rel.x.toFixed(4)},${rel.y.toFixed(4)} ${rel.w.toFixed(4)}x${rel.h.toFixed(4)}` +
+           ` | declarada ${rel.esperado.x.toFixed(4)},${rel.esperado.y.toFixed(4)} ` +
+           `${rel.esperado.w.toFixed(4)}x${rel.esperado.h.toFixed(4)}` : 'camada ausente');
 
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;

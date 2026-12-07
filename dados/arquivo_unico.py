@@ -26,6 +26,7 @@ referencia a arquivo externo.
 """
 
 import io
+import json
 import os
 import re
 import sys
@@ -42,7 +43,7 @@ PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
            # extra: sem eles o arquivo de pendrive abre sem cidade embaixo do
            # risco. Pesam, e e por isso que no site eles descem sob demanda —
            # aqui nao ha sob demanda que valha, entao entram.
-           "relevo", "cidade"]
+           "relevo", "cidade", "curvas", "ruas"]
 
 
 def embute_locais(html):
@@ -85,6 +86,11 @@ def principal():
     #     no lugar da tag. Sem isto o arquivo de pendrive pede um vizinho que
     #     nao existe e a secao de cobertura some sem dizer por que.
     mapa = embute_locais(mapa)
+    # A lista do que REALMENTE entrou. O nome do pacote nao da para deduzir
+    # do conteudo (barragens.js define C.mancha, C.zas, C.marcadores e
+    # nenhum C.barragens), entao quem embute e quem declara.
+    bloco += ('\n<script>window.__EMBUTIDOS__ = %s;</script>\n'
+              % json.dumps(PACOTES))
     mapa = mapa.replace("<script>\n\"use strict\";", bloco + "\n<script>\n\"use strict\";", 1)
 
     # 2. nada de carregar pacote: ja esta tudo na memoria
@@ -96,8 +102,16 @@ def principal():
     s.onerror = function(){ rej(new Error("falhou: " + pacote)); };
     document.head.appendChild(s);
   });''',
-        '''  // Versao de arquivo unico: todo pacote ja veio embutido no HTML.
-  carregados[pacote] = Promise.resolve();''')
+        '''  // Versao de arquivo unico: o pacote ja veio embutido no HTML -- OU nao
+  // veio, e ai e preciso dizer. A versao anterior respondia
+  // Promise.resolve() para qualquer nome, entao um pacote esquecido na
+  // lista PACOTES era dado como pronto e a camada desenhava com o dado
+  // indefinido: "Cannot read properties of undefined", no console de quem
+  // abriu do pendrive, longe de qualquer um de nos.
+  carregados[pacote] = (window.__EMBUTIDOS__ || []).indexOf(pacote) >= 0
+    ? Promise.resolve()
+    : Promise.reject(new Error("pacote nao embutido no arquivo unico: " +
+                               pacote));''')
 
     # 3. a ficha vira uma secao da mesma pagina, e os links viram internos
     corpo_ficha = ficha[ficha.index("<body"):ficha.index("</body>")]

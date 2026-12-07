@@ -8,17 +8,19 @@
 
 ## 1. O que foi pedido, item por item
 
-| # | Pedido (palavras do Wander) | Situação | Veredito |
+| # | Pedido (palavras do Wander) | Veredito | Situação em 07/12, 13h40 |
 |---|---|---|---|
-| 1 | "mapa de fácil visibilidade assim como google maps e waze" | o mapa hoje é polígono sobre polígono, sem base de orientação | **entra** |
-| 2 | "conforme a pessoa dê zoom mostra as áreas dos menores riscos" | já funciona (doc 36, seção 4) | **mantém** |
-| 3 | "que fique claro onde tem barragem" | hoje o marcador some debaixo da mancha | **entra** |
-| 4 | "não precisa mostrar o rastro da lama, tem q ser opção extra, não pode estragar a visibilidade" | hoje a mancha nasce ligada e domina a tela | **entra, primeiro** |
-| 5 | "mapa mais detalhado usando google earth, as regiões, as altitudes" | ver seção 2 — parte dá, parte não | **entra em parte** |
-| 6 | "categorias de todos os riscos, exatamente os locais onde acontece" | 32 dos 43 têm local; 11 não têm **na fonte** | **entra com a verdade junto** |
-| 7 | "locais exatos das barragens" | as 9 coordenadas já são do SIGBM/ANM | **mantém e destaca** |
-| 8 | "tudo junto da ficha, que é a primeira impressão" | a ficha já é a porta de entrada | **mantém, reforça** |
-| 9 | "mostre a cidade, igrejas, UFOP, para a pessoa se localizar" | não existe nada disso no mapa hoje | **entra** |
+| 1 | "mapa de fácil visibilidade assim como google maps e waze" | **entra** | **feito** — relevo colorido por altitude, malha viária, pontos de orientação |
+| 2 | "conforme a pessoa dê zoom mostra as áreas dos menores riscos" | **mantém** | **feito** (doc 36, seção 4) |
+| 3 | "que fique claro onde tem barragem" | **entra** | **feito** — alfinete com halo, sem interruptor, última camada; teste prova que não some com tudo aceso |
+| 4 | "não precisa mostrar o rastro da lama, tem q ser opção extra" | **entra, primeiro** | **feito** — mancha e ZAS nascem desligadas, em interruptores separados |
+| 5 | "google earth, as regiões, as altitudes" | **entra em parte** | **feito o que dá** — altitude de verdade, conferida; satélite e 3D não, ver 2.1 |
+| 6 | "categorias de todos os riscos, no local exato" | **entra com a verdade junto** | **feito** — 32 desenhados, 11 com o motivo no painel de cobertura |
+| 7 | "locais exatos das barragens" | **mantém e destaca** | **feito** |
+| 8 | "tudo junto da ficha, primeira impressão" | **mantém, reforça** | **feito** |
+| 9 | "mostre a cidade, igrejas, UFOP, para se localizar" | **entra** | **feito** — 24 pontos + 1 796 vias |
+| 10 | "mostre as ruas também" (pedido de 07/12, à tarde) | **entra** | **feito** — ver 4.6 |
+| 11 | "arrume as legendas, não dá para ler" | **entra** | **feito** — corpo de 11 px para 13,5 px, fundo opaco, sombra |
 
 ---
 
@@ -44,7 +46,13 @@ calcular sombreamento de relevo e curvas de nível **de verdade**, embutidos,
 sem rede. Vai parecer mapa topográfico, não foto — e para "onde é o morro
 atrás da minha casa" o topográfico informa mais que a foto.
 
-### 2.2 Ruas: o poço secou, sobrou o balde
+### 2.2 Ruas: o poço secou, mas havia outro poço
+
+> **Atualizado em 07/12, 13h.** O que está escrito abaixo descreve a situação
+> da manhã e ficou **superado**: a malha viária entrou. O relato fica porque
+> explica por que o caminho foi outro. Ver 4.6.
+
+
 
 O jeito normal de pegar ruas é o Overpass (OSM). **Daqui ele está morto**:
 testei POST e GET, duas tentativas cada, todas `Connection reset by peer`.
@@ -177,6 +185,76 @@ não depende de rede.
   emergência), que é informação que hoje só aparece na ficha.
 - Rótulo com o nome a partir de 25 km.
 
+### 4.6 A malha viária — `dados/ruas.py` (novo)
+
+**O que estava errado:** oito eixos, pescados nome a nome no Nominatim. Oito
+ruas não são "as ruas". Quem abria o centro histórico via igrejas flutuando
+sobre curvas de nível e não reconhecia a própria cidade.
+
+**Por onde veio:** a API oficial do OpenStreetMap, `/api/0.6/map`, por caixa.
+Não era a primeira escolha — o Overpass deixa pedir **só** as vias, enquanto
+esta devolve a caixa inteira, prédio e cerca junto, 11 MB para a sede. Virou
+a escolha porque é o que estava de pé:
+
+| servidor | resposta na noite de 07/12 |
+|---|---|
+| `overpass-api.de` | `connection reset by peer` — o túnel do ambiente cai |
+| `overpass.kumi.systems` | HTTP 200 com `runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base` |
+| `overpass.private.coffee` | o mesmo erro — base fora do ar |
+| `api.openstreetmap.org` | **HTTP 200, 11 MB, 3,6 s** |
+
+Isso exigiu liberar `api.openstreetmap.org` na lista de hosts do ambiente.
+
+**O que entra:** as classes que servem para se achar e para sair a pé. Ficam
+de fora `service` (acesso de garagem), `track` (estrada de fazenda) e
+`footway` sem nome: são milhares de tracinhos que engordam o arquivo e não
+ajudam ninguém a se localizar.
+
+**Resultado:** 1 796 vias, 8 725 vértices, 896 com nome, 236 KB.
+
+| nível | o que é | quantas | aparece abaixo de |
+|---|---|---|---|
+| 1 | via de ligação | 87 | 13 km |
+| 2 | via de circulação | 278 | 13 km |
+| 3 | rua onde se mora | 1 135 | 6 km |
+| 4 | ladeira e escadaria | 296 | 2,5 km |
+
+**Duas decisões que não são detalhe:**
+
+1. **Duas passadas, não duas por via.** Borda cinza de TODA a malha, depois
+   miolo branco de toda ela. Desenhando borda e miolo via a via, cada
+   cruzamento ganha uma costura cinza por cima do asfalto branco do vizinho.
+2. **Caixa que não veio inteira não entra no arquivo.** O mapa não desenha
+   rua nenhuma lá, em vez de desenhar metade. Meia malha é pior que nenhuma:
+   a pessoa olha, não acha a rua dela, e conclui que a rua dela não existe.
+
+**O que ainda não tem:** Mariana. A coleta cobre a sede de Ouro Preto e
+Antônio Pereira, que são as duas caixas onde a tela chega abaixo de 13 km.
+
+### 4.7 A cor da altitude, sem engordar o arquivo
+
+O sombreado cinza explica a **forma** do terreno e não a **altura**: um morro
+de 900 m desenha o mesmo cinza que um de 1 800 m. A cor por faixa de altitude
+— que é o que o Google Earth faz e é o motivo de ele impressionar — responde
+"quão alto", que em Ouro Preto é a pergunta: a sede num fundo de vale a
+1 100 m cercada de cumes a 1 700.
+
+Cor normalmente triplica o arquivo (3 bytes por pixel em vez de 1). Aqui não:
+o PNG aceita **paleta**, e 1 byte por pixel continua sendo 1 byte por pixel.
+São 8 faixas de altitude × 8 degraus de sombra = 64 cores.
+
+**O colorido saiu MENOR que o cinza: 459 KB contra 673.** O índice de paleta
+varia devagar entre vizinhos e o filtro por linha aproveita isso melhor que o
+cinza posterizado. Não houve escolha entre "bonito" e "leve".
+
+Uma correção no caminho: a primeira versão usava cor cheia e ficou bonita
+demais para a função dela — um atlas em que o morro é o assunto. Aqui o
+assunto é o **risco**, e os setores de deslizamento são marrons: em cima de um
+morro marrom cheio, eles sumiam. A cor é lavada em 55% de branco.
+
+E a divisa do município precisou subir para **cima** do relevo: embaixo da
+imagem ela sumia, e é ela que diz à pessoa onde ela está.
+
 ### 4.5 A ficha como primeira impressão
 
 Mantém como está, com dois ajustes:
@@ -201,8 +279,44 @@ Tempo real até a apresentação: **uma noite**. Em ordem de valor por minuto:
 **--- linha de corte: o que estiver abaixo daqui fica para depois ---**
 
 | 7 | drenagem derivada do DEM |
-| 8 | rótulos sem colisão (hoje "São Gonçalo" e "Engenheiro Corrêa" se cruzam) |
-| 9 | ícone próprio por tipo de ponto |
+| 8 | ~~rótulos sem colisão~~ — **subiu e foi feito**, ver abaixo |
+| 9 | ~~ícone próprio por tipo de ponto~~ — **feito** |
+
+### 5.1 O que entrou depois da linha de corte, e por quê
+
+**Rótulos sem colisão** era item 8, abaixo do corte. Subiu porque no centro
+histórico há oito igrejas num quadrado de 700 m, e duas legendas sobrepostas
+informam zero — na escala construída justamente para a pessoa se achar.
+
+A regra é a de qualquer atlas: cada rótulo declara um **peso**, percorre-se do
+mais pesado ao mais leve, e quem encosta em alguém já aceito desaparece até o
+próximo zoom. Três decisões:
+
+- mede-se em **pixel de tela**, não em coordenada de mapa: colisão é fato da
+  tela. Os mesmos dois nomes se cruzam a 3 km e ficam a 20 km de distância a
+  1 200 km;
+- esconde-se com `visibility`, não `display:none`, porque `visibility`
+  preserva o retângulo — o rótulo escondido continua medível e volta sozinho;
+- recorta-se ao quadro: `getBoundingClientRect` devolve retângulo para um
+  rótulo a 300 km dali, e sem o recorte "Bento Rodrigues", invisível, podia
+  derrubar um nome que a pessoa está vendo.
+
+O peso **não mede importância do lugar, mede utilidade para se achar**: praça
+> serviço > ensino > igreja > turismo. Há oito igrejas e uma Praça Tiradentes;
+a rodoviária e a Santa Casa são para onde a pessoa **vai**.
+
+O alfinete de barragem entra na disputa com peso 92, entre o nome do núcleo
+(95) e o nome da barragem (90). Contra o nome da barragem ele ganha —
+"Timbopeba" por baixo dele aparecia como "Timb...a". Contra "Antônio Pereira"
+ele perde, e também certo: a barragem Doutor fica a 1 km dali, o que a 68 km
+de tela são dois pixels, e apagar os dois pontos por onde a mancha entra no
+município seria apagar o que o próprio painel cita pelo nome.
+
+**Nome do mapa não é nome do cartório.** O OSM guarda "Igreja de Nossa Senhora
+do Rosário dos Pretos". Esse nome fica guardado e aparece ao tocar no ponto;
+como rótulo vira "N. S. do Rosário". A redução é por **regra**, não escolhida
+a dedo, para continuar valendo quando a coleta rodar de novo. Siglas são a
+única exceção, e são quatro, porque "UFOP" não se deriva de nada.
 
 Cada item entra **com teste e com o mapa funcionando**. Um item pela metade
 é pior que um item fora: na reunião, o que está na tela é o que existe.
@@ -222,3 +336,40 @@ cidade. A frase muda junto:
 > segundo o plano oficial — é isso."*
 
 O vermelho vira resposta, não ruído.
+
+---
+
+## 7. Defeitos que esta noite expôs, e cada um só se via olhando
+
+- **A rua estava invisível por soma de dois acertos.** `data-spx` converte
+  pixel para unidade de viewBox; `vector-effect:non-scaling-stroke` manda
+  tratar o número como pixel. Juntos, 6 px viravam 0,0002 px. Os oito eixos
+  estavam no DOM, com a cor certa e a geometria certa, e nenhum aparecia.
+  Nenhum teste pegou porque todos perguntavam "existe?" e nenhum perguntava
+  "dá para ver?". Agora há um que mede a espessura na tela.
+- **O arquivo de pendrive dava um pacote como pronto sem ter embutido.**
+  O carregador do arquivo único respondia `Promise.resolve()` para qualquer
+  nome. Um pacote esquecido na lista virava `Cannot read properties of
+  undefined` no console de quem abriu do pendrive, longe de qualquer um de
+  nós. Agora ele declara o que embutiu e recusa o que não tem.
+- **O tracejado colapsava no zoom.** `stroke-dasharray` mora no sistema de
+  coordenadas do elemento e `non-scaling-stroke` corrige a espessura mas não
+  o padrão. A zona de autossalvamento, que é um **contorno**, aparecia como
+  mancha laranja maciça — a coisa mais gritante da tela, o oposto do que ela
+  é. Agora o traço também vive em pixel.
+- **A ZAS dividia interruptor com a mancha.** Desligar o rastro da lama
+  apagava junto o limite legal de autossalvamento, que não é a mesma coisa:
+  um é área, outro é a fronteira onde a lei manda sair por conta própria.
+  Separados — e os dois desligados, porque a ZAS acompanha os mesmos vales e
+  acesa por padrão tomava a tela do município.
+- **O relevo cortava o município numa reta.** A caixa parava em −20,54 e
+  −43,28: 10 km do sul de Ouro Preto e 17 km do leste de Mariana ficavam de
+  fora, e a borda reta da imagem atravessava o município.
+- **O sombreado virava névoa abaixo de 8 km.** A fonte tem ~30 m de passo;
+  numa tela de 3,6 km um pixel de origem cobre 1% da largura. Não é defeito
+  do desenho, é o dado dizendo onde acaba. Dali para baixo quem fala é a
+  curva de nível — o mesmo dado em outra representação, que não depende de
+  resolução para ser lida.
+- **O painel de camadas e a legenda eram os dois únicos textos sobre o mapa,
+  e os dois menores da página.** 11 px sobre fundo semitransparente em cima
+  de relevo claro.

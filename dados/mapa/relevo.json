@@ -2,14 +2,14 @@
  "fonte": "Tiles de elevação terrarium (SRTM/NASA e fontes abertas), via elevation-tiles-prod",
  "licenca": "dado público; ver https://github.com/tilezen/joerd",
  "caixa": {
-  "lon0": -43.98,
-  "lat0": -20.54,
-  "lon1": -43.28,
-  "lat1": -20.0
+  "lon0": -43.96,
+  "lat0": -20.66,
+  "lon1": -43.1,
+  "lat1": -19.98
  },
  "px": [
-  1100,
-  898
+  1360,
+  1138
  ],
  "zoom_origem": 12,
  "sombreado": {
@@ -17,7 +17,74 @@
   "altura_sol": 45,
   "exagero": 1.6
  },
- "altura_min_m": 552,
+ "curvas_intervalo_m": 50,
+ "faixas_cor": [
+  {
+   "ate_m": 700,
+   "rgb": [
+    195,
+    207,
+    189
+   ]
+  },
+  {
+   "ate_m": 900,
+   "rgb": [
+    207,
+    216,
+    193
+   ]
+  },
+  {
+   "ate_m": 1100,
+   "rgb": [
+    222,
+    225,
+    197
+   ]
+  },
+  {
+   "ate_m": 1250,
+   "rgb": [
+    231,
+    223,
+    200
+   ]
+  },
+  {
+   "ate_m": 1400,
+   "rgb": [
+    231,
+    215,
+    196
+   ]
+  },
+  {
+   "ate_m": 1550,
+   "rgb": [
+    225,
+    207,
+    195
+   ]
+  },
+  {
+   "ate_m": 1750,
+   "rgb": [
+    222,
+    207,
+    203
+   ]
+  },
+  {
+   "ate_m": 9999,
+   "rgb": [
+    232,
+    229,
+    229
+   ]
+  }
+ ],
+ "altura_min_m": 407,
  "altura_max_m": 2076,
  "conferencia": [
   {

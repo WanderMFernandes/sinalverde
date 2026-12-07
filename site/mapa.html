@@ -27,6 +27,14 @@
   --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
   --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
   --rule:#D6E4DA; --rule-strong:#B4CDBA;
+  /* Bege de carta topografica: le-se como terreno, nao disputa com o risco. */
+  --cota:#C9B79A;
+  /* A borda e quem define a rua num chao claro. */
+  --via-borda:#9AA7A0;
+  /* Ladeira e escadaria nao sao rua estreita: sao outra coisa. Em Ouro
+     Preto sao caminho de verdade, e por isso entram -- tracejadas, para nao
+     prometerem que passa carro. */
+  --via-pe:#8C9A93;
   --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold","Helvetica Neue",system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -135,16 +143,27 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
 #grade.ativa ~ #canto{display:none}
 
 /* -------------------------------------------------------------- legenda */
+/* A legenda e texto para LER, nao rodape. Estava em .72rem (uns 11 px) com
+   fundo semitransparente por cima do relevo: cinza claro sobre cinza claro,
+   corpo menor que o do painel ao lado. Agora tem o corpo de uma nota de
+   rodape de livro, fundo quase opaco e sombra que a descola do mapa -- e e
+   o mesmo .84rem em toda a tela de desktop, sem o encolhimento que havia. */
 #legenda{
-  position:absolute; left:.6rem; bottom:.6rem; background:rgba(255,255,255,.93);
-  border:1px solid var(--rule); border-radius:10px; padding:.5rem .6rem;
-  font-size:.72rem; line-height:1.35; max-width:min(15rem,52%);
-  backdrop-filter:blur(4px); pointer-events:none;
+  position:absolute; left:.7rem; bottom:.7rem; background:rgba(255,255,255,.975);
+  border:1px solid var(--rule); border-radius:11px; padding:.6rem .75rem;
+  font-size:.84rem; line-height:1.45; max-width:min(19rem,56%);
+  color:var(--ink); box-shadow:0 2px 12px rgba(16,42,27,.13);
+  backdrop-filter:blur(5px); pointer-events:none;
 }
-#legenda b{display:block; font-size:.7rem; text-transform:uppercase;
-  letter-spacing:.05em; color:var(--ink-3); margin-bottom:.3rem}
-#legenda div{display:flex; align-items:center; gap:.35rem; margin-top:.15rem}
-#legenda i{width:.8rem; height:.8rem; border-radius:3px; flex:0 0 auto; display:block}
+#legenda b{display:block; font-size:.74rem; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--ink-3); margin-bottom:.4rem}
+#legenda div{display:flex; align-items:center; gap:.48rem; margin-top:.22rem}
+#legenda i{width:.95rem; height:.95rem; border-radius:3px; flex:0 0 auto;
+  display:block}
+/* A amostra que e desenho ocupa o mesmo lugar do quadradinho de cor, para
+   que as linhas da legenda continuem alinhadas entre si. */
+#legenda .amostra{width:1.15rem; height:1.15rem; flex:0 0 auto; display:block;
+  margin:-.1rem -.1rem}
 
 /* --------------------------------------------------------------- painel */
 aside{
@@ -211,25 +230,34 @@ table.ficha td b{font-weight:700}
    o rotulo "Legenda", que nao informa nada que a lista ja nao diga. */
 @media (max-width:899px){
   #palco{min-height:46vh}
-  #legenda{font-size:.66rem; padding:.4rem .45rem; left:.4rem; bottom:.4rem;
-    max-width:60%; border-radius:8px}
+  /* No celular ela encolhe, mas nao abaixo de .76rem: legenda que nao se le
+     nao economiza espaco, so ocupa espaco a toa. */
+  #legenda{font-size:.76rem; padding:.45rem .55rem; left:.45rem; bottom:.45rem;
+    max-width:64%; border-radius:9px}
   #legenda b{display:none}
-  #legenda i{width:.65rem; height:.65rem}
+  #legenda i{width:.8rem; height:.8rem}
+  #legenda .amostra{width:.95rem; height:.95rem}
   aside{max-height:48vh}
 }
 
+/* Mesmo tratamento da legenda, pela mesma razao: sao os dois textos que
+   ficam SOBRE o mapa, e os dois estavam menores que qualquer texto da
+   pagina. Aqui o corpo importa ainda mais, porque sao alvos de clique. */
 #camadas{
-  background:rgba(255,255,255,.94);
-  border:1px solid var(--rule); border-radius:10px; padding:.45rem .55rem;
-  font-size:.74rem; backdrop-filter:blur(4px); display:none;
+  background:rgba(255,255,255,.975);
+  border:1px solid var(--rule); border-radius:11px; padding:.55rem .7rem;
+  font-size:.84rem; color:var(--ink); box-shadow:0 2px 12px rgba(16,42,27,.13);
+  backdrop-filter:blur(5px); display:none;
 }
 #camadas.ativo{display:block}
-#camadas b{display:block; font-size:.66rem; text-transform:uppercase;
-  letter-spacing:.05em; color:var(--ink-3); margin-bottom:.3rem}
-#camadas label{display:flex; align-items:center; gap:.35rem; cursor:pointer;
-  padding:.12rem 0; white-space:nowrap}
-#camadas input{margin:0; accent-color:var(--verde)}
-@media (max-width:899px){ #camadas{font-size:.7rem} #canto{right:.4rem; top:.4rem} }
+#camadas b{display:block; font-size:.74rem; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--ink-3); margin-bottom:.4rem}
+#camadas label{display:flex; align-items:center; gap:.5rem; cursor:pointer;
+  padding:.18rem 0; white-space:nowrap}
+#camadas input{margin:0; accent-color:var(--verde); width:1rem; height:1rem}
+@media (max-width:899px){
+  #camadas{font-size:.78rem} #canto{right:.45rem; top:.45rem}
+}
 
 #carregando{position:absolute; inset:0; display:none; align-items:center; justify-content:center;
   background:rgba(242,247,242,.8); font-size:.85rem; color:var(--ink-2); font-weight:600}
@@ -428,6 +456,8 @@ function el(nome, attrs){
     else if(k === "_spx"){ e.dataset.spx = v; }
     else if(k === "_dypx"){ e.dataset.dypx = v; }
     else if(k === "_lat"){ e.dataset.lat = v; }
+    else if(k === "_peso"){ e.dataset.peso = v; }
+    else if(k === "_dashpx"){ e.dataset.dashpx = v; }
     else e.setAttribute(k, v);
   }
   dimensiona(e);
@@ -446,12 +476,131 @@ function dimensiona(e){
   if(d.fpx) e.setAttribute("font-size", raio(+d.fpx));
   if(d.spx) e.setAttribute("stroke-width", raio(+d.spx));
   if(d.lat) e.setAttribute("y", (py(+d.lat) + raio(+(d.dypx || 0))).toFixed(6));
+  /* Tracejado em PIXEL. stroke-dasharray mora no sistema de coordenadas do
+     elemento, e vector-effect:non-scaling-stroke corrige a ESPESSURA mas
+     nao o padrao do traco. Com "5 3" fixo, a 68 km de tela os riscos ficam
+     a milesimos de pixel um do outro e a linha tracejada vira linha cheia:
+     a zona de autossalvamento, que e um CONTORNO, aparecia como mancha
+     laranja macica -- a coisa mais gritante da tela, exatamente o oposto do
+     que ela e e do que o mapa deve destacar. */
+  if(d.dashpx) e.setAttribute("stroke-dasharray",
+    d.dashpx.split(" ").map(function(v){ return raio(+v).toFixed(6); }).join(" "));
 }
 function reescala(){
   var lista = svg.querySelectorAll(
-    "[data-rpx],[data-fpx],[data-spx],[data-lat],[data-ipx]");
+    "[data-rpx],[data-fpx],[data-spx],[data-lat],[data-ipx],[data-dashpx]");
   for(var i = 0; i < lista.length; i++) dimensiona(lista[i]);
 }
+
+/* ======================================================================
+   5a-bis. Rotulos que nao se atropelam
+   ----------------------------------------------------------------------
+   No centro historico ha oito igrejas num quadrado de 700 m. Desenhados
+   todos, "N. S. do Pilar" cai em cima de "Sao Francisco" e o resultado nao e
+   duas informacoes: e nenhuma. Qualquer atlas resolve isso do mesmo jeito,
+   e nao e escondendo dado -- e admitindo que a TELA tem tamanho.
+
+   A regra: cada rotulo declara um PESO. Percorremos do mais pesado para o
+   mais leve e aceitamos quem nao encosta em ninguem ja aceito. O peso nao e
+   importancia do lugar, e utilidade para SE ACHAR: o nome do nucleo vem
+   antes da barragem, que vem antes da praca, que vem antes da igreja -- ha
+   oito igrejas e uma Praca Tiradentes.
+
+   Duas decisoes que parecem detalhe e nao sao:
+
+   - medimos em PIXEL DE TELA (getBoundingClientRect), nao em coordenada de
+     mapa, porque colisao e um fato da tela: os mesmos dois nomes se cruzam
+     a 3 km e ficam a 20 km de distancia a 1 200 km.
+   - escondemos com `visibility`, nao com `display:none`, porque visibility
+     preserva o retangulo. O rotulo escondido continua medivel, entao volta
+     sozinho quando o vizinho sair da tela -- com display teriamos de
+     redesenhar para saber o tamanho dele de novo.
+   ================================================================== */
+var FOLGA_ROTULO = 2;          /* px de respiro entre duas caixas */
+function camadaAcesa(no){
+  var g = no.parentNode;
+  while(g && g !== svg){
+    if(g.getAttribute && g.getAttribute("data-camada"))
+      return g.style.display !== "none";
+    g = g.parentNode;
+  }
+  return true;
+}
+function descolide(){
+  var ns = svg.querySelectorAll("text[data-peso]"), cands = [];
+  /* O SVG recorta no proprio quadro, mas getBoundingClientRect NAO: um
+     rotulo a 300 km dali ainda devolve um retangulo, so que fora da tela.
+     Sem este recorte, "Bento Rodrigues" -- invisivel, 90 km ao norte --
+     disputava espaco e podia derrubar um nome que a pessoa esta vendo. */
+  var tela = svg.getBoundingClientRect();
+  for(var i = 0; i < ns.length; i++){
+    var t = ns[i];
+    if(!camadaAcesa(t)){ t.style.visibility = ""; continue; }
+    var r = t.getBoundingClientRect();
+    if(!r.width || !r.height){ t.style.visibility = ""; continue; }
+    if(r.right < tela.left || r.left > tela.right ||
+       r.bottom < tela.top || r.top > tela.bottom){
+      t.style.visibility = ""; continue;
+    }
+    cands.push({t:t, peso:+t.dataset.peso,
+      x0:r.left - FOLGA_ROTULO, y0:r.top - FOLGA_ROTULO,
+      x1:r.right + FOLGA_ROTULO, y1:r.bottom + FOLGA_ROTULO});
+  }
+  /* O alfinete de barragem entra na disputa como CANDIDATO que nunca perde,
+     com peso 92. Nao como obstaculo absoluto, e a diferenca importa:
+
+     - contra um nome de barragem (90) o alfinete ganha, e ganha certo --
+       "Timbopeba" passando por baixo dele nao ficava meio legivel, ficava
+       ilegivel, aparecia como "Timb...a";
+     - contra o nome de um nucleo (95, 100) o alfinete perde, e tambem
+       certo. A barragem Doutor fica a 1 km de Antonio Pereira, o que a 68 km
+       de tela sao dois pixels: tratar o alfinete como obstaculo absoluto
+       apagava "Antonio Pereira" e "Miguel Burnier" -- os dois pontos por
+       onde a mancha entra no municipio, que o proprio texto do painel cita
+       pelo nome. O rotulo tem halo branco de 3 px e sobrevive por cima.
+
+     O nome da barragem nao se perde: ele esta na ficha, a um clique do
+     alfinete que ficou. */
+  var pinos = svg.querySelectorAll('g[data-camada="barragens"] [data-ipx]');
+  for(var q = 0; q < pinos.length; q++){
+    if(!camadaAcesa(pinos[q])) continue;
+    var rp = pinos[q].getBoundingClientRect();
+    if(!rp.width) continue;
+    if(rp.right < tela.left || rp.left > tela.right ||
+       rp.bottom < tela.top || rp.top > tela.bottom) continue;
+    cands.push({t:null, peso:92, x0:rp.left, y0:rp.top,
+                x1:rp.right, y1:rp.bottom});
+  }
+  /* Empate desfeito pela posicao, nunca pela ordem do DOM: senao o mesmo
+     par de nomes troca de vencedor conforme a camada termina de carregar. */
+  cands.sort(function(a, b){
+    return (b.peso - a.peso) || (a.y0 - b.y0) || (a.x0 - b.x0);
+  });
+  var aceitos = [];
+  for(var j = 0; j < cands.length; j++){
+    var c = cands[j], bate = false;
+    for(var k = 0; k < aceitos.length; k++){
+      var a = aceitos[k];
+      if(c.x0 < a.x1 && c.x1 > a.x0 && c.y0 < a.y1 && c.y1 > a.y0){
+        bate = true; break;
+      }
+    }
+    if(!c.t){ aceitos.push(c); continue; }   // alfinete: ocupa e nao se apaga
+    c.t.style.visibility = bate ? "hidden" : "";
+    if(!bate) aceitos.push(c);
+  }
+  return aceitos.length;
+}
+/* Medir forca o navegador a recalcular o layout. Numa rolagem de roda isso
+   aconteceria a cada quadro, entao juntamos tudo no proximo quadro. */
+var pedidoRotulo = 0;
+function agendaRotulos(){
+  if(pedidoRotulo) return;
+  pedidoRotulo = requestAnimationFrame(function(){
+    pedidoRotulo = 0; descolide();
+  });
+}
+
 function limpa(){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
 
 /* preserveAspectRatio="xMidYMid meet" encaixa o viewBox inteiro e sobra
@@ -485,7 +634,13 @@ function aplicaVB(){
      uma comparação de string. */
   if(typeof atualiza === "function") atualiza();
   if(typeof sincronizaFaixa === "function") sincronizaFaixa(larguraKm());
+  /* atualiza() sai cedo quando o CONJUNTO de camadas visiveis nao mudou, e
+     o detalhe interno de uma camada muda sem que o conjunto mude: ir de
+     7 km para 5 km nao acende camada nenhuma, mas e onde as ruas de morar
+     tem de aparecer. Entao o ajuste interno roda a cada giro da roda. */
+  if(typeof ajustaDetalhe === "function") ajustaDetalhe(larguraKm());
   if(typeof agendaLegenda === "function") agendaLegenda();
+  if(typeof agendaRotulos === "function") agendaRotulos();
   if(botaoReset){
     var longe = vbBase && Math.abs(vbAtual.w / vbBase.w - 1) > 0.02;
     botaoReset.classList.toggle("visivel", !!longe);
@@ -524,8 +679,38 @@ function marcadores(grupo, camada, rpx, attrs, filtro, aoClicar){
     grupo.appendChild(c);
   });
 }
+/* Catmull-Rom convertido em Bezier cubica. A curva de nivel sai do marching
+   squares com o vertice barateado pelo Douglas-Peucker, e ligada por reta
+   fica poligonal: parece divisa administrativa, nao encosta. Suavizar nao
+   inventa dado -- a linha continua passando por todos os pontos medidos; so
+   o caminho ENTRE dois pontos deixa de ser o segmento de reta, que tambem
+   nunca foi medido. */
+function suave(pts){
+  if(pts.length < 3){
+    return "M" + pts.map(function(q){
+      return px(q[0]).toFixed(5) + " " + py(q[1]).toFixed(5);
+    }).join("L");
+  }
+  var X = [], Y = [];
+  for(var i = 0; i < pts.length; i++){ X.push(px(pts[i][0])); Y.push(py(pts[i][1])); }
+  var d = "M" + X[0].toFixed(5) + " " + Y[0].toFixed(5);
+  for(var j = 0; j < X.length - 1; j++){
+    var x0 = X[j === 0 ? 0 : j - 1], y0 = Y[j === 0 ? 0 : j - 1];
+    var x1 = X[j], y1 = Y[j], x2 = X[j + 1], y2 = Y[j + 1];
+    var k = Math.min(X.length - 1, j + 2);
+    var x3 = X[k], y3 = Y[k];
+    d += "C" + (x1 + (x2 - x0) / 6).toFixed(5) + " " + (y1 + (y2 - y0) / 6).toFixed(5) +
+         " " + (x2 - (x3 - x1) / 6).toFixed(5) + " " + (y2 - (y3 - y1) / 6).toFixed(5) +
+         " " + x2.toFixed(5) + " " + y2.toFixed(5);
+  }
+  return d;
+}
+
 /* dyPx e tamPx agora sao PIXEL, nao unidade de viewBox. */
 function rotulo(grupo, lon, lat, texto, dyPx, tamPx, extra){
+  /* extra.peso entra como data-peso e poe o rotulo na disputa por espaco
+     (ver descolide). Sem peso, o rotulo e sempre desenhado: e o caso dos
+     poucos que nao tem concorrente nenhum na escala deles. */
   var a = {x:px(lon).toFixed(6), _lat:lat, _dypx:(dyPx || 0),
     _fpx:(tamPx || 11), "text-anchor":"middle",
     "font-family":"var(--display)", "font-weight":"700",
@@ -739,7 +924,16 @@ function mostraLegenda(itens){
   if(!itens || !itens.length){ legenda.style.display = "none"; return; }
   legenda.style.display = "block";
   legenda.innerHTML = "<b>Legenda</b>" + itens.map(function(i){
-    return '<div><i style="background:'+i[0]+(i[2]?';border:1.5px solid '+i[2]:'')+'"></i>'+i[1]+'</div>';
+    /* Quando a entrada traz um desenho (i[3]), a amostra e o PROPRIO simbolo
+       do mapa, nao um quadrado colorido. Cinco quadrados verdes identicos
+       para praca, igreja, ensino, servico e turismo nao distinguiam nada:
+       eram cinco linhas dizendo "verde". */
+    var amostra = i[3]
+      ? '<svg class="amostra" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="' + i[3] + '" fill="' + i[0] + '"/></svg>'
+      : '<i style="background:' + i[0] +
+        (i[2] ? ';border:1.5px solid ' + i[2] : '') + '"></i>';
+    return "<div>" + amostra + i[1] + "</div>";
   }).join("");
 }
 function tarjaDe(nivel){
@@ -829,6 +1023,14 @@ var INTERRUPTORES = [
      chegaria segundo o plano oficial, liga. O vermelho vira resposta em vez
      de susto de entrada. */
   {chave:"mancha",       rotulo:"Até onde a lama chega",      padrao:false},
+  /* Separada da mancha, mas tambem desligada. Separar foi certo: a ZAS e
+     uma fronteira legal e a mancha e uma area, e desligar uma nao pode
+     apagar a outra. Nasce ligada foi errado: a ZAS acompanha os mesmos
+     vales da lama e, acesa por padrao, era a coisa mais gritante da tela do
+     municipio -- o lugar onde o pedido queria ver a cidade e os alfinetes.
+     Quem abre ve a cidade; quem pergunta "ate onde?" liga uma, outra, ou as
+     duas. */
+  {chave:"zas",          rotulo:"Zona de autossalvamento",    padrao:false},
   {chave:"fuga",         rotulo:"Plano de fuga",              padrao:true},
   {chave:"relevo",       rotulo:"Relevo",                     padrao:true},
   {chave:"cidade",       rotulo:"Pontos da cidade",           padrao:true},
@@ -1054,6 +1256,16 @@ function alvoCidade(){
    botao "Ouro Preto" aterrissava na faixa da regiao e o painel mostrava o
    texto errado. Limiar tem que conter o proprio marcador. */
 var ESTADO = 250, MUNIC = 80, DISTRITO = 13;
+/* ORIENTA e a largura de tela em que um ponto da cidade passa a dizer algo.
+   Nao coincide com nenhum dos outros tres de proposito: os limiares acima
+   existem para o RISCO (municipio, distrito), e o ponto de orientacao
+   responde outra pergunta -- "onde eu estou" -- que so faz sentido quando a
+   tela mostra menos que um municipio inteiro. */
+var ORIENTA = 25;
+/* Abaixo disto o sombreado deixa de informar e passa a atrapalhar. */
+var RELEVO_MIN = 8;
+/* Quem cede espaco para quem quando dois nomes se cruzam (ver descolide). */
+var PESO_TIPO = {praca:70, servico:64, ensino:60, igreja:50, turismo:44};
 
 var soNossas = function(d){ return d.chave === "doutor" || d.chave === "timbopeba"; };
 
@@ -1092,7 +1304,8 @@ function abrePonto(pt){
 function simbolo(alvo, pt){
   var d = SIMBOLO[pt.tipo];
   if(!d) return null;
-  var g = el("g", {_ipx:19, _ix:px(pt.lon).toFixed(6), _iy:py(pt.lat).toFixed(6)});
+  var g = el("g", {_ipx:19, _ix:px(pt.lon).toFixed(6), _iy:py(pt.lat).toFixed(6),
+                   "data-tipo":pt.tipo});
   // halo branco por tras, como no alfinete: sobrevive em cima do relevo
   g.appendChild(el("path", {d:d, transform:"translate(-12,-12)", fill:"none",
     stroke:"#fff", "stroke-width":4.2, "stroke-linejoin":"round"}));
@@ -1116,11 +1329,13 @@ var CAMADAS = [
      da rua ele nao destaca nada, porque tudo que se ve esta dentro dele --
      so pinta a tela inteira de verde. Entao perto vira chao neutro. */
   {id:"piloto", de:0, ate:1/0, desenha:function(g){
-    /* Quase sem preenchimento: o chao agora e o relevo, e o municipio virou
-       CONTORNO. Com o chao opaco de antes, o sombreado so aparecia fora do
-       piloto -- o unico lugar onde ele nao interessa. */
+    /* So o preenchimento, e so para o caso de o relevo estar desligado ou
+       fora da faixa dele. O CONTORNO foi para a camada piloto_contorno, que
+       e pintada DEPOIS do relevo -- aqui ele ficava embaixo da imagem e
+       sumia junto com a divisa do municipio, que e a informacao que diz a
+       pessoa onde ela esta. */
     poligonos(g, C.piloto, {fill:"var(--surface-2)", "fill-opacity":.3,
-      stroke:"var(--rule-strong)", "stroke-width":1.3});
+      stroke:"none"});
   }},
   {id:"piloto_destaque", de:MUNIC, ate:1/0, desenha:function(g){
     poligonos(g, C.piloto, {fill:"var(--verde-claro)", "fill-opacity":.55,
@@ -1145,23 +1360,72 @@ var CAMADAS = [
      alturas publicadas antes de ser gravada. Entra com multiply e opacidade
      baixa para nao competir com o assunto: relevo que chama atencao para
      si mesmo e textura, nao informacao. */
-  {id:"relevo", liga:"relevo", pacote:"relevo", de:0, ate:ESTADO,
+  /* O sombreado PARA em 8 km, e nao e economia: e o dado dizendo onde
+     acaba. A fonte tem ~30 m de passo; numa tela de 3,6 km um pixel de
+     origem cobre 1% da largura e o relevo vira nevoa -- e nevoa por cima do
+     mapa faz o mapa inteiro parecer desfocado. Dai para baixo quem fala e a
+     curva de nivel, que e o MESMO dado em outra representacao, e que nao
+     depende de resolucao: linha fina em 1 200 m e linha fina em 1 200 m em
+     qualquer zoom. As duas convivem entre 8 e 13 km. */
+  {id:"relevo", liga:"relevo", pacote:"relevo", de:RELEVO_MIN, ate:ESTADO,
    desenha:function(g){
     var r = C.relevo, c = r.caixa;
     var im = el("image", {
       x: px(c.lon0).toFixed(6), y: py(c.lat1).toFixed(6),
       width:  (px(c.lon1) - px(c.lon0)).toFixed(6),
       height: (py(c.lat0) - py(c.lat1)).toFixed(6),
-      preserveAspectRatio:"none", opacity:.42,
-      style:"mix-blend-mode:multiply; pointer-events:none"
+      /* O sombreado cinza era tinta POR CIMA do chao verde, entao entrava
+         com multiply e 42% para nao apagar o que havia embaixo. O relevo
+         colorido E o chao: cor plena, sem mistura. */
+      preserveAspectRatio:"none", opacity:.95,
+      style:"pointer-events:none"
     });
     im.setAttribute("href", r.png);
     im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", r.png);
     g.appendChild(im);
   }, legenda:function(){
-    return ["linear-gradient(135deg,#fff,#9aa5a0)",
-            "Relevo (" + C.relevo.altura_min_m + "–" +
+    /* A amostra da legenda e feita da PROPRIA paleta do dado, nao de cores
+       escolhidas a mao para parecer com ela: se a rampa de altitude mudar em
+       relevo.py, a legenda muda junto, sem ninguem lembrar de mexer aqui. */
+    var f = C.relevo.faixas_cor || [];
+    var paradas = f.map(function(x, i){
+      return "rgb(" + x.rgb.join(",") + ") " +
+             Math.round(i * 100 / Math.max(1, f.length - 1)) + "%";
+    }).join(",");
+    return [paradas ? "linear-gradient(90deg," + paradas + ")"
+                    : "linear-gradient(135deg,#fff,#9aa5a0)",
+            "Altitude (" + C.relevo.altura_min_m + "–" +
             C.relevo.altura_max_m + " m)", "transparent"];
+  }},
+
+  /* A divisa, por cima do relevo. Linha branca por baixo e verde por cima:
+     uma linha so, de qualquer cor, se perde num chao que vai do verde de
+     vale ao cinza de cume. */
+  {id:"piloto_contorno", de:0, ate:1/0, desenha:function(g){
+    poligonos(g, C.piloto, {fill:"none", stroke:"#fff", "stroke-width":3.4,
+      "stroke-linejoin":"round"});
+    poligonos(g, C.piloto, {fill:"none", stroke:"var(--verde)",
+      "stroke-width":1.5, "stroke-linejoin":"round"});
+  }, legenda:function(km){
+    return km > DISTRITO
+      ? ["transparent", "Divisa de município", "var(--verde)"] : null;
+  }},
+
+  {id:"curvas", liga:"relevo", pacote:"curvas", de:0, ate:DISTRITO,
+   desenha:function(g){
+    (C.curvas.curvas || []).forEach(function(c){
+      var d = suave(c.l);
+      /* A cada 100 m a linha engrossa: e assim que se le carta topografica
+         sem contar linha uma a uma. */
+      var mestra = (c.m % 100) === 0;
+      g.appendChild(el("path", {d:d, fill:"none",
+        stroke:"var(--cota)", _spx:(mestra ? 1.1 : 0.6),
+        "stroke-linejoin":"round", "stroke-linecap":"round",
+        "pointer-events":"none"}));
+    });
+  }, legenda:function(){
+    return ["transparent", "Curva de nível (" + C.curvas.intervalo_m +
+            " em " + C.curvas.intervalo_m + " m)", "var(--cota)"];
   }},
 
   /* ------------------------------------------------------------ riscos */
@@ -1194,9 +1458,16 @@ var CAMADAS = [
       stroke:"var(--vermelho)", "stroke-width":.8});
   }, legenda:function(){ return ["rgba(224,49,49,.45)",
       "Até onde a lama chega (modelo oficial)", "var(--vermelho)"]; }},
-  {id:"zas", liga:"mancha", pacote:"barragens", de:0, ate:ESTADO, desenha:function(g){
+  /* A ZAS tem interruptor PROPRIO e nasce ligada. Ela dividia o da mancha,
+     e desligar o rastro da lama apagava junto o limite legal de
+     autossalvamento -- que nao e a mesma coisa nem de longe. O rastro e uma
+     area vermelha que toma a tela; a ZAS e uma linha tracejada que diz onde
+     a lei manda sair por conta propria, porque ali nao da tempo de avisar.
+     O pedido era tirar o que estraga a visibilidade, nao tirar a fronteira
+     mais importante que um morador tem para saber de que lado ele mora. */
+  {id:"zas", liga:"zas", pacote:"barragens", de:0, ate:ESTADO, desenha:function(g){
     poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
-      "stroke-width":1.6, "stroke-dasharray":"5 3"});
+      "stroke-width":1.6, _dashpx:"6 4"});
   }, legenda:function(){ return ["transparent", "Zona de autossalvamento",
       "var(--laranja)"]; }},
 
@@ -1222,7 +1493,7 @@ var CAMADAS = [
       // Antonio Pereira ja tem rotulo proprio em nomes_municipio; sem este
       // pulo o nome sai duas vezes, uma em cima da outra.
       if(d.nome && d.nome !== "Antônio Pereira")
-        rotulo(g, pt[0], pt[1], d.nome, 12, 8.5);
+        rotulo(g, pt[0], pt[1], d.nome, 12, 8.5, {_peso:30});
     });
   }, legenda:function(){ return ["var(--ink-2)", "Localidade atingida"]; }},
 
@@ -1277,7 +1548,7 @@ var CAMADAS = [
       travaPainel();
     });
     g.appendChild(pg);
-    rotulo(g, -43.467415, -20.277464, "Pinguela", 15, 9);
+    rotulo(g, -43.467415, -20.277464, "Pinguela", 15, 9, {_peso:35});
   }, legenda:function(){
     return ["var(--laranja)", "Cachoeira do Pinguela — trilha dentro da mancha"];
   }},
@@ -1292,7 +1563,7 @@ var CAMADAS = [
     var clat = gs.reduce(function(a,x){ return a + x.lat; }, 0) / gs.length;
     g.appendChild(el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
       _rpx:26, fill:"var(--vermelho)", "fill-opacity":.14,
-      stroke:"var(--vermelho)", "stroke-width":1, "stroke-dasharray":"3 3",
+      stroke:"var(--vermelho)", "stroke-width":1, _dashpx:"4 3",
       "vector-effect":"non-scaling-stroke"}));
     var bolha = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
       _rpx:15, fill:"var(--vermelho)", stroke:"#fff", "stroke-width":2,
@@ -1312,7 +1583,7 @@ var CAMADAS = [
      regiao viram um borrao. Pino cedo, nome depois. */
   {id:"nomes_barragem", de:0, ate:MUNIC, desenha:function(g){
     grupos().forEach(function(b){
-      rotulo(g, b.lon, b.lat, b.nome, 11, 9.5);
+      rotulo(g, b.lon, b.lat, b.nome, 11, 9.5, {_peso:90});
     });
   }},
 
@@ -1322,7 +1593,65 @@ var CAMADAS = [
      Cada ponto passou por tres peneiras em dados/pontos_cidade.py --
      municipio, categoria do OSM e distancia de uma ancora conferida -- e os
      que nao passaram estao listados como nao encontrados, nao sumiram. */
-  {id:"eixos", liga:"cidade", pacote:"cidade", de:0, ate:DISTRITO,
+  /* ===================================================================
+     A MALHA VIARIA
+     -------------------------------------------------------------------
+     Antes daqui o mapa tinha OITO ruas, pescadas nome a nome no
+     geocodificador. Oito ruas nao sao "as ruas": quem abria o centro
+     historico via igrejas flutuando sobre curvas de nivel e nao
+     reconhecia a propria cidade.
+
+     A malha vem do OpenStreetMap por CLASSE de via, nao por nome. Ela
+     desenha em duas passadas -- borda cinza, miolo branco -- porque e a
+     borda que define a rua num chao claro, e as duas passadas tem de
+     cobrir a malha INTEIRA antes que a proxima comece: desenhar borda e
+     miolo via a via faz cada cruzamento aparecer com uma costura cinza
+     por cima do asfalto branco do vizinho.
+
+     Cada nivel entra na sua escala. Ladeira e escadaria so abaixo de
+     2,5 km, se nao a sede vira um novelo; rua onde se mora abaixo de
+     6 km; via de ligacao e de circulacao sempre que ha malha. */
+  {id:"ruas", liga:"cidade", pacote:"ruas", de:0, ate:DISTRITO,
+   desenha:function(g){
+    var LARG = {1:[7.5, 4.6], 2:[6, 3.6], 3:[4.4, 2.6], 4:[0, 1.5]};
+    var ATE  = {1:DISTRITO, 2:DISTRITO, 3:6, 4:2.5};
+    var vias = (C.ruas && C.ruas.vias) || [];
+    [0, 1].forEach(function(passada){
+      [1, 2, 3, 4].forEach(function(nivel){
+        var sub = el("g", {"data-nivel":nivel, "data-passada":passada});
+        sub.setAttribute("data-ate", ATE[nivel]);
+        vias.forEach(function(v){
+          if(v.n !== nivel) return;
+          var d = v.l.map(function(q, i){
+            return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " + py(q[1]).toFixed(6);
+          }).join("");
+          var w = LARG[nivel][passada];
+          if(!w) return;                       /* pedestre nao leva borda */
+          var a = {d:d, fill:"none", "stroke-width":w,
+            stroke:(passada ? (nivel === 4 ? "var(--via-pe)" : "#fff")
+                            : "var(--via-borda)"),
+            "stroke-linecap":"round", "stroke-linejoin":"round",
+            "vector-effect":"non-scaling-stroke"};
+          if(nivel === 4 && passada) a._dashpx = "3 2.5";
+          sub.appendChild(el("path", a));
+        });
+        g.appendChild(sub);
+      });
+    });
+  }, aoReescalar:function(g, km){
+    /* Cada subgrupo acende na escala dele. E uma camada so porque o dado e
+       um so e a ordem de pintura das duas passadas tem de ser respeitada. */
+    var subs = g.querySelectorAll("g[data-ate]");
+    for(var i = 0; i < subs.length; i++)
+      subs[i].style.display = (km <= +subs[i].dataset.ate) ? "" : "none";
+  }, legenda:function(km){
+    var fora = [["#ffffff", "Rua", "var(--via-borda)"]];
+    if(km <= 2.5) fora.push(["transparent", "Ladeira ou escadaria",
+                             "var(--via-pe)"]);
+    return fora;
+  }},
+
+  {id:"eixos_antigos", liga:"cidade", pacote:"cidade", de:0, ate:-1,
    desenha:function(g){
     (C.pontos_cidade.pontos || []).forEach(function(pt){
       if(!pt.linha) return;
@@ -1331,18 +1660,32 @@ var CAMADAS = [
         var d = seg.map(function(q, i){
           return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " + py(q[1]).toFixed(6);
         }).join("");
-        // branco grosso por baixo, cinza fino por cima: e assim que rua se
-        // desenha em mapa, e e o que a faz aparecer em cima do relevo
-        g.appendChild(el("path", {d:d, fill:"none", stroke:"#fff", _spx:5.5,
-          "stroke-linecap":"round", "vector-effect":"non-scaling-stroke"}));
-        g.appendChild(el("path", {d:d, fill:"none", stroke:"var(--rule-strong)",
-          _spx:2.4, "stroke-linecap":"round", "vector-effect":"non-scaling-stroke"}));
+        /* Fita de rua: borda cinza por baixo, miolo branco por cima. A
+           primeira versao fazia o contrario -- branco grosso, miolo verde
+           claro -- e isso funcionava quando o chao era o verde do piloto.
+           Com o chao branco da carta topografica, rua branca sobre fundo
+           branco e rua invisivel: os oito eixos estavam no DOM e ninguem
+           via nenhum. Quem define a rua e a BORDA. */
+        /* stroke-width LITERAL, nao data-spx. Ha duas maneiras de manter a
+           espessura em pixel e elas se cancelam: data-spx converte px para
+           unidade de viewBox, e vector-effect manda tratar o numero como px.
+           Juntas, 6 px viravam 0,0002 px -- o eixo estava no DOM, com a cor
+           certa, e nenhum dos oito aparecia na tela. */
+        g.appendChild(el("path", {d:d, fill:"none", stroke:"var(--via-borda)",
+          "stroke-width":6, "stroke-linecap":"round",
+          "stroke-linejoin":"round", "vector-effect":"non-scaling-stroke"}));
+        g.appendChild(el("path", {d:d, fill:"none", stroke:"#fff",
+          "stroke-width":3.8, "stroke-linecap":"round",
+          "stroke-linejoin":"round", "vector-effect":"non-scaling-stroke"}));
       });
     });
   }, legenda:function(){ return ["#ffffff", "Via principal (trecho)",
-      "var(--rule-strong)"]; }},
+      "var(--via-borda)"]; }},
 
-  {id:"orientacao", liga:"cidade", pacote:"cidade", de:0, ate:MUNIC,
+  /* Os icones param em 25 km. Nao e economia de tinta: a 68 km os dezesseis
+     pontos da sede cabem num quadrado de 2 px e viram um borrao unico, que
+     diz menos que o rotulo "Ouro Preto (sede)" sozinho ja dizia. */
+  {id:"orientacao", liga:"cidade", pacote:"cidade", de:0, ate:ORIENTA,
    desenha:function(g){
     (C.pontos_cidade.pontos || []).forEach(function(pt){
       if(pt.tipo === "eixo") return;
@@ -1353,20 +1696,28 @@ var CAMADAS = [
       }
     });
   }, legenda:function(km){
-    var vistos = {};
-    (C.pontos_cidade.pontos || []).forEach(function(pt){
-      if(pt.tipo !== "eixo") vistos[pt.tipo] = true;
-    });
-    return Object.keys(vistos).map(function(t){
-      return ["var(--ink-2)", ROTULO_TIPO[t] || t];
-    });
+    /* Uma entrada por tipo, com o desenho que esta no mapa -- e so dos tipos
+       que estao mesmo na tela: Antonio Pereira nao tem ponto de ensino, e a
+       legenda nao pode anunciar um. */
+    var ordem = ["praca", "igreja", "ensino", "servico", "turismo"], fora = [];
+    ordem.forEach(function(t){
+      if(algumNaTela(this.g, '[data-tipo="' + t + '"]'))
+        fora.push(["var(--ink-2)", ROTULO_TIPO[t] || t, null, SIMBOLO[t]]);
+    }, this);
+    return fora.length ? fora : null;
   }},
 
-  {id:"nomes_orientacao", liga:"cidade", pacote:"cidade", de:0, ate:5,
+  /* O peso nao mede importancia do lugar, mede utilidade para SE ACHAR. Ha
+     oito igrejas no centro e uma Praca Tiradentes; a rodoviaria e a Santa
+     Casa sao para onde a pessoa VAI; UFOP e Escola de Minas sao grandes e
+     todo mundo sabe onde ficam. Por isso praca > servico > ensino > igreja
+     > turismo, e nenhum deles chega perto do nome do nucleo. */
+  {id:"nomes_orientacao", liga:"cidade", pacote:"cidade", de:0, ate:ORIENTA,
    desenha:function(g){
     (C.pontos_cidade.pontos || []).forEach(function(pt){
       if(pt.tipo === "eixo") return;
-      rotulo(g, pt.lon, pt.lat, pt.nome, 16, 8.5, {"font-weight":"600"});
+      rotulo(g, pt.lon, pt.lat, pt.curto || pt.nome, 16, 8.5,
+             {"font-weight":"600", _peso:(PESO_TIPO[pt.tipo] || 40)});
     });
   }},
 
@@ -1407,17 +1758,24 @@ var CAMADAS = [
     rotulo(g, -43.4166, -20.3777, "Mariana", 14, 12);
     rotulo(g, -43.4044, -20.0744, "Catas Altas", 14, 10);
   }},
-  {id:"nomes_locais", de:0, ate:MUNIC, desenha:function(g){
+  /* A sede PARA em 13 km, e de proposito. O ponto -43,5035/-20,3856 e
+     literalmente a Praca Tiradentes: de longe o nome util e "Ouro Preto
+     (sede)", de perto e "Praca Tiradentes". Gritar os dois no mesmo pixel
+     fazia o nome do municipio, mais pesado, engolir justo o marco que a
+     pessoa usa para se achar -- na escala construida para se achar. */
+  {id:"nomes_nucleo", de:DISTRITO, ate:MUNIC, desenha:function(g){
     rotulo(g, -43.5035, -20.3856, "Ouro Preto (sede)", 14, 12,
-           {"font-weight":"700"});
+           {"font-weight":"700", _peso:100});
     rotulo(g, -43.664, -20.349, "Cachoeira do Campo", 14, 10.5,
-           {"font-weight":"700"});
+           {"font-weight":"700", _peso:95});
+  }},
+  {id:"nomes_locais", de:0, ate:MUNIC, desenha:function(g){
     // Os dois pontos por onde a mancha entra no municipio, em vermelho
     // porque e o que eles sao.
     rotulo(g, -43.48292, -20.300601, "Antônio Pereira", -9, 10.5,
-           {"font-weight":"700", fill:"var(--vermelho)"});
+           {"font-weight":"700", fill:"var(--vermelho)", _peso:95});
     rotulo(g, -43.845, -20.395, "Miguel Burnier", 14, 10.5,
-           {"font-weight":"700", fill:"var(--vermelho)"});
+           {"font-weight":"700", fill:"var(--vermelho)", _peso:95});
   }}
 ];
 
@@ -1484,14 +1842,25 @@ function atualiza(){
   });
 }
 
+function ajustaDetalhe(km){
+  CAMADAS.forEach(function(c){
+    if(c.feita && c.visivel && c.aoReescalar) c.aoReescalar(c.g, km);
+  });
+}
 function pinta(km){
   CAMADAS.forEach(function(c){
     if(c.visivel && !c.feita && (!c.pacote || prontos[c.pacote])){
       c.desenha(c.g); c.feita = true;
     }
     c.g.style.display = (c.visivel && c.feita) ? "" : "none";
+    /* Uma camada pode ter detalhe PROPRIO por escala, sem virar quatro
+       camadas: a malha viaria e um dado so, e a ordem das duas passadas
+       (borda de todas, depois miolo de todas) tem de valer para o conjunto.
+       Entao ela acende e apaga os proprios subgrupos. */
+    if(c.feita && c.aoReescalar) c.aoReescalar(c.g, km);
   });
   reescala();
+  agendaRotulos();
   montaLegenda(km);
   sincronizaFaixa(km);
 }
@@ -1839,8 +2208,34 @@ SV.nav.km = larguraKm;
 SV.nav.voando = function(){ return emVoo; };
 SV.nav.faixa = function(){ return faixaDe(larguraKm()); };
 SV.nav.limiares = function(){
-  return {estado:ESTADO, municipio:MUNIC, distrito:DISTRITO};
+  return {estado:ESTADO, municipio:MUNIC, distrito:DISTRITO,
+          orientacao:ORIENTA};
 };
+/* Quantos rotulos sobreviveram a disputa por espaco, e quantos cederam. O
+   teste afere a REGRA (ninguem se cruza), nao um numero decorado. */
+SV.nav.rotulos = function(){
+  var ns = svg.querySelectorAll("text[data-peso]"), r = {visiveis:[], caixas:[]};
+  for(var i = 0; i < ns.length; i++){
+    var t = ns[i];
+    if(t.style.visibility === "hidden" || !camadaAcesa(t)) continue;
+    var c = t.getBoundingClientRect(), tl = svg.getBoundingClientRect();
+    if(!c.width) continue;
+    if(c.right < tl.left || c.left > tl.right ||
+       c.bottom < tl.top || c.top > tl.bottom) continue;
+    r.visiveis.push(t.textContent);
+    r.caixas.push({x0:c.left, y0:c.top, x1:c.right, y1:c.bottom});
+  }
+  return r;
+};
+/* A caixa de um retangulo geografico no sistema do mapa. O teste do relevo
+   precisa comparar a imagem desenhada com a caixa que o DADO declara, e a
+   conversao lon/lat -> viewBox so existe aqui dentro: deixar o teste refazer
+   a conta seria o teste conferindo a si mesmo. */
+SV.nav.caixaEm = function(lon0, lat0, lon1, lat1){
+  return {x:px(lon0), y:py(lat1),
+          w:px(lon1) - px(lon0), h:py(lat0) - py(lat1)};
+};
+SV.dados = C;
 SV.nav.camadas = function(){
   return CAMADAS.filter(function(c){ return c.visivel && c.feita; })
                 .map(function(c){ return c.id; });

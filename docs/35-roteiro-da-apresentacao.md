@@ -79,6 +79,15 @@ Geológico. Serve para mostrar que o produto não é só barragem.
 **Clicar num ponto de encontro verde.** Ler o endereço em voz alta. É o momento
 em que deixa de ser maquete.
 
+**Aproxime com a roda do mouse** enquanto fala — o desenho é vetor, então fica
+nítido em qualquer aproximação; não é imagem que borra. É o gesto que mostra,
+sem precisar dizer, que isto é um mapa de verdade e não uma figura. O ponto
+sob o cursor fica parado, como no Google Earth. Para voltar: a tecla `0`, ou o
+botão *Reenquadrar* que aparece no canto. Se estiver no celular ou no
+projetor, a pinça de dois dedos funciona igual.
+
+> Se perder a referência, não procure: aperte `0`.
+
 **Depois clicar no ponto laranja — a Cachoeira do Pinguela:**
 
 > *"Essa cachoeira cai dentro da mancha de duas barragens ao mesmo tempo, e nas

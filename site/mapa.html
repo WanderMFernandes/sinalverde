@@ -81,13 +81,42 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
   position:relative; flex:1; min-height:52vh; background:var(--surface);
   overflow:hidden; touch-action:manipulation;
 }
-#mapa{display:block; width:100%; height:100%}
+/* touch-action:none no proprio SVG: sem isso o navegador do celular
+   sequestra o gesto de dois dedos para dar zoom na PAGINA inteira (header,
+   painel e tudo) em vez de no mapa, e o arrasto de um dedo rola a pagina. */
+#mapa{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
+#mapa.arrastando{cursor:grabbing}
 #mapa.trocando{opacity:0}
 #mapa{transition:opacity .18s ease}
+
+/* ------------------------------------------------- controles de navegacao */
+#canto{position:absolute; right:.6rem; top:.6rem; z-index:3; display:flex;
+  flex-direction:column; gap:.4rem; align-items:flex-end;
+  max-height:calc(100% - 1.2rem)}
+#navmapa{display:flex; flex-direction:column; gap:.3rem; align-items:flex-end}
+#navmapa button{
+  font:inherit; background:rgba(255,255,255,.93); color:var(--ink);
+  border:1px solid var(--rule); border-radius:9px; cursor:pointer;
+  backdrop-filter:blur(4px); padding:0; line-height:1;
+}
+#navmapa button:hover{background:#fff; border-color:var(--ink-3)}
+#navmapa button:active{transform:translateY(1px)}
+/* 36 px: o minimo que um dedo acerta sem mirar. */
+#navmapa .lupa{width:36px; height:36px; font-size:1.15rem; font-weight:600}
+#navmapa #reset{
+  height:30px; padding:0 .55rem; font-size:.72rem; white-space:nowrap;
+  opacity:0; pointer-events:none; transition:opacity .15s ease;
+}
+#navmapa #reset.visivel{opacity:1; pointer-events:auto}
 
 #grade{display:none; padding:1rem; gap:.8rem; overflow:auto;
   grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); align-content:start}
 #grade.ativa{display:grid}
+/* A vista "O que o morador acha" troca o SVG pela grade de cartoes. Os
+   controles de zoom seguem no DOM; escondidos, porque um botao visivel que
+   nao faz nada e pior do que botao nenhum. (#navmapa vem depois de #grade,
+   por isso o `~` alcanca.) */
+#grade.ativa ~ #canto #navmapa{display:none}
 
 /* -------------------------------------------------------------- legenda */
 #legenda{
@@ -166,7 +195,7 @@ table.ficha td b{font-weight:700}
 }
 
 #camadas{
-  position:absolute; right:.6rem; top:.6rem; background:rgba(255,255,255,.94);
+  background:rgba(255,255,255,.94);
   border:1px solid var(--rule); border-radius:10px; padding:.45rem .55rem;
   font-size:.74rem; backdrop-filter:blur(4px); display:none;
 }
@@ -176,7 +205,7 @@ table.ficha td b{font-weight:700}
 #camadas label{display:flex; align-items:center; gap:.35rem; cursor:pointer;
   padding:.12rem 0; white-space:nowrap}
 #camadas input{margin:0; accent-color:var(--verde)}
-@media (max-width:899px){ #camadas{font-size:.7rem; right:.4rem; top:.4rem} }
+@media (max-width:899px){ #camadas{font-size:.7rem} #canto{right:.4rem; top:.4rem} }
 
 #carregando{position:absolute; inset:0; display:none; align-items:center; justify-content:center;
   background:rgba(242,247,242,.8); font-size:.85rem; color:var(--ink-2); font-weight:600}
@@ -202,7 +231,17 @@ table.ficha td b{font-weight:700}
   <div id="palco">
     <svg id="mapa" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="grade"></div>
-    <div id="camadas"></div>
+    <!-- Uma pilha so no canto: o seletor de camadas e os controles de zoom
+         disputavam o mesmo right/top e se sobrepunham na vista de
+         deslizamento, que e a unica em que os dois aparecem juntos. -->
+    <div id="canto">
+      <div id="camadas"></div>
+      <div id="navmapa">
+        <button class="lupa" id="maisperto" title="Aproximar" aria-label="Aproximar">+</button>
+        <button class="lupa" id="maislonge" title="Afastar" aria-label="Afastar">−</button>
+        <button id="reset">Reenquadrar</button>
+      </div>
+    </div>
     <div id="legenda"></div>
     <div id="carregando">carregando camada…</div>
   </div>
@@ -331,27 +370,82 @@ function carrega(pacote){
    5. Desenho
    ====================================================================== */
 var svg = document.getElementById("mapa");
+var botaoReset = document.getElementById("reset");
 var NS = "http://www.w3.org/2000/svg";
 var vbAtual = null;
 
+/* Chaves em PIXEL, nao em unidades de viewBox: _rpx (raio), _fpx (corpo da
+   fonte), _spx (espessura do traco), _dypx (deslocamento vertical).
+
+   Por que declarar em pixel e converter aqui, num lugar so: com zoom
+   continuo o viewBox muda a cada roda do mouse, e qualquer tamanho que
+   tenha sido calculado uma vez no desenho vira uma bolha gigante ou um
+   ponto invisivel tres gestos depois. Guardando o valor em pixel no proprio
+   elemento, reescala() recalcula todos de uma vez. Traco de caminho nao
+   precisa disso: vector-effect:non-scaling-stroke ja resolve. */
 function el(nome, attrs){
   var e = document.createElementNS(NS, nome);
-  for(var k in attrs) if(attrs[k] != null) e.setAttribute(k, attrs[k]);
+  for(var k in attrs){
+    var v = attrs[k];
+    if(v == null) continue;
+    if(k === "_rpx"){ e.dataset.rpx = v; }
+    else if(k === "_fpx"){ e.dataset.fpx = v; }
+    else if(k === "_spx"){ e.dataset.spx = v; }
+    else if(k === "_dypx"){ e.dataset.dypx = v; }
+    else if(k === "_lat"){ e.dataset.lat = v; }
+    else e.setAttribute(k, v);
+  }
+  dimensiona(e);
   return e;
+}
+function dimensiona(e){
+  var d = e.dataset;
+  if(d.rpx) e.setAttribute("r", raio(+d.rpx));
+  if(d.fpx) e.setAttribute("font-size", raio(+d.fpx));
+  if(d.spx) e.setAttribute("stroke-width", raio(+d.spx));
+  if(d.lat) e.setAttribute("y", (py(+d.lat) + raio(+(d.dypx || 0))).toFixed(6));
+}
+function reescala(){
+  var lista = svg.querySelectorAll("[data-rpx],[data-fpx],[data-spx],[data-lat]");
+  for(var i = 0; i < lista.length; i++) dimensiona(lista[i]);
 }
 function limpa(){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
 
-function defineVB(b){
-  var w = b[2]-b[0], h = b[3]-b[1];
-  vbAtual = {x:b[0], y:b[1], w:w, h:h};
-  svg.setAttribute("viewBox", b[0]+" "+b[1]+" "+w+" "+h);
+/* preserveAspectRatio="xMidYMid meet" encaixa o viewBox inteiro e sobra
+   margem num dos eixos. Usar so a largura, como antes, erra a escala sempre
+   que a sobra esta nas laterais — e erra o ponto sob o cursor no zoom. */
+function escala(){
+  var r = svg.getBoundingClientRect();
+  if(!r.width || !vbAtual) return 1;
+  return Math.min(r.width / vbAtual.w, r.height / vbAtual.h);
 }
-/* Raio de marcador em unidades de viewBox, para dar `alvo` pixels na tela.
-   Sem isto, um circulo desenhado no nivel "Minas" vira uma bolha gigante no
-   nivel "Antonio Pereira", porque o viewBox encolheu 300 vezes. */
 function raio(alvoPx){
-  var larguraPx = svg.clientWidth || svg.getBoundingClientRect().width || 360;
-  return (vbAtual.w / larguraPx) * alvoPx;
+  var s = escala();
+  return s ? alvoPx / s : alvoPx;
+}
+/* Ponto da tela -> ponto do viewBox, com a margem do "meet" descontada. */
+function emVB(clienteX, clienteY){
+  var r = svg.getBoundingClientRect(), s = escala();
+  return {
+    x: vbAtual.x + (clienteX - r.left - (r.width  - vbAtual.w * s) / 2) / s,
+    y: vbAtual.y + (clienteY - r.top  - (r.height - vbAtual.h * s) / 2) / s
+  };
+}
+
+var vbBase = null;
+function aplicaVB(){
+  svg.setAttribute("viewBox",
+    vbAtual.x + " " + vbAtual.y + " " + vbAtual.w + " " + vbAtual.h);
+  reescala();
+  if(botaoReset){
+    var longe = vbBase && Math.abs(vbAtual.w / vbBase.w - 1) > 0.02;
+    botaoReset.classList.toggle("visivel", !!longe);
+  }
+}
+function defineVB(b){
+  vbAtual = {x:b[0], y:b[1], w:b[2]-b[0], h:b[3]-b[1]};
+  vbBase = {x:vbAtual.x, y:vbAtual.y, w:vbAtual.w, h:vbAtual.h};
+  aplicaVB();
 }
 
 function poligonos(grupo, camada, attrs, filtro){
@@ -366,11 +460,11 @@ function poligonos(grupo, camada, attrs, filtro){
     grupo.appendChild(p);
   });
 }
-function marcadores(grupo, camada, r, attrs, filtro, aoClicar){
+function marcadores(grupo, camada, rpx, attrs, filtro, aoClicar){
   camada.f.forEach(function(ft){
     if(filtro && !filtro(ft.d || {})) return;
     var p = pontoDe(ft, camada.p);
-    var a = {cx:px(p[0]).toFixed(5), cy:py(p[1]).toFixed(5), r:r,
+    var a = {cx:px(p[0]).toFixed(6), cy:py(p[1]).toFixed(6), _rpx:rpx,
              "vector-effect":"non-scaling-stroke"};
     for(var k in attrs) a[k] = attrs[k];
     var c = el("circle", a);
@@ -381,17 +475,191 @@ function marcadores(grupo, camada, r, attrs, filtro, aoClicar){
     grupo.appendChild(c);
   });
 }
-function rotulo(grupo, lon, lat, texto, dy, tam){
-  var g = el("g", {});
-  var t = el("text", {x:px(lon).toFixed(5), y:(py(lat) + (dy||0)).toFixed(5),
-    "font-size":raio(tam||11), "text-anchor":"middle",
+/* dyPx e tamPx agora sao PIXEL, nao unidade de viewBox. */
+function rotulo(grupo, lon, lat, texto, dyPx, tamPx, extra){
+  var a = {x:px(lon).toFixed(6), _lat:lat, _dypx:(dyPx || 0),
+    _fpx:(tamPx || 11), "text-anchor":"middle",
     "font-family":"var(--display)", "font-weight":"700",
-    fill:"var(--ink)", stroke:"#fff", "stroke-width":raio(3),
-    "paint-order":"stroke fill", "pointer-events":"none"});
+    fill:"var(--ink)", stroke:"#fff", _spx:3,
+    "paint-order":"stroke fill", "pointer-events":"none"};
+  for(var k in (extra || {})) a[k] = extra[k];
+  var t = el("text", a);
   t.textContent = texto;
-  g.appendChild(t);
-  grupo.appendChild(g);
+  grupo.appendChild(t);
+  return t;
 }
+
+/* ======================================================================
+   5b. Navegacao do mapa: roda, arrasto, pinca, duplo clique
+   ----------------------------------------------------------------------
+   Tudo acontece no viewBox. Nenhuma camada e redesenhada ao dar zoom: o
+   navegador reescala o SVG, que e vetor, entao a geometria fica nitida em
+   qualquer aproximacao. So os marcadores e os rotulos sao recalculados,
+   porque o tamanho deles e em pixel e nao deve crescer junto.
+
+   O detalhe que faz parecer um mapa de verdade e o zoom ANCORADO no
+   ponteiro: o ponto sob o cursor (ou entre os dois dedos) fica parado. Sem
+   isso, o mapa escorrega para longe do que a pessoa esta olhando.
+   ====================================================================== */
+/* Teto de aproximacao, em relacao ao enquadramento de cada vista. Medido,
+   nao chutado: a 200x a vista de Antonio Pereira mostra 31 m de ponta a
+   ponta, a de Ouro Preto e Mariana 486 m e a de Minas 6 km. Acima disso a
+   tela cai dentro de um unico segmento de reta entre dois vertices do
+   PAEBM -- continua correto e deixa de informar. O piso de afastamento e
+   1,6x porque enquadrar mais longe so mostra fundo vazio. */
+var ZOOM_MAX = 200;
+var ZOOM_MIN = 1.6;
+
+function limitesOk(nw){
+  return nw <= vbBase.w * ZOOM_MIN && nw >= vbBase.w / ZOOM_MAX;
+}
+function zoomEm(fator, ancora){
+  if(!vbAtual || !vbBase) return;
+  var nw = vbAtual.w * fator;
+  if(!limitesOk(nw)){
+    nw = Math.min(vbBase.w * ZOOM_MIN, Math.max(vbBase.w / ZOOM_MAX, nw));
+    fator = nw / vbAtual.w;
+    if(Math.abs(fator - 1) < 1e-6) return;
+  }
+  vbAtual.x = ancora.x - (ancora.x - vbAtual.x) * fator;
+  vbAtual.y = ancora.y - (ancora.y - vbAtual.y) * fator;
+  vbAtual.w *= fator;
+  vbAtual.h *= fator;
+  aplicaVB();
+}
+function moveEm(dxPx, dyPx){
+  var s = escala();
+  if(!s) return;
+  vbAtual.x -= dxPx / s;
+  vbAtual.y -= dyPx / s;
+  aplicaVB();
+}
+function voltaEnquadramento(){
+  if(!vbBase) return;
+  vbAtual = {x:vbBase.x, y:vbBase.y, w:vbBase.w, h:vbBase.h};
+  aplicaVB();
+}
+
+svg.addEventListener("wheel", function(ev){
+  if(!vbAtual) return;
+  ev.preventDefault();
+  // deltaMode 1 = linhas (Firefox), 0 = pixels. Normaliza para nao dar um
+  // salto de zoom gigante no Firefox.
+  var d = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+  zoomEm(Math.exp(Math.max(-120, Math.min(120, d)) * 0.0016),
+         emVB(ev.clientX, ev.clientY));
+}, {passive:false});
+
+svg.addEventListener("dblclick", function(ev){
+  ev.preventDefault();
+  zoomEm(0.5, emVB(ev.clientX, ev.clientY));
+});
+
+/* Arrasto com um ponteiro, pinca com dois. */
+var ponteiros = new Map();
+var arrastou = false, ultimo = null, distInicial = 0;
+
+svg.addEventListener("pointerdown", function(ev){
+  ponteiros.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+  if(ponteiros.size === 1){ arrastou = false; ultimo = {x:ev.clientX, y:ev.clientY}; }
+  if(ponteiros.size === 2){
+    var v = [...ponteiros.values()];
+    distInicial = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);
+  }
+  /* NAO capturar o ponteiro aqui. Com captura ativa o navegador entrega o
+     `click` ao elemento que capturou -- o SVG -- e o circulo embaixo do dedo
+     nunca recebe o clique: todos os marcadores param de abrir a ficha, sem
+     erro nenhum no console. A captura entra em `captura()`, so quando o gesto
+     passa de 4 px e deixa de poder ser um clique. */
+});
+
+/* Captura tardia: mantem o arrasto vivo mesmo quando o cursor sai do SVG,
+   sem roubar o clique de quem nao arrastou. */
+var capturados = [];
+function captura(id){
+  if(capturados.indexOf(id) >= 0) return;
+  try { svg.setPointerCapture(id); capturados.push(id); } catch(e){}
+}
+
+svg.addEventListener("pointermove", function(ev){
+  if(!ponteiros.has(ev.pointerId)) return;
+  ponteiros.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+
+  if(ponteiros.size === 2){
+    var v = [...ponteiros.values()];
+    var dist = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);
+    if(distInicial > 0 && dist > 0){
+      ponteiros.forEach(function(_, id){ captura(id); });
+      var meio = emVB((v[0].x + v[1].x) / 2, (v[0].y + v[1].y) / 2);
+      zoomEm(distInicial / dist, meio);
+      distInicial = dist;
+      arrastou = true;
+    }
+    return;
+  }
+  if(ponteiros.size === 1 && ultimo){
+    var dx = ev.clientX - ultimo.x, dy = ev.clientY - ultimo.y;
+    // 4 px de folga: sem isso o tremor do dedo vira arrasto e come o toque
+    if(!arrastou && Math.hypot(dx, dy) < 4) return;
+    arrastou = true;
+    captura(ev.pointerId);
+    svg.classList.add("arrastando");
+    moveEm(dx, dy);
+    ultimo = {x:ev.clientX, y:ev.clientY};
+  }
+});
+
+function soltaPonteiro(ev){
+  ponteiros.delete(ev.pointerId);
+  if(ponteiros.size < 2) distInicial = 0;
+  if(ponteiros.size === 0){ ultimo = null; svg.classList.remove("arrastando"); }
+  var i = capturados.indexOf(ev.pointerId);
+  if(i >= 0){
+    capturados.splice(i, 1);
+    try { svg.releasePointerCapture(ev.pointerId); } catch(e){}
+  }
+}
+svg.addEventListener("pointerup", soltaPonteiro);
+svg.addEventListener("pointercancel", soltaPonteiro);
+svg.addEventListener("pointerleave", soltaPonteiro);
+
+/* Um arrasto termina em "click" no elemento onde comecou. Sem isto, mover o
+   mapa com o dedo em cima de um ponto de encontro abre a ficha dele. */
+svg.addEventListener("click", function(ev){
+  if(arrastou){ ev.stopPropagation(); ev.preventDefault(); arrastou = false; }
+}, true);
+
+/* Os botoes ancoram no centro da tela, nao no ponteiro: quem clica no "+"
+   esta olhando o meio do mapa, nao o canto onde o botao fica. */
+function centro(){ return {x: vbAtual.x + vbAtual.w/2, y: vbAtual.y + vbAtual.h/2}; }
+document.getElementById("maisperto").onclick = function(){ zoomEm(1/1.6, centro()); };
+document.getElementById("maislonge").onclick = function(){ zoomEm(1.6, centro()); };
+botaoReset.onclick = voltaEnquadramento;
+
+/* Janela para os testes automatizados e para depurar durante a apresentacao.
+   Nao e uma API: nada no mapa le isto, so escreve. */
+SV.nav = {
+  zoom: zoomEm, move: moveEm, reenquadra: voltaEnquadramento,
+  reescala: reescala, escala: escala, emVB: emVB,
+  ZOOM_MAX: ZOOM_MAX, ZOOM_MIN: ZOOM_MIN,
+  vb: function(){ return vbAtual && {x:vbAtual.x, y:vbAtual.y, w:vbAtual.w, h:vbAtual.h}; },
+  base: function(){ return vbBase && {x:vbBase.x, y:vbBase.y, w:vbBase.w, h:vbBase.h}; }
+};
+
+/* Teclado: +/- para zoom, setas para mover, 0 para reenquadrar. Serve tanto
+   para acessibilidade quanto para a apresentacao, em que mexer o mouse num
+   projetor e mais arriscado do que apertar uma tecla. */
+document.addEventListener("keydown", function(ev){
+  if(!vbAtual || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  var alvo = ev.target && ev.target.tagName;
+  if(alvo === "INPUT" || alvo === "TEXTAREA") return;
+  var passo = 60, t = {ArrowLeft:[-passo,0], ArrowRight:[passo,0],
+                       ArrowUp:[0,-passo], ArrowDown:[0,passo]}[ev.key];
+  if(t){ ev.preventDefault(); moveEm(-t[0], -t[1]); return; }
+  if(ev.key === "+" || ev.key === "=") { ev.preventDefault(); zoomEm(1/1.6, centro()); }
+  else if(ev.key === "-" || ev.key === "_") { ev.preventDefault(); zoomEm(1.6, centro()); }
+  else if(ev.key === "0") { ev.preventDefault(); voltaEnquadramento(); }
+});
 
 /* ======================================================================
    6. Painel e legenda
@@ -568,19 +836,14 @@ function abreGrupo(g){
 function desenhaGrupos(alvo, rpx){
   grupos().forEach(function(g){
     var c = el("circle", {cx:px(g.lon).toFixed(5), cy:py(g.lat).toFixed(5),
-      r:raio(rpx), fill: g.temGeo ? "var(--vermelho)" : "var(--laranja)",
+      _rpx:rpx, fill: g.temGeo ? "var(--vermelho)" : "var(--laranja)",
       stroke:"#fff", "stroke-width":1.6, "vector-effect":"non-scaling-stroke"});
     c.style.cursor = "pointer";
     c.addEventListener("click", function(){ abreGrupo(g); });
     alvo.appendChild(c);
     if(g.itens.length > 1){
-      var t = el("text", {x:px(g.lon).toFixed(5),
-        y:(py(g.lat) + raio(rpx * 0.36)).toFixed(5),
-        "font-size":raio(rpx * 1.05), "text-anchor":"middle", fill:"#fff",
-        "font-weight":"800", "pointer-events":"none",
-        "font-family":"var(--display)"});
-      t.textContent = g.itens.length;
-      alvo.appendChild(t);
+      rotulo(alvo, g.lon, g.lat, g.itens.length, rpx * 0.36, rpx * 1.05,
+        {fill:"#fff", "font-weight":"800", stroke:"none", _spx:null});
     }
   });
 }
@@ -614,23 +877,19 @@ var VISTAS = {
       var clat = gs.reduce(function(a,g){ return a + g.lat; }, 0) / gs.length;
       var nEstruturas = marcadores_.length;
       var halo = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
-        r:raio(26), fill:"var(--vermelho)", "fill-opacity":.14,
+        _rpx:26, fill:"var(--vermelho)", "fill-opacity":.14,
         stroke:"var(--vermelho)", "stroke-width":1, "stroke-dasharray":"3 3",
         "vector-effect":"non-scaling-stroke"});
       svg.appendChild(halo);
       var bolha = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
-        r:raio(15), fill:"var(--vermelho)", stroke:"#fff", "stroke-width":2,
+        _rpx:15, fill:"var(--vermelho)", stroke:"#fff", "stroke-width":2,
         "vector-effect":"non-scaling-stroke"});
       bolha.style.cursor = "pointer";
       bolha.addEventListener("click", function(){ vai("regiao"); });
       svg.appendChild(bolha);
-      var num = el("text", {x:px(clon).toFixed(5),
-        y:(py(clat) + raio(5.6)).toFixed(5), "font-size":raio(16),
-        "text-anchor":"middle", fill:"#fff", "font-weight":"800",
-        "pointer-events":"none", "font-family":"var(--display)"});
-      num.textContent = nEstruturas;
-      svg.appendChild(num);
-      rotulo(svg, clon, clat, "Ouro Preto, Mariana e Catas Altas", raio(40), 12);
+      rotulo(svg, clon, clat, nEstruturas, 5.6, 16,
+        {fill:"#fff", "font-weight":"800", stroke:"none", _spx:null});
+      rotulo(svg, clon, clat, "Ouro Preto, Mariana e Catas Altas", 40, 12);
 
       mostraLegenda([
         ["var(--verde-claro)", "Os três municípios do piloto", "var(--verde)"],
@@ -676,13 +935,13 @@ var VISTAS = {
       poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
         "stroke-width":1.6, "stroke-dasharray":"5 3"});
 
-      marcadores(svg, C.localidades, raio(3), {fill:"var(--ink-2)",
+      marcadores(svg, C.localidades, 3, {fill:"var(--ink-2)",
         stroke:"#fff", "stroke-width":1});
 
       desenhaGrupos(svg, 8);
-      rotulo(svg, -43.5035, -20.3856, "Ouro Preto", raio(14), 12);
-      rotulo(svg, -43.4166, -20.3777, "Mariana", raio(14), 12);
-      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -raio(9), 10);
+      rotulo(svg, -43.5035, -20.3856, "Ouro Preto", 14, 12);
+      rotulo(svg, -43.4166, -20.3777, "Mariana", 14, 12);
+      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -9, 10);
 
       var leg = [
         ["rgba(224,49,49,.45)", "Até onde a lama chega (modelo oficial)", "var(--vermelho)"],
@@ -742,9 +1001,9 @@ var VISTAS = {
       poligonos(g, C.rotas, {fill:"none", stroke:"var(--verde-escuro)",
         "stroke-width":1.8, "stroke-linecap":"round"}, soNossas);
 
-      marcadores(svg, C.sirenes, raio(4), {fill:"var(--amarelo)",
+      marcadores(svg, C.sirenes, 4, {fill:"var(--amarelo)",
         stroke:"var(--verde-escuro)", "stroke-width":1.2}, soNossas);
-      marcadores(svg, C.pontos_encontro, raio(6.5), {fill:"var(--verde)",
+      marcadores(svg, C.pontos_encontro, 7.5, {fill:"var(--verde)",
         stroke:"#fff", "stroke-width":1.8},
         function(d){ return soNossas(d) && d.publico; },
         function(d){
@@ -759,13 +1018,13 @@ var VISTAS = {
             "palavra por palavra. A gente não reescreveu.</div>" +
             '<p class="fonte">PAEBM da Barragem '+d.barragem+", Seção II.</p>";
         });
-      marcadores(svg, C.pontos_encontro, raio(3.5), {fill:"#fff",
+      marcadores(svg, C.pontos_encontro, 3.5, {fill:"#fff",
         stroke:"var(--ink-3)", "stroke-width":1.2},
         function(d){ return soNossas(d) && !d.publico; });
 
       // a Pinguela: ponto turistico dentro da classe mais severa
       var pg = el("circle", {cx:px(-43.467415).toFixed(5), cy:py(-20.277464).toFixed(5),
-        r:raio(6), fill:"var(--laranja)", stroke:"#fff", "stroke-width":1.8,
+        _rpx:7.5, fill:"var(--laranja)", stroke:"#fff", "stroke-width":1.8,
         "vector-effect":"non-scaling-stroke"});
       pg.style.cursor = "pointer";
       pg.addEventListener("click", function(){
@@ -793,12 +1052,12 @@ var VISTAS = {
         if(pt[1] < -20.315 || pt[1] > -20.265) return;
         if(!d.nome || d.nome === "Antônio Pereira") return;
         svg.appendChild(el("circle", {cx:px(pt[0]).toFixed(5), cy:py(pt[1]).toFixed(5),
-          r:raio(3), fill:"var(--ink-2)", stroke:"#fff", "stroke-width":1,
+          _rpx:3, fill:"var(--ink-2)", stroke:"#fff", "stroke-width":1,
           "vector-effect":"non-scaling-stroke"}));
-        rotulo(svg, pt[0], pt[1], d.nome, raio(12), 8);
+        rotulo(svg, pt[0], pt[1], d.nome, 12, 8);
       });
-      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -raio(10), 11);
-      rotulo(svg, -43.467415, -20.277464, "Pinguela", raio(15), 9);
+      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -10, 11);
+      rotulo(svg, -43.467415, -20.277464, "Pinguela", 15, 9);
 
       mostraLegenda([
         ["rgba(224,49,49,.4)", "Até onde a lama chega", "var(--vermelho)"],

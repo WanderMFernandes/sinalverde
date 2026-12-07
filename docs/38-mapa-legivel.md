@@ -853,3 +853,169 @@ as barras do navegador, e foi a primeira tela em que olhei o artefato
 publicado. **Testar na janela larga era testar a folga, não a regra.** O
 teste agora abre uma janela de 1200×600 de propósito, e foi conferido nos
 dois sentidos: vermelho no layout antigo, verde no novo.
+
+## 11. "Quando dá mt zoom no mapa perde a qualidade"
+
+Esta é a frase inteira do pedido. Não diz o que perde, nem em qual zoom, nem
+se é lentidão ou desenho feio. Então a primeira coisa não foi mexer em nada:
+foi medir em que escala o mapa chega quando a pessoa aproxima tudo.
+
+`ZOOM_MAX` é 4000 e o viewBox de partida tem 11,00288° de largura. Nas duas
+contas, **na aproximação máxima a tela tem 306 m de largura — 0,336 m por
+pixel**. Esse é o número contra o qual todo parâmetro de geometria do
+projeto tinha de ser julgado, e nenhum deles tinha sido.
+
+### 11.1 Três perdas empilhadas, e só uma era a culpada
+
+Uma linha vetorial perde forma em três lugares independentes, e cada um
+sozinho basta para transformar curva em polígono:
+
+| onde | ruas antes | curvas antes | o que valia no zoom máximo |
+|---|---|---|---|
+| grade de traçado | — | 66 m/px | — |
+| simplificação (Douglas-Peucker) | 6 m | — | 6 m = **18 px** de desvio |
+| quantização de armazenamento | 4 casas | 4 casas | 11 m = **33 px** de degrau |
+
+As quatro casas decimais eram a culpada principal: um degrau de 11 metros é
+33 pixels na tela mais fechada. Não é "um pouco menos detalhe" — é a rua
+virar escada. A tolerância de 6 m estava justificada no código contra "uma
+tela de 3,6 km", escala do bairro, escrita quando o mapa parava ali.
+
+O que mudou:
+
+- `ruas.py`: `CASAS` 4 → 5 (quantum de 1,1 m = 3,3 px) e `TOLERANCIA_M`
+  6 → 2 m. Resultado: as mesmas 6 903 vias, 53 761 → **83 059 vértices**.
+- `relevo.py`: `CASAS` 4 → 5, `TOLERANCIA_M` → 8 e `MULT_CURVA` 1 → 2. As
+  curvas traçavam numa grade de 66 m/px enquanto as tiles de origem resolvem
+  ~33 m: eu estava jogando fora metade do dado que já tinha baixado. As
+  mesmas 6 813 curvas, 134 171 → **273 845 vértices**.
+
+A seção [17] do `testa_zoom.js` pergunta à página viva qual é o seu próprio
+limite de zoom e lê a geometria do disco, para que os dois não possam
+divergir em silêncio: hoje o segmento mediano das ruas é 36,9 m (110 px na
+tela mais fechada) e o das curvas 71,2 m (212 px).
+
+### 11.2 A conta chegou: 25,7 → 34,5 ms por quadro
+
+Geometria mais fina custa mais para desenhar. O teste de orçamento de bytes
+(`TETO_D`) pegou na hora, e a medição confirmou: em Antônio Pereira o quadro
+mediano ao arrastar foi de 25,7 ms para 34,5 ms. **O Wander já tinha
+reclamado de travamento uma vez — não valia trocar um defeito por outro.**
+
+### 11.3 Três hipóteses minhas, duas derrubadas pela medição
+
+**Primeira: cortar o caminho numa grade de células**, para o navegador poder
+pular as de fora da tela. Não mudou nada (34,5 → 33 ms). A razão: uma curva
+de nível é longa e sai da célula, então a caixa de cada pedaço continuava
+cobrindo quase a janela inteira, e o descarte é por elemento.
+
+**Segunda: ralear o vértice que a tela não resolve.** Escrevi a função, o
+comentário e a invalidação por escala. A medição a derrubou inteira: na tela
+do centro histórico (3,74 m/px), ralear a 1 pixel larga **0,1% dos segmentos
+de rua e 0% dos das curvas**; mesmo a 4 px, que já corta canto visivelmente,
+só 12% e 0,4%. O dado não está superamostrado em escala nenhuma onde essas
+camadas aparecem — acima de DISTRITO elas se apagam, e abaixo cada vértice
+já vale mais de um pixel. Apaguei a função. Hipótese escrita, medida e
+enterrada vale mais do que hipótese escrita e mantida por carinho.
+
+**Terceira, essa certa: o navegador não descarta o que está fora da tela.**
+A janela de desenho inflava 100% para cada lado — **nove telas de caminho
+rasterizadas a cada quadro, oito delas invisíveis**. Reduzir a janela é a
+única alavanca que devolve quadro sem custar qualidade nenhuma, porque o que
+ela larga está fora da tela por definição.
+
+### 11.4 O instrumento estava mentindo
+
+A primeira varredura de folga deu 35,7 / 35,3 / 36,3 / 39,8 / 37,3 ms para
+cinco valores — ruído puro. Dois erros meus, um atrás do outro:
+
+1. Eu setava `window.FOLGA_JANELA`, mas o script inteiro está em escopo de
+   módulo: nunca mexi em nada. O mesmo vale para `C` e `CAMADAS` — sondá-los
+   de fora devolve `undefined`.
+2. Pior: medir "tempo até o próximo `requestAnimationFrame`" dá valores
+   **quantizados no vsync** — 16,7 / 33 / 50 / 66,7 ms são 1, 2, 3 e 4
+   quadros. Numa ablação camada a camada, esconder qualquer camadinha
+   "poupava 48 ms", porque empurrava o total de 4 quadros para 1. Somar isso
+   dá qualquer coisa.
+
+O instrumento certo é contar quadros entregues em 2 s de arrasto contínuo —
+que é, aliás, o que a pessoa sente. Toda medição abaixo é essa.
+
+### 11.5 O que foi medido, e o que foi escolhido
+
+Arrastando sem parar por 2 s a 1280×820, com a geometria fina:
+
+| rua / curva | centro | antonio | mariana |
+|---|---|---|---|
+| 1,0 / 1,0 | 17,3 fps | 25,5 fps | 13,8 fps |
+| 0,5 / 0,5 | 22,2 | 40,1 | 21,1 |
+| **0,5 / 0,25** | **22,0** | **43,1** | **22,9** |
+| 0,35 / 0,2 | 20,5 | 41,7 | 24,3 |
+| 0,25 / 0,12 | 21,9 | 54,2 | 25,9 |
+
+Não um número só para as duas camadas: as curvas de nível são o maior
+caminho desenhado e são **fundo**; a rua é por onde a pessoa se acha. Se a
+mão correr mais que o redesenho, o que falta na beirada por 180 ms tem de
+ser uma linha de cota, não a rua. Não fui para 0,25/0,12, que dá mais
+quadro: uma janela de 1,5× a tela deixa 320 px de arrasto antes da beirada,
+e um gesto comum passa disso. Conferido: 400 px de arrasto em Mariana não
+abrem buraco nenhum.
+
+### 11.6 A maior camada do mapa não tinha janela
+
+Apertar a janela não tirava o centro histórico de ~22 fps. A ablação apontou
+o que a janela não alcançava: **`deslizamento` desenhava o município inteiro
+mesmo numa tela de 3,6 km** — 386 KB de preenchimento translúcido em dez
+passadas, a maior camada sem recorte. Na tela do centro, a janela cobre 7 km
+de uma camada de 60 km.
+
+Dar-lhe janela expôs dois defeitos reais, nenhum dos quais dá erro de
+console:
+
+**O `var` que içou a declaração e não o valor.** `FOLGA_DESLIZE` estava
+declarado *depois* do array `CAMADAS`, então `janela:FOLGA_DESLIZE` guardou
+`undefined` e a camada nunca se refazia: desenhou uma vez, no meio do voo da
+câmera, com a janela num lugar qualquer, e ficou assim. `ruas` e `curvas`
+escaparam por escreverem `janela:true`, um literal. As três constantes agora
+moram antes de `CAMADAS`, com o aviso escrito ali.
+
+**A janela que nunca era recortada de novo.** Uma camada visível desde a
+vista do estado é recortada a primeira vez com a janela do estado inteiro —
+e toda vista mais fechada cabe dentro dela. Aproximar nunca saía da janela,
+então o município inteiro continuava desenhado para sempre: nenhum erro,
+nenhum pixel errado, só o triplo do trabalho a cada quadro. Foi o teste que
+me pegou — eu já tinha comemorado os fps, que só eram bons porque o
+aquecimento da medição arrastava o bastante para sair da janela. `janelaValida`
+agora também invalida por escala (aproximou 2×, recorta de novo).
+
+Teste novo, conferido nos dois sentidos: verde com a correção, vermelho sem
+(386 KB → 386 KB em vez de 386 → 125). E a garantia de que janelar não muda
+o que se vê não é um argumento, é uma comparação de imagem: quatro vistas,
+antes e depois de arrastar, **idênticas pixel a pixel** com e sem janela.
+
+### 11.7 Onde ficou
+
+| vista | publicado antes | agora |
+|---|---|---|
+| Minas / região / município | 60 / 60 / 58,6 fps | 60 / 60 / 58,6 fps |
+| centro histórico | 25,2 fps | 24,2 |
+| Antônio Pereira | 36,3 | **40,8** |
+| Mariana | 19,4 | **22,5** |
+
+Com a geometria 1,5× (ruas) e 2× (curvas) mais fina, duas das três vistas
+pesadas ficaram mais rápidas do que estavam e a terceira empatou dentro do
+ruído. O caminho desenhado caiu de ~2 145 KB para ~1 388 KB no pior caso, e
+o `TETO_D` do teste foi **apertado** de 2 600 para 1 600 KB — um teto
+afrouxado para caber na regressão não é teste, é decoração.
+
+### 11.8 O que fica em aberto
+
+O centro histórico e Mariana estavam em 25 e 19 fps **antes desta mudança** e
+seguem em 24 e 22. Isso é anterior ao pedido do Wander e não se resolve com
+janela: o custo restante são as camadas pequenas que não recortam, os ícones
+e os rótulos do centro. Medi, não consertei, e digo aqui para não parecer
+que o mapa está liso onde ele não está.
+
+A saída conhecida, se um dia incomodar, é guardar duas resoluções de cada
+camada e escolher pela escala — o que mapas de verdade chamam de níveis de
+detalhe. Custa quase o dobro do arquivo e não cabia antes de terça.

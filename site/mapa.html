@@ -1601,6 +1601,61 @@ function simbolo(alvo, pt){
   return g;
 }
 
+/* Estas tres constantes ficam AQUI, antes de CAMADAS, e nao la embaixo
+   junto do resto da maquina de janela: `var` iça a declaracao mas nao o
+   valor, entao uma camada que escreva `janela:FOLGA_DESLIZE` num literal
+   avaliado antes desta linha guarda `undefined` -- a camada desenha uma vez
+   so, no meio do voo da camera, e nunca mais se refaz. Foi o que houve.
+   `ruas` e `curvas` escaparam por escreverem `janela:true`, um literal. */
+/* A folga da janela, por camada.
+
+   O navegador NAO descarta o que esta fora da tela: rasterizar nove telas
+   de caminho custa nove telas. Tentei cortar o caminho das curvas numa
+   grade de celulas, para o Chromium poder pular as de fora -- nao mudou
+   nada (34,5 -> 33 ms), porque uma curva de nivel e longa e sai da celula,
+   entao a caixa de cada pedaco continuava cobrindo quase a janela.
+   Tentei tambem ralear o vertice que a tela nao resolve, e larguei a ideia
+   porque a medicao a derrubou: na tela do centro historico (3,74 m/px),
+   ralear a 1 pixel larga 0,1% dos segmentos de rua e 0% dos das curvas. O
+   dado nao esta superamostrado em escala nenhuma onde estas camadas
+   aparecem -- acima de DISTRITO elas se apagam, e abaixo cada vertice vale
+   mais de um pixel.
+
+   Reduzir a JANELA e a unica alavanca que devolve quadro sem custar
+   qualidade nenhuma, porque o que ela larga esta fora da tela por
+   definicao. Medido com a geometria fina, arrastando sem parar por 2 s a
+   1280x820, contando os quadros entregues:
+
+       rua / curva    centro    antonio   mariana
+        1,0 / 1,0     17,3 fps  25,5 fps  13,8 fps
+        0,5 / 0,5     22,2      40,1      21,1
+        0,5 / 0,25    22,0      43,1      22,9   <- escolhido
+        0,35/ 0,2     20,5      41,7      24,3
+        0,25/ 0,12    21,9      54,2      25,9
+
+   Nao um numero so para as duas: as curvas de nivel sao o maior caminho
+   desenhado (668 KB de 3 358 KB em Antonio Pereira, com a janela larga) e
+   sao FUNDO. A rua e por onde a pessoa se acha. Entao a rua fica com a
+   janela de 2x a tela e a curva com 1,5x: se a mao correr mais rapido do
+   que o redesenho, o que falta na beirada por 180 ms e uma linha de cota
+   fina, nao a rua.
+
+   Nao fui para 0,25/0,12, que da mais quadro: a janela de 1,5x deixa 320
+   pixels de arrasto antes da beirada, e um gesto comum passa disso.
+
+   O centro historico empaca em ~22 fps por mais que a janela aperte (1 513
+   KB no valor mais estreito que testei). O custo dele esta nas camadas SEM
+   janela -- deslizamento sozinho sao 386 KB de preenchimento translucido em
+   dez passadas -- e nos icones e rotulos do centro. Isso e anterior a esta
+   mudanca e nao se resolve aqui. */
+var FOLGA_RUA = 0.5;
+var FOLGA_CURVA = 0.25;
+/* O deslizamento nao e linha, e preenchimento translucido em dez passadas,
+   e desenhava o MUNICIPIO INTEIRO mesmo numa tela de 3,6 km: 386 KB sempre
+   presentes, a maior camada sem janela. Na tela do centro historico a
+   janela cobre 7 km de uma camada de 60 km. */
+var FOLGA_DESLIZE = 0.5;
+
 var CAMADAS = [
 
   /* --------------------------------------------------- fundo e limites */
@@ -1710,7 +1765,8 @@ var CAMADAS = [
     while(g.firstChild) g.removeChild(g.firstChild);
     var mestras = [], finas = [];
     naJanela("curvas", C.curvas.curvas || [],
-             function(c){ return linhaDe(c, C.curvas.p); }).forEach(function(c){
+             function(c){ return linhaDe(c, C.curvas.p); },
+             FOLGA_CURVA).forEach(function(c){
       ((c.m % 100) === 0 ? mestras : finas).push(suave(linhaDe(c, C.curvas.p)));
     });
     g.setAttribute("data-curvas", mestras.length + finas.length);
@@ -1733,15 +1789,24 @@ var CAMADAS = [
   }, legenda:function(){ return ["rgba(245,197,66,.25)",
       "Zona de segurança secundária", "var(--amarelo)"]; }},
 
-  {id:"deslizamento", liga:"deslizamento", pacote:"deslizamento", de:0, ate:MUNIC, desenha:function(g){
+  {id:"deslizamento", liga:"deslizamento", pacote:"deslizamento", de:0, ate:MUNIC,
+   janela:FOLGA_DESLIZE, desenha:function(g){
     // Um processo, uma cor: sao tres riscos distintos da taxonomia e cada
     // um tem o seu verbo. A classe entra como opacidade.
     var COR = {"Deslizamento planar":"#8a5a2b", "Fluxo de detritos":"#1d6fb8",
                "Queda de blocos":"#6b3fa0"};
     var OPAC = {"Muito alto":.85, "Alto":.62, "Médio":.40, "Baixo":.22};
+    while(g.firstChild) g.removeChild(g.firstChild);
+    /* Por janela: ver FOLGA_DESLIZE. A contagem da legenda ("168 setores")
+       sai de C.deslizamento.f inteiro, nao do desenhado, entao nao muda com
+       a vista -- seria um numero falso se mudasse. */
+    var dentro = {p:C.deslizamento.p,
+      f:naJanela("deslizamento", C.deslizamento.f || [],
+                 function(ft){ return pontos(ft.c, C.deslizamento.p); },
+                 FOLGA_DESLIZE)};
     Object.keys(COR).forEach(function(proc){
       ["Baixo","Médio","Alto","Muito alto"].forEach(function(cl){
-        poligonos(g, C.deslizamento, {fill:COR[proc], "fill-opacity":OPAC[cl],
+        poligonos(g, dentro, {fill:COR[proc], "fill-opacity":OPAC[cl],
           stroke:COR[proc], "stroke-width":.5, "stroke-opacity":.8},
           function(d){ return d.processo === proc && d.classe === cl; });
       });
@@ -2219,12 +2284,10 @@ function pinta(km){
    Cinco casas decimais, e nao seis, no caminho: o dado de origem foi
    quantizado em 5 casas de longitude (1,1 m). A sexta casa do caminho nao
    carrega informacao nenhuma -- so bytes. */
-var FOLGA_JANELA = 1.0;
 var janelas = {};          // id da camada -> retangulo ja desenhado
 var _caixaLinha = {};      // id -> caixa de cada feicao, calculada uma vez
 
-function janelaDaTela(){
-  var f = FOLGA_JANELA;
+function janelaDaTela(f){
   return {x0: vbAtual.x - vbAtual.w * f, y0: vbAtual.y - vbAtual.h * f,
           x1: vbAtual.x + vbAtual.w * (1 + f),
           y1: vbAtual.y + vbAtual.h * (1 + f)};
@@ -2232,8 +2295,9 @@ function janelaDaTela(){
 
 /* Recebe a lista de feicoes e uma funcao que diz onde estao os pontos de
    cada uma; devolve so as que caem na janela, e guarda a janela usada. */
-function naJanela(id, lista, pontosDe){
-  var j = janelas[id] = janelaDaTela();
+function naJanela(id, lista, pontosDe, folga){
+  var j = janelas[id] = janelaDaTela(folga);
+  j.w = vbAtual.w;           // em que escala esta janela foi recortada
   if(!_caixaLinha[id]){
     _caixaLinha[id] = lista.map(function(f){
       var ps = pontosDe(f);
@@ -2255,17 +2319,45 @@ function naJanela(id, lista, pontosDe){
   return fora;
 }
 
+/* A janela vale enquanto a vista cabe DENTRO dela e enquanto a resolucao
+   com que foi desenhada ainda serve. A segunda metade e o que faz o
+   raleamento ser honesto: aproximar sem sair da janela -- que e o caso
+   comum, a janela tem nove telas -- deixava a camada com a geometria grossa
+   da escala anterior, ou seja exatamente a perda de qualidade no zoom que
+   isto deveria resolver. 0,7 e 1,4x de aproximacao: perto do limiar em que
+   um vertice largado comeca a dar meio pixel de desvio.
+
+   Afastar nao invalida: a linha fica mais detalhada do que o necessario,
+   que e desperdicio e nao defeito, e um afastamento grande ja tira a vista
+   da janela de qualquer forma. */
+/* A janela vale enquanto a vista cabe dentro dela E enquanto nao se
+   aproximou demais desde o recorte.
+
+   A segunda metade nao e refinamento: sem ela, uma camada visivel desde a
+   vista do estado -- como o deslizamento, que vai de 0 a MUNIC -- e
+   recortada UMA VEZ com a janela do estado inteiro, que contem todas as
+   vistas mais fechadas. Aproximar nunca sai dessa janela, entao a camada
+   fica com o municipio inteiro desenhado para sempre e a janela nao serve
+   para nada. Foi o que aconteceu: no teste, o deslizamento media os mesmos
+   386 KB de antes, e so parecia leve quando eu arrastava o bastante para
+   sair da janela do estado.
+
+   0,5 e aproximar 2x: o desperdicio fica limitado a 4x a area util. */
 function janelaValida(id){
   var j = janelas[id];
   return !!j && vbAtual.x >= j.x0 && vbAtual.x + vbAtual.w <= j.x1 &&
-         vbAtual.y >= j.y0 && vbAtual.y + vbAtual.h <= j.y1;
+         vbAtual.y >= j.y0 && vbAtual.y + vbAtual.h <= j.y1 &&
+         (!j.w || vbAtual.w >= j.w * 0.5);
 }
 
 function desenhaRuas(g){
   while(g.firstChild) g.removeChild(g.firstChild);
   var dentro = naJanela("ruas", (C.ruas && C.ruas.vias) || [],
-                        function(v){ return linhaDe(v, C.ruas.p); });
+                        function(v){ return linhaDe(v, C.ruas.p); }, FOLGA_RUA);
   g.setAttribute("data-vias", dentro.length);
+  /* As duas passadas (borda e miolo) desenham a MESMA linha: calculada uma
+     vez aqui, nao uma por passada. */
+  var linhas = dentro.map(function(v){ return linhaDe(v, C.ruas.p); });
   var LARG = {1:[7.5, 4.6], 2:[6, 3.6], 3:[4.4, 2.6], 4:[0, 1.5]};
   var ATE  = {1:DISTRITO, 2:DISTRITO, 3:6, 4:2.5};
   [0, 1].forEach(function(passada){
@@ -2275,9 +2367,9 @@ function desenhaRuas(g){
       var w = LARG[nivel][passada];
       if(w){
         var ds = [];
-        dentro.forEach(function(v){
+        dentro.forEach(function(v, iv){
           if(v.n !== nivel) return;
-          ds.push(linhaDe(v, C.ruas.p).map(function(q, i){
+          ds.push(linhas[iv].map(function(q, i){
             return (i ? "L" : "M") + px(q[0]).toFixed(5) + " " +
                    py(q[1]).toFixed(5);
           }).join(""));

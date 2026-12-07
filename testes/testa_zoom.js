@@ -10,6 +10,7 @@
 const { chromium } = require('playwright');
 
 const path = require('path');
+const fs = require('fs');
 /* Raiz do repositorio, deduzida do proprio arquivo: assim o teste roda em
    qualquer clone, nao so na maquina onde foi escrito. */
 const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
@@ -759,7 +760,16 @@ async function vaiNaVista(pag, nome){
      e o que cresce quando a area cresce. */
   console.log('\n[15] a janela, a HUD e a lama de cada barragem');
 
-  const TETO_D = { centro: 2600, mariana: 2600, antonio: 2600 };
+  /* O teto sai da MEDICAO, nao de um numero redondo. Com as janelas atuais
+     (rua 0,5 / curva 0,25 / deslizamento 0,5) o caminho desenhado mede
+     ~1 300 a 1 400 KB nestas tres vistas. O dado e fixo, entao a medicao
+     e deterministica: 1 600 KB sao ~15% de folga. Se uma janela parar de
+     recortar, o numero vai a 3 000 KB ou mais e isto pega.
+
+     Bytes de caminho nao comparam entre vistas -- cada uma liga camadas
+     diferentes -- mas DENTRO de uma vista predizem bem o custo de desenho:
+     em Mariana, +46% de bytes deram +51% de tempo de quadro. */
+  const TETO_D = { centro: 1600, mariana: 1600, antonio: 1600 };
   for (const vista of Object.keys(TETO_D)) {
     await vaiNaVista(pag, vista);
     await pag.waitForTimeout(700);
@@ -769,10 +779,38 @@ async function vaiNaVista(pag, nome){
         e => { n += (e.getAttribute('d') || '').length; });
       return Math.round(n / 1024);
     });
+    console.log(`  ${vista}: ${kb} KB de caminho desenhado`);
     ok(kb <= TETO_D[vista],
        `${vista}: o caminho desenhado cabe em ${TETO_D[vista]} KB`,
        `${kb} KB -- a janela de desenho parou de recortar?`);
   }
+
+  /* Aproximar tem de REcortar a janela. Uma camada visivel desde a vista
+     do estado -- o deslizamento vai de 0 a MUNIC -- e recortada a primeira
+     vez com a janela do estado INTEIRO, e toda vista mais fechada cabe
+     dentro dela. Sem invalidar por escala, a camada fica com o municipio
+     inteiro desenhado para sempre: nenhum erro, nenhum pixel errado, so o
+     triplo do trabalho a cada quadro. Passou por mim uma vez.
+
+     Parte de 'cidade' e nao de 'minas': na vista do estado esta camada
+     esta desligada (vai ate MUNIC), e comparar com zero nao prova nada. */
+  await vaiNaVista(pag, 'cidade');
+  await pag.waitForTimeout(900);
+  const porEscala = await pag.evaluate(async () => {
+    const conta = () => {
+      const g = document.querySelector('g[data-camada=deslizamento]');
+      let n = 0;
+      g.querySelectorAll('path').forEach(e => { n += (e.getAttribute('d') || '').length; });
+      return Math.round(n / 1024);
+    };
+    const largo = conta();
+    SV.nav.vaiCaixa(-43.52, -20.40, -43.49, -20.37, 0);     // centro historico
+    await new Promise(r => setTimeout(r, 1200));
+    return { largo, perto: conta() };
+  });
+  ok(porEscala.perto < porEscala.largo / 2,
+     'aproximar recorta a janela de novo, não arrasta o município inteiro',
+     `${porEscala.largo} KB na vista do município -> ${porEscala.perto} KB no centro histórico`);
 
   /* A janela tem de SEGUIR a vista. Se ela fosse aberta uma vez e nunca
      mais, o mapa ficaria leve e vazio: arrastar para o lado mostraria
@@ -931,6 +969,92 @@ async function vaiNaVista(pag, nome){
                       JSON.stringify(cx));
   }
   await baixa.close();
+
+  /* ------- [17] a geometria aguenta o zoom que o mapa de fato permite */
+  /* O defeito que isto tranca nao foi um erro de calculo: foi um parametro
+     que continuou certo enquanto o mundo em volta dele mudava. A tolerancia
+     de simplificacao das curvas de nivel era 25 m, e o comentario ao lado
+     dela justificava o numero contra "uma tela de 3,6 km". Depois o mapa
+     passou a aproximar ate uma tela de 306 m -- doze vezes mais perto -- e
+     ninguem voltou para reavaliar. Ali 25 m de desvio viram 74 pixels: a
+     curva de nivel deixa de ser curva e vira uma escada, e foi isso que o
+     Wander viu quando disse que "perde a qualidade".
+
+     Por isso a checagem nao guarda numero nenhum escrito a mao. Ela
+     pergunta a PAGINA qual e o zoom maximo de verdade e le do DISCO a
+     geometria de verdade, e cruza as duas. Se alguem aumentar o ZOOM_MAX
+     ou afrouxar uma tolerancia, isto fica vermelho na hora. */
+  console.log('\n[17] a geometria aguenta o zoom máximo que a página permite');
+  const baseZoom = await pag.evaluate(() => {
+    const b = SV.nav.base();
+    const r = document.getElementById('mapa').getBoundingClientRect();
+    return { grausBase: b.w, zmax: SV.nav.ZOOM_MAX, larguraPx: r.width };
+  });
+  const telaM = baseZoom.grausBase / baseZoom.zmax * 111320;
+  const mPorPx = telaM / baseZoom.larguraPx;
+  console.log(`  no zoom máximo a tela tem ${telaM.toFixed(0)} m ` +
+              `(${mPorPx.toFixed(3)} m por pixel)`);
+
+  const COS19 = Math.cos(19 * Math.PI / 180);
+  const medeSegmentos = (arquivo, campo) => {
+    const d = JSON.parse(fs.readFileSync(
+      path.join(RAIZ.replace('file://', ''), 'dados', 'mapa', arquivo), 'utf8'));
+    const segs = [];
+    for (const o of d[campo]) {
+      const pts = o.l || [];
+      for (let k = 1; k < pts.length; k++) {
+        const dx = (pts[k][0] - pts[k-1][0]) * COS19 * 111320;
+        const dy = (pts[k][1] - pts[k-1][1]) * 111320;
+        const s = Math.hypot(dx, dy);
+        if (s > 0) segs.push(s);
+      }
+    }
+    segs.sort((a, b) => a - b);
+    return { mediana: segs[Math.floor(segs.length / 2)],
+             acimaDaTela: segs.filter(s => s > telaM).length / segs.length,
+             n: segs.length };
+  };
+
+  /* Um segmento reto mais comprido que um terco da tela ja se le como
+     "isto e um poligono, nao uma linha". A mediana tem de ficar abaixo
+     disso, e praticamente nenhum segmento pode ser maior que a tela
+     INTEIRA -- quando isso acontece a pessoa esta olhando para dentro de
+     uma unica reta e o mapa parece sem detalhe nenhum. */
+  for (const [nome, arquivo, campo] of [['ruas', 'ruas.json', 'vias'],
+                                        ['curvas', 'curvas.json', 'curvas']]) {
+    const m = medeSegmentos(arquivo, campo);
+    console.log(`  ${nome}: ${m.n} segmentos, mediana ${m.mediana.toFixed(1)} m ` +
+                `(${(m.mediana / mPorPx).toFixed(0)} px), ` +
+                `${(m.acimaDaTela * 100).toFixed(1)}% maiores que a tela`);
+    ok(m.mediana < telaM / 3,
+       `${nome}: o segmento mediano cabe num terço da tela do zoom máximo`,
+       `${m.mediana.toFixed(1)} m de ${(telaM / 3).toFixed(0)} m`);
+    ok(m.acimaDaTela < 0.02,
+       `${nome}: quase nenhum segmento é maior que a tela inteira`,
+       `${(m.acimaDaTela * 100).toFixed(1)}%`);
+  }
+
+  /* O quantum de armazenamento e o outro jeito de perder a linha: com 4
+     casas decimais o degrau e de 11 m, que no zoom maximo sao 33 pixels. */
+  const quantum = (arquivo) => {
+    const d = JSON.parse(fs.readFileSync(
+      path.join(RAIZ.replace('file://', ''), 'dados', 'mapa', arquivo), 'utf8'));
+    const lista = d.vias || d.curvas;
+    let casas = 0;
+    for (const o of lista.slice(0, 400))
+      for (const p of (o.l || []).slice(0, 40))
+        for (const v of p) {
+          const t = String(v).split('.')[1];
+          if (t) casas = Math.max(casas, t.length);
+        }
+    return Math.pow(10, -casas) * 111320;
+  };
+  for (const [nome, arquivo] of [['ruas', 'ruas.json'], ['curvas', 'curvas.json']]) {
+    const q = quantum(arquivo);
+    ok(q / mPorPx <= 4,
+       `${nome}: o degrau de arredondamento some na tela (≤ 4 px)`,
+       `${q.toFixed(2)} m = ${(q / mPorPx).toFixed(1)} px`);
+  }
 
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;

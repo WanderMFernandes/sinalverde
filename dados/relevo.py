@@ -32,6 +32,7 @@ morro. Nesse caso o programa para e nao grava nada.
 
     python3 -I dados/relevo.py
 """
+import array
 import math
 import os
 import struct
@@ -392,11 +393,22 @@ def caixas_curva():
     La e (sul, oeste, norte, leste); aqui e (oeste, sul, leste, norte)."""
     m = _ruas.Mascara(_ruas.divisas())
     return [(nome, (o, s, l, n)) for nome, s, o, n, l in _ruas.ladrilhos(m)]
-# Douglas-Peucker. A fonte tem ~30 m de passo: guardar desvio de 12 m e
-# guardar ruido de amostragem com cara de precisao. 25 m fica abaixo do que
-# a fonte resolve e acima do que o olho ve numa tela de 3,6 km.
-TOLERANCIA_M = 25
-CASAS = 4                  # 11 m por quantum, metade da tolerancia
+# Douglas-Peucker. Os valores antigos (25 m de tolerancia, 4 casas) foram
+# escolhidos contra "uma tela de 3,6 km" -- e o mapa aproxima ate uma tela
+# de 306 m, doze vezes mais perto do que o parametro supunha. Ali 25 m de
+# desvio sao 74 pixels e o quantum de 11 m sao 33: a curva deixa de ser
+# curva e vira uma sequencia de degraus. A medicao: o segmento MEDIANO
+# tinha 148 m, metade da tela do zoom maximo, e 9,6% dos segmentos eram
+# mais compridos que a tela inteira.
+#
+# 8 m ainda esta abaixo do que a fonte resolve (~32 m), entao nao inventa
+# forma nenhuma: so para de JOGAR FORA a forma que o tracado ja tinha.
+TOLERANCIA_M = 8
+CASAS = 5                  # 1,1 m por quantum: 3 px no zoom maximo
+# A grade do sombreado (SAIDA_L) e uma imagem e 66 m por pixel basta para
+# ela. As curvas sao vetor e a pessoa aproxima nelas, entao tracam numa
+# grade propria, no passo que a fonte de fato resolve. 2x = 33 m por pixel.
+MULT_CURVA = 2
 
 
 def _simplifica(pts, tol_graus):
@@ -549,6 +561,45 @@ def curvas_de(campo, larg, alt, caixa, recorte, intervalo=INTERVALO_M):
     return saida
 
 
+def reamostra(grade, x0, y0, larg, alt, sl, sa):
+    """Da grade de tiles (Mercator) para uma grade regular em lon/lat.
+
+    Bilinear, nao vizinho-mais-proximo: com vizinho a grade de 35 m aparece
+    como degrau no sombreado, e degrau de amostragem parece terraco de
+    mineracao -- justamente o que o mapa nao pode inventar.
+
+    Devolve array('f') e nao lista: a grade das curvas tem alguns milhoes de
+    celulas, e uma lista de floats do Python custa ~4x mais memoria.
+    """
+    linhas = []
+    for sy in range(sa):
+        lat = CAIXA[3] + (CAIXA[1] - CAIXA[3]) * (sy + 0.5) / sa
+        linhas.append((tile_y(lat, Z) - y0) * 256)
+    colunas = []
+    for sx in range(sl):
+        lon = CAIXA[0] + (CAIXA[2] - CAIXA[0]) * (sx + 0.5) / sl
+        colunas.append((tile_x(lon, Z) - x0) * 256)
+
+    campo = array.array("f", bytes(4 * sl * sa))
+    for sy in range(sa):
+        fy = min(alt - 1.001, max(0.0, linhas[sy]))
+        j = int(fy); ty = fy - j
+        j2 = min(alt - 1, j + 1)
+        b0, b1 = j * larg, j2 * larg
+        destino = sy * sl
+        for sx in range(sl):
+            fx = min(larg - 1.001, max(0.0, colunas[sx]))
+            i = int(fx); tx = fx - i
+            i2 = min(larg - 1, i + 1)
+            a00, a10 = grade[b0 + i], grade[b0 + i2]
+            a01, a11 = grade[b1 + i], grade[b1 + i2]
+            campo[destino + sx] = (a00 * (1 - tx) * (1 - ty) +
+                                   a10 * tx * (1 - ty) +
+                                   a01 * (1 - tx) * ty +
+                                   a11 * tx * ty)
+    return campo
+
+
 def main():
     print("1. baixando e decodificando as tiles de elevação")
     grade, x0, y0, larg, alt = monta_grade()
@@ -577,36 +628,7 @@ def main():
     SAIDA_A = int(SAIDA_L * prop)
     print(f"   {SAIDA_L}x{SAIDA_A} px")
 
-    # tabela de linhas de origem: uma por linha de saída
-    linhas = []
-    for sy in range(SAIDA_A):
-        lat = CAIXA[3] + (CAIXA[1] - CAIXA[3]) * (sy + 0.5) / SAIDA_A
-        linhas.append((tile_y(lat, Z) - y0) * 256)
-    colunas = []
-    for sx in range(SAIDA_L):
-        lon = CAIXA[0] + (CAIXA[2] - CAIXA[0]) * (sx + 0.5) / SAIDA_L
-        colunas.append((tile_x(lon, Z) - x0) * 256)
-
-    # Bilinear, nao vizinho-mais-proximo: com vizinho a grade de 35 m
-    # aparece como degrau no sombreado, e degrau de amostragem parece
-    # terraco de mineracao -- justamente o que o mapa nao pode inventar.
-    campo = [0.0] * (SAIDA_L * SAIDA_A)
-    for sy in range(SAIDA_A):
-        fy = min(alt - 1.001, max(0.0, linhas[sy]))
-        j = int(fy); ty = fy - j
-        j2 = min(alt - 1, j + 1)
-        b0, b1 = j * larg, j2 * larg
-        destino = sy * SAIDA_L
-        for sx in range(SAIDA_L):
-            fx = min(larg - 1.001, max(0.0, colunas[sx]))
-            i = int(fx); tx = fx - i
-            i2 = min(larg - 1, i + 1)
-            a00, a10 = grade[b0 + i], grade[b0 + i2]
-            a01, a11 = grade[b1 + i], grade[b1 + i2]
-            campo[destino + sx] = (a00 * (1 - tx) * (1 - ty) +
-                                   a10 * tx * (1 - ty) +
-                                   a01 * (1 - tx) * ty +
-                                   a11 * tx * ty)
+    campo = reamostra(grade, x0, y0, larg, alt, SAIDA_L, SAIDA_A)
 
     # sombreado padrao de cartografia: luz a noroeste, 45 graus de altura.
     # O exagero vertical de 1,6 e o que torna 100 m de desnivel visiveis
@@ -649,9 +671,16 @@ def main():
     tam = os.path.getsize(SAIDA_PNG)
 
     print("\n4. traçando as curvas de nível")
+    CURVA_L, CURVA_A = SAIDA_L * MULT_CURVA, SAIDA_A * MULT_CURVA
+    passo_curva = ((CAIXA[2] - CAIXA[0]) * 111320 *
+                   math.cos(math.radians(20.3)) / CURVA_L)
+    print(f"   grade própria de {CURVA_L}x{CURVA_A} px "
+          f"({passo_curva:.0f} m por pixel; o sombreado usa "
+          f"{passo_curva * MULT_CURVA:.0f})")
+    campo_curva = reamostra(grade, x0, y0, larg, alt, CURVA_L, CURVA_A)
     linhas_curva = []
     for nome_c, recorte in caixas_curva():
-        parte = curvas_de(campo, SAIDA_L, SAIDA_A, CAIXA, recorte)
+        parte = curvas_de(campo_curva, CURVA_L, CURVA_A, CAIXA, recorte)
         print(f"   {nome_c:8s} {len(parte):4d} curvas, "
               f"{sum(len(l) for _, l in parte):6d} vértices")
         linhas_curva += parte

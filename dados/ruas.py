@@ -134,7 +134,17 @@ NIVEL = {
 }
 
 CASAS = 5                     # 1,1 m por quantum
-TOLERANCIA_M = 6              # simplificacao: abaixo disso e ruido de tracado
+# Simplificacao Douglas-Peucker. Era 6 m, escolhido quando o mapa parava na
+# escala do bairro. Com o zoom indo ate uma tela de 306 m de largura, 6 m de
+# desvio sao 18 pixels, e o efeito nao e "um pouco menos detalhe": a rua
+# vira um poligono de segmentos retos com os cantos cortados. A medicao que
+# levou a isto: com 6 m, o segmento MEDIANO das vias tinha 63 m, um quinto
+# da tela do zoom maximo numa reta so.
+#
+# 2 m e o maior valor que ainda some debaixo do quantum de armazenamento
+# (1,1 m) somado a largura do traco. Abaixo disso so entraria o ruido de
+# tracado de quem mapeou, que nao e forma da rua.
+TOLERANCIA_M = 2
 
 
 def baixa_caixa(sul, oeste, norte, leste, nivel=0):

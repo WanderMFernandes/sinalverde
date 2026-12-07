@@ -170,18 +170,29 @@ async function vaiNaVista(pag, nome){
   // ------------------------------------------------------- 4. limites
   console.log('\n[4] limites de zoom');
   for (let i = 0; i < 40; i++) await pag.evaluate(() => SV.nav.zoom(0.5, { x: SV.nav.vb().x, y: SV.nav.vb().y }));
-  const fundo = await pag.evaluate(() => ({ vb: SV.nav.vb(), base: SV.nav.base(),
-                                            max: SV.nav.ZOOM_MAX, min: SV.nav.ZOOM_MIN }));
+  const fundo = await pag.evaluate(() => {
+    const r = document.getElementById('mapa').getBoundingClientRect();
+    const vb = SV.nav.vb();
+    // px por unidade de viewBox, ja com a margem do "meet" descontada
+    const s = Math.min(r.width / vb.w, r.height / vb.h);
+    return { vb, base: SV.nav.base(), minW: SV.nav.larguraMinVB(),
+             alvo: SV.nav.M_POR_PX_MIN, mPorPx: 111320 / s,
+             telaM: vb.w * 111320, min: SV.nav.ZOOM_MIN };
+  });
   ok(fundo.vb.w > 0 && isFinite(fundo.vb.w), 'aproximar sem parar nao degenera o viewBox',
      `w=${fundo.vb.w}`);
-  ok(fundo.vb.w >= fundo.base.w / fundo.max * 0.999,
-     `o limite de aproximacao (${fundo.max}x) e respeitado`,
-     `w=${fundo.vb.w.toExponential(3)} minimo=${(fundo.base.w / fundo.max).toExponential(3)}`);
-  // a 200x a vista mais fechada ainda mostra dezenas de metros, nao
-  // centimetros: e o que justifica o numero escolhido
-  ok(fundo.base.w / fundo.max * 111320 > 25,
-     'no limite ainda se enxergam dezenas de metros',
-     `${(fundo.base.w / fundo.max * 111320).toFixed(1)} m de ponta a ponta`);
+  ok(fundo.vb.w >= fundo.minW * 0.999, 'o fundo do zoom e respeitado',
+     `w=${fundo.vb.w.toExponential(3)} minimo=${fundo.minW.toExponential(3)}`);
+  /* O piso e em METRO POR PIXEL, e e essa a grandeza que tem de bater --
+     nao uma largura de tela. Um teto escrito como multiplo do quadro de
+     Minas dava a mesma tela de 306 m no monitor e no celular, isto e, dois
+     metros por pixel diferentes para a mesma promessa. Abaixo de 1 m/px o
+     mapa so ampliava: no fundo do zoom antigo sobravam 11 formas e ZERO
+     rotulos na tela inteira, as mesmas 11 de uma tela tres vezes mais
+     larga. */
+  ok(Math.abs(fundo.mPorPx - fundo.alvo) <= fundo.alvo * 0.02,
+     `no fundo do zoom um pixel de tela vale ${fundo.alvo} m de chao`,
+     `${fundo.mPorPx.toFixed(3)} m por pixel, tela de ${fundo.telaM.toFixed(0)} m`);
   await pag.evaluate(() => SV.nav.reenquadra());
   for (let i = 0; i < 40; i++) await pag.evaluate(() => SV.nav.zoom(2, { x: SV.nav.vb().x, y: SV.nav.vb().y }));
   const teto = await pag.evaluate(() => ({ vb: SV.nav.vb(), base: SV.nav.base(),
@@ -982,15 +993,17 @@ async function vaiNaVista(pag, nome){
 
      Por isso a checagem nao guarda numero nenhum escrito a mao. Ela
      pergunta a PAGINA qual e o zoom maximo de verdade e le do DISCO a
-     geometria de verdade, e cruza as duas. Se alguem aumentar o ZOOM_MAX
-     ou afrouxar uma tolerancia, isto fica vermelho na hora. */
+     geometria de verdade, e cruza as duas. Se alguem baixar o
+     M_POR_PX_MIN ou afrouxar uma tolerancia, isto fica vermelho na hora. */
   console.log('\n[17] a geometria aguenta o zoom máximo que a página permite');
   const baseZoom = await pag.evaluate(() => {
-    const b = SV.nav.base();
     const r = document.getElementById('mapa').getBoundingClientRect();
-    return { grausBase: b.w, zmax: SV.nav.ZOOM_MAX, larguraPx: r.width };
+    const vb = SV.nav.vb();
+    // quantos pixels a largura do viewBox ocupa depois do encaixe "meet"
+    return { minW: SV.nav.larguraMinVB(),
+             larguraPx: Math.min(r.width, r.height * vb.w / vb.h) };
   });
-  const telaM = baseZoom.grausBase / baseZoom.zmax * 111320;
+  const telaM = baseZoom.minW * 111320;
   const mPorPx = telaM / baseZoom.larguraPx;
   console.log(`  no zoom máximo a tela tem ${telaM.toFixed(0)} m ` +
               `(${mPorPx.toFixed(3)} m por pixel)`);

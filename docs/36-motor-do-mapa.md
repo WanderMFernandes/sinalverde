@@ -101,20 +101,32 @@ Dois detalhes que custaram tempo:
 ### Os limites de zoom, e por que esses números
 
 Com um mapa só, o enquadramento base é **Minas Gerais inteira (1 225 km de
-largura)** e os limites são relativos a ele: `ZOOM_MAX = 4000`,
-`ZOOM_MIN = 1.6`.
+largura)**. O piso de afastamento é relativo a ele — `ZOOM_MIN = 1.6`,
+porque enquadrar mais longe que Minas só mostra fundo vazio.
+
+O **fundo do zoom não é relativo a ele**, e esse foi um conserto de
+7/12/2026. Era `ZOOM_MAX = 4000`, isto é, 306 m de tela em qualquer
+aparelho — o que num palco de 911 px dá 0,34 m por pixel e num celular de
+390 px dá 0,78. A mesma promessa, dois números diferentes, e nenhum dos
+dois dizia respeito ao que o dado resolve. Hoje:
+
+```js
+var M_POR_PX_MIN = 1;    // um metro de chão por pixel de tela
+function larguraMinVB(){ ... }   // converte isso em largura de viewBox
+```
 
 | zoom | largura da tela | o que ainda se lê |
 |---|---|---|
 | 1× | 1 225 km | o estado |
 | 15× | 82 km | o município |
 | 190× | 6,4 km | o distrito |
-| 4000× | **306 m** | um quarteirão, a pinguela |
+| fundo | **tantos metros quantos o palco tem pixels** | o quarteirão, a pinguela |
 
-O teto é 4000× porque é onde a tela mostra cerca de 300 m — abaixo disso
-cai-se **dentro de um único segmento de reta** entre dois vértices do
-PAEBM: continua correto e deixa de informar. O piso é 1,6× porque enquadrar
-mais longe que Minas só mostra fundo vazio.
+Um metro por pixel porque ali o pixel de tela já é mais fino que tudo que
+está desenhado: a rua do OSM acerta em alguns metros, a curva de nível vem
+de uma grade de 33 m, e a coordenada gravada tem passo de 1,1 m (5 casas).
+Abaixo disso o mapa parava de ganhar informação e passava a ampliar — a
+contagem está em `docs/38`, §15.
 
 ### O canto superior direito
 

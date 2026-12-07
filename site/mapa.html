@@ -920,22 +920,62 @@ function linhaDe(o, casas){
    ponteiro: o ponto sob o cursor (ou entre os dois dedos) fica parado. Sem
    isso, o mapa escorrega para longe do que a pessoa esta olhando.
    ====================================================================== */
-/* Teto de aproximacao, em relacao ao enquadramento inicial -- que agora e
-   MINAS INTEIRA, 1 225 km de largura, porque o mapa e um so. Para ir da
-   escala do estado ate a rua de Antonio Pereira sao quase 3 000x, entao o
-   teto antigo de 200x (6 km de largura) travaria o zoom antes de mostrar
-   uma rota de fuga.
+/* O FUNDO DO ZOOM E PROPRIEDADE DO DADO, NAO MULTIPLO DO QUADRO DE MINAS
 
-   4 000x deixa a tela com 300 m de ponta a ponta: perto o bastante para ver
-   um ponto de encontro e a rua dele, e ainda acima do ponto em que a tela
-   cai dentro de um unico segmento de reta entre dois vertices do PAEBM. O
-   piso de afastamento e 1,6x porque enquadrar mais longe que Minas so
-   mostra fundo vazio. */
-var ZOOM_MAX = 4000;
+   Ate 7/12/2026 o teto era ZOOM_MAX = 4000: "4 000 vezes o enquadramento
+   inicial", que e Minas inteira. Dava 306 m de ponta a ponta -- em qualquer
+   aparelho. So que "306 m" nao diz nada sozinho: num palco de 911 px sao
+   0,34 m por pixel, num celular de 390 px sao 0,78. O limite estava escrito
+   como relacao com Minas Gerais, e Minas Gerais nao tem nada a ver com o
+   quanto o nosso dado resolve.
+
+   O que havia de fato la no fundo, contado na tela (palco de 911 px):
+
+       tela       m/px    rotulos   formas
+       3,00 km    3,29       14       42
+       0,95 km    1,04        7       25
+       0,44 km    0,48        1       11
+       0,31 km    0,34        0       11
+
+   O ultimo terco do zoom nao acrescentava UMA forma: 11 e 11. Perto de
+   1 m por pixel o mapa para de informar, e dali para baixo so ampliava os
+   mesmos quatro fios, sem um nome na tela. Quem girava a roda ate o fim
+   recebia uma folha em branco -- e chamava isso, com razao, de "perder a
+   qualidade". Nao era borrao: era vazio.
+
+   Entao o piso passa a ser em METRO POR PIXEL, a unica unidade em que a
+   pergunta faz sentido. 1 m por pixel: ali um pixel de tela ja e mais fino
+   que qualquer coisa desenhada -- a rua do OSM acerta em alguns metros, a
+   curva de nivel vem de uma grade de 33 m, e a coordenada gravada tem passo
+   de 1,1 m (5 casas). Abaixo disso nao ha o que revelar; ha o que inventar.
+
+   O limite agora depende do tamanho do palco, e isso e o certo: num monitor
+   de 911 px a vista mais fechada tem 911 m, num celular de 390 px tem 390 m.
+   Os dois mostram um ponto de encontro e a rua dele. Nenhum dos dois promete
+   uma precisao que o dado nao tem.
+
+   O piso de afastamento continua 1,6x porque enquadrar mais longe que Minas
+   so mostra fundo vazio. */
+var M_POR_PX_MIN = 1;
+var M_POR_GRAU = 111320;
 var ZOOM_MIN = 1.6;
 
+/* A largura de viewBox em que um pixel de tela vale M_POR_PX_MIN metros.
+
+   preserveAspectRatio="xMidYMid meet" encaixa o viewBox inteiro e sobra
+   margem num dos eixos, entao a largura do viewBox nem sempre ocupa a
+   largura inteira do palco: o que vale e quantos pixels ela ocupa DEPOIS do
+   encaixe. O zoom multiplica w e h pelo mesmo fator, logo essa proporcao nao
+   muda com o zoom -- da para calcular o piso de uma vez, sem recursao. */
+function larguraMinVB(){
+  var r = svg.getBoundingClientRect();
+  if(!r.width || !r.height || !vbAtual || !vbAtual.w || !vbAtual.h) return 0;
+  var px = Math.min(r.width, r.height * vbAtual.w / vbAtual.h);
+  return M_POR_PX_MIN * px / M_POR_GRAU;
+}
+
 function limitesOk(nw){
-  return nw <= vbBase.w * ZOOM_MIN && nw >= vbBase.w / ZOOM_MAX;
+  return nw <= vbBase.w * ZOOM_MIN && nw >= larguraMinVB();
 }
 /* Um voo da camera escreve no viewBox a cada quadro por 700ms. Enquanto
    isso, quem girar a roda, arrastar ou apertar reenquadrar tem o gesto
@@ -953,7 +993,7 @@ function zoomEm(fator, ancora){
   cancelaVoo();
   var nw = vbAtual.w * fator;
   if(!limitesOk(nw)){
-    nw = Math.min(vbBase.w * ZOOM_MIN, Math.max(vbBase.w / ZOOM_MAX, nw));
+    nw = Math.min(vbBase.w * ZOOM_MIN, Math.max(larguraMinVB(), nw));
     fator = nw / vbAtual.w;
     if(Math.abs(fator - 1) < 1e-6) return;
   }
@@ -1080,7 +1120,10 @@ botaoReset.onclick = voltaEnquadramento;
 SV.nav = {
   zoom: zoomEm, move: moveEm, reenquadra: voltaEnquadramento,
   reescala: reescala, escala: escala, emVB: emVB,
-  ZOOM_MAX: ZOOM_MAX, ZOOM_MIN: ZOOM_MIN,
+  /* o teto sai daqui em metro por pixel: quem testa pergunta a PAGINA
+     qual e o fundo do zoom de verdade, em vez de guardar um numero. */
+  M_POR_PX_MIN: M_POR_PX_MIN, ZOOM_MIN: ZOOM_MIN,
+  larguraMinVB: larguraMinVB,
   vb: function(){ return vbAtual && {x:vbAtual.x, y:vbAtual.y, w:vbAtual.w, h:vbAtual.h}; },
   base: function(){ return vbBase && {x:vbBase.x, y:vbBase.y, w:vbBase.w, h:vbBase.h}; }
 };

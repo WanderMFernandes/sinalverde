@@ -1245,3 +1245,113 @@ cobrem:
 
 Vermelho com o dado antigo (`malha: Itabirito, Mariana, Ouro Preto ·
 fichas: Catas Altas, Mariana, Ouro Preto`), verde com o novo.
+
+---
+
+## 15. "Vc não corrigiu o problema de dar muito zoom e tudo perder a qualidade"
+
+A seção 13 tinha consertado um borrão real — o sombreado em 66 m/px esticado
+sobre o mapa inteiro — e mesmo assim a queixa voltou igual. Então o defeito
+era outro, e a lição é a mesma das duas acusações falsas da seção 11:
+**medir o que a pessoa vê**, não o que o documento contém.
+
+### 15.1 A medição: contar o que sobra na tela
+
+O instrumento foi a roda do mouse de verdade (`page.mouse.wheel`) sobre o
+palco, descendo de Minas até o fundo do zoom, e em cada parada a contagem do
+que ficava **dentro** da área do mapa — texto e forma, pela caixa de cada
+elemento, não pelo que o documento declara.
+
+Palco de 911 px, vista de Ouro Preto:
+
+| tela | m por pixel | rótulos na tela | formas na tela |
+|---|---|---|---|
+| 3,00 km | 3,29 | 14 | 42 |
+| 0,95 km | 1,04 | 7 | 25 |
+| 0,44 km | 0,48 | 1 | 11 |
+| 0,31 km | 0,34 | **0** | **11** |
+
+As duas últimas linhas são a resposta. **Do meio quilômetro até o fundo do
+zoom o mapa não ganha uma forma sequer: 11 e 11.** O último terço da roda
+amplia os mesmos quatro fios, e o nome da cidade já tinha saído da tela.
+
+Não era borrão. Era **vazio**: quem girava até o fim recebia uma folha em
+branco com os painéis cheios em volta e nada no meio. Chamar isso de "perder
+a qualidade" está certo — o mapa perde justamente a qualidade de ser mapa.
+
+### 15.2 A causa: o limite estava escrito na unidade errada
+
+```js
+var ZOOM_MAX = 4000;                        // múltiplo do quadro de Minas
+nw >= vbBase.w / ZOOM_MAX
+```
+
+O fundo do zoom era **4 000 vezes Minas Gerais**. Duas coisas erradas nisso:
+
+1. **Minas Gerais não tem nada a ver com o que o nosso dado resolve.** O
+   número foi escolhido para caber uma rota de fuga na tela, e virou uma
+   promessa sobre precisão que ninguém conferiu.
+2. **Dava 306 m em qualquer aparelho** — 0,34 m por pixel num monitor e
+   0,78 num celular. A mesma trava, dois níveis de mentira diferentes.
+
+### 15.3 O conserto: metro por pixel
+
+```js
+var M_POR_PX_MIN = 1;     // um metro de chão por pixel de tela
+var M_POR_GRAU = 111320;
+
+function larguraMinVB(){
+  var r = svg.getBoundingClientRect();
+  if(!r.width || !r.height || !vbAtual || !vbAtual.w || !vbAtual.h) return 0;
+  var px = Math.min(r.width, r.height * vbAtual.w / vbAtual.h);
+  return M_POR_PX_MIN * px / M_POR_GRAU;
+}
+```
+
+Um metro por pixel porque é onde o pixel de tela já é mais fino que tudo que
+está desenhado:
+
+| o que é desenhado | o que a fonte acerta |
+|---|---|
+| rua (OSM) | alguns metros |
+| curva de nível | grade de 33 m |
+| coordenada gravada | 1,1 m (`CASAS = 5`) |
+
+Abaixo de 1 m/px não há o que revelar — há o que inventar. É o mesmo
+argumento do `SAIDA_L` da seção 13, aplicado ao vetor em vez da imagem.
+
+`Math.min(r.width, r.height * vbAtual.w / vbAtual.h)` existe por causa do
+`preserveAspectRatio="xMidYMid meet"`: o viewBox é encaixado inteiro e sobra
+margem num dos eixos, então a largura dele nem sempre ocupa a largura do
+palco. Como o zoom multiplica `w` e `h` pelo mesmo fator, essa proporção não
+muda e o piso sai de uma conta só, sem recursão.
+
+### 15.4 O que mudou na prática
+
+| palco | fundo do zoom antes | agora |
+|---|---|---|
+| monitor, 911 px | 306 m (0,34 m/px) | 909 m (1,00 m/px) |
+| celular, 390 px | 306 m (0,78 m/px) | 390 m (1,00 m/px) |
+
+O monitor perde profundidade que não mostrava nada; o celular perde quase
+nada. Os dois continuam mostrando um ponto de encontro e a rua dele — e
+nenhum dos dois promete mais precisão do que o dado tem.
+
+### 15.5 O teste não guarda o número
+
+Como na seção 11, a checagem pergunta à **página** qual é o fundo do zoom
+(`SV.nav.larguraMinVB()`, `SV.nav.M_POR_PX_MIN`) em vez de repetir uma
+constante. A seção [4] afirma a grandeza certa — *um pixel vale um metro no
+fundo do zoom* — e não uma largura de tela, que era exatamente o erro
+original. A seção [17], que cruza a tolerância da geometria com a tela mais
+fechada, passou a ler o piso da mesma função: baixar `M_POR_PX_MIN` sem
+reapertar a simplificação das curvas fica vermelho na hora.
+
+### 15.6 O que continua mole, e não é conserto deste tipo
+
+Entre 25 km e 13 km de tela o sombreado é ampliado até 2,2× — a grade tem
+33 m e a tela chega a 15 m por pixel. Isso é o limite da fonte (SRTM, um
+arco-segundo), não um parâmetro mal escolhido: abaixo de 13 km a curva de
+nível assume e o sombreado some. Ampliar menos exigiria entregar o turno à
+curva mais cedo, e a curva de 50 em 50 m numa tela de 20 km vira malha
+fechada por cima das camadas de risco. Fica registrado, não consertado.

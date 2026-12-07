@@ -182,9 +182,16 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
    rodape de livro, fundo quase opaco e sombra que a descola do mapa -- e e
    o mesmo .84rem em toda a tela de desktop, sem o encolhimento que havia. */
 #legenda{
-  position:absolute; left:.7rem; bottom:.7rem; background:rgba(255,255,255,.975);
+  /* margin-top:auto, e nao justify-content:space-between na coluna: com a
+     HUD escondida (display:none) ela deixa de ser item do flex, e o
+     space-between levaria a legenda sozinha para o TOPO. */
+  margin-top:auto; align-self:flex-start; background:rgba(255,255,255,.975);
   border:1px solid var(--rule); border-radius:11px; padding:.6rem .75rem;
-  font-size:.84rem; line-height:1.45; max-width:min(19rem,56%);
+  font-size:.84rem; line-height:1.45; max-width:100%;
+  /* Encolher a legenda e preferivel a cobrir a HUD, mas so ate onde ela
+     ainda cabe: o que nao couber fica visivel por rolagem, nunca escondido
+     em silencio. */
+  min-height:0; overflow-y:auto; pointer-events:auto;
   color:var(--ink); box-shadow:0 2px 12px rgba(16,42,27,.13);
   backdrop-filter:blur(5px); pointer-events:none;
 }
@@ -329,8 +336,14 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
    Fica em cima e a esquerda porque e onde o olho vai primeiro e porque os
    outros tres cantos ja tem dono: camadas e zoom em cima a direita,
    legenda embaixo a esquerda, painel a direita. */
+#canto-esquerdo{
+  position:absolute; left:.7rem; top:.7rem; bottom:.7rem;
+  width:min(19rem,56%); display:flex; flex-direction:column;
+  gap:.6rem; pointer-events:none;
+  /* a coluna nao pinta nada; quem pinta sao as duas caixas dentro dela */
+}
 #hud{
-  position:absolute; left:.7rem; top:.7rem; max-width:min(17.5rem,58%);
+  align-self:flex-start; max-width:min(17.5rem,100%);
   background:rgba(255,255,255,.975); border:1px solid var(--rule);
   border-radius:11px; padding:.55rem .7rem; color:var(--ink);
   box-shadow:0 2px 12px rgba(16,42,27,.13); backdrop-filter:blur(5px);
@@ -356,8 +369,9 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
   background:currentColor; display:block; opacity:.85}
 #hud .nota{margin-top:.3rem; font-size:.7rem; color:var(--ink-3)}
 @media (max-width:760px){
-  #hud{font-size:.76rem; padding:.42rem .55rem; left:.45rem; top:.45rem;
-    max-width:62%; border-radius:9px}
+  #canto-esquerdo{left:.45rem; top:.45rem; bottom:.45rem; width:66%}
+  #hud{font-size:.76rem; padding:.42rem .55rem;
+    max-width:100%; border-radius:9px}
   #hud .lugar{font-size:.9rem}
   #hud .tira{display:none}
 }
@@ -403,8 +417,15 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
         <button id="reset">Reenquadrar</button>
       </div>
     </div>
-    <div id="hud" hidden aria-live="polite"></div>
-    <div id="legenda"></div>
+    <!-- A HUD e a legenda dividem a MESMA coluna. Separadas, as duas eram
+         absolutas no canto esquerdo (uma no topo, outra no pe) e se
+         cobriam assim que a HUD crescia: em Antonio Pereira a frase do
+         clima terminava embaixo da legenda, cortada no meio. Numa coluna
+         so elas nao tem como se sobrepor. -->
+    <div id="canto-esquerdo">
+      <div id="hud" hidden aria-live="polite"></div>
+      <div id="legenda"></div>
+    </div>
     <div id="carregando">carregando camada…</div>
   </div>
   <aside>
@@ -2626,14 +2647,22 @@ function altitudeNaTela(){
 
 var MES_CURTO = ["jan","fev","mar","abr","mai","jun",
                  "jul","ago","set","out","nov","dez"];
-function tiraDoClima(meses){
+function tiraDoClima(meses, crus){
   var niveis = (C.clima && C.clima.niveis) || {frio:[], chuva:[]};
   var h = '<div class="tira" aria-hidden="true">';
   for(var i = 0; i < 12; i++){
     var frio = meses[i][0], chuva = meses[i][1], pingos = "";
     for(var k = 0; k < chuva; k++) pingos += "<i></i>";
-    var diz = MES_CURTO[i] + ": " + (niveis.frio[frio] || "") + ", " +
-              (niveis.chuva[chuva] || "");
+    /* O numero MEDIDO, nao so a palavra do nivel. Em lugar baixo as
+       contagens ficam todas perto de zero e a tira pula -- Antonio Pereira
+       tem 2 noites em outubro, 3 em novembro e 0 em dezembro, e com o
+       limiar em 3 isso vira 0-1-0. Nao e defeito, e o dado; mas sem o
+       numero ao lado parece defeito. O nivel pinta, o numero explica. */
+    var c = crus && crus[i];
+    var diz = MES_CURTO[i] + ": " + (c
+      ? c[0] + (c[0] === 1 ? " noite" : " noites") + " abaixo de 15 °C, " +
+        c[1] + " mm de chuva"
+      : (niveis.frio[frio] || "") + ", " + (niveis.chuva[chuva] || ""));
     h += '<div class="m" style="background:var(--frio' + frio +
          ');color:var(--frio' + frio + '-ink)" title="' + diz + '">' +
          MES_CURTO[i].charAt(0).toUpperCase() +
@@ -2716,7 +2745,7 @@ function montaHUD(){
   var cl = C.clima && onde && onde.lugar &&
            C.clima.lugares[onde.lugar.chave];
   if(cl && !soMunicipio){
-    partes.push(tiraDoClima(cl.meses));
+    partes.push(tiraDoClima(cl.meses, cl.crus));
     partes.push('<div class="nota">' + fraseDoClima(cl) +
       " Dez anos de reanálise para este ponto.</div>");
   } else if(onde && onde.lugar && C.clima && !soMunicipio){

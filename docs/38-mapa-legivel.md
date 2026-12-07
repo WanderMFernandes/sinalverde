@@ -752,3 +752,104 @@ que já existia na ficha, para que a tira da HUD e a tira da ficha sejam a
 mesma coisa e não duas parecidas. A frase embaixo é derivada, não escrita:
 conta meses de noite fria quase todo dia e meses secos, e por isso muda de
 lugar para lugar.
+
+### 10.4 Dois números, três coletas e uma comparação errada
+
+A tira de frio e chuva de Ouro Preto já existia na ficha, escrita à mão da
+mesma fonte, e ninguém anotou a regra. A tira nova tinha de reproduzi-la:
+duas tiras diferentes da mesma cidade em duas telas, na frente do Fábio, é
+pior do que qualquer uma das duas estar errada.
+
+A primeira tentativa de limiar de frio foi `[5, 15, 25]` noites abaixo de
+15 °C e errou quatro meses — sempre para menos frio, sempre nos meses de
+virada. A segunda, `[3, 12, 24]`, errou os **mesmos** quatro: março, abril,
+maio e dezembro. Mudar os números não resolvia, e insistir nisso é como se
+descobre que o erro não está neles.
+
+Então a verificação passou a responder outra pergunta. Em vez de "esta
+faixa fecha?", ela pergunta **"existe alguma faixa que feche?"** —
+`faixa_que_reproduz()` testa exaustivamente todos os trios de limiares
+possíveis (um limiar só muda de resultado quando cruza um valor observado,
+então basta testar os doze valores observados). A resposta foi um trio só:
+`[2,7; 11,8; 23,8]`. Três dos próprios valores observados — ajuste à curva,
+não regra. **Regra que precisa de limiar quebrado é sinal de que o erro está
+do outro lado da comparação.**
+
+E estava. Março tem 2,8 noites e dezembro 2,7; os dois arredondam para 3, e a
+pessoa lê 3. O nível saía da média fracionária e era comparado com o limiar
+3, então os dois meses caíam um nível abaixo — **comparando um número que
+ninguém vê com um limiar escrito para o número que todos veem.** Uma linha:
+
+```python
+"frio": nivel(round(nn), FAIXA_FRIO),   # a noite INTEIRA, a que se lê
+```
+
+Com isso os doze meses batem, e `[3, 12, 24]` volta a querer dizer o que está
+escrito nele: "houve noite fria", "um terço do mês", "quase todo dia".
+
+Três coletas de rede para ajustar dois números, e a terceira levou 23
+minutos antes de desistir. Isso é defeito de processo, e três mudanças o
+consertaram:
+
+- **o pedido carregava dado que ninguém usava.** `temperature_2m_max` era
+  pedida e jogada fora. A cota da Open-Meteo é medida em volume, e dez anos
+  de uma série diária a mais eram um terço do pedido — era isso que estourava
+  a cota no meio da coleta. Tirá-la fez a coleta inteira passar de "trava na
+  primeira cidade" para 25 lugares em 35 minutos.
+- **os números crus ficam no arquivo.** Os limiares são uma função deles e
+  não precisam da rede para nada. `clima.py --refaz` reclassifica os 25
+  lugares em um segundo, sem um único pedido.
+- **`--faltantes` pede só quem faltou.** Um 429 deixava um distrito sem
+  clima, e preencher um custava recoletar vinte e cinco. Camargos entrou com
+  um pedido e alguns segundos.
+
+E ficou uma coisa melhor do que o planejado: com os números crus no arquivo,
+cada quadradinho da tira agora diz, ao toque, **quantas noites e quantos
+milímetros** — não só a palavra do nível. Isso importa em lugar baixo, onde
+as contagens ficam todas perto de zero e a tira pula: Antônio Pereira tem 2
+noites em outubro, 3 em novembro e 0 em dezembro, e com o limiar em 3 isso
+vira 0-1-0. Não é defeito, é o dado — mas sem o número ao lado parece
+defeito. O nível pinta; o número explica.
+
+Um teste novo em `testa_lugares.js` lê as duas tiras do DOM — a da ficha e a
+da HUD — e compara mês a mês, frio e chuva. Ele detectou exatamente os quatro
+meses, pela cor renderizada, antes de a correção entrar. É a única checagem
+do projeto que compara duas derivações independentes da mesma afirmação sobre
+o mesmo lugar, em duas telas diferentes.
+
+### 10.5 A HUD cobria-se com a legenda, e só olhando dava para ver
+
+A HUD e a legenda nasceram as duas absolutas no canto esquerdo do palco —
+uma ancorada no topo, a outra no pé. Enquanto a HUD foi curta, ninguém viu.
+Quando ela passou a trazer nome do lugar, faixa de altitude, tira de doze
+meses e a frase do clima, as duas passaram a competir pelo mesmo canto: em
+Antônio Pereira a frase terminava **embaixo** da legenda, cortada no meio —
+"Dez anos de" e nada mais.
+
+Nenhum erro de console. Nenhum teste vermelho. Os 122 testes passavam, o
+arquivo de pêndrive abria, a HUD respondia certo às três perguntas. Só a
+tela estava errada, e só se via olhando para ela.
+
+As duas caixas agora dividem **uma coluna** (`#canto-esquerdo`), com a
+legenda empurrada ao pé por `margin-top:auto`. Não podem mais se sobrepor:
+quando falta altura, a legenda encolhe e rola, em vez de cobrir. Dois
+detalhes que custaram uma segunda volta:
+
+- `justify-content:space-between` na coluna parecia o caminho óbvio, mas com
+  a HUD escondida (`display:none`) ela deixa de ser item do flex e a legenda
+  sozinha subiria para o topo. `margin-top:auto` na legenda não tem esse
+  problema.
+- a legenda ganhou `overflow-y:auto` e `pointer-events:auto`. Rolagem sem
+  receber ponteiro seria conteúdo escondido em silêncio, que é o defeito
+  que este produto existe para não cometer; o preço é não poder começar um
+  arrasto do mapa em cima da legenda.
+
+E o teste que entrou por causa disso diz mais sobre testar do que sobre
+CSS. Escrito na janela de 1280×820 que o resto da bateria usa, ele passava
+**verde sobre o código quebrado**: naquela altura as duas caixas cabiam
+folgadas. Foi preciso medir, janela por janela, para achar onde elas de fato
+competem — o palco abaixo de uns 520 px, que é um portátil de 1366×768 com
+as barras do navegador, e foi a primeira tela em que olhei o artefato
+publicado. **Testar na janela larga era testar a folga, não a regra.** O
+teste agora abre uma janela de 1200×600 de propósito, e foi conferido nos
+dois sentidos: vermelho no layout antigo, verde no novo.

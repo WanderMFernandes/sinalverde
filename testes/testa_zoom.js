@@ -876,6 +876,62 @@ async function vaiNaVista(pag, nome){
      'em Antônio Pereira ela nomeia as duas que saem dali, Doutor e Timbopeba',
      dupla.join(' / ') || 'nenhuma');
 
+  /* ------------------ [16] a HUD e a legenda nao se cobrem */
+  /* As duas nasceram absolutas no mesmo canto, uma ancorada no topo e a
+     outra no pe. Enquanto a HUD foi curta ninguem viu; quando ela passou a
+     trazer altitude, tira de 12 meses e frase, em Antonio Pereira a frase
+     do clima terminava EMBAIXO da legenda, cortada no meio da palavra.
+     Nenhum erro de console, nenhum teste vermelho -- so uma tela errada.
+     Este teste olha a geometria das duas caixas, que e a unica coisa que
+     teria acusado isso. */
+  console.log('\n[16] a HUD e a legenda dividem o canto sem se cobrir');
+  /* NUMA JANELA BAIXA, que e onde o defeito aparecia. A 1280x820 as duas
+     caixas cabiam folgadas e este teste passava verde sobre o codigo
+     quebrado -- foi preciso medir para descobrir que elas so competem
+     quando o palco fica abaixo de uns 520 px, o que acontece num portatil
+     de 1366x768 com as barras do navegador, e aconteceu na primeira vez
+     que olhei o artefato publicado. Testar na janela larga era testar a
+     folga, nao a regra. */
+  const baixa = await navegador.newPage({ viewport: { width: 1200, height: 600 } });
+  baixa.on('pageerror', e => erros.push('PAGEERROR(baixa): ' + e.message));
+  await baixa.goto(ALVO + '#antonio');
+  await baixa.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(),
+                              null, { timeout: 25000 });
+  for (const vista of ['antonio', 'centro', 'mariana', 'cidade', 'minas']) {
+    await baixa.click('button[data-vista="' + vista + '"]');
+    await baixa.waitForFunction(() => !SV.nav.voando(), null, { timeout: 9000 });
+    await baixa.waitForTimeout(2200);
+    const cx = await baixa.evaluate(() => {
+      /* numeros, nao DOMRect: um DOMRect atravessa o evaluate como {} e
+         toda comparacao com ele vira NaN -- e NaN < NaN e false, ou seja
+         "nao sobrepoe" para qualquer tela. */
+      const r = (id) => {
+        const e = document.getElementById(id);
+        if (!e || e.hidden || !e.offsetParent) return null;
+        const b = e.getBoundingClientRect();
+        return b.height ? {left:b.left, right:b.right, top:b.top,
+                           bottom:b.bottom, height:b.height} : null;
+      };
+      const h = r('hud'), l = r('legenda');
+      const pb = document.getElementById('palco').getBoundingClientRect();
+      const palco = {top: pb.top, bottom: pb.bottom};
+      const cobre = (a, b) => !!a && !!b &&
+        a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return {
+        temHud: !!h, temLeg: !!l, sobrepoe: cobre(h, l),
+        hudCortada: !!h && (h.bottom > palco.bottom + 1 || h.top < palco.top - 1),
+        legCortada: !!l && (l.bottom > palco.bottom + 1),
+        legNoPe: !!l && (palco.bottom - l.bottom) < 40
+      };
+    });
+    ok(!cx.sobrepoe, vista + ': a legenda não cobre a HUD', JSON.stringify(cx));
+    ok(!cx.hudCortada && !cx.legCortada,
+       vista + ': nenhuma das duas sai do palco', JSON.stringify(cx));
+    if (cx.temLeg) ok(cx.legNoPe, vista + ': e a legenda continua no pé',
+                      JSON.stringify(cx));
+  }
+  await baixa.close();
+
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;
 

@@ -155,6 +155,45 @@ function ok(cond, nome, extra) {
   ok(/não tem sirene/.test(m.painel),
      'o painel de Mariana diz que não há sirene — e isso é informação');
 
+  /* ------------- [4b] a tira da ficha e a tira da HUD, o mesmo lugar */
+  /* Ouro Preto tem DUAS tiras de frio e chuva no produto: a da ficha, um
+     array escrito a mao em site/index.html, e a da HUD, calculada de dez
+     anos de ERA5. Duas derivacoes independentes da mesma afirmacao sobre o
+     mesmo lugar -- e nada, antes deste teste, obrigava as duas a concordar.
+     Divergiram de verdade: quatro meses, porque o nivel saia da media
+     fracionaria de noites (marco 2,8) e nao da noite inteira (3) que a
+     pessoa le. Duas tiras diferentes da mesma cidade em duas telas, na
+     frente do Fabio, e pior do que qualquer uma das duas estar errada. */
+  console.log('\n[4b] a tira da ficha e a tira da HUD dizem a mesma coisa');
+  /* A cor do mes esta no style em linha, nas duas telas: var(--frioN). Ler
+     dali, e nao o title, pega tambem uma deriva entre as duas paletas. */
+  const leTira = (sel) => [...document.querySelectorAll(sel)].map(c => ({
+    frio: +(/--frio(\d)/.exec(c.getAttribute('style') || '') || [0, -1])[1],
+    chuva: c.querySelectorAll('i').length }));
+
+  await pg.goto(RAIZ + 'index.html', { waitUntil: 'load' });
+  await pg.waitForTimeout(900);
+  const daFicha = await pg.evaluate(leTira, '#strip .mes');
+
+  await pg.goto(RAIZ + 'mapa.html#centro', { waitUntil: 'load' });
+  await pg.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(),
+                           null, { timeout: 20000 });
+  await pg.waitForTimeout(3000);
+  const daHUD = await pg.evaluate(leTira, '#hud .tira .m');
+
+  ok(daFicha.length === 12 && daHUD.length === 12,
+     'as duas tiras têm os 12 meses',
+     daFicha.length + ' na ficha, ' + daHUD.length + ' na HUD');
+  const difs = [];
+  for (let i = 0; i < 12 && i < daFicha.length && i < daHUD.length; i++) {
+    if (daFicha[i].frio !== daHUD[i].frio || daFicha[i].chuva !== daHUD[i].chuva)
+      difs.push(`mês ${i + 1}: ficha ${daFicha[i].frio}/${daFicha[i].chuva}` +
+                ` x HUD ${daHUD[i].frio}/${daHUD[i].chuva}`);
+  }
+  ok(!difs.length,
+     'e concordam mês a mês, frio e chuva, para Ouro Preto',
+     difs.join('; '));
+
   /* --------------------------------- [5] o mesmo no arquivo de pendrive */
   console.log('\n[5] e tudo isso no arquivo de pêndrive, sem rede');
   const rede = [];

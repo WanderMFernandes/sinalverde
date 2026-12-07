@@ -80,14 +80,14 @@ MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 FAIXA_CHUVA = [50, 100, 180]
 # Frio: noites por mes com minima abaixo de 15 C (media de dez anos).
 #   0 noites quentes | 1 algumas | 2 muitas | 3 noite fria quase todo dia
-# Estas tres nao foram escolhidas no olho: sao as que REPRODUZEM, mes a mes,
-# a tira de Ouro Preto que ja estava na ficha, feita a mao da mesma fonte.
-# A primeira tentativa foi [5, 15, 25] e errou quatro meses -- sempre para
-# MENOS frio, sempre nos meses de virada. Com os numeros crus na frente
-# (mar 3 noites, abr 12, mai 24, set 21, out 10) ficou visivel que a regra
-# de quem montou a tira era outra, e e uma regra melhor: "houve noite fria"
-# (3), "um terco do mes" (12), "quase todo dia" (24). A conferencia no fim
-# deste programa existe exatamente para isso -- e encontrou.
+# Tres numeros redondos, com significado dito em palavras: "houve noite
+# fria" (3), "um terco do mes" (12), "quase todo dia" (24). Nao foram
+# escolhidos no olho nem ajustados ate a tira fechar -- reproduzem, mes a
+# mes, a tira de Ouro Preto que ja estava na ficha, feita a mao da mesma
+# fonte. A primeira tentativa foi [5, 15, 25] e errou quatro meses, sempre
+# para menos frio e sempre nos de virada; estes acertam os doze, desde que a
+# comparacao use a noite inteira (ver normais()). A conferencia no fim deste
+# programa existe para isso, e foi ela que achou os dois defeitos.
 FAIXA_FRIO = [3, 12, 24]
 
 # A tira que ja esta em site/index.html, escrita a mao. O programa confere a
@@ -156,9 +156,23 @@ def normais(lat, lon):
     for m in range(1, 13):
         mm = chuva[m] / ANOS
         nn = noites[m] / ANOS
+        # O nivel sai da noite INTEIRA, o mesmo numero que a pessoa le --
+        # nao da media fracionaria. A diferenca nao e cosmetica: marco tem
+        # 2,8 noites e dezembro 2,7, os dois arredondam para 3, e comparar
+        # 2,8 com o limiar 3 punha os dois meses um nivel abaixo. Era essa a
+        # unica divergencia entre esta tira e a da ficha, feita a mao da
+        # mesma fonte -- quatro meses, todos de virada, todos por menos de
+        # um decimo de noite. Com a noite inteira as duas tiras batem mes a
+        # mes, e o limiar passa a querer dizer o que esta escrito nele:
+        # "houve noite fria" (3), "um terco do mes" (12), "quase todo dia"
+        # (24). A busca exaustiva em faixa_que_reproduz() foi o que mostrou
+        # isto: o UNICO trio que reproduzia a ficha a partir das fracoes era
+        # [2,7; 11,8; 23,8] -- tres dos proprios valores observados, ou seja
+        # um ajuste a curva, nao uma regra. Regra que precisa de limiar
+        # quebrado e sinal de que o erro esta do outro lado da comparacao.
         meses.append({
             "m": MESES[m - 1],
-            "frio": nivel(nn, FAIXA_FRIO),
+            "frio": nivel(round(nn), FAIXA_FRIO),
             "chuva": nivel(mm, FAIXA_CHUVA),
             "mm": round(mm),
             "noites_abaixo_15": round(nn),
@@ -284,6 +298,48 @@ def coleta(pendentes, total, fora):
     return faltam
 
 
+def faltantes():
+    """Busca SO os lugares que faltam no arquivo e junta ao que ja esta la.
+
+    Um 429 numa passada deixa um distrito sem clima, e recoletar os
+    vinte e cinco para preencher um custava trinta e cinco minutos e um novo
+    estouro de cota -- com chance de perder outro lugar no caminho. Isto
+    pede so o que falta e preserva o resto do arquivo.
+    """
+    with io.open(SAIDA, encoding="utf-8") as f:
+        d = json.load(f)
+    fora = d.get("lugares") or {}
+    lugares = lista_de_lugares()
+    pendentes = [(i, lg) for i, lg in enumerate(lugares, 1)
+                 if lg["chave"] not in fora]
+    if not pendentes:
+        print("nada falta: os %d lugares estao no arquivo." % len(fora))
+        return 0
+    print("faltam %d de %d: %s"
+          % (len(pendentes), len(lugares),
+             ", ".join(lg["nome"] for _, lg in pendentes)))
+    for passada in (1, 2, 3):
+        if not pendentes:
+            break
+        if passada > 1:
+            print("\n  passada %d: faltam %d, esperando 30 s antes"
+                  % (passada, len(pendentes)))
+            time.sleep(30)
+        pendentes = coleta(pendentes, len(lugares), fora)
+    for _, lg in pendentes:
+        print("  SEM CLIMA DEPOIS DE 3 PASSADAS: %s" % lg["nome"])
+
+    d["lugares"] = fora
+    d["sem_clima"] = sorted(lg["nome"] for lg in lugares
+                            if lg["chave"] not in fora)
+    confere_ouro_preto(fora.get("ouro-preto"))
+    with io.open(SAIDA, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+    print("\n-> %s  (%d KB, %d lugares)"
+          % (SAIDA, os.path.getsize(SAIDA) // 1024, len(fora)))
+    return 0
+
+
 def refaz():
     """Recalcula os niveis a partir dos numeros crus que ja estao no disco,
     SEM tocar na rede.
@@ -328,7 +384,8 @@ def refaz():
             mv = cru[2] if len(cru) > 2 else None
             meses.append({"m": MESES[i], "mm": mm, "noites_abaixo_15": nn,
                           "min_media": mv if mv is not None else -nn,
-                          "frio": nivel(nn, FAIXA_FRIO),
+                          # a noite inteira, como em normais()
+                          "frio": nivel(round(nn), FAIXA_FRIO),
                           "chuva": nivel(mm, FAIXA_CHUVA)})
         novo = [[x["frio"], x["chuva"]] for x in meses]
         if novo != v["meses"]:
@@ -346,7 +403,10 @@ def refaz():
     return 0
 
 
-def principal():
+def lista_de_lugares():
+    """Os distritos com centro conhecido, na ordem do arquivo de distritos.
+    Uma funcao so, porque a coleta inteira e a de faltantes tem de numerar
+    os lugares igual -- "[16/25] Camargos" tem de ser o mesmo 16 nas duas."""
     with io.open(os.path.join(MAPA, "distritos.json"), encoding="utf-8") as f:
         dist = json.load(f)
     lugares = []
@@ -358,6 +418,11 @@ def principal():
             lugares.append({"chave": chave(d["nome"]), "nome": d["nome"],
                             "municipio": mun, "sede": d.get("sede", False),
                             "lon": c[0], "lat": c[1]})
+    return lugares
+
+
+def principal():
+    lugares = lista_de_lugares()
     print("clima de %d lugares, %d anos de ERA5 (%d-%d)"
           % (len(lugares), ANOS, ANO_FIM - ANOS + 1, ANO_FIM))
 
@@ -417,4 +482,7 @@ if __name__ == "__main__":
     # --refaz: so reclassifica o que ja esta no disco, sem pedir nada.
     if "--refaz" in sys.argv[1:]:
         sys.exit(refaz())
+    # --faltantes: pede so os lugares que nao estao no arquivo.
+    if "--faltantes" in sys.argv[1:]:
+        sys.exit(faltantes())
     sys.exit(principal())

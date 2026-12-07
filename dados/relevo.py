@@ -620,9 +620,23 @@ def main():
     # 3. reamostra de Mercator para lon/lat regular (o espaço do nosso mapa)
     #    e calcula o sombreado no mesmo passo.
     print("\n3. reamostrando para lon/lat e calculando o sombreado")
-    # A caixa cresceu 23% em largura; a saida acompanha para o passo em
-    # metros por pixel continuar perto dos 30 m que a fonte resolve.
-    SAIDA_L = 1360
+    # 33 m por pixel: o passo que a fonte DE FATO resolve. SRTM e 1 arco-
+    # segundo (~30 m) e a tile z=12 nesta latitude da 33 m. Pedir mais que
+    # isso seria interpolacao -- inventar encosta que o dado nao tem.
+    #
+    # Ficou em 1360 por muito tempo, com um comentario que afirmava estar
+    # "perto dos 30 m que a fonte resolve". Nao estava, e a conta e de uma
+    # linha: 0,86 grau de longitude a 20,3 graus sul sao 89,8 km, e
+    # 89 800 / 1360 = 66 m por pixel, o dobro do passo da fonte. Metade da
+    # resolucao ja baixada estava sendo jogada fora na gravacao.
+    #
+    # Isso so aparecia na tela, e aparecia feio: entre 8 e 13 km de largura
+    # um pixel da imagem virava um borrao de 6 px e o mapa INTEIRO parecia
+    # desfocado -- exatamente o que o comentario das curvas (secao acima)
+    # tinha previsto que aconteceria. 2720 e o dobro, e e o mesmo passo que
+    # MULT_CURVA ja usava para a grade das curvas: a imagem estava uma
+    # oitava atras do vetor que a acompanha.
+    SAIDA_L = 2720
     prop = ((CAIXA[3] - CAIXA[1]) * 110.57) / \
            ((CAIXA[2] - CAIXA[0]) * 111.32 * math.cos(math.radians(20.3)))
     SAIDA_A = int(SAIDA_L * prop)

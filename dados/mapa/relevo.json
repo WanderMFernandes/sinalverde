@@ -8,8 +8,8 @@
   "lat1": -19.98
  },
  "px": [
-  1360,
-  1138
+  2720,
+  2277
  ],
  "zoom_origem": 12,
  "sombreado": {
@@ -85,7 +85,7 @@
   }
  ],
  "altura_min_m": 407,
- "altura_max_m": 2076,
+ "altura_max_m": 2078,
  "conferencia": [
   {
    "nome": "Pico do Itacolomi",

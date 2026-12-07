@@ -1116,3 +1116,132 @@ Nenhum. O pacote da HUD cresceu 0,7 KB (79,3 → 80,0 KB) para levar os 25
 pontos de rótulo; a primeira carga continua em 48,5 KB. Os 25 rótulos a mais
 não mexeram no quadro: centro 24,2 → 24,9 fps, Antônio Pereira 40,8 → 39,3,
 Mariana 22,5 → 22,6 — tudo dentro do ruído da medição.
+
+---
+
+## 13. O borrão que sobrou, e que não era do vetor
+
+> *"ainda ao dar zoom perde qualidade"*
+
+A queixa veio com um recorte borrado. A seção 11 tinha acabado de provar
+que o vetor aguenta o zoom máximo, então a primeira coisa foi conferir se
+aquilo contradizia a medição. Não contradizia: um render nativo no zoom
+máximo sai nítido. **O borrão não estava no vetor.**
+
+### A escada que eu acusei errado
+
+No recorte havia uma linha em degraus de ângulo reto, e a hipótese óbvia
+era a divisa do município: ela vem do IBGE com 4 casas decimais (11 m, que
+no zoom máximo são 33 px) e uma escada de 33 px é exatamente o que se vê.
+Uma busca ao vivo na API confirmou a resolução — `qualidade=maxima`
+devolve `{2: 16, 3: 136, 4: 1592}` casas decimais, nenhum valor com cinco.
+
+Só que esconder a camada do piloto **não apagou a escada**. Um acerto de
+pixel na faixa disse de quem ela era: `ruas / var(--via-pe)` — um caminho
+do OpenStreetMap, gravado com 5 casas. A escada é a forma real do traçado:
+caminho de mina e cerca de divisa viram ângulo reto no mundo também.
+
+Fica a lição barata: a hipótese tinha número, fonte e aritmética a favor, e
+ainda assim era de outro objeto. Dois minutos de `elementsFromPoint` valem
+mais que uma página de raciocínio correto sobre a coisa errada.
+
+### O que era
+
+A imagem de sombreado. A conta cabe numa linha:
+
+```
+caixa:  0,86° de longitude a 20,3° S  =  89,8 km
+imagem: 1 360 px                      =  66 m por pixel
+```
+
+E `RELEVO_MIN = 8` deixava essa imagem ligada até a tela ter 8 km de
+largura — onde a tela anda a 9,5 m por pixel e **cada pixel da imagem vira
+um borrão de 7 px**. Névoa por cima do mapa inteiro.
+
+O mais constrangedor: o comentário das curvas de nível, escrito meses
+antes, já tinha previsto isto palavra por palavra —
+
+> *"O sombreado morre quando a tela fica estreita: o dado tem 30 m de passo
+> e, numa tela de 3,6 km, um pixel de origem cobre 1% da largura — o
+> resultado é borrão, e borrão sobre o mapa faz o mapa inteiro parecer
+> desfocado."*
+
+A curva de nível existe exatamente para assumir esse turno. Só que o
+limiar do sombreado (8 km) não era o limiar da curva (13 km), e na faixa
+entre os dois os dois desenhavam juntos, com a imagem já esticada 5 a 7
+vezes. O desenho estava certo no papel e errado numa constante.
+
+### Metade da resolução estava sendo jogada fora
+
+Olhando o gerador, `SAIDA_L = 1360` tinha por cima o comentário:
+
+> *"a saída acompanha para o passo em metros por pixel continuar perto dos
+> 30 m que a fonte resolve"*
+
+Não continuava: 89 800 / 1 360 = 66 m, o dobro. As tiles baixadas são z=12,
+que nesta latitude dão 33 m por pixel, e a gravação reduzia pela metade. O
+`MULT_CURVA = 2` ao lado já usava 33 m para a grade das curvas — a imagem
+estava uma oitava atrás do vetor que a acompanha.
+
+Duas mudanças, nenhuma delas um palpite:
+
+| | antes | depois | por quê |
+|---|---|---|---|
+| `SAIDA_L` | 1 360 (66 m/px) | 2 720 (33 m/px) | é o passo que a fonte resolve; SRTM é 1 arco-segundo (~30 m) e pedir mais seria interpolação |
+| `RELEVO_MIN` | 8 km | `DISTRITO` (13 km) | é onde a curva de nível assume; agora a troca de turno é exata, sem faixa de sobreposição |
+
+Medido na tela, 1 px da imagem em px de tela:
+
+| vista | antes (66 m) | depois (33 m) |
+|---|---|---|
+| 20 km | 3,0 px | 1,5 px |
+| 15 km | 4,0 px | 2,0 px |
+| 13,5 km | 4,4 px | 2,2 px |
+| 10 km | 6,0 px | *apagado — a curva assume* |
+
+**Custo:** o PNG foi de 459 KB para 1 352 KB, e o pacote `relevo.js` de 614
+para 1 805 KB. A primeira carga **não mudou** (47,9 KB): o relevo é pacote
+preguiçoso. O total do artefato foi de 3,0 para 3,9 MB.
+
+**Teto honesto:** 33 m por pixel é o fim da linha. A fonte é SRTM, de 30 m.
+Qualquer número melhor que isso seria encosta inventada, e o mapa já tem um
+jeito melhor de contar relevo de perto — a curva de nível, que é vetor e
+não tem resolução.
+
+---
+
+## 14. Itabirito, que ficou meses pintado de verde
+
+Caçando o borrão, uma camada chamou atenção por estar no lugar errado. O
+destaque verde dos "três municípios do piloto" desenhava um polígono a
+**oeste** de Ouro Preto — longitude −43,976..−43,615. Catas Altas fica ao
+**norte**, em −43,514..−43,314.
+
+`dados/malhas_ibge.py` ainda pedia `3131901` — Itabirito. Itabirito foi o
+terceiro município do piloto enquanto o critério era a ZAS das Forquilhas.
+Quando o piloto passou a ser Catas Altas, `ruas.py`, `anm_boletins.py`, as
+fichas, a HUD e o painel seguiram. Este arquivo não.
+
+Por que não quebrou nada: a API do IBGE devolve `200` e um polígono válido
+para qualquer código de município que exista. O arquivo tem 38 KB nos dois
+casos. O mapa abre, o teste de bytes passa, a cor é a mesma. **O erro só
+existia como posição**, e nenhum teste perguntava onde o polígono estava.
+
+O código certo é `3115359`. Cuidado com `3115409`: é **Catas Altas da
+Noruega**, outro município, a 100 km dali — a mesma armadilha que o
+cabeçalho do arquivo já documentava para Itabirito e Ipatinga.
+
+Itabirito continua no projeto, em `municipios-atingidos.json`: ele está na
+mancha das Forquilhas. Estar na mancha e ser município do piloto são coisas
+diferentes, e aquela lista é a segunda.
+
+O teste novo (`testa_lugares.js` seção 7) pergunta duas coisas que se
+cobrem:
+
+- **a lista** sai das mesmas chaves que as fichas, então um município
+  trocado na malha fica vermelho mesmo que o rótulo combine com o polígono;
+- **a posição** é conferida contra a sede publicada em `contornos.json`,
+  então um polígono trocado fica vermelho mesmo que o nome esteja certo.
+
+Vermelho com o dado antigo (`malha: Itabirito, Mariana, Ouro Preto ·
+fichas: Catas Altas, Mariana, Ouro Preto`), verde com o novo.

@@ -330,6 +330,59 @@ function ok(cond, nome, extra) {
      noCentro.join(' · '));
   await mapa.close();
 
+  /* ----------------------------------------------------------------
+     [7] O DESTAQUE VERDE DESENHA OS TRES MUNICIPIOS DO PILOTO
+     ----------------------------------------------------------------
+     Em dezembro o destaque desenhava ITABIRITO. Itabirito foi o terceiro
+     municipio do piloto enquanto o criterio era a ZAS das Forquilhas;
+     quando o piloto passou a ser Catas Altas, ruas.py, anm_boletins.py,
+     as fichas e o painel seguiram e dados/malhas_ibge.py nao. O mapa
+     ficou meses pintando de verde um municipio a oeste enquanto o resto
+     da tela falava de outro, ao norte, e nada quebrou: a API do IBGE
+     devolve 200 e um poligono valido para qualquer codigo.
+
+     Nenhum teste pegou porque nenhum perguntava ONDE o poligono estava.
+     Os dois abaixo perguntam, e de dois jeitos que se cobrem:
+
+      (a) a LISTA sai do mesmo dado que as fichas, entao um municipio
+          trocado na malha fica vermelho mesmo que o rotulo combine com
+          o poligono;
+      (b) a POSICAO e conferida contra a sede publicada em contornos.json,
+          entao um poligono trocado fica vermelho mesmo que o nome esteja
+          certo -- que e exatamente a forma que o defeito tinha. */
+  console.log('\n[7] o destaque verde são os três municípios do piloto');
+
+  const PIL = JSON.parse(fs.readFileSync(path.join(
+    PROJ, 'dados', 'mapa', 'base', 'municipios-piloto.geojson'), 'utf8'));
+  const naMalha = PIL.features.map(f => f.properties.nome).sort();
+  const nasFichas = Object.keys(FICHAS.municipios).sort();
+  ok(naMalha.length === N_MUNICIPIOS &&
+     naMalha.join('|') === nasFichas.join('|'),
+     `a malha do destaque traz os mesmos ${N_MUNICIPIOS} municípios das fichas`,
+     `malha: ${naMalha.join(', ')}  ·  fichas: ${nasFichas.join(', ')}`);
+
+  /* A sede e um ponto publicado, independente desta malha. Um poligono que
+     diz "Catas Altas" e nao contem a sede de Catas Altas e outro municipio
+     com a etiqueta trocada. */
+  const sedes = {};
+  CONT.lugares.forEach(l => { if (l.sede && l.ponto) sedes[l.nome] = l.ponto; });
+  const aneisDe = g => g.type === 'Polygon' ? [g.coordinates[0]]
+                                            : g.coordinates.map(p => p[0]);
+  const semSede = [], comSedeAlheia = [];
+  PIL.features.forEach(f => {
+    const nome = f.properties.nome, aneis = aneisDe(f.geometry);
+    const contem = pt => aneis.some(a => dentroDoAnel(pt, a));
+    if (sedes[nome] && !contem(sedes[nome])) semSede.push(nome);
+    Object.keys(sedes).forEach(outro => {
+      if (outro !== nome && contem(sedes[outro]))
+        comSedeAlheia.push(`${nome} contém a sede de ${outro}`);
+    });
+  });
+  ok(!semSede.length && !comSedeAlheia.length,
+     'cada polígono contém a sua própria sede, e só a sua',
+     [...semSede.map(n => `${n} não contém a própria sede`),
+      ...comSedeAlheia].join('; '));
+
   console.log('\nerros de console: ' +
               (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;

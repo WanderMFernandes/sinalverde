@@ -34,13 +34,27 @@ Codigos usados:
   31      Minas Gerais
   3146107 Ouro Preto
   3140001 Mariana
-  3131901 Itabirito   (a ZAS das Forquilhas entra em Itabirito)
+  3115359 Catas Altas
 
-ATENCAO AO CODIGO: Itabirito e 3131901. 3131307 e IPATINGA, que tambem
-esta na mancha do Doutor, 250 km rio Doce abaixo. Trocar um pelo outro
-nao da erro em lugar nenhum: a API devolve 200 e um poligono valido, do
-municipio errado, a 200 km de distancia. Confira em
-/api/v1/localidades/municipios/<cod>.
+ATENCAO AO CODIGO. Errar aqui nao da erro em lugar nenhum: a API devolve
+200 e um poligono valido, do municipio errado. Dois tropecos reais:
+
+  - Catas Altas e 3115359. 3115409 e CATAS ALTAS DA NORUEGA, outro
+    municipio, a 100 km dali, perto de Conselheiro Lafaiete.
+  - Itabirito e 3131901, e esteve nesta lista enquanto o terceiro
+    municipio do piloto era ele (a ZAS das Forquilhas entra em
+    Itabirito). Quando o piloto passou a ser Catas Altas, ruas.py,
+    anm_boletins.py, as fichas e o painel seguiram; ESTE arquivo nao. O
+    resultado ficou meses no ar sem quebrar nada: o destaque verde dos
+    "tres municipios do piloto" desenhava Itabirito, a oeste, enquanto
+    todo o resto da tela falava de Catas Altas, ao norte. Nenhum teste
+    pegou porque nenhum teste perguntava ONDE o poligono estava.
+
+Confira sempre em /api/v1/localidades/municipios/<cod>.
+
+Itabirito continua no projeto, em municipios-atingidos.json: ele esta na
+mancha das Forquilhas. Estar na mancha e ser municipio do piloto sao
+coisas diferentes, e esta lista e a segunda.
 """
 
 import json, os, subprocess, sys
@@ -53,7 +67,7 @@ FORMATO = "formato=application/vnd.geo+json"
 PILOTO = {
     "3146107": "Ouro Preto",
     "3140001": "Mariana",
-    "3131901": "Itabirito",
+    "3115359": "Catas Altas",
 }
 
 def baixa(url):

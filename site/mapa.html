@@ -1548,8 +1548,16 @@ var ESTADO = 250, MUNIC = 80, DISTRITO = 13;
    responde outra pergunta -- "onde eu estou" -- que so faz sentido quando a
    tela mostra menos que um municipio inteiro. */
 var ORIENTA = 25;
-/* Abaixo disto o sombreado deixa de informar e passa a atrapalhar. */
-var RELEVO_MIN = 8;
+/* Abaixo disto o sombreado deixa de informar e passa a atrapalhar, e quem
+   conta o relevo passa a ser a curva de nivel -- que e vetor e nao borra.
+   Por isso o limiar e DISTRITO e nao um numero proprio: `curvas` desenha
+   ate DISTRITO e o sombreado comeca em DISTRITO, entao a troca de turno e
+   exata, sem faixa em que os dois aparecam nem faixa em que falte relevo.
+
+   Era 8. Entre 8 e 13 km os dois ficavam ligados ao mesmo tempo e a imagem
+   ja estava esticada 5 a 7 vezes: o fundo virava nevoa por cima do mapa, e
+   a queixa "ao dar zoom perde qualidade" era essa nevoa, nao o vetor. */
+var RELEVO_MIN = DISTRITO;
 /* Quem cede espaco para quem quando dois nomes se cruzam (ver descolide). */
 var PESO_TIPO = {praca:70, servico:64, ensino:60, igreja:50, turismo:44};
 

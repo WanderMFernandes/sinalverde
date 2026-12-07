@@ -130,6 +130,13 @@ TABELAS = [
     # altitude, que responde a faixa do que esta na tela. Vao no mesmo
     # pacote dos contornos: sao tres perguntas da mesma caixinha, e separar
     # daria tres requisicoes para desenhar uma coisa so.
+    # A previsao tem pacote proprio e nao vai no hud.js porque as DUAS
+    # paginas precisam dela, e a ficha nao carrega o hud. 8 KB sozinho e
+    # mais barato que a ficha puxar os 80 KB do mostrador de clima so para
+    # escrever uma linha sobre hoje.
+    ("previsao.js", [
+        ("previsao", "previsao.json"),
+    ]),
     ("hud.js", [
         ("clima", "clima.json"),
         ("altimetria", "altimetria.json"),

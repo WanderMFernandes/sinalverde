@@ -168,6 +168,31 @@ section[id]{scroll-margin-top:var(--s4)}
   font-size:.84rem; line-height:1.45}
 .demo b{font-weight:750}
 
+/* ---- o tempo de hoje, e o aviso oficial ----
+   Fica entre o seletor e a ficha, e e a unica parte da pagina que fala do
+   AGORA. Por isso carrega sempre a hora da captura, e por isso o modulo
+   que a desenha some sozinho depois da validade (ver site/previsao.js):
+   o estilo aqui nunca precisa de um estado "dado velho", porque dado velho
+   nao chega a ser desenhado. */
+.previsao{margin-top:var(--s4)}
+.aviso-inmet{border-left:4px solid var(--amarelo);
+  background:var(--surface); border-radius:var(--r-sm);
+  padding:var(--s3) var(--s4); margin-bottom:var(--s3);
+  box-shadow:0 1px 2px rgba(0,0,0,.05); font-size:.88rem; line-height:1.5}
+.aviso-topo{font-size:.95rem; margin:0 0 var(--s2)}
+.aviso-dia{float:right; font-size:.76rem; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink-3); font-weight:800}
+.aviso-inmet p{margin:0 0 var(--s2)}
+.aviso-inmet p:last-child{margin-bottom:0}
+.aviso-faca{font-weight:600}
+.aviso-inmet details{margin:0 0 var(--s2)}
+.aviso-inmet summary{cursor:pointer; font-weight:700; font-size:.82rem;
+  color:var(--ink-2); padding:2px 0}
+.aviso-inmet details p{margin-top:var(--s2); font-size:.84rem}
+.aviso-depois{font-size:.84rem; color:var(--ink-2); margin:0 0 var(--s2)}
+.previsao .hoje{font-size:1rem; margin:0 0 var(--s2)}
+.previsao .fonte{font-size:.76rem; color:var(--ink-3); margin:0}
+
 /* ---- grupos ---- */
 section{margin-top:var(--s7)}
 section > h2{margin-bottom:var(--s4)}
@@ -277,6 +302,9 @@ footer b{color:var(--ink-2)}
   </nav>
 
   <nav id="seletor-lugar" aria-label="Escolha o lugar"></nav>
+  <!-- Fica FORA das duas fichas (a escrita e a gerada) porque vale
+       para as duas, e some sozinha quando a captura envelhece. -->
+  <div id="previsao-hoje" hidden></div>
 
   <!-- A ficha de Ouro Preto e ESCRITA: oito frases, uma a uma, com fonte
        para cada. As outras 22 sao CALCULADAS (ver site/lugares.js). Uma nao
@@ -481,7 +509,9 @@ footer b{color:var(--ink-2)}
 <link rel="stylesheet" href="cobertura.css">
 <script src="dados/taxonomia.js"></script>
 <script src="dados/lugares.js"></script>
+<script src="dados/previsao.js"></script>
 <script src="cobertura.js"></script>
+<script src="previsao.js"></script>
 <script src="lugares.js"></script>
 <script>
 /* O inventário dos 43 riscos, mesmo componente que o mapa usa.

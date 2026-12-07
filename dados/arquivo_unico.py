@@ -52,7 +52,13 @@ PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
            # a HUD muda -- sem erro de console, sem dizer por que. O nome era
            # "lugar", a um caractere de "lugares": dois pacotes diferentes
            # com nomes quase iguais e armadilha, por isso virou "hud".
-           "hud"]
+           "hud",
+           # O tempo de hoje. Entra no pendrive como todos os outros, e nao
+           # precisa de tratamento especial para envelhecer: previsao.js se
+           # cala sozinho quando a captura passa da validade. Um pendrive
+           # guardado numa gaveta por um mes abre sem previsao nenhuma --
+           # que e exatamente o certo.
+           "previsao"]
 
 
 def embute_locais(html):
@@ -134,7 +140,7 @@ def principal():
     # existe para evitar.
     corpo_ficha = re.sub(
         r'<link rel="stylesheet" href="cobertura\.css">\s*|'
-        r'<script src="(?:cobertura\.js|dados/[^"]+\.js)"></script>\s*',
+        r'<script src="(?:cobertura\.js|previsao\.js|dados/[^"]+\.js)"></script>\s*',
         "", corpo_ficha)
     # lugares.js e da ficha e so dela: o mapa nao o carrega, entao nao
     # chegou pelo outro lado como cobertura.js chegou. Entra aqui.

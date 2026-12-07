@@ -383,6 +383,116 @@ function ok(cond, nome, extra) {
      [...semSede.map(n => `${n} não contém a própria sede`),
       ...comSedeAlheia].join('; '));
 
+  /* ----------------------------------------------------------------
+     [8] O ATALHO DE CÂMERA MOSTRA O LUGAR QUE DIZ MOSTRAR
+     ----------------------------------------------------------------
+     A ficha de Catas Altas mandava para o quadro "antonio". O comentário
+     que justificava dizia "a sede dela fica ao norte de Antônio Pereira"
+     -- verdade geográfica que não sobrevive à medição: o quadro de Antônio
+     Pereira tem 6,7 km e termina na latitude -20,265; a sede de Catas
+     Altas está em -20,0748, 21 km ao norte. O link funcionava, não dava
+     erro de console, e pousava noutro município.
+
+     Este teste pergunta a única coisa que importa de um atalho de câmera:
+     depois de clicar, o lugar pedido está DENTRO da tela? */
+  console.log('\n[8] cada atalho de câmera contém o lugar que promete');
+
+  const mapa2 = await nav.newPage({ viewport: { width: 1280, height: 860 } });
+  await mapa2.goto(RAIZ + 'mapa.html');
+  await mapa2.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(),
+                              null, { timeout: 30000 });
+  await mapa2.waitForTimeout(3500);
+
+  /* Os pontos saem do DADO, não daqui: contornos.json é a mesma fonte que
+     o mapa usa para nomear os distritos. */
+  const PROMETE = { cidade: 'Ouro Preto', centro: 'Ouro Preto',
+                    mariana: 'Mariana', antonio: 'Antônio Pereira',
+                    catasaltas: 'Catas Altas' };
+  const ondeFica = {};
+  CONT.lugares.forEach(l => { if (l.ponto) ondeFica[l.nome] = l.ponto; });
+
+  for (const [vista, lugar] of Object.entries(PROMETE)) {
+    const pt = ondeFica[lugar];
+    if (!pt) { ok(false, `${vista}: o dado não tem ponto de ${lugar}`); continue; }
+    const r = await mapa2.evaluate(async ([v, p]) => {
+      const b = document.querySelector(`[data-vista="${v}"]`);
+      if (!b) return { semBotao: true };
+      b.click();
+      await new Promise(r => setTimeout(r, 2600));
+      const vb = SV.nav.vb(), COS0 = Math.cos(19 * Math.PI / 180);
+      const x = p[0] * COS0, y = -p[1];
+      return { dentro: x >= vb.x && x <= vb.x + vb.w &&
+                       y >= vb.y && y <= vb.y + vb.h,
+               faixa: (SV.medida && SV.medida().faixa) || '',
+               largKm: +(vb.w * 111.32).toFixed(1) };
+    }, [vista, pt]);
+    if (r.semBotao) { ok(false, `não existe botão para a vista "${vista}"`); continue; }
+    ok(r.dentro, `"${vista}" mostra ${lugar} (tela de ${r.largKm} km)`,
+       `${lugar} caiu FORA da tela do atalho "${vista}"`);
+  }
+  await mapa2.close();
+
+  /* ----------------------------------------------------------------
+     [9] A PREVISÃO SE CALA QUANDO ENVELHECE
+     ----------------------------------------------------------------
+     Este é o único dado do projeto que fala de HOJE, e por isso o único
+     que mente só por estar velho. A defesa inteira é uma linha em
+     previsao.js: passada a validade, o bloco não é desenhado.
+
+     Uma defesa que nunca foi vista falhar não é defesa. Estas checagens
+     adiantam o relógio da página e exigem que o bloco SUMA. */
+  console.log('\n[9] a previsão se cala quando a captura envelhece');
+
+  const fich = await nav.newPage({ viewport: { width: 1100, height: 1000 } });
+  await fich.goto(RAIZ + 'index.html');
+  await fich.waitForTimeout(3000);
+
+  const vivo = await fich.evaluate(() => {
+    const c = document.getElementById('previsao-hoje');
+    return { visivel: !!c && !c.hidden, idade: SV.previsao.idadeH(),
+             fresca: SV.previsao.fresca(),
+             temHoje: !!SV.previsao.hoje('Ouro Preto'),
+             texto: c ? c.innerText : '' };
+  });
+  ok(vivo.fresca && vivo.visivel && vivo.temHoje,
+     'com a captura nova, a previsão aparece',
+     `fresca=${vivo.fresca} visível=${vivo.visivel} idade=${vivo.idade.toFixed(1)} h`);
+  ok(/INMET/.test(vivo.texto) && /obtida em/.test(vivo.texto),
+     'e ela diz de quem é e a que horas foi capturada',
+     vivo.texto.slice(0, 90));
+
+  /* Relógio adiantado em 100 dias. Não mexo no dado: mexo no AGORA, que é
+     o que acontece de verdade com um pendrive na gaveta. */
+  const velho = await fich.evaluate(() => {
+    const real = Date.now;
+    Date.now = () => real() + 100 * 24 * 3600 * 1000;
+    const r = { fresca: SV.previsao.fresca(), html: SV.previsao.bloco('Ouro Preto') };
+    SV.previsao.pinta('Ouro Preto');
+    const c = document.getElementById('previsao-hoje');
+    r.visivel = !!c && !c.hidden;
+    r.texto = c ? c.innerText.trim() : '';
+    Date.now = real;
+    return r;
+  });
+  ok(!velho.fresca && velho.html === '' && !velho.visivel && !velho.texto,
+     'cem dias depois, o bloco some inteiro — não vira "dado antigo"',
+     `fresca=${velho.fresca} html=${velho.html.length} ch visível=${velho.visivel}`);
+
+  /* Sem o pacote, o módulo não pode explodir: a ficha tem de abrir igual. */
+  const semDado = await fich.evaluate(() => {
+    const guarda = SV.camadas.previsao;
+    delete SV.camadas.previsao;
+    const r = { fresca: SV.previsao.fresca(), html: SV.previsao.bloco('Ouro Preto'),
+                hoje: SV.previsao.hoje('Ouro Preto'),
+                avisos: SV.previsao.avisos('Ouro Preto').length };
+    SV.camadas.previsao = guarda;
+    return r;
+  });
+  ok(!semDado.fresca && semDado.html === '' && semDado.hoje === null &&
+     semDado.avisos === 0,
+     'sem o pacote de previsão, o módulo devolve vazio em vez de quebrar');
+  await fich.close();
+
   console.log('\nerros de console: ' +
               (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;

@@ -241,6 +241,14 @@ aside p{margin:.5rem 0; font-size:.9rem}
 aside .dica{font-size:.84rem; color:var(--ink-2); background:var(--surface-2);
   border-radius:8px; padding:.55rem .7rem; margin:.6rem 0}
 
+/* A tarja do aviso meteorologico na HUD. Amarela como a do INMET, e com a
+   fonte escrita dentro: e a unica linha da HUD que fala de HOJE, e uma
+   linha sobre hoje sem dono e uma linha que a pessoa atribui a nos. */
+.aviso-hud{margin-top:6px; padding:5px 8px; border-radius:6px;
+  background:color-mix(in srgb, var(--amarelo) 24%, var(--surface));
+  border-left:3px solid var(--amarelo); font-size:.78rem; font-weight:700}
+.aviso-hud span{font-weight:500; color:var(--ink-3); float:right;
+  font-size:.72rem; text-transform:uppercase; letter-spacing:.06em}
 .tarja{display:inline-block; font-size:.7rem; font-weight:700; padding:.16rem .5rem;
   border-radius:999px; letter-spacing:.02em; vertical-align:middle}
 .ne2{background:var(--vermelho); color:#fff}
@@ -399,6 +407,7 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
   <button data-vista="centro">Centro histórico</button>
   <button data-vista="antonio">Antônio Pereira</button>
   <button data-vista="mariana">Mariana</button>
+  <button data-vista="catasaltas">Catas Altas</button>
   <button data-vista="aguafria" class="tese">O que o morador acha</button>
 </nav>
 
@@ -444,6 +453,7 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
 
 <link rel="stylesheet" href="cobertura.css">
 <script src="cobertura.js"></script>
+<script src="previsao.js"></script>
 <script src="dados/nucleo.js"></script>
 <script src="dados/tabelas.js"></script>
 <script>
@@ -1522,7 +1532,20 @@ var ALVOS = {
   /* Mariana sede. Entrou quando a malha viaria passou a cobrir o corredor
      Ouro Preto - Passagem - Mariana - Antonio Pereira: sem atalho, as
      1 124 vias de Mariana existiam no arquivo e ninguem chegava la. */
-  mariana: [px(-43.4420), py(-20.3600), px(-43.3900), py(-20.4000)]
+  mariana: [px(-43.4420), py(-20.3600), px(-43.3900), py(-20.4000)],
+  /* Catas Altas. O quadro contem os DOIS lugares do municipio -- a sede
+     (-20,0748) e Morro D'Agua Quente (-20,1134), 4,3 km ao sul -- porque
+     sao so dois e um quadro que mostrasse um e cortasse o outro teria o
+     mesmo problema que este aqui veio consertar.
+
+     Antes disto nao havia quadro nenhum para Catas Altas, e a ficha dela
+     mandava para "antonio". Medido: o quadro de Antonio Pereira vai ate a
+     latitude -20,265 e a sede de Catas Altas esta em -20,0748 -- 21 km ao
+     NORTE, fora da tela. Quem pedia "ver no mapa" na ficha de Catas Altas
+     pousava em Antonio Pereira, que e distrito de Ouro Preto, e nao via
+     nada do lugar que tinha pedido. Nao dava erro: so mostrava outro
+     lugar. */
+  catasaltas: [px(-43.437), py(-20.048), px(-43.376), py(-20.136)]
 };
 function alvoMinas(){ return folga(caixa(C.mg_contorno), 0.02); }
 function alvoRegiao(){ return folga(caixa(C.piloto), 0.04); }
@@ -2277,11 +2300,12 @@ var prontos = {};   // pacotes ja carregados
    dado nenhum. */
 var PACOTE_TEXTO = {
   minas:   [],
-  regiao:  ["barragens", "hud"],
-  cidade:  ["deslizamento", "barragens", "taxonomia", "hud"],
-  centro:  ["deslizamento", "cidade", "hud"],
-  antonio: ["barragens", "hud"],
-  mariana: ["barragens", "cidade", "ruas", "hud"]
+  regiao:  ["barragens", "hud", "previsao"],
+  cidade:  ["deslizamento", "barragens", "taxonomia", "hud", "previsao"],
+  centro:  ["deslizamento", "cidade", "hud", "previsao"],
+  antonio: ["barragens", "hud", "previsao"],
+  mariana: ["barragens", "cidade", "ruas", "hud", "previsao"],
+  catasaltas: ["barragens", "cidade", "ruas", "hud", "previsao"]
 };
 
 /* ---------------------------------------------------------------- pintura */
@@ -2663,8 +2687,8 @@ function travaPainel(){ travado = true; }
 
    De quebra, rolar o mouse ate a sede agora conta a sede: o lugar passou a
    ser lugar, e nao uma faixa de escala. */
-var ORDEM_LUGAR = ["centro", "antonio", "mariana", "cidade", "regiao",
-                   "minas"];
+var ORDEM_LUGAR = ["centro", "antonio", "mariana", "catasaltas",
+                   "cidade", "regiao", "minas"];
 var FOLGA_LUGAR = 1.15;        // quanto o quadro pode ser menor que a tela
 
 /* Os quadros ficam guardados. alvoMinas() percorre o contorno inteiro do
@@ -2698,7 +2722,8 @@ function faixaDe(km){ return lugarDe(); }
 
 var NOME_FAIXA = {minas:"Minas Gerais", regiao:"Ouro Preto e Mariana",
                   cidade:"Ouro Preto", centro:"Centro histórico",
-                  antonio:"Antônio Pereira", mariana:"Mariana"};
+                  antonio:"Antônio Pereira", mariana:"Mariana",
+                  catasaltas:"Catas Altas"};
 /* O painel e a trilha seguem a FAIXA de zoom, e isso nao e a mesma coisa
    que seguir as camadas: a faixa pode mudar com o conjunto de camadas
    intacto, e -- pior -- pode NAO mudar e ainda assim ser preciso repintar,
@@ -2926,6 +2951,34 @@ function montaHUD(){
       " Dez anos de reanálise para este ponto.</div>");
   } else if(onde && onde.lugar && C.clima && !soMunicipio){
     partes.push('<div class="nota">Não temos o clima deste lugar.</div>');
+  }
+
+  /* O tempo de hoje, e o aviso oficial se houver. Vem de previsao.js, o
+     mesmo modulo que a ficha usa -- e ele se cala sozinho quando a captura
+     passa da validade, entao aqui NAO ha estado de "dado velho" para
+     tratar. Se o bloco nao aparece, e porque nao devia aparecer.
+
+     Por municipio, e nao por lugar: o INMET publica por municipio, e o
+     mostrador de clima logo acima e que e por ponto. Fingir que a previsao
+     tem resolucao de distrito seria inventar resolucao que a fonte nao
+     tem -- justamente o que o mostrador de clima existe para nao fazer. */
+  var munP = onde && onde.lugar && (onde.lugar.municipio || onde.lugar.nome);
+  if(munP && window.SV && SV.previsao && SV.previsao.fresca()){
+    var esc = SV.previsao.esc;
+    var avHoje = SV.previsao.avisos(munP).filter(function(a){
+      return a.quando === "hoje"; });
+    var tHoje = SV.previsao.hoje(munP);
+    if(avHoje.length){
+      var a0 = avHoje[0];
+      partes.push('<div class="aviso-hud">' + esc(a0.descricao) + " \u00b7 " +
+        esc(a0.severidade) + ' <span>hoje, INMET</span></div>');
+    }
+    if(tHoje && tHoje.resumo){
+      partes.push('<div class="nota">Hoje: ' + esc(tHoje.resumo) +
+        (tHoje.temp_min != null && tHoje.temp_max != null
+          ? ", " + esc(tHoje.temp_min) + "\u00b0 a " + esc(tHoje.temp_max) + "\u00b0"
+          : "") + ". Previs\u00e3o do INMET.</div>");
+    }
   }
 
   var html = partes.join("");
@@ -3156,6 +3209,50 @@ var TEXTOS = {
             "tela: Ouro Preto, Mariana e Catas Altas.</p>" : "") +
     '<p class="fonte">Manchas e zonas: PAEBM das barragens. Vias: ' +
     "OpenStreetMap (ODbL). Distâncias medidas sobre a geometria publicada.</p>";
+  },
+
+  /* Catas Altas e a unica das tres sedes do piloto DENTRO de uma zona de
+     autossalvamento. Medido nas fichas: Ouro Preto esta a 9,6 km da mancha
+     mais proxima e Mariana a 9,9 km, as duas com zero sirene e zero rota;
+     Catas Altas tem 3 sirenes e 33 rotas porque esta dentro. Esse e o fato
+     desta tela, e ele nao aparecia em lugar nenhum do mapa ate agora --
+     nao havia como chegar aqui. */
+  catasaltas: function(){
+    var vias = 0;
+    if(C.ruas && C.ruas.vias_por_municipio)
+      vias = C.ruas.vias_por_municipio["Catas Altas"] || 0;
+    /* O nivel de emergencia e lido do dado a cada pintura, nunca escrito
+       aqui: ele muda por decisao da ANM, e numero de emergencia escrito a
+       mao envelhece calado. */
+    var dicao = ((C.marcadores && C.marcadores.estruturas) || [])
+      .filter(function(m){ return /Dic[ãa]o/.test(m.nome || ""); })[0];
+    return "" +
+    "<h2>A única sede que mora dentro da zona</h2>" +
+    '<p class="sub">Catas Altas · sede</p>' +
+    "<p>Das três sedes do piloto, só esta está <b>dentro de uma zona de " +
+    "autossalvamento</b> — a faixa em que a regra é sair por conta própria, " +
+    "sem esperar ordem de ninguém. Ouro Preto está a 9,6 km da mancha mais " +
+    "próxima e Mariana a 9,9 km; as duas têm zero sirene e zero rota de " +
+    "fuga publicada. Catas Altas tem <b>3 sirenes e 33 rotas</b> — e tem " +
+    "porque está dentro.</p>" +
+    (dicao ? "<p>A estrutura é a <b>" + dicao.nome + "</b>: " +
+             tarjaDe(dicao.nivel_emergencia) + "</p>" : "") +
+    '<div class="dica">Os 11 pontos de encontro desta tela saem do plano de ' +
+    "emergência, não de desenho nosso — <b>9 são públicos</b>. Morro " +
+    "D'Água Quente, o outro lugar do município, fica a <b>300 m</b> da " +
+    "mancha e não tem sirene nem ponto de encontro no plano.</div>" +
+    "<p>O terreno vai de <b>703 a 1 798 m</b> dentro do mesmo município: é " +
+    "a Serra do Caraça subindo atrás da cidade. Mil e noventa e cinco " +
+    "metros de desnível — mais que o dobro da variação de Ouro Preto.</p>" +
+    (vias ? "<p>São <b>" + vias + " vias desenhadas dentro de Catas " +
+            "Altas</b>.</p>" : "") +
+    '<div class="dica" style="border-color:var(--ink-3)">Não há setor de ' +
+    "perigo geológico aqui. Não é que não haja encosta: é que o " +
+    "levantamento do Serviço Geológico <b>não foi feito neste município</b>. " +
+    "Ausência de dado não é ausência de risco.</div>" +
+    '<p class="fonte">Zona, rotas, pontos e sirenes: PAEBM da barragem. ' +
+    "Nível de emergência: ANM, lido do dado. Vias: OpenStreetMap (ODbL). " +
+    "Altitudes: dado público de elevação.</p>";
   }
 };
 
@@ -3205,7 +3302,8 @@ var MARCA = {
   cidade:  alvoCidade,
   centro:  function(){ return ALVOS.centro; },
   antonio: function(){ return ALVOS.antonio; },
-  mariana: function(){ return ALVOS.mariana; }
+  mariana: function(){ return ALVOS.mariana; },
+  catasaltas: function(){ return ALVOS.catasaltas; }
 };
 
 /* O mapa ganhou uma regra nova e invisivel: o que aparece depende da

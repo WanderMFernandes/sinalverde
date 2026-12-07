@@ -84,10 +84,13 @@
     "ouro-preto": "cidade", "mariana": "mariana",
     "antonio-pereira": "antonio", "passagem-de-mariana": "centro",
     "santa-rita-durao": "antonio", "camargos": "mariana",
-    /* Catas Altas entrou na terceira rodada, quando o Wander pediu as três
-       divisas verdes do mapa. A sede dela fica ao norte de Antônio
-       Pereira, no mesmo vale da Dicão e da Xingu. */
-    "catas-altas": "antonio", "morro-d-agua-quente": "antonio"
+    /* Catas Altas tem quadro proprio desde dez/2026. Antes mandava para
+       "antonio", com o comentario "a sede dela fica ao norte de Antonio
+       Pereira" -- verdade geografica que nao sobrevive a medicao: o quadro
+       de Antonio Pereira tem 6,7 km e termina na latitude -20,265, e a
+       sede de Catas Altas esta em -20,0748, 21 km ao norte. O link
+       funcionava, nao dava erro, e mostrava outro municipio. */
+    "catas-altas": "catasaltas", "morro-d-agua-quente": "catasaltas"
   };
   function atalhoDe(f) {
     return ATALHO[chaveDe(f.nome)] || (f.sede ? "cidade" : "regiao");
@@ -393,6 +396,11 @@
                      : "Ouro Preto";
       document.title = "Ficha de " + titulo + " · Sinal Verde";
       if (empurra) history.replaceState(null, "", "#lugar=" + chave);
+      /* Gancho para quem desenha coisa que nao e a ficha em si -- hoje so a
+         previsao. Fica aqui e nao dentro de desenha() porque a ficha
+         escrita a mao de Ouro Preto nao passa por desenha(), e a previsao
+         tem de aparecer nos 25 lugares, nao em 24. */
+      if (window.SV && typeof SV.aoTrocarLugar === "function") SV.aoTrocarLugar(f);
       window.scrollTo(0, 0);
     }
 

@@ -149,14 +149,24 @@ Três coisas sustentam isso:
   precisar das duas mãos para subir ladeira."* Não há como escrever isso sem
   ter subido a ladeira.
 
-### 2.2 · Defeito: o título não troca
+### 2.2 · ~~Defeito: o título não troca~~ — eu estava errado
 
-Verificado clicando. Ao escolher **Mariana** ou **Catas Altas**, o conteúdo
-abaixo troca, mas o `<h1>` continua escrito **"Ouro Preto"**, e o subtítulo
-continua *"Cidade de montanha: fria, íngreme e de encosta instável."*
+**Esta seção acusava um defeito que não existe.** Na primeira redação eu
+afirmei que o `<h1>` continuava escrito "Ouro Preto" ao escolher Mariana.
 
-Há um único `<h1>` na página. Quem abre a ficha de Mariana lê, em letra
-garrafal, o nome da cidade errada.
+Não continua. O título troca certo: Mariana e Catas Altas têm `h1` próprio,
+e o bloco escrito à mão de Ouro Preto se esconde como deve
+(`escrita.hidden = !escritaVale`, em `site/lugares.js`).
+
+O erro foi meu e foi de método: eu li o `h1` com `document.querySelector`,
+que **encontra elemento escondido**. Medi o atributo errado e confundi
+"está no DOM" com "está na tela".
+
+Fica registrado em vez de apagado porque é a segunda vez na mesma semana que
+a mesma classe de engano aparece: na doc 38 §13 eu acusei a divisa do
+município por uma escada que era de um caminho do OSM. Nos dois casos a
+hipótese tinha aritmética a favor e era sobre o objeto errado. A lição não é
+"medir mais" — é **medir o que a pessoa vê**, não o que o documento contém.
 
 ### 2.3 · Defeito: só Ouro Preto tem ficha de verdade
 
@@ -188,8 +198,23 @@ Não saem do dado. E o mapa tem sete vistas nomeadas — `aguafria`,
 delas é Catas Altas**. Resultado verificado: na ficha de Catas Altas, os
 três links levam para `#antonio`, que é distrito de **Ouro Preto**.
 
-É o mesmo defeito do Itabirito de ontem: o link funciona, não dá erro, e vai
-para o lugar errado.
+É o mesmo defeito do Itabirito: o link funciona, não dá erro, e vai para o
+lugar errado.
+
+**Medido**, para não repetir o engano de 2.2: o quadro `antonio` tem 6,7 km
+e termina na latitude **−20,265**. A sede de Catas Altas está em
+**−20,0748** — **21 km ao norte**, fora da tela. O comentário no código
+justificava a escolha com *"a sede dela fica ao norte de Antônio Pereira, no
+mesmo vale da Dicão e da Xingu"*: verdade geográfica que não sobrevive à
+medição, porque "ao norte" e "dentro do quadro" são coisas diferentes.
+
+**Corrigido em 7/12/2026.** Catas Altas ganhou quadro próprio — um que
+contém os dois lugares do município, a sede e Morro D'Água Quente, 4,3 km ao
+sul — botão na barra do mapa, painel próprio e entrada no `ORDEM_LUGAR`, de
+modo que a HUD também passa a nomear o lugar. O teste novo
+(`testa_lugares.js` seção 8) pergunta de cada atalho de câmera a única coisa
+que importa: *depois de clicar, o lugar prometido está dentro da tela?*
+Vermelho com o quadro antigo, verde com o novo.
 
 ### 2.5 · A ficha não sabe que dia é hoje
 
@@ -295,7 +320,7 @@ arrependimento, e arrependimento é o que a pousada lê como nota baixa.
 
 | # | o quê | custo | por que primeiro |
 |---|---|---|---|
-| 1 | Consertar o `<h1>` e os links de Catas Altas | muito baixo | é defeito visível, e o Fábio pode clicar |
+| 1 | ~~`<h1>`~~ (não era defeito) e o quadro de Catas Altas | **feito em 7/12** | era defeito visível, e o Fábio pode clicar |
 | 2 | Escrever a ficha de Mariana e a de Catas Altas | médio, é texto | hoje o projeto tem uma ficha e dois esqueletos |
 | 3 | Previsão do INMET na ficha e na HUD | baixo, fonte verificada | tira a ficha do tempo verbal errado |
 | 4 | Vista de Catas Altas + pontos de orientação de Mariana | médio | fecha o mesmo buraco na outra aba |
@@ -315,3 +340,90 @@ arrependimento, e arrependimento é o que a pousada lê como nota baixa.
 - Cadastur — [prestadores no portal de dados do MTur](https://dados.turismo.gov.br/dataset/agencia-de-turismo) · [API no catálogo Conecta](https://www.gov.br/conecta/catalogo/apis/cadastur-cadastro-de-prestadores-de-servicos-turisticos) *(atenção: recursos com última atualização em 2021)*
 - `dados.mg.gov.br` — `api/3/action/package_list` *(verificado: 106 conjuntos)*
 - IBGE, [Anuário Estatístico 2023, turismo](https://anuario.ibge.gov.br/images/aeb/2023/s5/2_pdf/s5t4202.pdf)
+
+---
+
+## Parte 5 · O que foi feito em 7/12/2026
+
+### 5.1 · Catas Altas ganhou quadro próprio
+
+O problema está medido em 2.4. O que entrou:
+
+- `ALVOS.catasaltas` — um quadro que contém **os dois** lugares do
+  município, a sede e Morro D'Água Quente, 4,3 km ao sul. Não só a sede:
+  um quadro que mostrasse um e cortasse o outro teria o mesmo defeito que
+  veio consertar.
+- Botão **Catas Altas** na barra do mapa — eram sete vistas e nenhuma delas
+  chegava ao terceiro município do piloto.
+- Entrada em `ORDEM_LUGAR`, então a **HUD também passa a nomear** o lugar.
+- Painel próprio em `TEXTOS`, com o fato desta tela: *das três sedes do
+  piloto, só Catas Altas está **dentro** de uma zona de autossalvamento.*
+  Medido nas fichas — Ouro Preto a 9,6 km da mancha e Mariana a 9,9 km, as
+  duas com zero sirene e zero rota; Catas Altas com 3 sirenes e 33 rotas,
+  porque está dentro. O nível de emergência da barragem é **lido do dado a
+  cada pintura**, nunca escrito no texto: número de emergência escrito à
+  mão envelhece calado.
+- `testa_lugares.js` seção 8 pergunta de cada atalho a única coisa que
+  importa: *depois de clicar, o lugar prometido está dentro da tela?*
+
+### 5.2 · A ficha e a HUD passaram a saber que dia é hoje
+
+Era o item 2.5. O que entrou: `dados/previsao.py`, `site/previsao.js`, um
+pacote `previsao.js` de **8 KB**, um bloco na ficha e duas linhas na HUD.
+
+**Por que é captura na construção e não chamada ao vivo.** Medido: a
+resposta do INMET **não traz cabeçalho `Access-Control-Allow-Origin`**. Um
+navegador em `wandermfernandes.github.io` não consegue chamar
+`apiprevmet3.inmet.gov.br` — o CORS barra antes de sair. Chamada ao vivo
+exigiria um servidor nosso no meio, e o projeto inteiro é estático e roda de
+pendrive sem rede.
+
+**A validade que se apaga sozinha.** Previsão velha é *pior* que nenhuma
+previsão: "pancadas de chuva à tarde" lido três dias depois é uma frase que
+mente com cara de dado. Então o arquivo grava `obtido_em` e `validade_h`, e
+passada a validade o módulo **não desenha nada** — não desenha cinza, não
+desenha "dado antigo", não desenha caixa vazia. Some, e a normal climática
+de dez anos, que nunca envelhece, fica sozinha como era antes.
+
+Um pendrive guardado na gaveta por um mês abre sem previsão nenhuma. É
+exatamente o certo, e a seção 9 do teste adianta o relógio em cem dias para
+exigir que aconteça.
+
+**Por que isto não quebra a regra do projeto.** A regra diz que risco
+inferido por nós nunca vira alerta. O aviso do INMET não é inferência nossa:
+é **alerta oficial de outro órgão**, repassado com o nome do órgão em cima e
+com a frase *"em emergência, a sirene e a Defesa Civil mandam mais que esta
+tela"* colada embaixo.
+
+**Dois tropeços que a fonte cobrou:**
+
+1. O INMET **muda de forma no meio da resposta**. Os dois primeiros dias vêm
+   partidos em manhã/tarde/noite; os três seguintes vêm chapados. Ler só o
+   primeiro formato não dá erro — dá um arquivo com dois dias em vez de
+   cinco, calado.
+2. `riscos` e `instrucoes` vêm ora como lista, ora como texto, no mesmo
+   endereço e no mesmo dia.
+
+E um de desenho: a primeira versão abria os três avisos como três cartões, e
+deu **900 px de aviso antes do nome da cidade** — numa página cuja razão de
+existir é a primeira impressão. O texto de instrução do INMET é idêntico nos
+três. Três cópias do mesmo parágrafo não avisam três vezes mais: avisam
+menos, porque a pessoa aprende a pular. Agora o aviso de hoje aparece com o
+risco em uma frase, a instrução fica atrás de um `<details>`, e os avisos
+futuros viram uma linha só.
+
+**Peso:** o pacote tem 8 KB porque os ícones em base64 do INMET são
+descartados — a resposta crua tem 275 KB para **um** município. A primeira
+carga da página não mudou: 47,9 KB.
+
+### 5.3 · O que isto já mostra
+
+Capturado em 7/12/2026, para os três municípios:
+
+| | |
+|---|---|
+| hoje | Chuvas Intensas · Perigo Potencial · 09h–23h59 |
+| 8/12 | **Tempestade** · Perigo Potencial |
+| 9/12 | Tempestade · Perigo Potencial |
+
+O dia 8 é o da apresentação.

@@ -39,7 +39,7 @@ SAIDA = os.path.join(RAIZ, "build", "artefato")
 
 # O que o navegador vai pedir. O offline de 2 MB NAO entra: ele e para
 # pendrive, e aqui seria 2 MB baixados para nada.
-AVULSOS = ["cobertura.js", "cobertura.css"]
+AVULSOS = ["cobertura.js", "cobertura.css", "lugares.js"]
 
 
 def le(c):
@@ -57,15 +57,28 @@ def principal():
     if os.path.isdir(SAIDA):
         shutil.rmtree(SAIDA)
 
-    # 1. o mapa vira a porta de entrada
-    mapa = le(os.path.join(SITE, "mapa.html"))
-    mapa = mapa.replace('href="index.html"', 'href="ficha.html"')
-    escreve(os.path.join(SAIDA, "index.html"), mapa)
+    # 1. o mapa vira a porta de entrada.
+    #    A troca passa por um marcador porque os dois nomes se cruzam: a
+    #    aba "Ficha" aponta para index.html e tem de virar ficha.html; a
+    #    aba "Mapa" aponta para mapa.html e tem de virar index.html.
+    #    Trocando um depois do outro, a primeira troca vira entrada da
+    #    segunda e as duas abas acabam no mesmo lugar.
+    def renomeia(texto):
+        texto = texto.replace('href="index.html', 'href="\x00FICHA\x00')
+        texto = texto.replace('href="mapa.html', 'href="index.html')
+        return texto.replace('\x00FICHA\x00', 'ficha.html')
 
-    # 2. a ficha passa a se chamar ficha.html; os links dela para o mapa
-    #    apontavam para mapa.html, que aqui e index.html
-    ficha = le(os.path.join(SITE, "index.html"))
-    ficha = re.sub(r'href="mapa\.html', 'href="index.html', ficha)
+    escreve(os.path.join(SAIDA, "index.html"),
+            renomeia(le(os.path.join(SITE, "mapa.html"))))
+
+    # 2. a ficha passa a se chamar ficha.html. Alem dos links escritos no
+    #    HTML, lugares.js monta links para o mapa em tempo de execucao: a
+    #    pagina declara o nome do arquivo e ele usa.
+    ficha = renomeia(le(os.path.join(SITE, "index.html")))
+    ficha = ficha.replace(
+        '<script src="lugares.js"></script>',
+        '<script>window.__MAPA__ = "index.html";</script>\n'
+        '<script src="lugares.js"></script>')
     escreve(os.path.join(SAIDA, "ficha.html"), ficha)
 
     # 3. o resto vai como esta

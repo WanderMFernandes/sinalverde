@@ -67,8 +67,12 @@
      formato que a navegacao interna daquele arquivo entende. A flag e
      posta por dados/arquivo_unico.py. */
   function verNoMapa(vista, texto) {
+    /* O mapa nem sempre se chama mapa.html: no artefato publicado ele e a
+       porta de entrada e se chama index.html, porque e esse o nome que o
+       servico exige. Quem monta a pasta diz o nome em window.__MAPA__. */
+    var arquivo = window.__MAPA__ || "mapa.html";
     var destino = window.__ARQUIVO_UNICO__ ? "#ir-" + vista
-                                           : "mapa.html#" + vista;
+                                           : arquivo + "#" + vista;
     return '<a class="vermapa" href="' + destino + '">' + esc(texto) + "</a>";
   }
 

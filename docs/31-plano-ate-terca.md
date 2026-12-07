@@ -23,6 +23,12 @@
 
 ---
 
+> **Nota de 07/12.** O plano previa quatro telas e listava "riscos menores"
+> como a primeira coisa a cortar. Foi cortada — e isso estava errado, não de
+> execução mas de leitura do produto: o que o plano chamava de "risco menor" é
+> a maior parte do inventário. Entrou uma quinta tela, *A cidade inteira*, e a
+> taxonomia virou a espinha da interface. Ver [37](37-mapa-multirrisco.md).
+
 ## O alvo: quatro telas
 
 Apresentação para mentor não se ganha com cobertura. Se ganha com **três ou quatro telas que

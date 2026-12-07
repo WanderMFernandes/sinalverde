@@ -389,6 +389,16 @@ footer b{color:var(--ink-2)}
     </div>
   </section>
 
+  <!-- ============== o inventario inteiro, com as lacunas ============== -->
+  <section id="inventario">
+    <h2>Tudo que a gente cataloga</h2>
+    <p class="lead" style="font-size:1.05rem; max-width:50ch; margin-bottom:var(--s4)">
+      Os avisos acima são os que já têm dado. Mas o risco de uma cidade não é só
+      o que cabe numa ficha bonita — então aqui está o <b>inventário inteiro</b>,
+      com o que falta e por quê.</p>
+    <div id="cobertura-ficha" class="carregando-cob">carregando o inventário…</div>
+  </section>
+
   <details class="fontes">
     <summary>De onde vem o que está escrito aqui</summary>
     <ul>
@@ -414,6 +424,38 @@ footer b{color:var(--ink-2)}
   </footer>
 </div>
 
+<link rel="stylesheet" href="cobertura.css">
+<script src="dados/taxonomia.js"></script>
+<script src="cobertura.js"></script>
+<script>
+/* O inventário dos 43 riscos, mesmo componente que o mapa usa.
+   Se o pacote da taxonomia não carregar — pendrive sem a pasta dados/ ao
+   lado, por exemplo — a seção se apaga sozinha em vez de ficar um
+   "carregando…" eterno, que é pior do que não ter a seção. */
+(function(){
+  /* Espera o documento terminar de carregar em vez de rodar na hora.
+     No arquivo único de pendrive a ficha é colada ANTES dos scripts do
+     mapa, então rodar na hora encontrava SV ainda indefinido e escondia a
+     seção inteira. Depender da ordem das tags é frágil dos dois lados;
+     esperar o DOM resolve os dois. */
+  function monta(){
+    var alvo = document.getElementById("cobertura-ficha");
+    if(!alvo) return;
+    var cb = window.SV && SV.camadas && SV.camadas.cobertura;
+    if(!cb || !SV.blocoCobertura){
+      var sec = document.getElementById("inventario");
+      if(sec) sec.style.display = "none";   // melhor sumir que ficar "carregando…"
+      return;
+    }
+    alvo.classList.remove("carregando-cob");
+    alvo.innerHTML = SV.blocoCobertura(cb);
+    SV.ligaCobertura(alvo);
+  }
+  if(document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", monta);
+  else monta();
+})();
+</script>
 <script>
 "use strict";
 /* ---------------------------------------------------------------------------

@@ -40,6 +40,22 @@ PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
            "deslizamento", "estruturas", "risco", "taxonomia"]
 
 
+def embute_locais(html):
+    """Troca <script src="x.js"> e <link rel=stylesheet href="x.css"> pelo
+    conteudo do arquivo, para arquivos do proprio site/ (sem barra no
+    caminho). Nao toca em dados/, que tem tratamento proprio, nem em URL."""
+    def js(m):
+        nome = m.group(1)
+        if "/" in nome: return m.group(0)
+        return "<script>\n" + le(os.path.join(SITE, nome)) + "\n</script>"
+    def css(m):
+        nome = m.group(1)
+        if "/" in nome: return m.group(0)
+        return "<style>\n" + le(os.path.join(SITE, nome)) + "\n</style>"
+    html = re.sub(r'<script src="([^":]+\.js)"></script>', js, html)
+    html = re.sub(r'<link rel="stylesheet" href="([^":]+\.css)">', css, html)
+    return html
+
 def le(caminho):
     with io.open(caminho, encoding="utf-8") as f:
         return f.read()
@@ -59,6 +75,11 @@ def principal():
     bloco = "<script>\n" + "\n".join(dados) + "\n</script>"
 
     mapa = re.sub(r'<script src="dados/[^"]+\.js"></script>\s*', "", mapa)
+
+    # 1b. os modulos e folhas de estilo locais (cobertura.js/.css), embutidos
+    #     no lugar da tag. Sem isto o arquivo de pendrive pede um vizinho que
+    #     nao existe e a secao de cobertura some sem dizer por que.
+    mapa = embute_locais(mapa)
     mapa = mapa.replace("<script>\n\"use strict\";", bloco + "\n<script>\n\"use strict\";", 1)
 
     # 2. nada de carregar pacote: ja esta tudo na memoria
@@ -77,6 +98,15 @@ def principal():
     corpo_ficha = ficha[ficha.index("<body"):ficha.index("</body>")]
     corpo_ficha = corpo_ficha[corpo_ficha.index(">") + 1:]
     estilo_ficha = ficha[ficha.index("<style>") + 7:ficha.index("</style>")]
+
+    # A ficha pede cobertura.css, cobertura.js e dados/taxonomia.js. No
+    # arquivo unico os tres ja vieram pelo lado do mapa; deixar as tags aqui
+    # seria pedir vizinho que nao existe -- exatamente o que este arquivo
+    # existe para evitar.
+    corpo_ficha = re.sub(
+        r'<link rel="stylesheet" href="cobertura\.css">\s*|'
+        r'<script src="(?:cobertura\.js|dados/[^"]+\.js)"></script>\s*',
+        "", corpo_ficha)
 
     # links da ficha para o mapa
     corpo_ficha = re.sub(r'href="mapa\.html\?camada=([a-z]+)#([a-z]+)"',

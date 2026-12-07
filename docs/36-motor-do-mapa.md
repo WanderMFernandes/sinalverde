@@ -131,6 +131,7 @@ Cada arquivo existe por causa de um bug que aconteceu de verdade:
 | `testa_camadas.js` | o botão de deslizamento da ficha e o liga/desliga das camadas |
 | `testa_ficha.js` | os três botões "ver no mapa" e a volta |
 | `testa_mapa.js` | as quatro vistas, no celular e no desktop |
+| `testa_cobertura.js` | a regra do alcance, a lacuna silenciosa e as contas do inventário |
 
 Dois deles passaram **mentindo** antes de serem consertados, e isso é o que
 vale lembrar: o `testa_pendrive` abria o arquivo de dentro do repositório,

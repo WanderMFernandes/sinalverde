@@ -810,9 +810,9 @@
    "dado": "fonte_identificada",
    "camadas": [],
    "sensivel": false,
-   "exibir_no_mapa": true,
+   "exibir_no_mapa": false,
    "exibir_na_ficha": true,
-   "nota": "SINAN dá acidente por município e mês; GBIF dá espécie."
+   "nota": "SINAN dá acidente por município e mês; GBIF dá espécie. NÃO vai ao mapa como ponto: o GBIF tem coordenada, mas ocorrência registrada é onde um biólogo passou, não onde há risco. Vinte registros em anos num raio de 60 km mapeiam esforço de coleta. O GBIF serve para dizer QUAIS espécies ocorrem na região — que é o que decide qual soro o hospital precisa ter."
   },
   {
    "id": "escorpiao",

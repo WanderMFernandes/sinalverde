@@ -8,7 +8,7 @@
 ## Antes de começar (2 minutos, sozinho)
 
 1. Abrir o arquivo **antes** de entrar na sala, deixar na tela 1.
-2. Conferir que as quatro abas trocam. Se uma não abrir, apresentar as outras
+2. Conferir que as cinco abas trocam. Se uma não abrir, apresentar as outras
    três e não mexer.
 3. **Não** depender de WiFi, de link, de Pages, de celular com 4G.
 4. Ter o arquivo em **dois lugares**: pendrive e pasta de Downloads do notebook.
@@ -106,7 +106,46 @@ também está.
 
 ---
 
-## Tela 4 ⭐ · Água Fria — "o que o morador acha"
+## Tela 4 · A cidade inteira — "não é um app de barragem"
+
+**Abre em:** aba *A cidade inteira*.
+
+Esta tela existe porque até aqui tudo que o Fábio viu foi barragem, e barragem
+é a caixa errada para o projeto: é a caixa que já tem concorrente grande
+dentro.
+
+> *"Olha o município inteiro. As manchas de barragem entram pelas bordas — a
+> nordeste em Antônio Pereira, a oeste em Miguel Burnier. Da Praça Tiradentes
+> até a mancha mais próxima são nove quilômetros e meio."*
+>
+> *"O morador de Ouro Preto não acorda com medo de barragem. Ele acorda com
+> medo da encosta atrás da casa. São 429 setores de perigo geológico mapeados
+> no município, 77 só na sede, 42 na classe Muito alto."*
+
+**Aponte as três cores.** São três riscos diferentes da taxonomia, com verbos
+diferentes, na mesma tela: deslizamento planar e queda de blocos pedem *não
+entrar*; fluxo de detritos pede *sair*. O mapa antigo pintava os três do mesmo
+marrom.
+
+**Agora desça o painel até "As cinco categorias" e abra `urbano`.**
+
+> *"A gente catalogou 43 riscos em cinco categorias. O mapa desenha quatro. Os
+> outros 39 não sumiram: cada um está aqui com o motivo. Alguns é só baixar.
+> Outros o dado é por município, e desenhar mais fino seria inventar. E dez
+> deles só existem se alguém relatar — e é aí que a prefeitura entra, porque
+> cada relato é uma ordem de serviço com foto, data e coordenada."*
+
+**O que esta tela compra:** tira o projeto de "mais um mapa de barragem" e põe
+em "inventário de risco municipal", onde o comprador é a prefeitura.
+
+**O risco dela, dito antes que o Fábio diga:** ela mostra 39 lacunas. A defesa
+é curta e é verdadeira — *as lacunas estão catalogadas, cada uma com fonte e
+próximo passo, o que é o oposto de não saber que elas existem.* Se ele apertar,
+some: *o que a gente não faz é desenhar o que a fonte não aguenta.*
+
+---
+
+## Tela 5 ⭐ · Água Fria — "o que o morador acha"
 
 **Abre em:** aba *O que o morador acha*. **Esta é a que ganha a reunião.**
 
@@ -166,7 +205,7 @@ Pausa.
 | O arquivo não abre | Abrir pelo navegador: arrastar o `.html` para uma aba. |
 | Uma aba não desenha | Seguir para a próxima. As quatro são independentes. |
 | Perguntarem um número que você não lembra | *"Está no repositório, com a fonte."* Não chute número. |
-| O notebook morrer | O roteiro acima funciona falado. A tela 4 cabe numa frase. |
+| O notebook morrer | O roteiro acima funciona falado. A tela 5 cabe numa frase. |
 
 ---
 

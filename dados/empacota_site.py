@@ -98,6 +98,10 @@ TABELAS = [
     ]),
     ("taxonomia.js", [
         ("taxonomia", "../riscos/taxonomia.json"),
+        # O balanco de cobertura: 43 riscos, a situacao de cada um e por que
+        # nao esta no mapa. Vem no mesmo pacote da taxonomia porque e derivado
+        # dela e porque as duas telas que o usam sao as mesmas.
+        ("cobertura", "cobertura-riscos.json"),
     ]),
 ]
 

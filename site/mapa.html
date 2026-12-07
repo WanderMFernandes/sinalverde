@@ -224,6 +224,7 @@ table.ficha td b{font-weight:700}
   <button data-vista="minas">Minas Gerais</button>
   <button data-vista="regiao">Ouro Preto e Mariana</button>
   <button data-vista="antonio">Antônio Pereira</button>
+  <button data-vista="cidade">A cidade inteira</button>
   <button data-vista="aguafria" class="tese">O que o morador acha</button>
 </nav>
 
@@ -259,6 +260,8 @@ table.ficha td b{font-weight:700}
   </aside>
 </main>
 
+<link rel="stylesheet" href="cobertura.css">
+<script src="cobertura.js"></script>
 <script src="dados/nucleo.js"></script>
 <script src="dados/tabelas.js"></script>
 <script>
@@ -1084,6 +1087,147 @@ var VISTAS = {
   },
 
   /* ------------------------------------------- a tese: o que o morador acha */
+  /* ====================================================================
+     A CIDADE INTEIRA
+     --------------------------------------------------------------------
+     A razao de existir desta vista: ate aqui o mapa e um mapa de barragem.
+     A sede de Ouro Preto nao tem mancha nenhuma -- o ponto de mancha mais
+     proximo da Praca Tiradentes esta a 9,5 km. E tem 77 setores de perigo
+     geologico, 9 deles na classe Muito alto.
+
+     E e multirrisco de verdade, nao por enfeite: na caixa da sede convivem
+     TRES riscos distintos da taxonomia, com verbos diferentes --
+     deslizamento planar (71 setores, NAO ENTRAR), fluxo de detritos
+     (4, SAIR) e queda de blocos (2, NAO ENTRAR). O mapa antigo pintava os
+     tres do mesmo marrom.
+     ==================================================================== */
+  cidade: {
+    titulo: "A cidade inteira",
+    pacotes: ["deslizamento", "barragens", "taxonomia"],
+    desenha: function(){
+      // Enquadra o MUNICIPIO, nao os setores. Duas versoes anteriores
+      // erraram aqui: a primeira enquadrou so a sede e deixou 352 dos 429
+      // setores fora da tela e, com o limite de afastamento, inalcancaveis;
+      // a segunda enquadrou os setores e deu um vazio branco sem referencia
+      // nenhuma. Com o municipio desenhado, os setores tem chao -- e a
+      // mancha da barragem entra na tela, que e o que prova a frase.
+      var souOP = function(d){ return d.nome === "Ouro Preto"; };
+      defineVB(folga(caixa(C.piloto, souOP), 0.04));
+
+      var g = el("g", {}); svg.appendChild(g);
+      poligonos(g, C.piloto, {fill:"var(--surface-2)",
+        stroke:"var(--rule-strong)", "stroke-width":1.3}, souOP);
+
+      /* A mancha entra DE PROPOSITO. A frase "a barragem nao chega aqui" e
+         afirmacao enquanto for so texto; com a mancha na tela ela vira
+         coisa que se ve -- e vira mais honesta, porque mostra que a lama
+         CHEGA a Ouro Preto: entra pelo nordeste, em Antonio Pereira. O que
+         ela nao alcanca e a cidade onde mora quase todo mundo. */
+      poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.40,
+        stroke:"var(--vermelho)", "stroke-width":.8});
+      poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
+        "stroke-width":1.2, "stroke-dasharray":"5 3"});
+
+      // Um processo, uma cor, porque sao tres riscos diferentes da
+      // taxonomia e cada um tem o seu verbo. A classe entra como opacidade:
+      // mesma familia de cor, intensidade crescente.
+      var COR = {
+        "Deslizamento planar": "#8a5a2b",
+        "Fluxo de detritos":   "#1d6fb8",
+        "Queda de blocos":     "#6b3fa0"
+      };
+      var OPAC = {"Muito alto":.85, "Alto":.62, "Médio":.40, "Baixo":.22};
+      var conta = {}, classes = {};
+
+      ["Deslizamento planar", "Queda de blocos", "Fluxo de detritos"]
+        .forEach(function(proc){
+          ["Baixo", "Médio", "Alto", "Muito alto"].forEach(function(cl){
+            var n = 0;
+            poligonos(g, C.deslizamento, {
+              fill: COR[proc], "fill-opacity": OPAC[cl],
+              stroke: COR[proc], "stroke-width": .5, "stroke-opacity": .8
+            }, function(d){
+              var bate = d.processo === proc && d.classe === cl;
+              if(bate){ n++; classes[cl] = (classes[cl]||0) + 1; }
+              return bate;
+            });
+            if(n) conta[proc] = (conta[proc] || 0) + n;
+          });
+        });
+
+      // Os dois nucleos, conferidos por geocodificacao reversa, nao por
+      // palpite: -20,340/-43,655 e Cachoeira do Campo; a sede inclui o
+      // bairro Alto da Cruz.
+      rotulo(g, -43.5035, -20.3856, "Ouro Preto (sede)", -11, 12.5,
+             {"font-weight":"700", fill:"var(--ink)"});
+      rotulo(g, -43.664, -20.349, "Cachoeira do Campo", -11, 12.5,
+             {"font-weight":"700", fill:"var(--ink)"});
+      rotulo(g, -43.482, -20.287, "Antônio Pereira", -11, 12.5,
+             {"font-weight":"700", fill:"var(--vermelho)"});
+      rotulo(g, -43.845, -20.395, "Miguel Burnier", -11, 12.5,
+             {"font-weight":"700", fill:"var(--vermelho)"});
+
+      /* A distancia da Praca Tiradentes ate a mancha mais proxima e o numero
+         que sustenta a tela, entao e MEDIDO aqui e nao digitado: se a
+         geometria mudar, o texto muda junto. Primeira versao desta tela
+         dizia "entra pelo nordeste e para em Antonio Pereira" -- e havia
+         mancha no oeste tambem, em Miguel Burnier. Afirmar de olho sai
+         errado. */
+      var SEDE = [-43.5035, -20.3856], perto = 1e9;
+      C.mancha.f.forEach(function(ft){
+        pontos(ft.c, C.mancha.p).forEach(function(q){
+          var dx = (q[0] - SEDE[0]) * 111.320 * Math.cos(20.4 * Math.PI / 180);
+          var dy = (q[1] - SEDE[1]) * 110.57;
+          var d = Math.sqrt(dx*dx + dy*dy);
+          if(d < perto) perto = d;
+        });
+      });
+
+      // quantos caem na sede: a caixa e a mesma usada no doc 37
+      var naSede = 0;
+      C.deslizamento.f.forEach(function(ft){
+        var ps = pontos(ft.c, C.deslizamento.p);
+        if(!ps.length) return;
+        var lo = 0, la = 0;
+        ps.forEach(function(q){ lo += q[0]; la += q[1]; });
+        lo /= ps.length; la /= ps.length;
+        if(lo >= -43.545 && lo <= -43.465 && la >= -20.425 && la <= -20.365) naSede++;
+      });
+
+      mostraLegenda([
+        [COR["Deslizamento planar"], "Deslizamento planar — não entre"],
+        [COR["Queda de blocos"],     "Queda de blocos — não entre"],
+        [COR["Fluxo de detritos"],   "Fluxo de detritos — saia"],
+        ["transparent", "<i>mais forte = classe mais alta</i>", "var(--ink-3)"],
+        ["var(--vermelho)", "Mancha de barragem"],
+        ["transparent", "Zona de autossalvamento", "var(--laranja)"]
+      ]);
+
+      var total = 0; for(var k in conta) total += conta[k];
+      var h = "<h2>A barragem chega às bordas. A cidade tem outro risco</h2>";
+      h += '<p class="sub">Ouro Preto · o município inteiro</p>';
+      h += "<p>As manchas entram pelas <b>bordas</b> do município: a " +
+           "nordeste em <b>Antônio Pereira</b>, a oeste em <b>Miguel " +
+           "Burnier</b>. Da Praça Tiradentes até a mancha mais próxima são " +
+           "<b>" + perto.toFixed(1).replace(".", ",") + " km</b>. Na sede " +
+           "não há plano de emergência de barragem, nem sirene, nem rota de " +
+           "fuga — e <b>não precisa haver</b>.</p>";
+      h += "<p>O que há são <b>" + total + " setores de perigo geológico</b> " +
+           "mapeados no município, " + (classes["Muito alto"] || 0) +
+           " deles na classe <b>Muito alto</b> — e <b>" + naSede +
+           "</b> deles dentro da sede. É o risco que mora com a pessoa, " +
+           "na encosta atrás da casa, e aparece na época de chuva.</p>";
+      h += '<div class="dica">Três riscos diferentes da nossa taxonomia, com ' +
+           "verbos diferentes, dividem esta tela: " +
+           (conta["Deslizamento planar"]||0) + " setores de deslizamento planar, " +
+           (conta["Fluxo de detritos"]||0) + " de fluxo de detritos e " +
+           (conta["Queda de blocos"]||0) + " de queda de blocos.</div>";
+      h += SV.blocoCobertura(C.cobertura);
+      painel.innerHTML = h;
+      SV.ligaCobertura(painel);
+    }
+  },
+
   aguafria: {
     titulo: "O que o morador acha",
     pacotes: ["barragens"],

@@ -23,6 +23,8 @@
 | 11 | "arrume as legendas, não dá para ler" | **entra** | **feito** — corpo de 11 px para 13,5 px, fundo opaco, sombra |
 | 12 | "está feio, lagando muito, não dá pra identificar as coisas; faça bem mais clean e minimalista como o Google Maps" (07/12, à noite, com foto da tela) | **entra, é defeito** | **feito** — três causas distintas, ver 8 |
 | 13 | "arrume pra abrir no site" | **entra, é defeito** | **feito** — artefato em arquivos separados, 170 KB na abertura em vez de 2 MB |
+| 14 | "pega as ruas de Mariana também, Passagem de Mariana, Mariana toda e caminho até Antônio Pereira" | **entra** | **feito** — 6 caixas, 3 037 vias, ver 9.1 |
+| 15 | "acople esse mapa junto da página do GitHub da ficha; ficha de Ouro Preto e Mariana, com subdivisão para distritos; uma aba pra ficha e outra pro mapa; link no README" | **entra** | **feito** — ver 9.2 e 9.3 |
 
 ---
 
@@ -473,3 +475,145 @@ existe**; nenhuma perguntava se dá para olhar, quanto custa, ou como fica no
 computador de outra pessoa. É o mesmo erro do `data-spx` com
 `non-scaling-stroke` (seção 7): o teste que confirma o DOM e nunca mede a
 tela confirma o nosso modelo do mapa, não o mapa.
+
+---
+
+## 9. O corredor, os 23 distritos e as duas abas
+
+### 9.1 As ruas pararam de parar na divisa
+
+A malha viária foi de duas caixas para seis. Não é "mais área": é que o
+pedido era um **corredor**, e malha que acaba no meio do caminho não serve
+para se orientar num caminho.
+
+| caixa | o que cobre | vias |
+|---|---|---|
+| sede | Ouro Preto, centro histórico, Passagem de Mariana | 1 561 |
+| mariana | Mariana sede e a entrada pela BR-356 | 1 124 |
+| antonio | Antônio Pereira e Vila Samarco | 235 |
+| camargos | o vão entre Mariana e o norte | 59 |
+| caraca | a subida para Santa Rita Durão | 14 |
+| bento | Bento Rodrigues, Fazenda Santa Luzia, Santa Rita Durão | 44 |
+
+**3 037 vias, 15 823 vértices, 1 498 com nome, 420 KB.** As seis caixas
+vieram inteiras da API oficial do OpenStreetMap, em 12 segundos somados.
+
+Bento Rodrigues e Santa Rita Durão estão além do pedido ao pé da letra e
+entraram assim mesmo: Bento é o lugar de que este projeto trata, está na
+zona de autossalvamento da Doutor, e a caixa é barata porque é serra.
+
+O que **não** entrou: o leste de Mariana — Paracatu, Barra Longa, Gesteira.
+São 2 000 km² e a rua só é desenhada abaixo de 13 km de tela. Baixar tudo
+para nunca desenhar seria pedir a um serviço público de graça um trabalho
+que a gente joga fora. Quando o mapa ganhar atalho para lá, a caixa entra na
+lista e o resto funciona sozinho.
+
+As **curvas de nível** seguiram as mesmas seis caixas, pela razão de sempre:
+curva que pára numa reta no meio do mapa é o defeito do retângulo de relevo
+outra vez — e a reta cairia justo onde começam as ruas de Mariana. 348 → 887
+curvas, 184 → 391 KB.
+
+E entrou o atalho **Mariana** na barra de câmera. Sem ele, as 1 124 vias
+existiam no arquivo e ninguém chegava lá.
+
+### 9.2 Por que a ficha de distrito não é prosa
+
+A ficha de Ouro Preto tem oito frases escritas uma a uma, com fonte para
+cada. Escrever outras oito para Mariana e mais oito para cada um dos 23
+distritos, de cabeça, numa noite, seria produzir exatamente aquilo que este
+projeto existe para combater: informação de risco sobre um lugar, dita com
+confiança, sem ninguém ter verificado.
+
+Então a ficha de distrito é **o cruzamento**. Dois programas novos:
+
+| | pergunta | fonte |
+|---|---|---|
+| `dados/distritos.py` | **quais** distritos existem, e **onde** ficam | IBGE (lista oficial) + OpenStreetMap/Nominatim (polígono) |
+| `dados/fichas.py` | **o que** cada um tem | os dados que já estavam no repositório |
+
+E cada ficha diz o que **não** tem. "Não temos o levantamento de
+deslizamento de Mariana" é frase honesta e útil; "Mariana não tem risco de
+deslizamento" seria mentira construída a partir de um arquivo cujo nome é
+`perigo-deslizamento-ouro-preto.geojson`.
+
+**Três peneiras que o Nominatim obrigou**, pela mesma razão de
+`pontos_cidade.py` (ele já devolveu um heliponto em Belo Horizonte quando
+pedimos "hospital, Ouro Preto"):
+
+1. **cair dentro do polígono do município certo**;
+2. **nome igual, não nome contido** — a primeira versão casava "Mariana"
+   com "Passagem de Mariana" e os dois distritos saíam com o mesmo polígono.
+   A ficha de Mariana sede desenhava Passagem, e ninguém perceberia: Passagem
+   fica a 4 km da sede e o mapa parecia plausível;
+3. **o município inteiro não é o distrito sede** — "Ouro Preto" casava com a
+   relação do município, 55 × 52 km, e a "ficha do distrito" descreveria os
+   1 245 km². Hoje os dois distritos-sede usam o ponto de rótulo do município
+   (Ouro Preto −20,3857/−43,5036, a 300 m da Praça Tiradentes; Mariana
+   −20,3778/−43,4163, a 200 m da Praça Gomes Freire) e a ficha **diz** que o
+   limite é "ponto da cidade, raio de 4 km".
+
+O IBGE **não** serve a malha dos distritos: `/malhas/distritos/{id}` responde
+404 e `/malhas/municipios/{id}?intrarregiao=distrito` responde 400. Conferido
+nos dois nesta coleta, e registrado aqui para ninguém tentar de novo.
+
+### 9.3 168 setores, não 429 — e a legenda que contradizia o painel
+
+Dois erros de número achados ao cruzar os dados:
+
+**"429 setores" era o número de polígonos.** O Serviço Geológico recorta cada
+setor por nível de perigo: são **168 setores em 429 áreas**, e 156 dos 168
+estão partidos em mais de um pedaço. O mapa inflava em 2,5 vezes — e é número
+que qualquer um confere na fonte em um minuto. Os dois testes que cobriam a
+frase pediam "429" e "77": passaram verdes durante todo o tempo em que a tela
+chamava área de setor.
+
+**A legenda anunciava sirene onde o painel dizia que não há.** Com os grupos
+virando um `<path>` só (seção 8.2), a caixa do grupo de rotas vai de Miguel
+Burnier a Santa Rita Durão — 45 km. Parado em Mariana, a legenda dizia "Sirene"
+e "Rota de fuga" na mesma tela em que o painel diz, com razão, que Mariana não
+tem nenhuma das duas. Legenda contradizendo o texto ao lado é a primeira coisa
+que alguém aponta numa reunião. Agora a pergunta é feição por feição, com as
+caixas calculadas uma vez e guardadas.
+
+### 9.4 `true` impresso na cara da pessoa
+
+A ficha gerada tem um modo de falhar que a escrita à mão não tem: um campo
+com formato inesperado não quebra a página — ele **imprime**.
+
+`publico` é booleano e `isolado` é a palavra "Sim"/"Não", dois formatos no
+mesmo registro. Escritos como se fossem texto, a ficha de Antônio Pereira
+saiu dizendo **"— true (fica isolado na emergência)"** nos 27 pontos de
+encontro, inclusive nos 33 cujo dado diz "Não". Página sem erro de console,
+frase mentirosa sobre para onde correr.
+
+Hoje a ficha separa os **9 pontos do morador** dos **18 de equipe da
+mineradora** — distinção que o dado sempre teve e que ninguém estava lendo —
+e `testa_lugares.js` recusa `true`, `false`, `null` e `undefined` impressos em
+qualquer uma das 23 fichas.
+
+### 9.5 Duas abas, três montagens, um só HTML
+
+O mesmo arquivo serve três lugares com nomes diferentes:
+
+| onde | o mapa se chama | a ficha se chama | como as abas ligam |
+|---|---|---|---|
+| `site/` e GitHub Pages | `mapa.html` | `index.html` | links normais |
+| artefato publicado | `index.html` | `ficha.html` | renomeados na montagem |
+| `sinal-verde-offline.html` | — | — | as duas são seções do mesmo documento |
+
+Duas armadilhas, as duas resolvidas no programa que monta e não no HTML:
+
+- **os nomes se cruzam.** No artefato, a aba "Ficha" aponta para `index.html`
+  e vira `ficha.html`; a aba "Mapa" aponta para `mapa.html` e vira
+  `index.html`. Trocando um depois do outro, a primeira troca vira entrada da
+  segunda e as duas abas acabam no mesmo lugar. A troca passa por um marcador.
+- **`lugares.js` monta links em tempo de execução.** Quem monta a pasta
+  declara o nome (`window.__MAPA__`, `window.__ARQUIVO_UNICO__`); o módulo não
+  supõe. No arquivo de pêndrive um `href="mapa.html"` não levanta erro de
+  console — só leva quem abriu do pendrive a uma página em branco.
+
+E um terceiro, mais sutil: no arquivo de pêndrive, `lugares.js` é embutido no
+corpo da ficha, que entra no documento em `</main>` — **antes** do bloco de
+dados, que entra junto com o script do mapa. Guardando `SV.camadas` na entrada
+do módulo, ele era `{}` para sempre: 23 lugares no arquivo, zero botão na tela,
+e nenhum erro de console para dizer por quê.

@@ -84,6 +84,16 @@ PACOTES = [
     ]),
 ]
 
+# Imagens que viram data: URI dentro do .js. So o relevo, por enquanto.
+# Vai como pacote e nao como <img src>: assim funciona igual no site e no
+# arquivo unico do pendrive, sem requisicao nenhuma -- a mesma razao de
+# todo o resto estar em .js (ver o cabecalho).
+IMAGENS = [
+    ("relevo.js", [
+        ("relevo", "relevo.png", "relevo.json"),
+    ]),
+]
+
 # JSON que entra inteiro, sem mexer na geometria (nao tem geometria).
 TABELAS = [
     ("tabelas.js", [
@@ -95,6 +105,11 @@ TABELAS = [
     ]),
     ("risco.js", [
         ("risco_hidro", "risco-hidrodinamico.json"),
+    ]),
+    # Os pontos pelos quais a pessoa se acha: igrejas, UFOP, praca, eixos.
+    # Pacote proprio porque so entra da escala do municipio para baixo.
+    ("cidade.js", [
+        ("pontos_cidade", "pontos-cidade.json"),
     ]),
     ("taxonomia.js", [
         ("taxonomia", "../riscos/taxonomia.json"),
@@ -194,6 +209,29 @@ def principal():
             relatorio.append((nome_js, chave, len(pacote["f"]), pontos,
                               bruto, len(compacto), pior))
         escreve(nome_js, partes)
+
+    for nome_js, imagens in IMAGENS:
+        import base64
+        partes = []
+        for chave, arq_png, arq_meta in imagens:
+            caminho = os.path.normpath(os.path.join(MAPA, arq_png))
+            if not os.path.exists(caminho):
+                print(f"  (pulando {chave}: {arq_png} não existe — "
+                      f"rode dados/relevo.py)")
+                continue
+            with open(caminho, "rb") as f:
+                png = f.read()
+            with open(os.path.normpath(os.path.join(MAPA, arq_meta)),
+                      encoding="utf-8") as f:
+                meta = json.load(f)
+            meta["png"] = ("data:image/png;base64," +
+                           base64.b64encode(png).decode("ascii"))
+            compacto = json.dumps(meta, ensure_ascii=False, separators=(",", ":"))
+            partes.append("SV.camadas[%s]=%s;" % (json.dumps(chave), compacto))
+            relatorio.append((nome_js, chave, "-", "-", len(png),
+                              len(compacto), 0.0))
+        if partes:
+            escreve(nome_js, partes)
 
     for nome_js, tabelas in TABELAS:
         partes = []

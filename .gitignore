@@ -4,3 +4,6 @@ __pycache__/
 
 # capturas de tela geradas para conferencia, nao versionar
 .telas/
+
+# tiles de elevacao baixadas para gerar o relevo; o produto e o PNG, nao a materia-prima
+dados/_tiles/

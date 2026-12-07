@@ -252,6 +252,7 @@ table.ficha td b{font-weight:700}
   <button data-vista="minas">Minas Gerais</button>
   <button data-vista="regiao">Ouro Preto e Mariana</button>
   <button data-vista="cidade">Ouro Preto</button>
+  <button data-vista="centro">Centro histórico</button>
   <button data-vista="antonio">Antônio Pereira</button>
   <button data-vista="aguafria" class="tese">O que o morador acha</button>
 </nav>
@@ -420,6 +421,9 @@ function el(nome, attrs){
     var v = attrs[k];
     if(v == null) continue;
     if(k === "_rpx"){ e.dataset.rpx = v; }
+    else if(k === "_ipx"){ e.dataset.ipx = v; }
+    else if(k === "_ix"){ e.dataset.ix = v; }
+    else if(k === "_iy"){ e.dataset.iy = v; }
     else if(k === "_fpx"){ e.dataset.fpx = v; }
     else if(k === "_spx"){ e.dataset.spx = v; }
     else if(k === "_dypx"){ e.dataset.dypx = v; }
@@ -431,13 +435,21 @@ function el(nome, attrs){
 }
 function dimensiona(e){
   var d = e.dataset;
+  /* Icone: o desenho e autorado numa caixa de 24x24 e ancorado em lon/lat.
+     O <g> inteiro leva translate+scale, entao o traco e o furo escalam
+     junto e o simbolo nao deforma. E assim que um mapa de verdade desenha
+     alfinete: forma fixa em pixel, posicao fixa no terreno. */
+  if(d.ipx) e.setAttribute("transform",
+    "translate(" + d.ix + "," + d.iy + ") scale(" +
+    (raio(+d.ipx) / 24).toFixed(8) + ")");
   if(d.rpx) e.setAttribute("r", raio(+d.rpx));
   if(d.fpx) e.setAttribute("font-size", raio(+d.fpx));
   if(d.spx) e.setAttribute("stroke-width", raio(+d.spx));
   if(d.lat) e.setAttribute("y", (py(+d.lat) + raio(+(d.dypx || 0))).toFixed(6));
 }
 function reescala(){
-  var lista = svg.querySelectorAll("[data-rpx],[data-fpx],[data-spx],[data-lat]");
+  var lista = svg.querySelectorAll(
+    "[data-rpx],[data-fpx],[data-spx],[data-lat],[data-ipx]");
   for(var i = 0; i < lista.length; i++) dimensiona(lista[i]);
 }
 function limpa(){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
@@ -807,8 +819,19 @@ var ligadas = {};
    as sirenes e os pontos de encontro sao um plano de fuga so. */
 var INTERRUPTORES = [
   {chave:"deslizamento", rotulo:"Deslizamento (429 setores)", padrao:true},
-  {chave:"mancha",       rotulo:"Mancha de inundação",        padrao:true},
+  /* DESLIGADA por padrao, a pedido, e o pedido tem razao: a mancha e a
+     coisa mais vermelha e mais larga do mapa, e com ela ligada a pessoa nao
+     ve a cidade, nao acha a barragem e nao se localiza. Ligada por padrao,
+     ela respondia uma pergunta que ninguem tinha feito ainda.
+
+     Nao e esconder: e sequencia. Primeiro a pessoa acha onde esta e onde
+     estao as nove barragens; depois, se quiser saber ate onde a lama
+     chegaria segundo o plano oficial, liga. O vermelho vira resposta em vez
+     de susto de entrada. */
+  {chave:"mancha",       rotulo:"Até onde a lama chega",      padrao:false},
   {chave:"fuga",         rotulo:"Plano de fuga",              padrao:true},
+  {chave:"relevo",       rotulo:"Relevo",                     padrao:true},
+  {chave:"cidade",       rotulo:"Pontos da cidade",           padrao:true},
   {chave:"zss",          rotulo:"Zona secundária",            padrao:false}
 ];
 function ligada(chave){
@@ -930,20 +953,49 @@ function abreGrupo(g){
   });
 }
 
+/* O alfinete. Autorado numa caixa de 24x24 com a PONTA em (12,24): assim o
+   bico encosta na coordenada e a cabeca fica acima dela, que e como todo
+   mundo ja leu um mapa. Circulo nao serve aqui: o mapa esta cheio de
+   circulos (sirene, ponto de encontro, localidade) e a barragem e o
+   assunto -- ela precisa de uma forma que nao se confunda com nada. */
+var PINO = "M12 23.5C12 23.5 21 15.6 21 9A9 9 0 1 0 3 9c0 6.6 9 14.5 9 14.5z";
+
+function alfinete(alvo, lon, lat, opcoes){
+  var o = opcoes || {};
+  var g = el("g", {_ipx:o.px || 30, _ix:px(lon).toFixed(6), _iy:py(lat).toFixed(6)});
+  /* Halo branco por fora, desenhado como um traco grosso ATRAS do corpo.
+     E o que faz o pino sobreviver em cima do vermelho da mancha, do marrom
+     do deslizamento ou do bege da cidade -- sem ele o simbolo some no fundo
+     e o mapa falha justamente no que foi pedido: "que fique claro onde tem
+     barragem". */
+  g.appendChild(el("path", {d:PINO, transform:"translate(-12,-24)",
+    fill:"none", stroke:"#fff", "stroke-width":3.4, "stroke-linejoin":"round"}));
+  g.appendChild(el("path", {d:PINO, transform:"translate(-12,-24)",
+    fill:o.cor || "var(--vermelho)", stroke:"rgba(0,0,0,.28)",
+    "stroke-width":.9, "stroke-linejoin":"round"}));
+  if(o.texto != null){
+    var t = el("text", {x:0, y:-15.2, "text-anchor":"middle", fill:"#fff",
+      "font-size":10.5, "font-weight":"800"});
+    t.textContent = o.texto;
+    g.appendChild(t);
+  } else {
+    g.appendChild(el("circle", {cx:0, cy:-15, r:3.4, fill:"#fff"}));
+  }
+  alvo.appendChild(g);
+  return g;
+}
+
 function desenhaGrupos(alvo, rpx){
   grupos().forEach(function(g){
-    var c = el("circle", {cx:px(g.lon).toFixed(5), cy:py(g.lat).toFixed(5),
-      _rpx:rpx, fill: g.temGeo ? "var(--vermelho)" : "var(--laranja)",
-      stroke:"#fff", "stroke-width":1.6, "vector-effect":"non-scaling-stroke"});
+    var pino = alfinete(alvo, g.lon, g.lat, {
+      px: rpx * 3.4,
+      cor: g.temGeo ? "var(--vermelho)" : "var(--laranja)",
+      texto: g.itens.length > 1 ? g.itens.length : null
+    });
     // Marca o tipo para a legenda poder perguntar "tem algum destes NA TELA?"
-    c.setAttribute("data-leg", g.temGeo ? "barragem" : "semmapa");
-    c.style.cursor = "pointer";
-    c.addEventListener("click", function(){ abreGrupo(g); });
-    alvo.appendChild(c);
-    if(g.itens.length > 1){
-      rotulo(alvo, g.lon, g.lat, g.itens.length, rpx * 0.36, rpx * 1.05,
-        {fill:"#fff", "font-weight":"800", stroke:"none", _spx:null});
-    }
+    pino.setAttribute("data-leg", g.temGeo ? "barragem" : "semmapa");
+    pino.style.cursor = "pointer";
+    pino.addEventListener("click", function(){ abreGrupo(g); });
   });
 }
 /* ======================================================================
@@ -978,6 +1030,10 @@ var ALVOS = {
   minas:   null,                                    // calculado: todo o estado
   regiao:  null,                                    // os tres municipios
   cidade:  null,                                    // Ouro Preto
+  // O centro historico: ~3 km de ponta a ponta, da rodoviaria ao Morro do
+  // Cruzeiro. E a escala em que a pessoa reconhece onde esta -- igreja,
+  // praca, UFOP -- e nenhum atalho levava ate aqui.
+  centro:  [px(-43.5215), py(-20.3745), px(-43.4885), py(-20.4015)],
   antonio: [px(-43.510), py(-20.265), px(-43.450), py(-20.315)]
 };
 function alvoMinas(){ return folga(caixa(C.mg_contorno), 0.02); }
@@ -1001,7 +1057,53 @@ var ESTADO = 250, MUNIC = 80, DISTRITO = 13;
 
 var soNossas = function(d){ return d.chave === "doutor" || d.chave === "timbopeba"; };
 
+/* Os simbolos dos pontos de orientacao. Autorados numa caixa de 24x24 com
+   o ponto de interesse em (12,12). Nao sao enfeite: cruz, chapeu de formatura
+   e garfo sao as tres formas que qualquer pessoa le sem legenda, e o pedido
+   era justamente "para a pessoa saber se localizar". */
+var SIMBOLO = {
+  igreja:  "M10.6 3h2.8v3h3v2.8h-3V21h-2.8V8.8h-3V6h3V3z",
+  ensino:  "M12 3 1.5 8.5 12 14l8.5-4.4V16H23V8.5L12 3zM5 12.1V16c0 2 3.1 3.6 7 3.6s7-1.6 7-3.6v-3.9l-7 3.7-7-3.7z",
+  servico: "M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z",
+  turismo: "M12 2 3 20h18L12 2zm0 5.6L17 18H7l5-10.4z",
+  praca:   "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6z"
+};
+var ROTULO_TIPO = {igreja:"Igreja", ensino:"Ensino", servico:"Serviço",
+                   turismo:"Turismo", praca:"Praça"};
+
+function abrePonto(pt){
+  var COMO = {igreja:"Igreja", ensino:"Ensino", servico:"Serviço",
+              turismo:"Turismo", praca:"Praça"};
+  painel.innerHTML = "<h2>" + pt.nome + "</h2>" +
+    '<p class="sub">' + (COMO[pt.tipo] || pt.tipo) + " · ponto de orientação</p>" +
+    "<p>Este ponto não é risco: é <b>referência</b>. Está no mapa para a " +
+    "pessoa saber de onde está saindo — uma rota de fuga só vira instrução " +
+    "quando quem lê sabe onde está.</p>" +
+    '<div class="dica">Conferido por três peneiras antes de entrar: cair ' +
+    "dentro do município, ter a categoria certa no OpenStreetMap e estar a " +
+    "menos de <b>" + (pt.km_da_ancora != null ? pt.km_da_ancora : "?") +
+    " km</b> de onde deveria estar. Ouro Preto tem 13 distritos e igreja de " +
+    "mesma invocação em mais de um — sem a terceira peneira, o mapa manda a " +
+    "pessoa para o lugar errado com toda a confiança.</div>" +
+    '<p class="fonte">OpenStreetMap (ODbL) via Nominatim · ' + pt.osm + "</p>";
+  travaPainel();
+}
+
+function simbolo(alvo, pt){
+  var d = SIMBOLO[pt.tipo];
+  if(!d) return null;
+  var g = el("g", {_ipx:19, _ix:px(pt.lon).toFixed(6), _iy:py(pt.lat).toFixed(6)});
+  // halo branco por tras, como no alfinete: sobrevive em cima do relevo
+  g.appendChild(el("path", {d:d, transform:"translate(-12,-12)", fill:"none",
+    stroke:"#fff", "stroke-width":4.2, "stroke-linejoin":"round"}));
+  g.appendChild(el("path", {d:d, transform:"translate(-12,-12)",
+    fill:"var(--ink-2)"}));
+  alvo.appendChild(g);
+  return g;
+}
+
 var CAMADAS = [
+
   /* --------------------------------------------------- fundo e limites */
   {id:"mg", pacote:"mg", de:ESTADO, ate:1/0, desenha:function(g){
     poligonos(g, C.mg_municipios, {fill:"var(--surface-2)",
@@ -1014,7 +1116,10 @@ var CAMADAS = [
      da rua ele nao destaca nada, porque tudo que se ve esta dentro dele --
      so pinta a tela inteira de verde. Entao perto vira chao neutro. */
   {id:"piloto", de:0, ate:1/0, desenha:function(g){
-    poligonos(g, C.piloto, {fill:"var(--surface-2)",
+    /* Quase sem preenchimento: o chao agora e o relevo, e o municipio virou
+       CONTORNO. Com o chao opaco de antes, o sombreado so aparecia fora do
+       piloto -- o unico lugar onde ele nao interessa. */
+    poligonos(g, C.piloto, {fill:"var(--surface-2)", "fill-opacity":.3,
       stroke:"var(--rule-strong)", "stroke-width":1.3});
   }},
   {id:"piloto_destaque", de:MUNIC, ate:1/0, desenha:function(g){
@@ -1022,6 +1127,41 @@ var CAMADAS = [
       stroke:"var(--verde)", "stroke-width":1.6});
   }, legenda:function(){
     return ["var(--verde-claro)", "Os três municípios do piloto", "var(--verde)"];
+  }},
+
+  /* O RELEVO, por cima do chao e debaixo do assunto.
+     Nao no fundo de tudo: com os poligonos de municipio pintados por cima,
+     o relevo so aparecia FORA do piloto -- exatamente onde nao interessa.
+     Sombreado se aplica como sombra (multiply) sobre o que ja esta pintado,
+     que e como um SIG de verdade empilha: o verde do recorte continua
+     verde, mas com os morros dentro.
+     Ouro Preto e cidade de morro: o relevo e o que explica por que ha 429
+     setores de perigo geologico, por que a lama desce por onde desce e por
+     que a sede fica longe da mancha mesmo com barragem perto. Um mapa plano
+     esconde a unica coisa que explica a cidade.
+
+     E imagem, nao vetor, porque sombreado E uma imagem -- 1 100 x 898 px de
+     elevacao publica, calculada em dados/relevo.py e conferida contra duas
+     alturas publicadas antes de ser gravada. Entra com multiply e opacidade
+     baixa para nao competir com o assunto: relevo que chama atencao para
+     si mesmo e textura, nao informacao. */
+  {id:"relevo", liga:"relevo", pacote:"relevo", de:0, ate:ESTADO,
+   desenha:function(g){
+    var r = C.relevo, c = r.caixa;
+    var im = el("image", {
+      x: px(c.lon0).toFixed(6), y: py(c.lat1).toFixed(6),
+      width:  (px(c.lon1) - px(c.lon0)).toFixed(6),
+      height: (py(c.lat0) - py(c.lat1)).toFixed(6),
+      preserveAspectRatio:"none", opacity:.42,
+      style:"mix-blend-mode:multiply; pointer-events:none"
+    });
+    im.setAttribute("href", r.png);
+    im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", r.png);
+    g.appendChild(im);
+  }, legenda:function(){
+    return ["linear-gradient(135deg,#fff,#9aa5a0)",
+            "Relevo (" + C.relevo.altura_min_m + "–" +
+            C.relevo.altura_max_m + " m)", "transparent"];
   }},
 
   /* ------------------------------------------------------------ riscos */
@@ -1166,6 +1306,70 @@ var CAMADAS = [
   }, legenda:function(){ return ["var(--vermelho)",
       "As nove estruturas — aproxime para separar"]; }},
 
+  /* O nome vem numa camada separada e entra DEPOIS do pino, a partir da
+     escala do municipio. Pino sem nome obriga a clicar para saber o que e,
+     e quem abre o mapa sozinho nunca descobre; mas nove nomes na largura da
+     regiao viram um borrao. Pino cedo, nome depois. */
+  {id:"nomes_barragem", de:0, ate:MUNIC, desenha:function(g){
+    grupos().forEach(function(b){
+      rotulo(g, b.lon, b.lat, b.nome, 11, 9.5);
+    });
+  }},
+
+  /* OS PONTOS PELOS QUAIS A PESSOA SE ACHA.
+     "Corra para o ponto de encontro" so e instrucao se a pessoa souber de
+     onde esta correndo. Ate aqui o mapa desenhava risco sobre o vazio.
+     Cada ponto passou por tres peneiras em dados/pontos_cidade.py --
+     municipio, categoria do OSM e distancia de uma ancora conferida -- e os
+     que nao passaram estao listados como nao encontrados, nao sumiram. */
+  {id:"eixos", liga:"cidade", pacote:"cidade", de:0, ate:DISTRITO,
+   desenha:function(g){
+    (C.pontos_cidade.pontos || []).forEach(function(pt){
+      if(!pt.linha) return;
+      var partes = (pt.linha_tipo === "MultiLineString") ? pt.linha : [pt.linha];
+      partes.forEach(function(seg){
+        var d = seg.map(function(q, i){
+          return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " + py(q[1]).toFixed(6);
+        }).join("");
+        // branco grosso por baixo, cinza fino por cima: e assim que rua se
+        // desenha em mapa, e e o que a faz aparecer em cima do relevo
+        g.appendChild(el("path", {d:d, fill:"none", stroke:"#fff", _spx:5.5,
+          "stroke-linecap":"round", "vector-effect":"non-scaling-stroke"}));
+        g.appendChild(el("path", {d:d, fill:"none", stroke:"var(--rule-strong)",
+          _spx:2.4, "stroke-linecap":"round", "vector-effect":"non-scaling-stroke"}));
+      });
+    });
+  }, legenda:function(){ return ["#ffffff", "Via principal (trecho)",
+      "var(--rule-strong)"]; }},
+
+  {id:"orientacao", liga:"cidade", pacote:"cidade", de:0, ate:MUNIC,
+   desenha:function(g){
+    (C.pontos_cidade.pontos || []).forEach(function(pt){
+      if(pt.tipo === "eixo") return;
+      var s = simbolo(g, pt);
+      if(s){
+        s.style.cursor = "pointer";
+        s.addEventListener("click", function(){ abrePonto(pt); });
+      }
+    });
+  }, legenda:function(km){
+    var vistos = {};
+    (C.pontos_cidade.pontos || []).forEach(function(pt){
+      if(pt.tipo !== "eixo") vistos[pt.tipo] = true;
+    });
+    return Object.keys(vistos).map(function(t){
+      return ["var(--ink-2)", ROTULO_TIPO[t] || t];
+    });
+  }},
+
+  {id:"nomes_orientacao", liga:"cidade", pacote:"cidade", de:0, ate:5,
+   desenha:function(g){
+    (C.pontos_cidade.pontos || []).forEach(function(pt){
+      if(pt.tipo === "eixo") return;
+      rotulo(g, pt.lon, pt.lat, pt.nome, 16, 8.5, {"font-weight":"600"});
+    });
+  }},
+
   {id:"barragens", de:0, ate:ESTADO, desenha:function(g){
     desenhaGrupos(g, 8);
   }, legenda:function(){
@@ -1234,10 +1438,11 @@ var prontos = {};   // pacotes ja carregados
    que e pior que numero ausente. Agora a faixa pede o que o texto dela usa,
    e o painel se repinta quando o dado chega. */
 var PACOTE_TEXTO = {
-  estado:    [],
-  regiao:    ["barragens"],
-  municipio: ["deslizamento", "barragens", "taxonomia"],
-  distrito:  ["barragens"]
+  minas:   [],
+  regiao:  ["barragens"],
+  cidade:  ["deslizamento", "barragens", "taxonomia"],
+  centro:  ["deslizamento", "cidade"],
+  antonio: ["barragens"]
 };
 
 /* ---------------------------------------------------------------- pintura */
@@ -1250,7 +1455,7 @@ function atualiza(){
     if(c.visivel) assin.push(c.id);
     if(c.visivel && !c.feita && c.pacote && !prontos[c.pacote]) falta[c.pacote] = true;
   });
-  (PACOTE_TEXTO[faixaDe(km)] || []).forEach(function(p){
+  (PACOTE_TEXTO[lugarDe()] || []).forEach(function(p){
     if(!prontos[p]) falta[p] = true;
   });
   var assinatura = assin.join(",");
@@ -1269,6 +1474,7 @@ function atualiza(){
        numeros sejam os reais -- a nao ser que a pessoa tenha aberto uma
        ficha enquanto esperava, que ai o painel e dela. */
     if(!travado) faixaAnterior = null;
+    _quadros = {};          // chegou geometria: os quadros podem ter mudado
     pinta(larguraKm());
   }).catch(function(e){
     carregando.classList.remove("ativo");
@@ -1301,6 +1507,9 @@ function pinta(km){
    a caixa de todos os setores juntos pode cruzar a tela sem que nenhum
    setor cruze. Erra para o lado de mostrar a mais, nunca a menos. */
 function naTela(g){
+  // Camada feita so de icones: a caixa do grupo nao diz onde eles estao.
+  if(g.querySelector("[data-ix]") && !g.querySelector("path:not([d^='M12 23.5'])"))
+    return algumNaTela(g, "[data-ix]");
   var cx;
   try { cx = g.getBBox(); } catch(e){ return true; }
   if(!cx || (!cx.width && !cx.height)) return false;
@@ -1313,6 +1522,18 @@ function naTela(g){
 function algumNaTela(g, seletor){
   var ns = g.querySelectorAll(seletor);
   for(var i = 0; i < ns.length; i++){
+    /* Um icone e um <g> com translate+scale, e getBBox() devolve a caixa no
+       sistema de coordenadas PROPRIO do elemento -- a caixa de 24x24 em
+       torno da origem, nao o lugar no mapa. Com ela, a comparacao com o
+       viewBox dava sempre falso e as barragens sumiam da legenda enquanto
+       estavam bem no meio da tela. Para o icone a resposta e a ancora. */
+    var d = ns[i].dataset;
+    if(d && d.ix){
+      var ax = +d.ix, ay = +d.iy;
+      if(ax >= vbAtual.x && ax <= vbAtual.x + vbAtual.w &&
+         ay >= vbAtual.y && ay <= vbAtual.y + vbAtual.h) return true;
+      continue;
+    }
     var cx;
     try { cx = ns[i].getBBox(); } catch(e){ return true; }
     if(!cx) continue;
@@ -1351,14 +1572,58 @@ function agendaLegenda(){
    mouse apagaria a ficha que a pessoa acabou de abrir. */
 var travado = false, faixaAnterior = null;
 function travaPainel(){ travado = true; }
-function faixaDe(km){
-  return km >= ESTADO ? "estado" : km >= MUNIC ? "regiao" :
-         km >= DISTRITO ? "municipio" : "distrito";
+/* ONDE A CAMERA ESTA -- por LUGAR, nao por escala.
+
+   Ate aqui o painel e o botao aceso saiam so da largura da tela: abaixo de
+   13 km era "Antonio Pereira", ponto. Isso parou de funcionar quando entrou
+   o atalho do Centro historico, porque o centro de Ouro Preto e Antonio
+   Pereira vivem na MESMA escala em lugares diferentes -- a regra de escala
+   acenderia "Antonio Pereira" com a camera em cima da Praca Tiradentes.
+
+   A regra: entre os atalhos, vale o MENOR quadro que (a) contem o centro da
+   tela e (b) AINDA COMPORTA a tela -- nao e muito menor que ela. A segunda
+   condicao e a que faz a conta fechar: parada em Minas inteira, a tela
+   tambem "contem" o quadro do centro historico, e sem ela o mapa diria que
+   voce esta na Praca Tiradentes. Com uma folga larga (2,2x) o atalho da
+   regiao, de 97 km, caia em "Ouro Preto", de 69 km -- perto demais para
+   distinguir. Com 1,15 cada atalho pousa no proprio nome.
+
+   De quebra, rolar o mouse ate a sede agora conta a sede: o lugar passou a
+   ser lugar, e nao uma faixa de escala. */
+var ORDEM_LUGAR = ["centro", "antonio", "cidade", "regiao", "minas"];
+var FOLGA_LUGAR = 1.15;        // quanto o quadro pode ser menor que a tela
+
+/* Os quadros ficam guardados. alvoMinas() percorre o contorno inteiro do
+   estado para achar a caixa; sem esta memoria isso rodaria cinco vezes a
+   cada giro da roda do mouse. A memoria se apaga quando chega pacote novo,
+   porque ai a geometria pode ter mudado. */
+var _quadros = {};
+function quadroDe(nome){
+  if(!(nome in _quadros)){
+    try { _quadros[nome] = MARCA[nome](); } catch(e){ _quadros[nome] = null; }
+  }
+  return _quadros[nome];
 }
-var NOME_FAIXA = {estado:"Minas Gerais", regiao:"Ouro Preto e Mariana",
-                  municipio:"Ouro Preto", distrito:"Antônio Pereira"};
-var BOTAO_FAIXA = {estado:"minas", regiao:"regiao", municipio:"cidade",
-                   distrito:"antonio"};
+
+function lugarDe(){
+  if(!vbAtual) return "minas";
+  var cx = vbAtual.x + vbAtual.w / 2, cy = vbAtual.y + vbAtual.h / 2;
+  for(var i = 0; i < ORDEM_LUGAR.length; i++){
+    var nome = ORDEM_LUGAR[i], q = quadroDe(nome);
+    if(!q) continue;
+    var x0 = Math.min(q[0], q[2]), x1 = Math.max(q[0], q[2]);
+    var y0 = Math.min(q[1], q[3]), y1 = Math.max(q[1], q[3]);
+    if(cx < x0 || cx > x1 || cy < y0 || cy > y1) continue;
+    if((x1 - x0) < vbAtual.w / FOLGA_LUGAR) continue;
+    return nome;
+  }
+  return "minas";
+}
+function faixaDe(km){ return lugarDe(); }
+
+var NOME_FAIXA = {minas:"Minas Gerais", regiao:"Ouro Preto e Mariana",
+                  cidade:"Ouro Preto", centro:"Centro histórico",
+                  antonio:"Antônio Pereira"};
 /* O painel e a trilha seguem a FAIXA de zoom, e isso nao e a mesma coisa
    que seguir as camadas: a faixa pode mudar com o conjunto de camadas
    intacto, e -- pior -- pode NAO mudar e ainda assim ser preciso repintar,
@@ -1368,7 +1633,7 @@ var BOTAO_FAIXA = {estado:"minas", regiao:"regiao", municipio:"cidade",
    nao estava mais na tela. Por isso a sincronia e chamada a cada giro da
    roda, e nao de dentro de pinta(), que so roda quando as camadas trocam. */
 function sincronizaFaixa(km){
-  var f = faixaDe(km);
+  var f = lugarDe();
   if(f === faixaAnterior) return;
   faixaAnterior = f; travado = false;
   painel.innerHTML = TEXTOS[f]();
@@ -1378,19 +1643,27 @@ function sincronizaFaixa(km){
 
 function trilhaDe(f){
   trilha.innerHTML = "Minas Gerais" +
-    (f === "estado" ? "" : " › <b>" + NOME_FAIXA[f] + "</b>");
+    (f === "minas" ? "" : " › <b>" + NOME_FAIXA[f] + "</b>");
   // O botao aceso e o da escala em que a camera esta, tenha chegado la por
   // clique ou pela roda do mouse. Se so acendesse no clique, rolar o mouse
   // deixaria aceso um botao que nao descreve mais o que se ve.
   Array.prototype.forEach.call(abas.querySelectorAll("button[data-vista]"),
     function(b){
-      b.setAttribute("aria-current",
-        b.dataset.vista === BOTAO_FAIXA[f] ? "true" : "false");
+      b.setAttribute("aria-current", b.dataset.vista === f ? "true" : "false");
     });
 }
 
+function pontos_(ft){
+  if(!C.deslizamento) return null;
+  var ps = pontos(ft.c, C.deslizamento.p);
+  if(!ps.length) return null;
+  var lo = 0, la = 0;
+  ps.forEach(function(q){ lo += q[0]; la += q[1]; });
+  return [lo / ps.length, la / ps.length];
+}
+
 var TEXTOS = {
-  estado: function(){ return "" +
+  minas: function(){ return "" +
     "<h2>853 municípios. Nove estruturas.</h2>" +
     '<p class="sub">Minas Gerais, dezembro de 2026</p>' +
     "<p>As nove barragens deste mapa estão em <b>três municípios vizinhos</b> " +
@@ -1419,7 +1692,7 @@ var TEXTOS = {
     '<p class="fonte">Geometria extraída dos KMZ dos PAEBM publicados pelos ' +
     "empreendedores. Limites municipais: IBGE.</p>"; },
 
-  municipio: function(){
+  cidade: function(){
     var perto = 1e9;
     if(C.mancha) C.mancha.f.forEach(function(ft){
       pontos(ft.c, C.mancha.p).forEach(function(q){
@@ -1461,7 +1734,40 @@ var TEXTOS = {
     " de queda de blocos.</div>" +
     (C.cobertura ? SV.blocoCobertura(C.cobertura) : ""); },
 
-  distrito: function(){ return "" +
+  centro: function(){
+    var naSede = 0, pontos = 0;
+    if(C.deslizamento) C.deslizamento.f.forEach(function(ft){
+      var ps = pontos_(ft); if(!ps) return;
+      if(ps[0] >= -43.545 && ps[0] <= -43.465 &&
+         ps[1] >= -20.425 && ps[1] <= -20.365) naSede++;
+    });
+    if(C.pontos_cidade) pontos = (C.pontos_cidade.pontos || [])
+      .filter(function(p){ return p.tipo !== "eixo"; }).length;
+    var faltam = C.pontos_cidade ? (C.pontos_cidade.nao_encontrados || []).length : 0;
+    return "" +
+    "<h2>Aqui a pessoa sabe onde está</h2>" +
+    '<p class="sub">Ouro Preto · centro histórico</p>' +
+    "<p>Esta escala não tem barragem nenhuma, e é de propósito. Um mapa de " +
+    "emergência só funciona se quem lê <b>se reconhece nele</b> — " +
+    '"corra para o ponto de encontro" não é instrução para quem não sabe de ' +
+    "onde está saindo.</p>" +
+    "<p>São <b>" + pontos + " pontos de referência</b> — igrejas, a UFOP, a " +
+    "rodoviária, a Praça Tiradentes — e os trechos das vias principais. " +
+    "Toque em qualquer um.</p>" +
+    '<div class="dica">Cada ponto passou por <b>três peneiras</b>: cair no ' +
+    "município, ter a categoria certa no OpenStreetMap e estar perto de uma " +
+    "âncora conferida. Ouro Preto tem 13 distritos, com igreja de mesma " +
+    "invocação e rua de mesmo nome em mais de um — sem a terceira peneira a " +
+    'busca por "Rua São José" caía em Cachoeira do Campo, a 18 km daqui.' +
+    (faltam ? " <b>" + faltam + "</b> nomes procurados não foram encontrados " +
+              "e estão registrados como tal." : "") + "</div>" +
+    "<p>E <b>" + naSede + " setores de perigo geológico</b> estão dentro " +
+    "desta mancha urbana. O relevo em volta explica por quê: a sede é um " +
+    "fundo de vale cercado de encosta.</p>" +
+    '<p class="fonte">Pontos: OpenStreetMap (ODbL) via Nominatim. ' +
+    "Relevo: dado público de elevação. Setores: Serviço Geológico.</p>"; },
+
+  antonio: function(){ return "" +
     "<h2>Um lugar de verdade</h2>" +
     '<p class="sub">Antônio Pereira · Ouro Preto</p>' +
     "<p>Tudo nesta escala é <b>linha e ponto do plano oficial</b>, não desenho " +
@@ -1520,6 +1826,7 @@ var MARCA = {
   minas:   alvoMinas,
   regiao:  alvoRegiao,
   cidade:  alvoCidade,
+  centro:  function(){ return ALVOS.centro; },
   antonio: function(){ return ALVOS.antonio; }
 };
 

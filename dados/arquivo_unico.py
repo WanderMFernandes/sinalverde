@@ -37,7 +37,12 @@ DESTINO = os.path.join(SITE, "sinal-verde-offline.html")
 # Tudo: num arquivo unico nao ha carga sob demanda que valha a pena, e a
 # pessoa que abre de pendrive nao quer esperar duas vezes.
 PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
-           "deslizamento", "estruturas", "risco", "taxonomia"]
+           "deslizamento", "estruturas", "risco", "taxonomia",
+           # O relevo e os pontos de orientacao sao a BASE do mapa, nao um
+           # extra: sem eles o arquivo de pendrive abre sem cidade embaixo do
+           # risco. Pesam, e e por isso que no site eles descem sob demanda —
+           # aqui nao ha sob demanda que valha, entao entram.
+           "relevo", "cidade"]
 
 
 def embute_locais(html):

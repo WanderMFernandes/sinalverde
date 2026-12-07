@@ -1,0 +1,664 @@
+{
+ "fonte": "OpenStreetMap via Nominatim",
+ "licenca": "ODbL — © colaboradores do OpenStreetMap",
+ "aviso": "Um resultado por nome. As linhas são TRECHOS de rua, não a rua inteira: servem para orientação, não para rotear. Cada ponto passou por três peneiras: caixa do município, categoria do OSM e distância de uma âncora conferida.",
+ "pontos": [
+  {
+   "chave": "tiradentes",
+   "nome": "Praça Tiradentes",
+   "tipo": "praca",
+   "lon": -43.50362,
+   "lat": -20.38577,
+   "osm": "place/square",
+   "km_da_ancora": 0.02
+  },
+  {
+   "chave": "sao_francisco",
+   "nome": "Igreja de São Francisco de Assis",
+   "tipo": "igreja",
+   "lon": -43.50278,
+   "lat": -20.38687,
+   "osm": "amenity/place_of_worship",
+   "km_da_ancora": 0.16
+  },
+  {
+   "chave": "pilar",
+   "nome": "Basílica de Nossa Senhora do Pilar",
+   "tipo": "igreja",
+   "lon": -43.50751,
+   "lat": -20.3868,
+   "osm": "amenity/place_of_worship",
+   "km_da_ancora": 0.44
+  },
+  {
+   "chave": "carmo",
+   "nome": "Igreja de Nossa Senhora do Carmo",
+   "tipo": "igreja",
+   "lon": -43.50423,
+   "lat": -20.38612,
+   "osm": "amenity/place_of_worship",
+   "km_da_ancora": 0.1
+  },
+  {
+   "chave": "conceicao",
+   "nome": "Igreja de Nossa Senhora da Conceição de Antônio Dias",
+   "tipo": "igreja",
+   "lon": -43.50117,
+   "lat": -20.38622,
+   "osm": "amenity/place_of_worship",
+   "km_da_ancora": 0.25
+  },
+  {
+   "chave": "efigenia",
+   "nome": "Igreja de Santa Efigênia",
+   "tipo": "igreja",
+   "lon": -43.49546,
+   "lat": -20.3881,
+   "osm": "amenity/place_of_worship",
+   "km_da_ancora": 0.88
+  },
+  {
+   "chave": "merces",
+   "nome": "Igreja de Nossa Senhora das Mercês e Perdões",
+   "tipo": "igreja",
+   "lon": -43.50203,
+   "lat": -20.38778,
+   "osm": "amenity/place_of_worship",
+   "km_da_ancora": 0.29
+  },
+  {
+   "chave": "rosario",
+   "nome": "Igreja de Nossa Senhora do Rosário dos Pretos",
+   "tipo": "igreja",
+   "lon": -43.51014,
+   "lat": -20.38357,
+   "osm": "amenity/place_of_worship",
+   "km_da_ancora": 0.73
+  },
+  {
+   "chave": "ufop_cruzeiro",
+   "nome": "Universidade Federal de Ouro Preto",
+   "tipo": "ensino",
+   "lon": -43.50875,
+   "lat": -20.3965,
+   "osm": "amenity/university",
+   "km_da_ancora": 0.0
+  },
+  {
+   "chave": "escola_minas",
+   "nome": "Escola de Minas",
+   "tipo": "ensino",
+   "lon": -43.50882,
+   "lat": -20.39821,
+   "osm": "building/university",
+   "km_da_ancora": 1.5
+  },
+  {
+   "chave": "ifmg",
+   "nome": "Instituto Federal Minas Gerais Campus Ouro Preto",
+   "tipo": "ensino",
+   "lon": -43.50171,
+   "lat": -20.39507,
+   "osm": "amenity/university",
+   "km_da_ancora": 1.06
+  },
+  {
+   "chave": "rodoviaria",
+   "nome": "Rodoviária de Ouro Preto",
+   "tipo": "servico",
+   "lon": -43.50768,
+   "lat": -20.38071,
+   "osm": "amenity/bus_station",
+   "km_da_ancora": 0.69
+  },
+  {
+   "chave": "santa_casa",
+   "nome": "Santa Casa de Misericórdia de Ouro Preto",
+   "tipo": "servico",
+   "lon": -43.50982,
+   "lat": -20.40708,
+   "osm": "amenity/hospital",
+   "km_da_ancora": 2.47
+  },
+  {
+   "chave": "inconfidencia",
+   "nome": "Museu da Inconfidência",
+   "tipo": "turismo",
+   "lon": -43.50381,
+   "lat": -20.38619,
+   "osm": "tourism/museum",
+   "km_da_ancora": 0.07
+  },
+  {
+   "chave": "chico_rei",
+   "nome": "Mina Chico Rei",
+   "tipo": "turismo",
+   "lon": -43.49925,
+   "lat": -20.38627,
+   "osm": "historic/mine",
+   "km_da_ancora": 0.45
+  },
+  {
+   "chave": "itacolomi",
+   "nome": "Parque Estadual do Itacolomi",
+   "tipo": "turismo",
+   "lon": -43.46682,
+   "lat": -20.44061,
+   "osm": "leisure/nature_reserve",
+   "km_da_ancora": 0.0
+  },
+  {
+   "chave": "r_bobadela",
+   "nome": "Rua Conde de Bobadela",
+   "tipo": "eixo",
+   "lon": -43.50466,
+   "lat": -20.38535,
+   "osm": "highway/tertiary",
+   "km_da_ancora": 0.12,
+   "linha": [
+    [
+     -43.50562,
+     -20.38524
+    ],
+    [
+     -43.50494,
+     -20.3853
+    ],
+    [
+     -43.5043,
+     -20.38541
+    ],
+    [
+     -43.50424,
+     -20.38542
+    ],
+    [
+     -43.5037,
+     -20.3855
+    ]
+   ],
+   "linha_tipo": "LineString"
+  },
+  {
+   "chave": "r_sao_jose",
+   "nome": "Rua São José",
+   "tipo": "eixo",
+   "lon": -43.50715,
+   "lat": -20.38465,
+   "osm": "highway/tertiary",
+   "km_da_ancora": 0.39,
+   "linha": [
+    [
+     -43.50643,
+     -20.38428
+    ],
+    [
+     -43.5066,
+     -20.38428
+    ],
+    [
+     -43.5068,
+     -20.38433
+    ],
+    [
+     -43.50701,
+     -20.38443
+    ],
+    [
+     -43.50707,
+     -20.38448
+    ],
+    [
+     -43.50711,
+     -20.38455
+    ],
+    [
+     -43.50728,
+     -20.38499
+    ],
+    [
+     -43.50741,
+     -20.38524
+    ],
+    [
+     -43.50754,
+     -20.38542
+    ]
+   ],
+   "linha_tipo": "LineString"
+  },
+  {
+   "chave": "r_padre_rolim",
+   "nome": "Rua Padre Rolim",
+   "tipo": "eixo",
+   "lon": -43.51206,
+   "lat": -20.37847,
+   "osm": "highway/secondary",
+   "km_da_ancora": 1.19,
+   "linha": [
+    [
+     -43.51655,
+     -20.37897
+    ],
+    [
+     -43.51603,
+     -20.3787
+    ],
+    [
+     -43.51514,
+     -20.37816
+    ],
+    [
+     -43.51492,
+     -20.37811
+    ],
+    [
+     -43.51488,
+     -20.37808
+    ],
+    [
+     -43.51446,
+     -20.37796
+    ],
+    [
+     -43.5144,
+     -20.37795
+    ],
+    [
+     -43.51403,
+     -20.37791
+    ],
+    [
+     -43.51384,
+     -20.37789
+    ],
+    [
+     -43.5133,
+     -20.378
+    ],
+    [
+     -43.51264,
+     -20.37826
+    ],
+    [
+     -43.51167,
+     -20.37861
+    ],
+    [
+     -43.51116,
+     -20.37881
+    ],
+    [
+     -43.51058,
+     -20.37896
+    ],
+    [
+     -43.51003,
+     -20.37913
+    ],
+    [
+     -43.5097,
+     -20.37921
+    ],
+    [
+     -43.50956,
+     -20.37926
+    ],
+    [
+     -43.50937,
+     -20.37934
+    ],
+    [
+     -43.50874,
+     -20.37965
+    ],
+    [
+     -43.50824,
+     -20.3799
+    ],
+    [
+     -43.50771,
+     -20.38016
+    ],
+    [
+     -43.50759,
+     -20.38027
+    ]
+   ],
+   "linha_tipo": "LineString"
+  },
+  {
+   "chave": "r_xavier_veiga",
+   "nome": "Rua Xavier da Veiga",
+   "tipo": "eixo",
+   "lon": -43.50359,
+   "lat": -20.38782,
+   "osm": "highway/residential",
+   "km_da_ancora": 0.25,
+   "linha": [
+    [
+     -43.50503,
+     -20.38751
+    ],
+    [
+     -43.50499,
+     -20.38759
+    ],
+    [
+     -43.50453,
+     -20.3879
+    ],
+    [
+     -43.50441,
+     -20.38796
+    ],
+    [
+     -43.50422,
+     -20.38804
+    ],
+    [
+     -43.50415,
+     -20.38807
+    ],
+    [
+     -43.50407,
+     -20.38808
+    ],
+    [
+     -43.50399,
+     -20.38807
+    ],
+    [
+     -43.50392,
+     -20.38804
+    ],
+    [
+     -43.50384,
+     -20.38799
+    ],
+    [
+     -43.5036,
+     -20.38783
+    ],
+    [
+     -43.50355,
+     -20.38781
+    ],
+    [
+     -43.50349,
+     -20.3878
+    ],
+    [
+     -43.50341,
+     -20.3878
+    ],
+    [
+     -43.50299,
+     -20.3879
+    ],
+    [
+     -43.50296,
+     -20.38792
+    ],
+    [
+     -43.50294,
+     -20.38794
+    ],
+    [
+     -43.5028,
+     -20.38817
+    ],
+    [
+     -43.5027,
+     -20.38835
+    ],
+    [
+     -43.50267,
+     -20.38842
+    ],
+    [
+     -43.50258,
+     -20.38866
+    ],
+    [
+     -43.5025,
+     -20.38884
+    ]
+   ],
+   "linha_tipo": "LineString"
+  },
+  {
+   "chave": "r_barao_camargos",
+   "nome": "Rua Barão de Camargos",
+   "tipo": "eixo",
+   "lon": -43.50323,
+   "lat": -20.38419,
+   "osm": "highway/secondary",
+   "km_da_ancora": 0.16,
+   "linha": [
+    [
+     -43.50353,
+     -20.38487
+    ],
+    [
+     -43.50331,
+     -20.3847
+    ],
+    [
+     -43.50323,
+     -20.38455
+    ],
+    [
+     -43.50322,
+     -20.38425
+    ],
+    [
+     -43.50327,
+     -20.38384
+    ],
+    [
+     -43.50331,
+     -20.38347
+    ],
+    [
+     -43.50333,
+     -20.38338
+    ]
+   ],
+   "linha_tipo": "LineString"
+  },
+  {
+   "chave": "r_getulio",
+   "nome": "Rua Getúlio Vargas",
+   "tipo": "eixo",
+   "lon": -43.50859,
+   "lat": -20.38454,
+   "osm": "highway/tertiary",
+   "km_da_ancora": 0.54,
+   "linha": [
+    [
+     -43.50774,
+     -20.38551
+    ],
+    [
+     -43.50779,
+     -20.38546
+    ],
+    [
+     -43.50781,
+     -20.38545
+    ],
+    [
+     -43.50793,
+     -20.38537
+    ],
+    [
+     -43.50826,
+     -20.38517
+    ],
+    [
+     -43.50862,
+     -20.38498
+    ],
+    [
+     -43.50865,
+     -20.38493
+    ],
+    [
+     -43.50867,
+     -20.38488
+    ],
+    [
+     -43.50865,
+     -20.38474
+    ],
+    [
+     -43.50859,
+     -20.38454
+    ],
+    [
+     -43.50859,
+     -20.38439
+    ],
+    [
+     -43.50862,
+     -20.38422
+    ],
+    [
+     -43.50887,
+     -20.38395
+    ],
+    [
+     -43.50914,
+     -20.38376
+    ],
+    [
+     -43.50928,
+     -20.38371
+    ],
+    [
+     -43.50961,
+     -20.38376
+    ]
+   ],
+   "linha_tipo": "LineString"
+  },
+  {
+   "chave": "av_jk",
+   "nome": "Avenida Juscelino Kubitschek",
+   "tipo": "eixo",
+   "lon": -43.50315,
+   "lat": -20.39833,
+   "osm": "highway/tertiary",
+   "km_da_ancora": 1.41,
+   "linha": [
+    [
+     -43.5012,
+     -20.39621
+    ],
+    [
+     -43.50193,
+     -20.39711
+    ],
+    [
+     -43.50242,
+     -20.39757
+    ],
+    [
+     -43.50249,
+     -20.39763
+    ],
+    [
+     -43.50286,
+     -20.39794
+    ],
+    [
+     -43.50304,
+     -20.39815
+    ],
+    [
+     -43.50318,
+     -20.39836
+    ],
+    [
+     -43.50336,
+     -20.39866
+    ],
+    [
+     -43.50362,
+     -20.39919
+    ],
+    [
+     -43.50389,
+     -20.39975
+    ],
+    [
+     -43.50411,
+     -20.40023
+    ],
+    [
+     -43.50422,
+     -20.40039
+    ],
+    [
+     -43.50436,
+     -20.4005
+    ],
+    [
+     -43.50451,
+     -20.40056
+    ],
+    [
+     -43.50473,
+     -20.4006
+    ]
+   ],
+   "linha_tipo": "LineString"
+  },
+  {
+   "chave": "br356",
+   "nome": "BR-356",
+   "tipo": "eixo",
+   "lon": -43.54113,
+   "lat": -20.37491,
+   "osm": "highway/primary",
+   "km_da_ancora": 4.1,
+   "linha": [
+    [
+     -43.54046,
+     -20.37517
+    ],
+    [
+     -43.54074,
+     -20.37505
+    ],
+    [
+     -43.54094,
+     -20.37498
+    ],
+    [
+     -43.5418,
+     -20.37464
+    ]
+   ],
+   "linha_tipo": "LineString"
+  }
+ ],
+ "nao_encontrados": [
+  {
+   "chave": "mercado",
+   "consulta": "Mercado Municipal, Ouro Preto, Minas Gerais",
+   "porque": "o geocodificador não conhece este nome"
+  },
+  {
+   "chave": "ap_igreja",
+   "consulta": "Igreja Matriz Antônio Pereira, Ouro Preto",
+   "porque": "o geocodificador não conhece este nome"
+  },
+  {
+   "chave": "ap_praca",
+   "consulta": "Praça de Antônio Pereira, Ouro Preto",
+   "porque": "o geocodificador não conhece este nome"
+  }
+ ]
+}

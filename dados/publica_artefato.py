@@ -39,7 +39,7 @@ SAIDA = os.path.join(RAIZ, "build", "artefato")
 
 # O que o navegador vai pedir. O offline de 2 MB NAO entra: ele e para
 # pendrive, e aqui seria 2 MB baixados para nada.
-AVULSOS = ["cobertura.js", "cobertura.css", "lugares.js"]
+AVULSOS = ["cobertura.js", "cobertura.css", "lugares.js", "previsao.js"]
 
 
 def le(c):

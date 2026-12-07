@@ -202,6 +202,7 @@ protótipos.
 | [14 · Roadmap](docs/14-roadmap.md) | Fases 0 a 4, com o que o time consegue fazer de verdade |
 | [**21 · MVP sem orçamento**](docs/21-mvp-sem-orcamento.md) | **O que construir com R$ 0 e sem depender de ninguém.** Stack, peças, cronograma de fins de semana |
 | [**20 · Os caminhos possíveis**](docs/20-caminhos.md) | **Comece por aqui se for decidir algo.** As 6 opções estratégicas, com ticket, velocidade e risco de cada uma |
+| [**35 · Roteiro da apresentação**](docs/35-roteiro-da-apresentacao.md) | **As quatro telas na ordem, o que dizer em cada uma, as perguntas que o Fábio vai fazer e o que não dizer** |
 | [**34 · O estado oficial das seis barragens**](docs/34-estado-oficial-das-barragens.md) | **Seis de seis em alerta ou emergência. Cinco das seis na lista da ANM de barragens sem estabilidade declarada. E a Água Fria, que tem plano mas não tem como achar** |
 | [**33 · A taxonomia de riscos**](docs/33-taxonomia-de-riscos.md) | **O que o app cobre: 5 categorias, 43 riscos, 5 eixos. Por que não existe mapa de crime. Como abrir categoria nova** |
 | [**32 · A geometria oficial do risco**](docs/32-geodados-paebm.md) | **Os KMZ dos PAEBM têm mancha, ZAS, 95 pontos de encontro e 606 rotas de fuga. E a ZAS de Ouro Preto já está evacuada** |

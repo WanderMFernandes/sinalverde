@@ -124,6 +124,9 @@ table.ficha th{color:var(--ink-3); font-weight:600; width:9.5rem}
 table.ficha td b{font-weight:700}
 
 .fonte{font-size:.72rem; color:var(--ink-3); margin-top:.8rem; line-height:1.4}
+.aviso-validacao{font-size:.74rem; line-height:1.45; color:var(--ink-2);
+  border-top:1px solid var(--rule); margin:1rem 0 0; padding-top:.7rem}
+.aviso-validacao b{color:var(--ink)}
 .fonte a{color:var(--verde)}
 
 .vazio{border:2px dashed var(--laranja); border-radius:12px; padding:1.1rem .9rem;
@@ -196,7 +199,18 @@ table.ficha td b{font-weight:700}
     <div id="legenda"></div>
     <div id="carregando">carregando camada…</div>
   </div>
-  <aside id="painel"></aside>
+  <aside>
+    <div id="painel"></div>
+    <!-- Fixo, fora do #painel: o conteudo do painel e reescrito a cada vista
+         e a cada clique, e um aviso que some em algum desses caminhos e um
+         aviso que nao existe. O plano 31 lista este como "nao corta nunca". -->
+    <p class="aviso-validacao">
+      <b>Nada aqui foi validado pela Defesa Civil.</b>
+      As rotas, os pontos de encontro e as sirenes são reprodução do que os
+      planos de emergência oficiais publicam. Em emergência real, siga a
+      orientação da Defesa Civil e a sirene. Em caso de risco, ligue 199.
+    </p>
+  </aside>
 </main>
 
 <script src="dados/nucleo.js"></script>
@@ -479,6 +493,90 @@ var marcadores_ = C.marcadores.estruturas;
 function porChave(chave){
   return function(d){ return d.chave === chave; };
 }
+
+/* Agrupa estruturas que dividem a mesma geometria.
+   Sem isto, os sete barramentos do complexo Forquilhas ficam a 0,004 grau um
+   do outro: no nivel de Minas viram um borrao e, pior, os circulos se cobrem,
+   entao alguns simplesmente nao recebem clique. Agrupar tambem e o que
+   descreve a realidade: o PAEBM e UM para o complexo inteiro, nao um por
+   estrutura. A ficha do grupo lista o status individual de cada uma. */
+function grupos(){
+  var por = {}, ordem = [];
+  marcadores_.forEach(function(m){
+    var k = m.chave_geo || ("so:" + m.nome);
+    if(!por[k]){ por[k] = {chave:k, itens:[], lon:0, lat:0}; ordem.push(k); }
+    por[k].itens.push(m);
+  });
+  return ordem.map(function(k){
+    var g = por[k];
+    g.lon = g.itens.reduce(function(a,m){ return a + m.lon; }, 0) / g.itens.length;
+    g.lat = g.itens.reduce(function(a,m){ return a + m.lat; }, 0) / g.itens.length;
+    g.temGeo = !!g.itens[0].chave_geo;
+    g.nome = g.itens[0].complexo || g.itens[0].nome;
+    // o grupo herda a pior situacao das estruturas dele
+    var peso = {"NE-3":4, "NE-2":3, "NE-1":2, "Alerta":1};
+    g.pior = g.itens.reduce(function(a,m){
+      return (peso[m.nivel_emergencia]||0) > (peso[a]||0) ? m.nivel_emergencia : a;
+    }, "Sem emergência");
+    return g;
+  });
+}
+
+function fichaGrupo(g){
+  if(g.itens.length === 1) return fichaBarragem(g.itens[0]);
+  var h = "<h2>" + g.nome + "</h2>";
+  h += '<p class="sub">' + g.itens[0].municipio + " · " + g.itens[0].empreendedor +
+       " · " + g.itens.length + " estruturas</p>";
+  h += '<div class="dica">Estas estruturas dividem <b>um único plano de ' +
+       "emergência</b>: uma mancha, uma zona de autossalvamento, um conjunto de " +
+       "rotas. Mas a ANM publica o nível de emergência de cada uma " +
+       "separadamente — e elas não estão no mesmo nível.</div>";
+  h += '<table class="ficha">';
+  g.itens.forEach(function(m){
+    h += "<tr><th>" + m.nome + "</th><td>" + tarjaDe(m.nivel_emergencia) +
+         (m.dce_set2026 ? '<br><span style="color:var(--ink-3);font-size:.76rem">' +
+          "DCE set/2026: " + m.dce_set2026 + "</span>" : "") + "</td></tr>";
+  });
+  h += "</table>";
+  h += '<p style="font-size:.84rem">Toque no nome para a ficha completa:</p>';
+  h += '<p>' + g.itens.map(function(m, i){
+    return '<a href="#" data-estrutura="' + i + '" style="color:var(--verde);' +
+           'font-weight:600;text-decoration:underline">' + m.nome + "</a>";
+  }).join(" · ") + "</p>";
+  h += '<p class="fonte">ANM, Boletim Mensal ' + g.itens[0].nivel_fonte.replace("ANM, Boletim Mensal ","") +
+       ", ref. " + dataBR(g.itens[0].nivel_data) + " · Campanha DCE 2º/2026.</p>";
+  return h;
+}
+
+function abreGrupo(g){
+  painel.innerHTML = fichaGrupo(g);
+  painel.querySelectorAll("a[data-estrutura]").forEach(function(a){
+    a.addEventListener("click", function(ev){
+      ev.preventDefault();
+      painel.innerHTML = fichaBarragem(g.itens[+a.dataset.estrutura]);
+    });
+  });
+}
+
+function desenhaGrupos(alvo, rpx){
+  grupos().forEach(function(g){
+    var c = el("circle", {cx:px(g.lon).toFixed(5), cy:py(g.lat).toFixed(5),
+      r:raio(rpx), fill: g.temGeo ? "var(--vermelho)" : "var(--laranja)",
+      stroke:"#fff", "stroke-width":1.6, "vector-effect":"non-scaling-stroke"});
+    c.style.cursor = "pointer";
+    c.addEventListener("click", function(){ abreGrupo(g); });
+    alvo.appendChild(c);
+    if(g.itens.length > 1){
+      var t = el("text", {x:px(g.lon).toFixed(5),
+        y:(py(g.lat) + raio(rpx * 0.36)).toFixed(5),
+        "font-size":raio(rpx * 1.05), "text-anchor":"middle", fill:"#fff",
+        "font-weight":"800", "pointer-events":"none",
+        "font-family":"var(--display)"});
+      t.textContent = g.itens.length;
+      alvo.appendChild(t);
+    }
+  });
+}
 function chavesDe(vista){
   return vista === "antonio" ? ["doutor","timbopeba"] : null;
 }
@@ -499,22 +597,37 @@ var VISTAS = {
       poligonos(g, C.piloto, {fill:"var(--verde-claro)", "fill-opacity":.55,
         stroke:"var(--verde)", "stroke-width":1.6});
 
-      var r = raio(5);
-      marcadores_.forEach(function(m){
-        var c = el("circle", {cx:px(m.lon).toFixed(5), cy:py(m.lat).toFixed(5),
-          r:r, fill: m.chave_geo ? "var(--vermelho)" : "var(--laranja)",
-          stroke:"#fff", "stroke-width":1.4,
-          "vector-effect":"non-scaling-stroke"});
-        c.style.cursor = "pointer";
-        c.addEventListener("click", function(){ painel.innerHTML = fichaBarragem(m); });
-        svg.appendChild(c);
-      });
-      rotulo(svg, -43.62, -20.60, "Ouro Preto e Mariana", 0, 13);
+      /* No nivel do estado, um marcador por complexo ainda se cobre: as seis
+         geometrias cabem em meio grau, que da ~50 px num viewBox de 11 graus.
+         Alem de virar um borrao, circulos empilhados roubam o clique uns dos
+         outros. E nesta escala "qual barragem" nao e a informacao: a
+         informacao e que as nove estao todas no mesmo canto do mapa. */
+      var gs = grupos();
+      var clon = gs.reduce(function(a,g){ return a + g.lon; }, 0) / gs.length;
+      var clat = gs.reduce(function(a,g){ return a + g.lat; }, 0) / gs.length;
+      var nEstruturas = marcadores_.length;
+      var halo = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
+        r:raio(26), fill:"var(--vermelho)", "fill-opacity":.14,
+        stroke:"var(--vermelho)", "stroke-width":1, "stroke-dasharray":"3 3",
+        "vector-effect":"non-scaling-stroke"});
+      svg.appendChild(halo);
+      var bolha = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
+        r:raio(15), fill:"var(--vermelho)", stroke:"#fff", "stroke-width":2,
+        "vector-effect":"non-scaling-stroke"});
+      bolha.style.cursor = "pointer";
+      bolha.addEventListener("click", function(){ vai("regiao"); });
+      svg.appendChild(bolha);
+      var num = el("text", {x:px(clon).toFixed(5),
+        y:(py(clat) + raio(5.6)).toFixed(5), "font-size":raio(16),
+        "text-anchor":"middle", fill:"#fff", "font-weight":"800",
+        "pointer-events":"none", "font-family":"var(--display)"});
+      num.textContent = nEstruturas;
+      svg.appendChild(num);
+      rotulo(svg, clon, clat, "Ouro Preto, Mariana e Catas Altas", raio(40), 12);
 
       mostraLegenda([
         ["var(--verde-claro)", "Os três municípios do piloto", "var(--verde)"],
-        ["var(--vermelho)", "Barragem com mapa de emergência"],
-        ["var(--laranja)", "Barragem sem mapa que a gente ache"]
+        ["var(--vermelho)", "As nove estruturas — toque para chegar perto"]
       ]);
       painel.innerHTML =
         "<h2>853 municípios. Nove estruturas.</h2>" +
@@ -524,8 +637,7 @@ var VISTAS = {
         '<div class="dica">Na campanha de estabilidade de setembro de 2026, a ANM ' +
         "publicou uma lista de <b>34 barragens no Brasil sem estabilidade declarada</b>. " +
         "Catorze são de Minas. <b>Cinco estão aqui dentro.</b></div>" +
-        "<p>Toque numa barragem para ver a ficha dela, ou abra " +
-        "<b>Ouro Preto e Mariana</b> para chegar perto.</p>" +
+        "<p>Toque no círculo vermelho para chegar perto.</p>" +
         '<p class="fonte">Base cartográfica: IBGE, malhas municipais 2024. ' +
         "Barragens: SNISB e ANM.</p>";
     }
@@ -560,16 +672,7 @@ var VISTAS = {
       marcadores(svg, C.localidades, raio(3), {fill:"var(--ink-2)",
         stroke:"#fff", "stroke-width":1});
 
-      var r = raio(6);
-      marcadores_.forEach(function(m){
-        var c = el("circle", {cx:px(m.lon).toFixed(5), cy:py(m.lat).toFixed(5),
-          r:r, fill: m.chave_geo ? "var(--vermelho)" : "var(--laranja)",
-          stroke:"#fff", "stroke-width":1.6,
-          "vector-effect":"non-scaling-stroke"});
-        c.style.cursor = "pointer";
-        c.addEventListener("click", function(){ painel.innerHTML = fichaBarragem(m); });
-        svg.appendChild(c);
-      });
+      desenhaGrupos(svg, 8);
       rotulo(svg, -43.5035, -20.3856, "Ouro Preto", raio(14), 12);
       rotulo(svg, -43.4166, -20.3777, "Mariana", raio(14), 12);
       rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -raio(9), 10);
@@ -577,7 +680,8 @@ var VISTAS = {
       var leg = [
         ["rgba(224,49,49,.45)", "Até onde a lama chega (modelo oficial)", "var(--vermelho)"],
         ["transparent", "Zona de autossalvamento", "var(--laranja)"],
-        ["var(--vermelho)", "Barragem"],
+        ["var(--vermelho)", "Barragem ou complexo (o número é quantas estruturas)"],
+        ["var(--laranja)", "Barragem sem mapa que a gente ache"],
         ["var(--ink-2)", "Localidade atingida"]
       ];
       if(ligada("deslizamento")) leg.push(["rgba(138,90,43,.55)", "Setor de perigo de deslizamento", "#5e3c18"]);

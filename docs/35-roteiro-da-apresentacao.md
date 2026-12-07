@@ -1,0 +1,175 @@
+# 35 — Roteiro da apresentação para o Fábio
+
+> Terça, 08/12/2026, à tarde. Quatro telas, uma pergunta por tela.
+> Abrir `site/sinal-verde-offline.html` — um arquivo só, roda sem internet.
+
+---
+
+## Antes de começar (2 minutos, sozinho)
+
+1. Abrir o arquivo **antes** de entrar na sala, deixar na tela 1.
+2. Conferir que as quatro abas trocam. Se uma não abrir, apresentar as outras
+   três e não mexer.
+3. **Não** depender de WiFi, de link, de Pages, de celular com 4G.
+4. Ter o arquivo em **dois lugares**: pendrive e pasta de Downloads do notebook.
+
+---
+
+## A frase de abertura
+
+Não comece por "nosso app". Comece pelo fato:
+
+> **"Em Ouro Preto e Mariana tem nove barragens de mineração. Seis estão em
+> alerta ou emergência hoje. Isso é público, é mensal, está num PDF da ANM — e
+> nenhum morador e nenhum turista vai ler esse PDF."**
+
+Pausa. Depois: *"A gente foi ler."*
+
+---
+
+## Tela 1 · A ficha — "o que a pessoa vê"
+
+**Abre em:** botão *Ficha de Ouro Preto*, no topo.
+
+**O que dizer, em uma frase:** *"Isto é o produto. Não é um painel de dados: são
+frases sobre o lugar, para quem chega."*
+
+**O que apontar:** o cartão de barragem. Ele diz que seis estruturas estão em
+alerta ou emergência **e**, na mesma frase, que isso não quer dizer que vão
+romper.
+
+> **Por que isso importa, se perguntarem:** assustar é fácil e não serve. A
+> regra do projeto é que todo risco vem com o que fazer e com o que ele não
+> significa.
+
+**Não fazer:** rolar a ficha inteira. Mostrar o cartão de barragem e clicar em
+*Ver no mapa*.
+
+---
+
+## Tela 2 · Minas Gerais e a região — "a escala"
+
+**Abre em:** aba *Minas Gerais*, depois *Ouro Preto e Mariana*.
+
+**Em Minas:** 853 municípios, e as nove estruturas num ponto só do mapa.
+
+> *"Na campanha de estabilidade de setembro, a ANM publicou uma lista de 34
+> barragens no Brasil sem estabilidade declarada. Catorze são de Minas. Cinco
+> estão aqui dentro."*
+
+**Em Ouro Preto e Mariana:** a mancha vermelha.
+
+> *"Isso é a extensão modelada da lama, do plano oficial. A da Barragem Doutor
+> desce o Gualaxo e segue por mais de 100 km. Os planos do nosso recorte citam
+> 27 municípios — e o risco é publicado município por município, nunca junto."*
+
+**Se sobrar tempo:** ligar a camada *Deslizamento*, os 429 setores do Serviço
+Geológico. Serve para mostrar que o produto não é só barragem.
+
+---
+
+## Tela 3 · Antônio Pereira — "não é maquete"
+
+**Abre em:** aba *Antônio Pereira*.
+
+> *"Tudo nesta tela é linha e ponto do plano oficial. As rotas de fuga como
+> linha. Os pontos de encontro com o endereço que o documento escreveu, palavra
+> por palavra. As sirenes com coordenada."*
+
+**Clicar num ponto de encontro verde.** Ler o endereço em voz alta. É o momento
+em que deixa de ser maquete.
+
+**Depois clicar no ponto laranja — a Cachoeira do Pinguela:**
+
+> *"Essa cachoeira cai dentro da mancha de duas barragens ao mesmo tempo, e nas
+> duas na classe mais severa. A legenda oficial dessa classe diz: 'todos os
+> tipos de edifícios considerados vulneráveis a falhas'. Numa trilha não existe
+> edifício nenhum. Não tem sirene na cachoeira, não tem ponto de encontro na
+> trilha, e quem chega de fora não tem como saber."*
+
+> **É aqui que turismo e segurança viram a mesma coisa.** Se o Fábio só
+> lembrar de uma frase, que seja esta.
+
+**Número que vale ter na ponta da língua:** dos 95 pontos de encontro, 24 são
+públicos e 71 são de equipe. **Nenhum dos 24 cai dentro da área inundável.** O
+plano, nisso, está certo — e foi assim que a gente conferiu que o nosso mapa
+também está.
+
+---
+
+## Tela 4 ⭐ · Água Fria — "o que o morador acha"
+
+**Abre em:** aba *O que o morador acha*. **Esta é a que ganha a reunião.**
+
+Deixe a tela falar antes de você. Seis caixas, cinco com mapa, uma vazia.
+
+> *"Cada caixa é uma das seis barragens. A mancha que o plano de emergência
+> dela publica. A Água Fria não tem caixa."*
+
+Pausa.
+
+> *"Mesma categoria de risco Alto. Mesmo dano potencial Alto. Mesmo alteamento a
+> montante, que é o método de Fundão e de Brumadinho. Em Emergência 1 desde
+> junho. E nenhum mapa que a gente tenha conseguido achar."*
+
+> *"O cadastro nacional diz que ela tem plano. A diferença é que as outras cinco
+> são da Vale, que publica num site aberto. A Água Fria é da Topazio Imperial, e
+> não achamos equivalente público."*
+
+**A frase de fechamento, e ela precisa sair exatamente assim:**
+
+> *"A gente não está dizendo que a empresa esconde nada. A gente está dizendo
+> que não conseguiu achar — e a pergunta que a gente leva é: onde o morador deve
+> procurar? É isso que o produto resolve. Não redesenhar o mapa que já existe:
+> entregar o que existe, e dizer com honestidade o que não existe."*
+
+---
+
+## As perguntas que o Fábio vai fazer
+
+| Pergunta | Resposta curta |
+|---|---|
+| **"Isso já não existe?"** | Existe o PDF e existe o portal da empresa. Não existe ninguém juntando, traduzindo e mantendo. O PAEBM é revisado por ano; o nível de emergência muda por mês. |
+| **"Vocês vão ser processados?"** | Nada no produto é afirmação nossa. Cada número é citação, com fonte e data, e as ausências são escritas como pergunta. A regra está escrita no [doc 30](30-barragens-ouro-preto.md). |
+| **"De onde vem o dado?"** | SNISB, boletins mensais da ANM, campanhas de DCE e DCO da ANM, KMZ dos PAEBM publicados pelos empreendedores, malhas do IBGE, setores do Serviço Geológico. Tudo com URL e checksum em `dados/mapa/`. |
+| **"E quando o dado mudar?"** | É o ponto. Em seis meses mudaram três coisas no nosso recorte. `dados/anm_boletins.py` relê o boletim; a linha do tempo é a camada que ninguém mantém. |
+| **"Por que Ouro Preto?"** | Porque é onde a gente está, porque concentra o problema, e porque turismo e segurança têm o mesmo buraco aqui. |
+| **"Quem paga?"** | Ver [doc 12](12-monetizacao.md). A resposta de uma linha: prefeitura e setor de turismo têm interesse direto, e a Lei 14.133 art. 75 II abre caminho para piloto. |
+| **"Qual o próximo passo?"** | Três pedidos de LAI — ANM, Defesa Civil de Ouro Preto, SEMAD — atrás do plano da Água Fria. E validar as rotas com a Defesa Civil antes de qualquer publicação. |
+
+---
+
+## O que **não** dizer
+
+- ❌ *"a Água Fria não tem plano"* — falso, e é acusação contra empresa com CNPJ.
+- ❌ *"a empresa esconde"* — atribui intenção que não temos como provar.
+- ❌ *"essas barragens vão romper"* — não é o que "sem estabilidade declarada"
+  quer dizer, e dizer isso queima a credibilidade de tudo que veio antes.
+- ❌ *"nosso app salva vidas"* — a Defesa Civil salva. Nós entregamos informação
+  que já é pública e hoje não chega.
+
+---
+
+## Se der problema
+
+| Se… | Faça |
+|---|---|
+| O arquivo não abre | Abrir pelo navegador: arrastar o `.html` para uma aba. |
+| Uma aba não desenha | Seguir para a próxima. As quatro são independentes. |
+| Perguntarem um número que você não lembra | *"Está no repositório, com a fonte."* Não chute número. |
+| O notebook morrer | O roteiro acima funciona falado. A tela 4 cabe numa frase. |
+
+---
+
+## O que ainda é honesto admitir
+
+Se perguntarem o que falta, responda antes que descubram:
+
+1. **Nada aqui foi validado pela Defesa Civil.** O aviso está no rodapé do site.
+2. **A ficha é de Ouro Preto.** Mariana tem mapa, mas ainda não tem ficha.
+3. **Bento Rodrigues está no mapa como ponto, não como mancha** — a de Fundão é
+   da Samarco e não estava no acervo que a gente conseguiu abrir.
+4. **A busca pelo plano da Água Fria não foi exaustiva.** A gente procurou em
+   fonte pública e não achou; não pedimos por LAI ainda.
+
+Admitir isso primeiro é o que faz o resto ser levado a sério.

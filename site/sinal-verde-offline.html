@@ -86,8 +86,6 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
    painel e tudo) em vez de no mapa, e o arrasto de um dedo rola a pagina. */
 #mapa{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
 #mapa.arrastando{cursor:grabbing}
-#mapa.trocando{opacity:0}
-#mapa{transition:opacity .18s ease}
 
 /* ------------------------------------------------- controles de navegacao */
 #canto{position:absolute; right:.6rem; top:.6rem; z-index:3; display:flex;
@@ -109,14 +107,32 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
 }
 #navmapa #reset.visivel{opacity:1; pointer-events:auto}
 
-#grade{display:none; padding:1rem; gap:.8rem; overflow:auto;
-  grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); align-content:start}
-#grade.ativa{display:grid}
+/* A comparação das seis barragens NÃO é outro mapa: é uma folha que se abre
+   por cima, e fecha. O mapa continua atrás, no mesmo lugar e no mesmo zoom. */
+.irpara{font-size:.68rem; text-transform:uppercase; letter-spacing:.07em;
+  color:var(--ink-3); font-weight:700; align-self:center; margin-right:.1rem}
+
+#grade{position:absolute; inset:0; z-index:4; display:none; overflow:auto;
+  padding:0 0 1rem; background:rgba(247,250,247,.97); backdrop-filter:blur(3px)}
+#grade.ativa{display:block}
+.grade-topo{position:sticky; top:0; display:flex; align-items:flex-start;
+  justify-content:space-between; gap:1rem; padding:.8rem 1rem;
+  background:var(--surface); border-bottom:1px solid var(--rule)}
+.grade-topo b{display:block; font-size:1rem}
+.grade-topo span{display:block; font-size:.78rem; color:var(--ink-2); margin-top:.1rem}
+.grade-topo button{font:inherit; font-size:.8rem; cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--rule); color:var(--ink);
+  border-radius:8px; padding:.35rem .7rem; white-space:nowrap}
+.grade-topo button:hover{border-color:var(--ink-3)}
+.grade-itens{display:grid; gap:.8rem; padding:1rem;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); align-content:start}
+.grade-nota{margin:0 1rem; padding:.7rem .8rem; font-size:.82rem; line-height:1.5;
+  background:var(--surface-2); border:1px solid var(--rule); border-radius:10px}
 /* A vista "O que o morador acha" troca o SVG pela grade de cartoes. Os
    controles de zoom seguem no DOM; escondidos, porque um botao visivel que
    nao faz nada e pior do que botao nenhum. (#navmapa vem depois de #grade,
    por isso o `~` alcanca.) */
-#grade.ativa ~ #canto #navmapa{display:none}
+#grade.ativa ~ #canto{display:none}
 
 /* -------------------------------------------------------------- legenda */
 #legenda{
@@ -139,7 +155,15 @@ aside{
   overflow-y:auto; max-height:44vh;
 }
 @media (min-width:900px){
-  aside{width:23rem; flex:0 0 23rem; border-top:0; border-left:1px solid var(--rule); max-height:none}
+  /* No desktop a pagina inteira cabe na janela e quem rola e o PAINEL, nao
+     a pagina. Sem isto, o painel do municipio -- que traz o inventario dos
+     43 riscos -- esticava a coluna, levava o mapa junto e empurrava a
+     legenda para baixo da dobra: na escala da cidade a legenda ficava
+     cortada pela borda inferior da tela. Mapa que some quando o texto
+     cresce nao e mapa. */
+  body{height:100vh; overflow:hidden}
+  aside{width:23rem; flex:0 0 23rem; border-top:0; border-left:1px solid var(--rule);
+        max-height:none; overflow-y:auto}
 }
 aside h2{font-family:var(--display); font-size:1.12rem; margin:0 0 .15rem; letter-spacing:-.01em}
 aside .sub{font-size:.8rem; color:var(--ink-3); margin:0 0 .7rem}
@@ -221,10 +245,14 @@ table.ficha td b{font-weight:700}
 </header>
 
 <nav id="abas">
+  <!-- Não são abas: não trocam de mapa. Movem a câmera dentro do mesmo
+       mapa, na ordem de aproximação. O destaque segue o zoom atual, venha
+       ele de um clique aqui ou da roda do mouse. -->
+  <span class="irpara">Ir para</span>
   <button data-vista="minas">Minas Gerais</button>
   <button data-vista="regiao">Ouro Preto e Mariana</button>
+  <button data-vista="cidade">Ouro Preto</button>
   <button data-vista="antonio">Antônio Pereira</button>
-  <button data-vista="cidade">A cidade inteira</button>
   <button data-vista="aguafria" class="tese">O que o morador acha</button>
 </nav>
 
@@ -590,7 +618,7 @@ footer b{color:var(--ink-2)}
           rachadura nova em parede ou muro, em árvore ou poste inclinado e em água
           brotando no meio do barranco. Qualquer um desses sinais: saia e avise a
           Defesa Civil, no 199.</p>
-        <a class="vermapa" href="#ir-regiao-deslizamento">Ver os setores no mapa</a>
+        <a class="vermapa" href="#ir-cidade-deslizamento">Ver os setores no mapa</a>
       </article>
 
       <article class="c atencao" id="cobra">
@@ -1219,6 +1247,12 @@ function aplicaVB(){
   svg.setAttribute("viewBox",
     vbAtual.x + " " + vbAtual.y + " " + vbAtual.w + " " + vbAtual.h);
   reescala();
+  /* O nível de detalhe segue o zoom. atualiza() sai cedo quando o conjunto
+     de camadas visíveis não mudou, então chamar a cada giro da roda custa
+     uma comparação de string. */
+  if(typeof atualiza === "function") atualiza();
+  if(typeof sincronizaFaixa === "function") sincronizaFaixa(larguraKm());
+  if(typeof agendaLegenda === "function") agendaLegenda();
   if(botaoReset){
     var longe = vbBase && Math.abs(vbAtual.w / vbBase.w - 1) > 0.02;
     botaoReset.classList.toggle("visivel", !!longe);
@@ -1283,20 +1317,37 @@ function rotulo(grupo, lon, lat, texto, dyPx, tamPx, extra){
    ponteiro: o ponto sob o cursor (ou entre os dois dedos) fica parado. Sem
    isso, o mapa escorrega para longe do que a pessoa esta olhando.
    ====================================================================== */
-/* Teto de aproximacao, em relacao ao enquadramento de cada vista. Medido,
-   nao chutado: a 200x a vista de Antonio Pereira mostra 31 m de ponta a
-   ponta, a de Ouro Preto e Mariana 486 m e a de Minas 6 km. Acima disso a
-   tela cai dentro de um unico segmento de reta entre dois vertices do
-   PAEBM -- continua correto e deixa de informar. O piso de afastamento e
-   1,6x porque enquadrar mais longe so mostra fundo vazio. */
-var ZOOM_MAX = 200;
+/* Teto de aproximacao, em relacao ao enquadramento inicial -- que agora e
+   MINAS INTEIRA, 1 225 km de largura, porque o mapa e um so. Para ir da
+   escala do estado ate a rua de Antonio Pereira sao quase 3 000x, entao o
+   teto antigo de 200x (6 km de largura) travaria o zoom antes de mostrar
+   uma rota de fuga.
+
+   4 000x deixa a tela com 300 m de ponta a ponta: perto o bastante para ver
+   um ponto de encontro e a rua dele, e ainda acima do ponto em que a tela
+   cai dentro de um unico segmento de reta entre dois vertices do PAEBM. O
+   piso de afastamento e 1,6x porque enquadrar mais longe que Minas so
+   mostra fundo vazio. */
+var ZOOM_MAX = 4000;
 var ZOOM_MIN = 1.6;
 
 function limitesOk(nw){
   return nw <= vbBase.w * ZOOM_MIN && nw >= vbBase.w / ZOOM_MAX;
 }
+/* Um voo da camera escreve no viewBox a cada quadro por 700ms. Enquanto
+   isso, quem girar a roda, arrastar ou apertar reenquadrar tem o gesto
+   APAGADO pelo quadro seguinte do voo -- e sem erro nenhum no console: o
+   mapa so parece nao obedecer. Quem toca na camera assume a camera, e o
+   voo em curso se cancela.
+
+   (Foi um teste de pinca que denunciou isto, nao o olho: o reenquadrar
+   antes da pinca era desfeito por um voo que ainda nao tinha terminado.) */
+var vooId = 0, emVoo = false;
+function cancelaVoo(){ vooId++; emVoo = false; }
+
 function zoomEm(fator, ancora){
   if(!vbAtual || !vbBase) return;
+  cancelaVoo();
   var nw = vbAtual.w * fator;
   if(!limitesOk(nw)){
     nw = Math.min(vbBase.w * ZOOM_MIN, Math.max(vbBase.w / ZOOM_MAX, nw));
@@ -1312,12 +1363,14 @@ function zoomEm(fator, ancora){
 function moveEm(dxPx, dyPx){
   var s = escala();
   if(!s) return;
+  cancelaVoo();
   vbAtual.x -= dxPx / s;
   vbAtual.y -= dyPx / s;
   aplicaVB();
 }
 function voltaEnquadramento(){
   if(!vbBase) return;
+  cancelaVoo();
   vbAtual = {x:vbBase.x, y:vbBase.y, w:vbBase.w, h:vbBase.h};
   aplicaVB();
 }
@@ -1342,6 +1395,7 @@ var ponteiros = new Map();
 var arrastou = false, ultimo = null, distInicial = 0;
 
 svg.addEventListener("pointerdown", function(ev){
+  cancelaVoo();            // a mao no mapa manda mais que a animacao
   ponteiros.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
   if(ponteiros.size === 1){ arrastou = false; ultimo = {x:ev.clientX, y:ev.clientY}; }
   if(ponteiros.size === 2){
@@ -1524,22 +1578,61 @@ var caixaCamadas = document.getElementById("camadas");
    ficha, de "risco menor", que aparece so no mapa e conforme o zoom.
    Cada vista declara as suas; o pacote so e baixado quando a pessoa liga. */
 var ligadas = {};
-function ligada(id){ return !!ligadas[id]; }
-SV.ligaCamada = function(id){ ligadas[id] = true; };
+/* Dois niveis de decisao, de proposito separados: o ZOOM decide o que cabe
+   na tela sem virar borrao, e o INTERRUPTOR decide o que a pessoa quer ver
+   entre o que cabe. Sem o segundo, nao da para isolar uma categoria -- e com
+   cinco categorias no mesmo mapa, isolar uma e justamente como se le um mapa
+   multirrisco. Varias camadas podem obedecer ao mesmo interruptor: as rotas,
+   as sirenes e os pontos de encontro sao um plano de fuga so. */
+var INTERRUPTORES = [
+  {chave:"deslizamento", rotulo:"Deslizamento (429 setores)", padrao:true},
+  {chave:"mancha",       rotulo:"Mancha de inundação",        padrao:true},
+  {chave:"fuga",         rotulo:"Plano de fuga",              padrao:true},
+  {chave:"zss",          rotulo:"Zona secundária",            padrao:false}
+];
+function ligada(chave){
+  if(!(chave in ligadas)){
+    var i = INTERRUPTORES.filter(function(x){ return x.chave === chave; })[0];
+    ligadas[chave] = !!(i && i.padrao);
+  }
+  return !!ligadas[chave];
+}
 
-function montaCamadas(v){
-  var ops = v.opcionais || [];
-  if(!ops.length){ caixaCamadas.classList.remove("ativo"); return; }
+/* As camadas que a pessoa liga e desliga. Hoje só a zona secundária: o
+   resto aparece sozinho conforme o zoom, que é o ponto do mapa único. O
+   controle só se mostra quando há algo para ligar NA ESCALA ATUAL — um
+   interruptor para uma camada que nem caberia na tela é ruído. */
+function montaCamadas(km){
+  // Um interruptor aparece quando ALGUMA camada que ele comanda cabe nesta
+  // escala. Interruptor para camada que nem caberia na tela e ruido.
+  var ops = INTERRUPTORES.filter(function(o){
+    return CAMADAS.some(function(c){
+      return c.liga === o.chave && km >= c.de && km < c.ate;
+    });
+  });
+  var assin = ops.map(function(o){ return o.chave; }).join(",");
+  if(!ops.length){
+    // Esvazia tambem: deixar os <label> antigos no DOM escondidos confunde
+    // quem le a pagina por leitor de tela e por teste automatizado.
+    caixaCamadas.classList.remove("ativo");
+    caixaCamadas.innerHTML = "";
+    caixaCamadas.dataset.assin = "";
+    return;
+  }
   caixaCamadas.classList.add("ativo");
+  // Nao reconstruir quando o conjunto nao mudou: refazer os <input> a cada
+  // giro da roda apagaria o foco de quem navega por teclado.
+  if(caixaCamadas.dataset.assin === assin) return;
+  caixaCamadas.dataset.assin = assin;
   caixaCamadas.innerHTML = "<b>Camadas</b>";
   ops.forEach(function(o){
-    if(!(o.id in ligadas)) ligadas[o.id] = !!o.padrao;
     var l = document.createElement("label");
     var i = document.createElement("input");
-    i.type = "checkbox"; i.checked = ligadas[o.id];
+    i.type = "checkbox"; i.checked = ligada(o.chave);
     i.addEventListener("change", function(){
-      ligadas[o.id] = i.checked;
-      vai(atual);
+      ligadas[o.chave] = i.checked;
+      assinaturaAnterior = "";     // força repintar
+      atualiza();
     });
     l.appendChild(i);
     l.appendChild(document.createTextNode(o.rotulo));
@@ -1621,6 +1714,8 @@ function desenhaGrupos(alvo, rpx){
     var c = el("circle", {cx:px(g.lon).toFixed(5), cy:py(g.lat).toFixed(5),
       _rpx:rpx, fill: g.temGeo ? "var(--vermelho)" : "var(--laranja)",
       stroke:"#fff", "stroke-width":1.6, "vector-effect":"non-scaling-stroke"});
+    // Marca o tipo para a legenda poder perguntar "tem algum destes NA TELA?"
+    c.setAttribute("data-leg", g.temGeo ? "barragem" : "semmapa");
     c.style.cursor = "pointer";
     c.addEventListener("click", function(){ abreGrupo(g); });
     alvo.appendChild(c);
@@ -1630,545 +1725,754 @@ function desenhaGrupos(alvo, rpx){
     }
   });
 }
-function chavesDe(vista){
-  return vista === "antonio" ? ["doutor","timbopeba"] : null;
+/* ======================================================================
+   7. UM MAPA SO
+   ----------------------------------------------------------------------
+   Nao existem "vistas". Existe UMA cena, do estado ate a rua, e o ZOOM
+   decide o que aparece. Antes eram quatro mapas separados e clicar trocava
+   de mapa; o zoom continuo tornou isso redundante e, pior, mentiroso: dava
+   a impressao de que Antonio Pereira e outro lugar, quando ele esta dentro
+   de Ouro Preto, que esta dentro de Minas.
+
+   COMO FUNCIONA
+   Cada camada declara em que faixa de escala ela vive, medida em
+   QUILOMETROS DE LARGURA DA TELA -- nao em "nivel de zoom", que e numero
+   sem significado. "A rota de fuga aparece quando a tela mostra menos de
+   13 km" e uma frase que se confere com uma regua.
+
+   A ordem de pintura do SVG e a ordem do documento. Entao os <g> de todas
+   as camadas sao criados de uma vez, na ordem certa, e preenchidos depois,
+   quando o zoom chega neles. Sem isso, a camada que carregasse por ultimo
+   ficaria por cima de tudo.
+
+   O pacote de dados de cada camada so e baixado quando o zoom entra na
+   faixa dela. Abrir o mapa continua custando 48 KB.
+   ====================================================================== */
+
+/* Largura da tela, no chao, em km. 1 unidade do nosso espaco ~ 111,32 km
+   (o cos(19 graus) ja esta embutido em px(), ver doc 36). */
+function larguraKm(){ return vbAtual ? vbAtual.w * 111.320 : 0; }
+
+var ALVOS = {
+  minas:   null,                                    // calculado: todo o estado
+  regiao:  null,                                    // os tres municipios
+  cidade:  null,                                    // Ouro Preto
+  antonio: [px(-43.510), py(-20.265), px(-43.450), py(-20.315)]
+};
+function alvoMinas(){ return folga(caixa(C.mg_contorno), 0.02); }
+function alvoRegiao(){ return folga(caixa(C.piloto), 0.04); }
+function alvoCidade(){
+  return folga(caixa(C.piloto, function(d){ return d.nome === "Ouro Preto"; }), 0.04);
 }
 
-var VISTAS = {
+/* --------------------------------------------------------------- faixas
+   Os limiares saem da medida das coisas, nao do gosto. O que cada marcador
+   de camera produz na tela, medido:
+     Minas              1 225 km
+     os tres municipios    97 km
+     Ouro Preto            69 km   <- a caixa tem 53 km, mas o ajuste a
+     Antonio Pereira        7 km      proporcao da tela a abre ate 69
 
-  /* ---------------------------------------------------- nivel 1: Minas */
-  minas: {
-    titulo: "Minas Gerais",
-    pacotes: ["mg"],
-    desenha: function(){
-      defineVB(folga(caixa(C.mg_contorno), 0.02));
-      var g = el("g", {}); svg.appendChild(g);
-      poligonos(g, C.mg_municipios, {fill:"var(--surface-2)",
-        stroke:"var(--rule)", "stroke-width":.5});
-      poligonos(g, C.mg_contorno, {fill:"none", stroke:"var(--ink-3)",
-        "stroke-width":1.2});
-      poligonos(g, C.piloto, {fill:"var(--verde-claro)", "fill-opacity":.55,
-        stroke:"var(--verde)", "stroke-width":1.6});
+   Entao MUNIC tem que ficar ENTRE 69 e 97: com o 55 que eu tinha posto, o
+   botao "Ouro Preto" aterrissava na faixa da regiao e o painel mostrava o
+   texto errado. Limiar tem que conter o proprio marcador. */
+var ESTADO = 250, MUNIC = 80, DISTRITO = 13;
 
-      /* No nivel do estado, um marcador por complexo ainda se cobre: as seis
-         geometrias cabem em meio grau, que da ~50 px num viewBox de 11 graus.
-         Alem de virar um borrao, circulos empilhados roubam o clique uns dos
-         outros. E nesta escala "qual barragem" nao e a informacao: a
-         informacao e que as nove estao todas no mesmo canto do mapa. */
-      var gs = grupos();
-      var clon = gs.reduce(function(a,g){ return a + g.lon; }, 0) / gs.length;
-      var clat = gs.reduce(function(a,g){ return a + g.lat; }, 0) / gs.length;
-      var nEstruturas = marcadores_.length;
-      var halo = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
-        _rpx:26, fill:"var(--vermelho)", "fill-opacity":.14,
-        stroke:"var(--vermelho)", "stroke-width":1, "stroke-dasharray":"3 3",
-        "vector-effect":"non-scaling-stroke"});
-      svg.appendChild(halo);
-      var bolha = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
-        _rpx:15, fill:"var(--vermelho)", stroke:"#fff", "stroke-width":2,
-        "vector-effect":"non-scaling-stroke"});
-      bolha.style.cursor = "pointer";
-      bolha.addEventListener("click", function(){ vai("regiao"); });
-      svg.appendChild(bolha);
-      rotulo(svg, clon, clat, nEstruturas, 5.6, 16,
-        {fill:"#fff", "font-weight":"800", stroke:"none", _spx:null});
-      rotulo(svg, clon, clat, "Ouro Preto, Mariana e Catas Altas", 40, 12);
+var soNossas = function(d){ return d.chave === "doutor" || d.chave === "timbopeba"; };
 
-      mostraLegenda([
-        ["var(--verde-claro)", "Os três municípios do piloto", "var(--verde)"],
-        ["var(--vermelho)", "As nove estruturas — toque para chegar perto"]
-      ]);
-      painel.innerHTML =
-        "<h2>853 municípios. Nove estruturas.</h2>" +
-        '<p class="sub">Minas Gerais, dezembro de 2026</p>' +
-        "<p>As nove barragens deste mapa estão em <b>três municípios vizinhos</b> " +
-        "— Ouro Preto, Mariana e Catas Altas. O destaque verde é o recorte do piloto.</p>" +
-        '<div class="dica">Na campanha de estabilidade de setembro de 2026, a ANM ' +
-        "publicou uma lista de <b>34 barragens no Brasil sem estabilidade declarada</b>. " +
-        "Catorze são de Minas. <b>Cinco estão aqui dentro.</b></div>" +
-        "<p>Toque no círculo vermelho para chegar perto.</p>" +
-        '<p class="fonte">Base cartográfica: IBGE, malhas municipais 2024. ' +
-        "Barragens: SNISB e ANM.</p>";
-    }
-  },
+var CAMADAS = [
+  /* --------------------------------------------------- fundo e limites */
+  {id:"mg", pacote:"mg", de:ESTADO, ate:1/0, desenha:function(g){
+    poligonos(g, C.mg_municipios, {fill:"var(--surface-2)",
+      stroke:"var(--rule)", "stroke-width":.5});
+    poligonos(g, C.mg_contorno, {fill:"none", stroke:"var(--ink-3)",
+      "stroke-width":1.2});
+  }},
+  /* Duas camadas para a mesma geometria, de proposito. O verde do piloto
+     e DESTAQUE: na escala do estado ele diz "o recorte e aqui". Na escala
+     da rua ele nao destaca nada, porque tudo que se ve esta dentro dele --
+     so pinta a tela inteira de verde. Entao perto vira chao neutro. */
+  {id:"piloto", de:0, ate:1/0, desenha:function(g){
+    poligonos(g, C.piloto, {fill:"var(--surface-2)",
+      stroke:"var(--rule-strong)", "stroke-width":1.3});
+  }},
+  {id:"piloto_destaque", de:MUNIC, ate:1/0, desenha:function(g){
+    poligonos(g, C.piloto, {fill:"var(--verde-claro)", "fill-opacity":.55,
+      stroke:"var(--verde)", "stroke-width":1.6});
+  }, legenda:function(){
+    return ["var(--verde-claro)", "Os três municípios do piloto", "var(--verde)"];
+  }},
 
-  /* ------------------------------------- nivel 2: Ouro Preto + Mariana */
-  regiao: {
-    titulo: "Ouro Preto e Mariana",
-    pacotes: ["barragens"],
-    opcionais: [
-      {id:"deslizamento", rotulo:"Deslizamento", pacote:"deslizamento"},
-      {id:"zss", rotulo:"Zona secundária", pacote:"contexto"}
-    ],
-    desenha: function(){
-      defineVB(folga(caixa(C.piloto), 0.04));
-      var g = el("g", {}); svg.appendChild(g);
-      poligonos(g, C.piloto, {fill:"var(--surface-2)", stroke:"var(--rule-strong)",
-        "stroke-width":1.3});
-      if(ligada("zss") && C.zss){
-        poligonos(g, C.zss, {fill:"var(--amarelo)", "fill-opacity":.16,
-          stroke:"var(--amarelo)", "stroke-width":.6});
-      }
-      if(ligada("deslizamento") && C.deslizamento){
-        poligonos(g, C.deslizamento, {fill:"#8a5a2b", "fill-opacity":.5,
-          stroke:"#5e3c18", "stroke-width":.7});
-      }
-      poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.42,
-        stroke:"var(--vermelho)", "stroke-width":.8});
-      poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
-        "stroke-width":1.6, "stroke-dasharray":"5 3"});
+  /* ------------------------------------------------------------ riscos */
+  {id:"zss", liga:"zss", pacote:"contexto", de:0, ate:ESTADO, desenha:function(g){
+    poligonos(g, C.zss, {fill:"var(--amarelo)", "fill-opacity":.16,
+      stroke:"var(--amarelo)", "stroke-width":.6});
+  }, legenda:function(){ return ["rgba(245,197,66,.25)",
+      "Zona de segurança secundária", "var(--amarelo)"]; }},
 
-      marcadores(svg, C.localidades, 3, {fill:"var(--ink-2)",
-        stroke:"#fff", "stroke-width":1});
-
-      desenhaGrupos(svg, 8);
-      rotulo(svg, -43.5035, -20.3856, "Ouro Preto", 14, 12);
-      rotulo(svg, -43.4166, -20.3777, "Mariana", 14, 12);
-      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -9, 10);
-
-      var leg = [
-        ["rgba(224,49,49,.45)", "Até onde a lama chega (modelo oficial)", "var(--vermelho)"],
-        ["transparent", "Zona de autossalvamento", "var(--laranja)"],
-        ["var(--vermelho)", "Barragem ou complexo (o número é quantas estruturas)"],
-        ["var(--laranja)", "Barragem sem mapa que a gente ache"],
-        ["var(--ink-2)", "Localidade atingida"]
-      ];
-      if(ligada("deslizamento")) leg.push(["rgba(138,90,43,.55)", "Setor de perigo de deslizamento", "#5e3c18"]);
-      if(ligada("zss")) leg.push(["rgba(245,197,66,.25)", "Zona de segurança secundária", "var(--amarelo)"]);
-      mostraLegenda(leg);
-      painel.innerHTML =
-        "<h2>A mancha não respeita o município</h2>" +
-        '<p class="sub">Ouro Preto, Mariana e Catas Altas</p>' +
-        "<p>O vermelho é a <b>extensão modelada da lama</b> em cada plano de " +
-        "emergência oficial. O tracejado laranja é a <b>zona de autossalvamento</b>: " +
-        "a faixa onde não há tempo de esperar socorro.</p>" +
-        '<div class="dica">A mancha da Barragem Doutor desce o Gualaxo do Norte e ' +
-        "segue por mais de 100 km. Os planos do nosso recorte citam " +
-        "<b>" + (C.municipios_atingidos ? C.municipios_atingidos.total : 27) +
-        " municípios atingidos</b> — e o risco é publicado município por município, " +
-        "nunca junto.</div>" +
-        (ligada("deslizamento") ?
-          "<p>Em marrom, os <b>429 setores de perigo de deslizamento</b> " +
-          "mapeados em Ouro Preto pelo Serviço Geológico do Brasil. É o risco " +
-          "mais presente da cidade, e não tem nada a ver com barragem: " +
-          "aparece na encosta, na época de chuva.</p>" : "") +
-        "<p>Toque numa barragem, ou abra <b>Antônio Pereira</b>: é o distrito " +
-        "com gente morando dentro da zona de autossalvamento.</p>" +
-        '<p class="fonte">Geometria extraída dos KMZ dos PAEBM publicados pelos ' +
-        "empreendedores. Limites municipais: IBGE.</p>";
-    }
-  },
-
-  /* ----------------------------------- nivel 3: Antonio Pereira (distrito) */
-  antonio: {
-    titulo: "Antônio Pereira",
-    pacotes: ["barragens"],
-    desenha: function(){
-      // viewBox explicito e fixo: o DISTRITO. Nao pode sair da caixa da
-      // mancha, porque a mancha da Doutor desce o Gualaxo por mais de 100 km
-      // e enquadrar por ela deixaria Antonio Pereira do tamanho de um ponto.
-      // Atencao a ordem: py() INVERTE o sinal da latitude, entao a latitude
-      // MAIS AO NORTE (-20,262) e a que da o menor y. Passar na ordem
-      // geografica intuitiva (sul primeiro) gera altura negativa no viewBox,
-      // e o SVG simplesmente nao desenha nada, sem erro no console.
-      defineVB([px(-43.510), py(-20.265), px(-43.450), py(-20.315)]);
-
-      var alvo = ["doutor","timbopeba"];
-      var soNossas = function(d){ return alvo.indexOf(d.chave) >= 0; };
-
-      var g = el("g", {}); svg.appendChild(g);
-      poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.38,
-        stroke:"var(--vermelho)", "stroke-width":1}, soNossas);
-      poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
-        "stroke-width":2, "stroke-dasharray":"6 4"}, soNossas);
-      poligonos(g, C.rotas, {fill:"none", stroke:"var(--verde-escuro)",
-        "stroke-width":1.8, "stroke-linecap":"round"}, soNossas);
-
-      marcadores(svg, C.sirenes, 4, {fill:"var(--amarelo)",
-        stroke:"var(--verde-escuro)", "stroke-width":1.2}, soNossas);
-      marcadores(svg, C.pontos_encontro, 7.5, {fill:"var(--verde)",
-        stroke:"#fff", "stroke-width":1.8},
-        function(d){ return soNossas(d) && d.publico; },
-        function(d){
-          painel.innerHTML = "<h2>Ponto de encontro "+d.codigo+"</h2>" +
-            '<p class="sub">'+d.municipio+" · plano da Barragem "+d.barragem+"</p>" +
-            "<p>"+(d.referencia||"")+"</p>" +
-            '<table class="ficha">' +
-            (d.populacao ? "<tr><th>População esperada</th><td>"+d.populacao+" pessoas</td></tr>" : "") +
-            (d.zoneamento ? "<tr><th>Zoneamento</th><td>"+d.zoneamento+"</td></tr>" : "") +
-            "<tr><th>Uso</th><td>Público</td></tr></table>" +
-            '<div class="dica">Este endereço é o que está no plano oficial, ' +
-            "palavra por palavra. A gente não reescreveu.</div>" +
-            '<p class="fonte">PAEBM da Barragem '+d.barragem+", Seção II.</p>";
-        });
-      marcadores(svg, C.pontos_encontro, 3.5, {fill:"#fff",
-        stroke:"var(--ink-3)", "stroke-width":1.2},
-        function(d){ return soNossas(d) && !d.publico; });
-
-      // a Pinguela: ponto turistico dentro da classe mais severa
-      var pg = el("circle", {cx:px(-43.467415).toFixed(5), cy:py(-20.277464).toFixed(5),
-        _rpx:7.5, fill:"var(--laranja)", stroke:"#fff", "stroke-width":1.8,
-        "vector-effect":"non-scaling-stroke"});
-      pg.style.cursor = "pointer";
-      pg.addEventListener("click", function(){
-        painel.innerHTML = "<h2>Cachoeira do Pinguela</h2>" +
-          '<p class="sub">Antônio Pereira, Ouro Preto</p>' +
-          '<p><span class="tarja ne2">Classe H6</span> a mais severa das seis</p>' +
-          "<p>A cachoeira cai dentro da mancha de <b>duas</b> barragens ao mesmo " +
-          "tempo — Doutor e Timbopeba — e nas duas na classe mais severa.</p>" +
-          '<div class="dica">A legenda oficial da classe H6, em português, diz: ' +
-          "<i>“todos os tipos de edifícios considerados vulneráveis a falhas”</i>. " +
-          "Numa trilha não existe edifício nenhum.</div>" +
-          "<p>Não há sirene na cachoeira, não há ponto de encontro na trilha, e " +
-          "quem chega de fora não tem como saber disso. <b>É o mesmo buraco que " +
-          "o turismo e a segurança têm.</b></p>" +
-          '<p class="fonte">Classe lida da grade de risco hidrodinâmico ' +
-          "(célula de 20 m) dos PAEBM Doutor e Timbopeba.</p>";
+  {id:"deslizamento", liga:"deslizamento", pacote:"deslizamento", de:0, ate:MUNIC, desenha:function(g){
+    // Um processo, uma cor: sao tres riscos distintos da taxonomia e cada
+    // um tem o seu verbo. A classe entra como opacidade.
+    var COR = {"Deslizamento planar":"#8a5a2b", "Fluxo de detritos":"#1d6fb8",
+               "Queda de blocos":"#6b3fa0"};
+    var OPAC = {"Muito alto":.85, "Alto":.62, "Médio":.40, "Baixo":.22};
+    Object.keys(COR).forEach(function(proc){
+      ["Baixo","Médio","Alto","Muito alto"].forEach(function(cl){
+        poligonos(g, C.deslizamento, {fill:COR[proc], "fill-opacity":OPAC[cl],
+          stroke:COR[proc], "stroke-width":.5, "stroke-opacity":.8},
+          function(d){ return d.processo === proc && d.classe === cl; });
       });
-      svg.appendChild(pg);
+    });
+  }, legenda:function(){ return [
+      ["#8a5a2b", "Deslizamento planar — não entre"],
+      ["#6b3fa0", "Queda de blocos — não entre"],
+      ["#1d6fb8", "Fluxo de detritos — saia"]]; }},
 
-      // localidades nomeadas que caem no enquadramento
-      var cx = C.localidades;
-      cx.f.forEach(function(ft){
-        var d = ft.d || {}, pt = pontoDe(ft, cx.p);
-        if(pt[0] < -43.510 || pt[0] > -43.450) return;
-        if(pt[1] < -20.315 || pt[1] > -20.265) return;
-        if(!d.nome || d.nome === "Antônio Pereira") return;
-        svg.appendChild(el("circle", {cx:px(pt[0]).toFixed(5), cy:py(pt[1]).toFixed(5),
-          _rpx:3, fill:"var(--ink-2)", stroke:"#fff", "stroke-width":1,
-          "vector-effect":"non-scaling-stroke"}));
-        rotulo(svg, pt[0], pt[1], d.nome, 12, 8);
-      });
-      rotulo(svg, -43.48292, -20.300601, "Antônio Pereira", -10, 11);
-      rotulo(svg, -43.467415, -20.277464, "Pinguela", 15, 9);
+  {id:"mancha", liga:"mancha", pacote:"barragens", de:0, ate:ESTADO, desenha:function(g){
+    poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.40,
+      stroke:"var(--vermelho)", "stroke-width":.8});
+  }, legenda:function(){ return ["rgba(224,49,49,.45)",
+      "Até onde a lama chega (modelo oficial)", "var(--vermelho)"]; }},
+  {id:"zas", liga:"mancha", pacote:"barragens", de:0, ate:ESTADO, desenha:function(g){
+    poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
+      "stroke-width":1.6, "stroke-dasharray":"5 3"});
+  }, legenda:function(){ return ["transparent", "Zona de autossalvamento",
+      "var(--laranja)"]; }},
 
-      mostraLegenda([
-        ["rgba(224,49,49,.4)", "Até onde a lama chega", "var(--vermelho)"],
-        ["transparent", "Zona de autossalvamento", "var(--laranja)"],
-        ["var(--verde-escuro)", "Rota de fuga oficial"],
-        ["var(--verde)", "Ponto de encontro público"],
-        ["#fff", "Ponto de encontro de equipe", "var(--ink-3)"],
-        ["var(--amarelo)", "Sirene", "var(--verde-escuro)"]
-      ]);
-      painel.innerHTML =
-        "<h2>Um lugar de verdade</h2>" +
-        '<p class="sub">Antônio Pereira · Ouro Preto</p>' +
-        "<p>Tudo nesta tela é <b>linha e ponto do plano oficial</b>, não desenho " +
-        "nosso: as rotas de fuga como linha, os pontos de encontro com o endereço " +
-        "que o documento escreveu, as sirenes com coordenada.</p>" +
-        '<div class="dica">Dos 95 pontos de encontro dos planos do nosso recorte, ' +
-        "<b>24 são públicos e 71 são de equipe</b>. Nenhum dos 24 públicos cai " +
-        "dentro da área inundável — o plano, nisso, está certo, e foi assim que " +
-        "a gente conferiu que o nosso mapa também está.</div>" +
-        "<p>Toque no ponto laranja: é a <b>Cachoeira do Pinguela</b>, e é a tela " +
-        "que explica por que isso é um produto.</p>" +
-        '<p class="fonte">PAEBM das barragens Doutor e Timbopeba (Vale), Seção II.</p>';
-    }
-  },
+  /* ------------------------------------------- o plano de emergencia */
+  {id:"rotas", liga:"fuga", pacote:"barragens", de:0, ate:DISTRITO, desenha:function(g){
+    poligonos(g, C.rotas, {fill:"none", stroke:"var(--verde-escuro)",
+      "stroke-width":1.8, "stroke-linecap":"round"});
+  }, legenda:function(){ return ["var(--verde-escuro)", "Rota de fuga oficial"]; }},
 
-  /* ------------------------------------------- a tese: o que o morador acha */
-  /* ====================================================================
-     A CIDADE INTEIRA
-     --------------------------------------------------------------------
-     A razao de existir desta vista: ate aqui o mapa e um mapa de barragem.
-     A sede de Ouro Preto nao tem mancha nenhuma -- o ponto de mancha mais
-     proximo da Praca Tiradentes esta a 9,5 km. E tem 77 setores de perigo
-     geologico, 9 deles na classe Muito alto.
+  {id:"localidades", de:0, ate:MUNIC, desenha:function(g){
+    marcadores(g, C.localidades, 3.5, {fill:"var(--ink-2)", stroke:"#fff",
+      "stroke-width":1}, null, function(d){
+      painel.innerHTML = "<h2>" + (d.nome || "Localidade") + "</h2>" +
+        '<p class="sub">citada no plano da Barragem ' + d.barragem + "</p>" +
+        (d.afetada === "Sim"
+          ? '<p><span class="tarja ne2">Atingida</span></p>' : "") +
+        "<p>Localidade nomeada no PAEBM. O plano lista quem está na mancha " +
+        "lugar por lugar.</p>";
+      travaPainel();
+    });
+    C.localidades.f.forEach(function(ft){
+      var d = ft.d || {}, pt = pontoDe(ft, C.localidades.p);
+      // Antonio Pereira ja tem rotulo proprio em nomes_municipio; sem este
+      // pulo o nome sai duas vezes, uma em cima da outra.
+      if(d.nome && d.nome !== "Antônio Pereira")
+        rotulo(g, pt[0], pt[1], d.nome, 12, 8.5);
+    });
+  }, legenda:function(){ return ["var(--ink-2)", "Localidade atingida"]; }},
 
-     E e multirrisco de verdade, nao por enfeite: na caixa da sede convivem
-     TRES riscos distintos da taxonomia, com verbos diferentes --
-     deslizamento planar (71 setores, NAO ENTRAR), fluxo de detritos
-     (4, SAIR) e queda de blocos (2, NAO ENTRAR). O mapa antigo pintava os
-     tres do mesmo marrom.
-     ==================================================================== */
-  cidade: {
-    titulo: "A cidade inteira",
-    pacotes: ["deslizamento", "barragens", "taxonomia"],
-    desenha: function(){
-      // Enquadra o MUNICIPIO, nao os setores. Duas versoes anteriores
-      // erraram aqui: a primeira enquadrou so a sede e deixou 352 dos 429
-      // setores fora da tela e, com o limite de afastamento, inalcancaveis;
-      // a segunda enquadrou os setores e deu um vazio branco sem referencia
-      // nenhuma. Com o municipio desenhado, os setores tem chao -- e a
-      // mancha da barragem entra na tela, que e o que prova a frase.
-      var souOP = function(d){ return d.nome === "Ouro Preto"; };
-      defineVB(folga(caixa(C.piloto, souOP), 0.04));
+  {id:"sirenes", liga:"fuga", pacote:"barragens", de:0, ate:DISTRITO, desenha:function(g){
+    marcadores(g, C.sirenes, 4, {fill:"var(--amarelo)",
+      stroke:"var(--verde-escuro)", "stroke-width":1.2});
+  }, legenda:function(){ return ["var(--amarelo)", "Sirene", "var(--verde-escuro)"]; }},
 
-      var g = el("g", {}); svg.appendChild(g);
-      poligonos(g, C.piloto, {fill:"var(--surface-2)",
-        stroke:"var(--rule-strong)", "stroke-width":1.3}, souOP);
+  {id:"encontro_equipe", liga:"fuga", pacote:"barragens", de:0, ate:DISTRITO, desenha:function(g){
+    marcadores(g, C.pontos_encontro, 3.5, {fill:"#fff", stroke:"var(--ink-3)",
+      "stroke-width":1.2}, function(d){ return !d.publico; });
+  }, legenda:function(){ return ["#fff", "Ponto de encontro de equipe",
+      "var(--ink-3)"]; }},
 
-      /* A mancha entra DE PROPOSITO. A frase "a barragem nao chega aqui" e
-         afirmacao enquanto for so texto; com a mancha na tela ela vira
-         coisa que se ve -- e vira mais honesta, porque mostra que a lama
-         CHEGA a Ouro Preto: entra pelo nordeste, em Antonio Pereira. O que
-         ela nao alcanca e a cidade onde mora quase todo mundo. */
-      poligonos(g, C.mancha, {fill:"var(--vermelho)", "fill-opacity":.40,
-        stroke:"var(--vermelho)", "stroke-width":.8});
-      poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
-        "stroke-width":1.2, "stroke-dasharray":"5 3"});
+  {id:"encontro_publico", liga:"fuga", pacote:"barragens", de:0, ate:DISTRITO, desenha:function(g){
+    marcadores(g, C.pontos_encontro, 7.5, {fill:"var(--verde)", stroke:"#fff",
+      "stroke-width":1.8}, function(d){ return d.publico; }, function(d){
+      painel.innerHTML = "<h2>Ponto de encontro " + d.codigo + "</h2>" +
+        '<p class="sub">' + d.municipio + " · plano da Barragem " + d.barragem + "</p>" +
+        "<p>" + (d.referencia || "") + "</p>" +
+        '<table class="ficha">' +
+        (d.populacao ? "<tr><th>População esperada</th><td>" + d.populacao + " pessoas</td></tr>" : "") +
+        (d.zoneamento ? "<tr><th>Zoneamento</th><td>" + d.zoneamento + "</td></tr>" : "") +
+        "<tr><th>Uso</th><td>Público</td></tr></table>" +
+        '<div class="dica">Este endereço é o que está no plano oficial, ' +
+        "palavra por palavra. A gente não reescreveu.</div>" +
+        '<p class="fonte">PAEBM da Barragem ' + d.barragem + ", Seção II.</p>";
+      travaPainel();
+    });
+  }, legenda:function(){ return ["var(--verde)", "Ponto de encontro público"]; }},
 
-      // Um processo, uma cor, porque sao tres riscos diferentes da
-      // taxonomia e cada um tem o seu verbo. A classe entra como opacidade:
-      // mesma familia de cor, intensidade crescente.
-      var COR = {
-        "Deslizamento planar": "#8a5a2b",
-        "Fluxo de detritos":   "#1d6fb8",
-        "Queda de blocos":     "#6b3fa0"
-      };
-      var OPAC = {"Muito alto":.85, "Alto":.62, "Médio":.40, "Baixo":.22};
-      var conta = {}, classes = {};
+  /* ----------------------------------------------- a Cachoeira do Pinguela */
+  {id:"pinguela", liga:"fuga", pacote:"barragens", de:0, ate:DISTRITO, desenha:function(g){
+    var pg = el("circle", {cx:px(-43.467415).toFixed(5), cy:py(-20.277464).toFixed(5),
+      _rpx:7.5, fill:"var(--laranja)", stroke:"#fff", "stroke-width":1.8,
+      "vector-effect":"non-scaling-stroke"});
+    pg.style.cursor = "pointer";
+    pg.addEventListener("click", function(){
+      painel.innerHTML = "<h2>Cachoeira do Pinguela</h2>" +
+        '<p class="sub">Antônio Pereira, Ouro Preto</p>' +
+        '<p><span class="tarja ne2">Classe H6</span> a mais severa das seis</p>' +
+        "<p>A cachoeira cai dentro da mancha de <b>duas</b> barragens ao mesmo " +
+        "tempo — Doutor e Timbopeba — e nas duas na classe mais severa.</p>" +
+        '<div class="dica">A legenda oficial da classe H6, em português, diz: ' +
+        "<i>“todos os tipos de edifícios considerados vulneráveis a falhas”</i>. " +
+        "Numa trilha não existe edifício nenhum.</div>" +
+        "<p>Não há sirene na cachoeira, não há ponto de encontro na trilha, e " +
+        "quem chega de fora não tem como saber disso. <b>É o mesmo buraco que " +
+        "o turismo e a segurança têm.</b></p>" +
+        '<p class="fonte">Classe lida da grade de risco hidrodinâmico ' +
+        "(célula de 20 m) dos PAEBM Doutor e Timbopeba.</p>";
+      travaPainel();
+    });
+    g.appendChild(pg);
+    rotulo(g, -43.467415, -20.277464, "Pinguela", 15, 9);
+  }, legenda:function(){
+    return ["var(--laranja)", "Cachoeira do Pinguela — trilha dentro da mancha"];
+  }},
 
-      ["Deslizamento planar", "Queda de blocos", "Fluxo de detritos"]
-        .forEach(function(proc){
-          ["Baixo", "Médio", "Alto", "Muito alto"].forEach(function(cl){
-            var n = 0;
-            poligonos(g, C.deslizamento, {
-              fill: COR[proc], "fill-opacity": OPAC[cl],
-              stroke: COR[proc], "stroke-width": .5, "stroke-opacity": .8
-            }, function(d){
-              var bate = d.processo === proc && d.classe === cl;
-              if(bate){ n++; classes[cl] = (classes[cl]||0) + 1; }
-              return bate;
-            });
-            if(n) conta[proc] = (conta[proc] || 0) + n;
-          });
-        });
+  /* ------------------------------------------------------- as barragens */
+  {id:"cacho", de:ESTADO, ate:1/0, desenha:function(g){
+    /* No nivel do estado as nove estruturas cabem em meio grau: viram um
+       borrao e, pior, os circulos roubam o clique uns dos outros. Aqui a
+       informacao nao e "qual barragem" -- e que estao todas no mesmo canto. */
+    var gs = grupos();
+    var clon = gs.reduce(function(a,x){ return a + x.lon; }, 0) / gs.length;
+    var clat = gs.reduce(function(a,x){ return a + x.lat; }, 0) / gs.length;
+    g.appendChild(el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
+      _rpx:26, fill:"var(--vermelho)", "fill-opacity":.14,
+      stroke:"var(--vermelho)", "stroke-width":1, "stroke-dasharray":"3 3",
+      "vector-effect":"non-scaling-stroke"}));
+    var bolha = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
+      _rpx:15, fill:"var(--vermelho)", stroke:"#fff", "stroke-width":2,
+      "vector-effect":"non-scaling-stroke"});
+    bolha.style.cursor = "pointer";
+    bolha.addEventListener("click", function(){ voaPara(alvoRegiao()); });
+    g.appendChild(bolha);
+    rotulo(g, clon, clat, marcadores_.length, 5.6, 16,
+      {fill:"#fff", "font-weight":"800", stroke:"none", _spx:null});
+    rotulo(g, clon, clat, "Ouro Preto, Mariana e Catas Altas", 40, 12);
+  }, legenda:function(){ return ["var(--vermelho)",
+      "As nove estruturas — aproxime para separar"]; }},
 
-      // Os dois nucleos, conferidos por geocodificacao reversa, nao por
-      // palpite: -20,340/-43,655 e Cachoeira do Campo; a sede inclui o
-      // bairro Alto da Cruz.
-      rotulo(g, -43.5035, -20.3856, "Ouro Preto (sede)", -11, 12.5,
-             {"font-weight":"700", fill:"var(--ink)"});
-      rotulo(g, -43.664, -20.349, "Cachoeira do Campo", -11, 12.5,
-             {"font-weight":"700", fill:"var(--ink)"});
-      rotulo(g, -43.482, -20.287, "Antônio Pereira", -11, 12.5,
-             {"font-weight":"700", fill:"var(--vermelho)"});
-      rotulo(g, -43.845, -20.395, "Miguel Burnier", -11, 12.5,
-             {"font-weight":"700", fill:"var(--vermelho)"});
+  {id:"barragens", de:0, ate:ESTADO, desenha:function(g){
+    desenhaGrupos(g, 8);
+  }, legenda:function(){
+    /* Por ENTRADA, nao por camada. As duas cores moram no mesmo grupo, e
+       parado em Antonio Pereira a legenda dizia que laranja e "barragem sem
+       mapa" -- quando o unico ponto laranja na tela era a Cachoeira do
+       Pinguela, que e uma trilha. Legenda que renomeia o que esta na tela e
+       pior que legenda faltando. */
+    var r = [];
+    if(algumNaTela(this.g, '[data-leg="barragem"]'))
+      r.push(["var(--vermelho)", "Barragem ou complexo (o número é quantas estruturas)"]);
+    if(algumNaTela(this.g, '[data-leg="semmapa"]'))
+      r.push(["var(--laranja)", "Barragem sem mapa que a gente ache"]);
+    return r.length ? r : null;
+  }},
 
-      /* A distancia da Praca Tiradentes ate a mancha mais proxima e o numero
-         que sustenta a tela, entao e MEDIDO aqui e nao digitado: se a
-         geometria mudar, o texto muda junto. Primeira versao desta tela
-         dizia "entra pelo nordeste e para em Antonio Pereira" -- e havia
-         mancha no oeste tambem, em Miguel Burnier. Afirmar de olho sai
-         errado. */
-      var SEDE = [-43.5035, -20.3856], perto = 1e9;
-      C.mancha.f.forEach(function(ft){
-        pontos(ft.c, C.mancha.p).forEach(function(q){
-          var dx = (q[0] - SEDE[0]) * 111.320 * Math.cos(20.4 * Math.PI / 180);
-          var dy = (q[1] - SEDE[1]) * 110.57;
-          var d = Math.sqrt(dx*dx + dy*dy);
-          if(d < perto) perto = d;
-        });
-      });
+  /* -------------------------------------------------------- os rotulos */
+  /* de:0 e proposital. Com de:DISTRITO o rotulo "Antonio Pereira" sumia
+     exatamente quando a camera chegava em Antonio Pereira. Os nomes dos
+     municipios ficam, e os que caem fora do enquadramento simplesmente nao
+     se veem -- custa nada e nao mente. */
+  /* O mesmo ponto muda de nome com a escala, e isso nao e capricho: de
+     longe, -43,5035/-20,3856 marca o MUNICIPIO de Ouro Preto, que ocupa
+     1 245 km2; de perto, com o municipio inteiro maior que a tela, aquele
+     ponto marca a SEDE -- a Praca Tiradentes, de onde sai a conta dos
+     9,5 km ate a mancha. Chamar os dois de "Ouro Preto" perde justamente
+     a distincao que o painel do municipio esta tentando explicar. */
+  /* Ate ESTADO, nao mais: na largura de Minas inteira os tres municipios
+     ficam a 20 km um do outro e os tres nomes viram um borrao por cima da
+     bolha vermelha. Naquela escala quem nomeia e a propria legenda da
+     bolha -- "Ouro Preto, Mariana e Catas Altas" --, que cabe porque e uma
+     linha so. */
+  {id:"nomes_municipio", de:MUNIC, ate:ESTADO, desenha:function(g){
+    rotulo(g, -43.5035, -20.3856, "Ouro Preto", 14, 12);
+    rotulo(g, -43.4166, -20.3777, "Mariana", 14, 12);
+    rotulo(g, -43.4044, -20.0744, "Catas Altas", 14, 10);
+  }},
+  {id:"nomes_locais", de:0, ate:MUNIC, desenha:function(g){
+    rotulo(g, -43.5035, -20.3856, "Ouro Preto (sede)", 14, 12,
+           {"font-weight":"700"});
+    rotulo(g, -43.664, -20.349, "Cachoeira do Campo", 14, 10.5,
+           {"font-weight":"700"});
+    // Os dois pontos por onde a mancha entra no municipio, em vermelho
+    // porque e o que eles sao.
+    rotulo(g, -43.48292, -20.300601, "Antônio Pereira", -9, 10.5,
+           {"font-weight":"700", fill:"var(--vermelho)"});
+    rotulo(g, -43.845, -20.395, "Miguel Burnier", 14, 10.5,
+           {"font-weight":"700", fill:"var(--vermelho)"});
+  }}
+];
 
-      // quantos caem na sede: a caixa e a mesma usada no doc 37
-      var naSede = 0;
-      C.deslizamento.f.forEach(function(ft){
-        var ps = pontos(ft.c, C.deslizamento.p);
-        if(!ps.length) return;
-        var lo = 0, la = 0;
-        ps.forEach(function(q){ lo += q[0]; la += q[1]; });
-        lo /= ps.length; la /= ps.length;
-        if(lo >= -43.545 && lo <= -43.465 && la >= -20.425 && la <= -20.365) naSede++;
-      });
+/* Cria TODOS os grupos de uma vez, na ordem de pintura. Preenchidos depois,
+   quando o zoom chega em cada um. */
+CAMADAS.forEach(function(c){
+  c.g = el("g", {}); c.g.setAttribute("data-camada", c.id);
+  c.g.style.display = "none";
+  svg.appendChild(c.g);
+});
 
-      mostraLegenda([
-        [COR["Deslizamento planar"], "Deslizamento planar — não entre"],
-        [COR["Queda de blocos"],     "Queda de blocos — não entre"],
-        [COR["Fluxo de detritos"],   "Fluxo de detritos — saia"],
-        ["transparent", "<i>mais forte = classe mais alta</i>", "var(--ink-3)"],
-        ["var(--vermelho)", "Mancha de barragem"],
-        ["transparent", "Zona de autossalvamento", "var(--laranja)"]
-      ]);
+var prontos = {};   // pacotes ja carregados
 
-      var total = 0; for(var k in conta) total += conta[k];
-      var h = "<h2>A barragem chega às bordas. A cidade tem outro risco</h2>";
-      h += '<p class="sub">Ouro Preto · o município inteiro</p>';
-      h += "<p>As manchas entram pelas <b>bordas</b> do município: a " +
-           "nordeste em <b>Antônio Pereira</b>, a oeste em <b>Miguel " +
-           "Burnier</b>. Da Praça Tiradentes até a mancha mais próxima são " +
-           "<b>" + perto.toFixed(1).replace(".", ",") + " km</b>. Na sede " +
-           "não há plano de emergência de barragem, nem sirene, nem rota de " +
-           "fuga — e <b>não precisa haver</b>.</p>";
-      h += "<p>O que há são <b>" + total + " setores de perigo geológico</b> " +
-           "mapeados no município, " + (classes["Muito alto"] || 0) +
-           " deles na classe <b>Muito alto</b> — e <b>" + naSede +
-           "</b> deles dentro da sede. É o risco que mora com a pessoa, " +
-           "na encosta atrás da casa, e aparece na época de chuva.</p>";
-      h += '<div class="dica">Três riscos diferentes da nossa taxonomia, com ' +
-           "verbos diferentes, dividem esta tela: " +
-           (conta["Deslizamento planar"]||0) + " setores de deslizamento planar, " +
-           (conta["Fluxo de detritos"]||0) + " de fluxo de detritos e " +
-           (conta["Queda de blocos"]||0) + " de queda de blocos.</div>";
-      h += SV.blocoCobertura(C.cobertura);
-      painel.innerHTML = h;
-      SV.ligaCobertura(painel);
-    }
-  },
+/* O texto de cada faixa tambem depende de dado, e nao de camada: o painel
+   do municipio CONTA os 429 setores e lista os 43 riscos do balanco. Como
+   so as camadas declaravam pacote, quem abrisse o mapa direto em #cidade
+   lia "0 setores de perigo geologico" e nao via o balanco -- numero falso,
+   que e pior que numero ausente. Agora a faixa pede o que o texto dela usa,
+   e o painel se repinta quando o dado chega. */
+var PACOTE_TEXTO = {
+  estado:    [],
+  regiao:    ["barragens"],
+  municipio: ["deslizamento", "barragens", "taxonomia"],
+  distrito:  ["barragens"]
+};
 
-  aguafria: {
-    titulo: "O que o morador acha",
-    pacotes: ["barragens"],
-    grade: true,
-    desenha: function(){
-      mostraLegenda(null);
-      grade.innerHTML = "";
-
-      // uma caixinha por estrutura do piloto, com a mancha dela
-      var porGeo = {};
-      C.mancha.f.forEach(function(ft){
-        var k = (ft.d||{}).chave; if(!k) return;
-        (porGeo[k] = porGeo[k] || []).push(ft);
-      });
-
-      marcadores_.filter(function(m){ return m.escopo === "piloto"; })
-        .forEach(function(m){
-          var card = document.createElement("div");
-          card.className = "cartao" + (m.chave_geo ? "" : " ausente");
-          var h = "<h3>"+m.nome+"</h3>";
-          h += '<div class="meta">'+m.municipio+" · "+m.cri+" / "+m.dpa+"</div>";
-          card.innerHTML = h;
-
-          if(m.chave_geo && porGeo[m.chave_geo]){
-            var fts = porGeo[m.chave_geo];
-            var s = document.createElementNS(NS, "svg");
-            var b = {x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
-            fts.forEach(function(ft){
-              pontos(ft.c, C.mancha.p).forEach(function(p){
-                var X=px(p[0]), Y=py(p[1]);
-                if(X<b.x0)b.x0=X; if(X>b.x1)b.x1=X;
-                if(Y<b.y0)b.y0=Y; if(Y>b.y1)b.y1=Y;
-              });
-            });
-            var mg = Math.max(b.x1-b.x0, b.y1-b.y0) * 0.08;
-            s.setAttribute("viewBox", (b.x0-mg)+" "+(b.y0-mg)+" "+
-              ((b.x1-b.x0)+2*mg)+" "+((b.y1-b.y0)+2*mg));
-            s.setAttribute("preserveAspectRatio","xMidYMid meet");
-            fts.forEach(function(ft){
-              var d = caminho(ft, C.mancha.p);
-              if(d) s.appendChild(el("path", {d:d, fill:"var(--vermelho)",
-                "fill-opacity":.5, stroke:"var(--vermelho)", "stroke-width":1,
-                "vector-effect":"non-scaling-stroke"}));
-            });
-            card.appendChild(s);
-            var pe = C.pontos_encontro.f.filter(function(ft){
-              return (ft.d||{}).chave === m.chave_geo && ft.d.publico; }).length;
-            var rt = C.rotas.f.filter(function(ft){
-              return (ft.d||{}).chave === m.chave_geo; }).length;
-            var leg = document.createElement("div");
-            leg.className = "meta";
-            leg.innerHTML = (m.complexo
-              ? "mancha do <b>" + m.complexo + "</b>, compartilhada<br>"
-              : "") +
-              "mancha · ZAS · <b>"+rt+"</b> rotas · <b>"+pe+"</b> pontos públicos";
-            card.appendChild(leg);
-          } else {
-            var vz = document.createElement("div");
-            vz.className = "semmapa";
-            vz.textContent = "nenhum mapa público";
-            card.appendChild(vz);
-            var leg2 = document.createElement("div");
-            leg2.className = "meta";
-            leg2.innerHTML = "<b>0</b> rotas · <b>0</b> pontos · sem mancha";
-            card.appendChild(leg2);
-          }
-          card.style.cursor = "pointer";
-          card.addEventListener("click", function(){ painel.innerHTML = fichaBarragem(m); });
-          grade.appendChild(card);
-        });
-
-      var af = marcadores_.filter(function(m){ return m.nome === "Água Fria"; })[0];
-      painel.innerHTML =
-        "<h2>Seis barragens. Cinco mapas.</h2>" +
-        '<p class="sub">O que uma pessoa consegue achar sozinha</p>' +
-        "<p>Cada caixa é uma das seis barragens do piloto, com a mancha de " +
-        "inundação que o plano de emergência dela publica.</p>" +
-        '<div class="vazio"><b>A Água Fria não tem caixa</b><span>' +
-        "Mesma categoria de risco <b>Alto</b>. Mesmo dano potencial <b>Alto</b>. " +
-        "Mesmo alteamento a montante. Em Emergência 1 desde junho. E nenhum " +
-        "mapa que a gente tenha conseguido achar.</span></div>" +
-        "<p>O cadastro nacional registra que ela <b>tem</b> plano de emergência. " +
-        "A diferença é que as outras cinco são da Vale, que publica os planos num " +
-        "site aberto. A Água Fria é da Topazio Imperial, e não encontramos " +
-        "equivalente público — nem mancha, nem rota, nem ponto de encontro.</p>" +
-        '<div class="dica">A pergunta que a gente leva, e não a acusação: ' +
-        "<b>onde o morador deve procurar?</b> Vale perguntar à ANM e à Defesa " +
-        "Civil de Ouro Preto.</div>" +
-        "<p>É isso que o produto resolve. Não redesenhar o mapa que já existe: " +
-        "<b>entregar o que existe, e dizer com honestidade o que não existe.</b></p>" +
-        '<p class="fonte">SNISB (registro de PAE) · ANM, Campanha DCE 2º/2026 · ' +
-        "acervo de PAEBM da Vale · busca em fonte pública, dezembro de 2026.</p>";
-    }
+/* ---------------------------------------------------------------- pintura */
+var assinaturaAnterior = "";
+function atualiza(){
+  if(!vbAtual) return;
+  var km = larguraKm(), falta = {}, assin = [];
+  CAMADAS.forEach(function(c){
+    c.visivel = km >= c.de && km < c.ate && (!c.liga || ligada(c.liga));
+    if(c.visivel) assin.push(c.id);
+    if(c.visivel && !c.feita && c.pacote && !prontos[c.pacote]) falta[c.pacote] = true;
+  });
+  (PACOTE_TEXTO[faixaDe(km)] || []).forEach(function(p){
+    if(!prontos[p]) falta[p] = true;
+  });
+  var assinatura = assin.join(",");
+  var lista = Object.keys(falta);
+  if(!lista.length){
+    if(assinatura !== assinaturaAnterior){ assinaturaAnterior = assinatura; pinta(km); }
+    return;
   }
+  carregando.classList.add("ativo");
+  Promise.all(lista.map(function(p){
+    return carrega(p).then(function(){ prontos[p] = true; });
+  })).then(function(){
+    carregando.classList.remove("ativo");
+    assinaturaAnterior = assinatura;
+    /* O dado chegou depois do painel. Repinta o texto da faixa para que os
+       numeros sejam os reais -- a nao ser que a pessoa tenha aberto uma
+       ficha enquanto esperava, que ai o painel e dela. */
+    if(!travado) faixaAnterior = null;
+    pinta(larguraKm());
+  }).catch(function(e){
+    carregando.classList.remove("ativo");
+    painel.innerHTML = "<h2>Não consegui carregar a camada</h2><p>" + e.message +
+      '</p><div class="dica">Se você abriu este arquivo direto do disco, a pasta ' +
+      "<b>dados/</b> precisa estar do lado dele.</div>";
+  });
+}
+
+function pinta(km){
+  CAMADAS.forEach(function(c){
+    if(c.visivel && !c.feita && (!c.pacote || prontos[c.pacote])){
+      c.desenha(c.g); c.feita = true;
+    }
+    c.g.style.display = (c.visivel && c.feita) ? "" : "none";
+  });
+  reescala();
+  montaLegenda(km);
+  sincronizaFaixa(km);
+}
+
+/* A legenda nomeia so o que esta DENTRO DA TELA agora, nao o que esta
+   ligado. Sem isto, parado em Antonio Pereira a legenda anunciava tres
+   tipos de deslizamento -- e nao ha um unico setor de deslizamento em
+   Antonio Pereira: os 429 estao todos na sede e em Cachoeira do Campo.
+   Legenda que nomeia o que nao esta na tela e legenda mentirosa, e numa
+   reuniao e a primeira coisa que alguem aponta.
+
+   O teste e a caixa envolvente do grupo contra o viewBox. E conservador:
+   a caixa de todos os setores juntos pode cruzar a tela sem que nenhum
+   setor cruze. Erra para o lado de mostrar a mais, nunca a menos. */
+function naTela(g){
+  var cx;
+  try { cx = g.getBBox(); } catch(e){ return true; }
+  if(!cx || (!cx.width && !cx.height)) return false;
+  return cx.x < vbAtual.x + vbAtual.w && cx.x + cx.width  > vbAtual.x &&
+         cx.y < vbAtual.y + vbAtual.h && cx.y + cx.height > vbAtual.y;
+}
+
+/* Como naTela, mas para um pedaco da camada: a legenda de barragens tem
+   duas cores no mesmo grupo e cada uma precisa responder por si. */
+function algumNaTela(g, seletor){
+  var ns = g.querySelectorAll(seletor);
+  for(var i = 0; i < ns.length; i++){
+    var cx;
+    try { cx = ns[i].getBBox(); } catch(e){ return true; }
+    if(!cx) continue;
+    if(cx.x <= vbAtual.x + vbAtual.w && cx.x + cx.width  >= vbAtual.x &&
+       cx.y <= vbAtual.y + vbAtual.h && cx.y + cx.height >= vbAtual.y) return true;
+  }
+  return false;
+}
+
+function montaLegenda(km){
+  var itens = [];
+  CAMADAS.forEach(function(c){
+    if(!c.visivel || !c.feita || !c.legenda) return;
+    if(!naTela(c.g)) return;
+    var r = c.legenda.call(c, km);
+    if(!r) return;
+    if(Array.isArray(r[0])) itens = itens.concat(r); else itens.push(r);
+  });
+  mostraLegenda(itens);
+  montaCamadas(km);
+}
+
+/* A legenda tambem muda quando se ARRASTA, nao so quando o zoom troca de
+   faixa: sair de cima dos setores de deslizamento tira o deslizamento da
+   legenda. Refazer a cada quadro seria caro (getBBox em 429 paths), entao
+   espera a mao parar. */
+var tmLeg;
+function agendaLegenda(){
+  clearTimeout(tmLeg);
+  tmLeg = setTimeout(function(){ if(vbAtual) montaLegenda(larguraKm()); }, 220);
+}
+
+/* --------------------------------------------------------------- contexto
+   O painel conta onde voce esta. Clicar numa coisa TRAVA o painel na ficha
+   dela; mudar de faixa de escala destrava. Sem a trava, qualquer rolagem do
+   mouse apagaria a ficha que a pessoa acabou de abrir. */
+var travado = false, faixaAnterior = null;
+function travaPainel(){ travado = true; }
+function faixaDe(km){
+  return km >= ESTADO ? "estado" : km >= MUNIC ? "regiao" :
+         km >= DISTRITO ? "municipio" : "distrito";
+}
+var NOME_FAIXA = {estado:"Minas Gerais", regiao:"Ouro Preto e Mariana",
+                  municipio:"Ouro Preto", distrito:"Antônio Pereira"};
+var BOTAO_FAIXA = {estado:"minas", regiao:"regiao", municipio:"cidade",
+                   distrito:"antonio"};
+/* O painel e a trilha seguem a FAIXA de zoom, e isso nao e a mesma coisa
+   que seguir as camadas: a faixa pode mudar com o conjunto de camadas
+   intacto, e -- pior -- pode NAO mudar e ainda assim ser preciso repintar,
+   que e o caso de usar um atalho de camera com uma ficha aberta. Antes
+   disto, clicar numa barragem e depois em "Ouro Preto e Mariana" movia o
+   mapa e deixava a ficha da barragem no painel, descrevendo um lugar que
+   nao estava mais na tela. Por isso a sincronia e chamada a cada giro da
+   roda, e nao de dentro de pinta(), que so roda quando as camadas trocam. */
+function sincronizaFaixa(km){
+  var f = faixaDe(km);
+  if(f === faixaAnterior) return;
+  faixaAnterior = f; travado = false;
+  painel.innerHTML = TEXTOS[f]();
+  SV.ligaCobertura(painel);
+  trilhaDe(f);
+}
+
+function trilhaDe(f){
+  trilha.innerHTML = "Minas Gerais" +
+    (f === "estado" ? "" : " › <b>" + NOME_FAIXA[f] + "</b>");
+  // O botao aceso e o da escala em que a camera esta, tenha chegado la por
+  // clique ou pela roda do mouse. Se so acendesse no clique, rolar o mouse
+  // deixaria aceso um botao que nao descreve mais o que se ve.
+  Array.prototype.forEach.call(abas.querySelectorAll("button[data-vista]"),
+    function(b){
+      b.setAttribute("aria-current",
+        b.dataset.vista === BOTAO_FAIXA[f] ? "true" : "false");
+    });
+}
+
+var TEXTOS = {
+  estado: function(){ return "" +
+    "<h2>853 municípios. Nove estruturas.</h2>" +
+    '<p class="sub">Minas Gerais, dezembro de 2026</p>' +
+    "<p>As nove barragens deste mapa estão em <b>três municípios vizinhos</b> " +
+    "— Ouro Preto, Mariana e Catas Altas. O destaque verde é o recorte do piloto.</p>" +
+    '<div class="dica">Na campanha de estabilidade de setembro de 2026, a ANM ' +
+    "publicou uma lista de <b>34 barragens no Brasil sem estabilidade declarada</b>. " +
+    "Catorze são de Minas. <b>Cinco estão aqui dentro.</b></div>" +
+    "<p><b>Role para aproximar.</b> É um mapa só: quanto mais perto, mais " +
+    "coisa aparece.</p>" +
+    '<p class="fonte">Base cartográfica: IBGE, malhas municipais 2024. ' +
+    "Barragens: SNISB e ANM.</p>"; },
+
+  regiao: function(){ return "" +
+    "<h2>A mancha não respeita o município</h2>" +
+    '<p class="sub">Ouro Preto, Mariana e Catas Altas</p>' +
+    "<p>O vermelho é a <b>extensão modelada da lama</b> em cada plano de " +
+    "emergência oficial. O tracejado laranja é a <b>zona de autossalvamento</b>: " +
+    "a faixa onde não há tempo de esperar socorro.</p>" +
+    '<div class="dica">A mancha da Barragem Doutor desce o Gualaxo do Norte e ' +
+    "segue por mais de 100 km. Os planos do nosso recorte citam <b>" +
+    (C.municipios_atingidos ? C.municipios_atingidos.total : 27) +
+    " municípios atingidos</b> — e o risco é publicado município por município, " +
+    "nunca junto.</div>" +
+    "<p>Toque numa barragem. Ou continue aproximando: os setores de " +
+    "deslizamento e as rotas de fuga aparecem sozinhos.</p>" +
+    '<p class="fonte">Geometria extraída dos KMZ dos PAEBM publicados pelos ' +
+    "empreendedores. Limites municipais: IBGE.</p>"; },
+
+  municipio: function(){
+    var perto = 1e9;
+    if(C.mancha) C.mancha.f.forEach(function(ft){
+      pontos(ft.c, C.mancha.p).forEach(function(q){
+        var dx = (q[0] + 43.5035) * 111.320 * Math.cos(20.4 * Math.PI / 180);
+        var dy = (q[1] + 20.3856) * 110.57;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if(d < perto) perto = d;
+      });
+    });
+    var conta = {}, muitoAlto = 0, naSede = 0;
+    if(C.deslizamento) C.deslizamento.f.forEach(function(ft){
+      var d = ft.d || {};
+      conta[d.processo] = (conta[d.processo] || 0) + 1;
+      if(d.classe === "Muito alto") muitoAlto++;
+      var ps = pontos(ft.c, C.deslizamento.p);
+      if(!ps.length) return;
+      var lo = 0, la = 0;
+      ps.forEach(function(q){ lo += q[0]; la += q[1]; });
+      lo /= ps.length; la /= ps.length;
+      if(lo >= -43.545 && lo <= -43.465 && la >= -20.425 && la <= -20.365) naSede++;
+    });
+    var total = 0; for(var k in conta) total += conta[k];
+    return "" +
+    "<h2>A barragem chega às bordas. A cidade tem outro risco</h2>" +
+    '<p class="sub">Ouro Preto · o município inteiro</p>' +
+    "<p>As manchas entram pelas <b>bordas</b>: a nordeste em <b>Antônio " +
+    "Pereira</b>, a oeste em <b>Miguel Burnier</b>. Da Praça Tiradentes até a " +
+    "mancha mais próxima são <b>" + perto.toFixed(1).replace(".", ",") +
+    " km</b>. Na sede não há plano de emergência de barragem, nem sirene, nem " +
+    "rota de fuga — e <b>não precisa haver</b>.</p>" +
+    "<p>O que há são <b>" + total + " setores de perigo geológico</b>, " +
+    muitoAlto + " na classe <b>Muito alto</b> — e <b>" + naSede +
+    "</b> dentro da sede. É o risco que mora com a pessoa, na encosta atrás " +
+    "da casa, e aparece na época de chuva.</p>" +
+    '<div class="dica">Três riscos diferentes da nossa taxonomia, com verbos ' +
+    "diferentes, dividem esta tela: " + (conta["Deslizamento planar"] || 0) +
+    " setores de deslizamento planar, " + (conta["Fluxo de detritos"] || 0) +
+    " de fluxo de detritos e " + (conta["Queda de blocos"] || 0) +
+    " de queda de blocos.</div>" +
+    (C.cobertura ? SV.blocoCobertura(C.cobertura) : ""); },
+
+  distrito: function(){ return "" +
+    "<h2>Um lugar de verdade</h2>" +
+    '<p class="sub">Antônio Pereira · Ouro Preto</p>' +
+    "<p>Tudo nesta escala é <b>linha e ponto do plano oficial</b>, não desenho " +
+    "nosso: as rotas de fuga como linha, os pontos de encontro com o endereço " +
+    "que o documento escreveu, as sirenes com coordenada.</p>" +
+    '<div class="dica">Dos 95 pontos de encontro dos planos do nosso recorte, ' +
+    "<b>24 são públicos e 71 são de equipe</b>. Nenhum dos 24 públicos cai " +
+    "dentro da área inundável — o plano, nisso, está certo, e foi assim que " +
+    "a gente conferiu que o nosso mapa também está.</div>" +
+    "<p>Toque no ponto laranja: é a <b>Cachoeira do Pinguela</b>, e é a tela " +
+    "que explica por que isso é um produto.</p>" +
+    '<p class="fonte">PAEBM das barragens Doutor e Timbopeba (Vale), Seção II.</p>'; }
 };
 
 /* ======================================================================
-   8. Navegacao
+   8. Navegacao: a camera, nao o documento
+   ----------------------------------------------------------------------
+   Os botoes de cima nao trocam de mapa. Movem a CAMERA dentro do mesmo
+   mapa, com animacao, para a pessoa ver que e o mesmo lugar visto de mais
+   perto. Numa apresentacao isso importa duas vezes: conta a historia certa
+   e evita cacar o lugar com a roda do mouse na frente de alguem.
    ====================================================================== */
 var abas = document.getElementById("abas");
 var trilha = document.getElementById("trilha");
-var atual = null;
 
-function vai(nome){
-  var v = VISTAS[nome];
-  if(!v) return;
-  atual = nome;
-  Array.prototype.forEach.call(abas.children, function(b){
-    b.setAttribute("aria-current", b.dataset.vista === nome ? "true" : "false");
+function voaPara(b, ms){
+  if(!vbAtual) return;
+  ms = ms || 700;
+  var meu = ++vooId; emVoo = true;
+  // Enquadra a caixa mantendo a proporcao da tela.
+  var prop = vbAtual.h / vbAtual.w;
+  var lw = Math.max(b[2] - b[0], (b[3] - b[1]) / prop);
+  var lh = lw * prop;
+  var fim = {x:(b[0] + b[2]) / 2 - lw / 2, y:(b[1] + b[3]) / 2 - lh / 2, w:lw, h:lh};
+  var ini = {x:vbAtual.x, y:vbAtual.y, w:vbAtual.w, h:vbAtual.h};
+  var t0 = null;
+  requestAnimationFrame(function passo(t){
+    if(meu !== vooId) return;        // outro voo, ou uma mao, assumiu
+    if(t0 === null) t0 = t;
+    var k = Math.min(1, (t - t0) / ms);
+    var e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;   // easeInOutCubic
+    /* O zoom interpola em ESCALA LOGARITMICA. Linear da solavanco: de 1225
+       km para 6 km, metade do caminho linear ainda e 615 km, ou seja o
+       movimento parece parado e depois despenca. */
+    var f = Math.exp(Math.log(ini.w) * (1 - e) + Math.log(fim.w) * e) / ini.w;
+    vbAtual.w = ini.w * f; vbAtual.h = ini.h * f;
+    vbAtual.x = ini.x + (fim.x - ini.x) * e;
+    vbAtual.y = ini.y + (fim.y - ini.y) * e;
+    aplicaVB();
+    if(k < 1) requestAnimationFrame(passo);
+    else emVoo = false;
   });
-  trilha.innerHTML = "Minas Gerais" +
-    (nome !== "minas" ? " › <b>" + v.titulo + "</b>" : "");
+}
 
+var MARCA = {
+  minas:   alvoMinas,
+  regiao:  alvoRegiao,
+  cidade:  alvoCidade,
+  antonio: function(){ return ALVOS.antonio; }
+};
+
+/* O mapa ganhou uma regra nova e invisivel: o que aparece depende da
+   largura da tela em km. Regra invisivel sem teste e regra que apodrece,
+   entao o gancho expoe a MEDIDA (km, faixa, camadas acesas) em vez de os
+   testes repetirem os limiares -- se alguem mudar MUNIC de 80 para 60, o
+   teste continua medindo a coisa certa. */
+SV.nav.km = larguraKm;
+SV.nav.voando = function(){ return emVoo; };
+SV.nav.faixa = function(){ return faixaDe(larguraKm()); };
+SV.nav.limiares = function(){
+  return {estado:ESTADO, municipio:MUNIC, distrito:DISTRITO};
+};
+SV.nav.camadas = function(){
+  return CAMADAS.filter(function(c){ return c.visivel && c.feita; })
+                .map(function(c){ return c.id; });
+};
+
+function vaiPara(nome){
+  // O alvo pode depender de um pacote que ainda nao veio.
+  var precisa = (nome === "minas") ? ["mg"] : [];
   carregando.classList.add("ativo");
-  montaCamadas(v);
-  var precisa = (v.pacotes || []).slice();
-  (v.opcionais || []).forEach(function(o){
-    if(ligada(o.id) && o.pacote) precisa.push(o.pacote);
-  });
-  Promise.all(precisa.map(carrega)).then(function(){
+  Promise.all(precisa.map(function(p){
+    return carrega(p).then(function(){ prontos[p] = true; });
+  })).then(function(){
     carregando.classList.remove("ativo");
-    svg.classList.add("trocando");
-    setTimeout(function(){
-      limpa();
-      grade.classList.toggle("ativa", !!v.grade);
-      svg.style.display = v.grade ? "none" : "block";
-      if(!v.grade) grade.innerHTML = "";
-      v.desenha();
-      svg.classList.remove("trocando");
-    }, 60);
+    /* Zerar a faixa obriga o painel a se repintar na chegada mesmo quando o
+       atalho pousa na MESMA faixa de onde partiu -- e o que dispensa uma
+       ficha aberta. */
+    travado = false; faixaAnterior = null;
+    voaPara(MARCA[nome]());
     try { history.replaceState(null, "", "#" + nome); } catch(e){}
-  }).catch(function(e){
-    carregando.classList.remove("ativo");
-    painel.innerHTML = "<h2>Não consegui carregar a camada</h2>" +
-      "<p>" + e.message + "</p>" +
-      '<div class="dica">Se você abriu este arquivo direto do disco, a pasta ' +
-      "<b>dados/</b> precisa estar do lado dele.</div>";
   });
 }
 
 abas.addEventListener("click", function(ev){
   var b = ev.target.closest("button[data-vista]");
-  if(b) vai(b.dataset.vista);
+  if(!b) return;
+  if(b.dataset.vista === "aguafria") return abreComparacao();
+  vaiPara(b.dataset.vista);
 });
 
-// redesenha ao girar o celular: o raio dos marcadores depende da largura
+/* A comparacao das seis barragens nao e outro mapa: e uma folha que se abre
+   POR CIMA do mapa, e fecha. O mapa continua atras, no mesmo lugar. */
+function abreComparacao(){
+  montaComparacao();
+  grade.classList.add("ativa");
+}
+function fechaComparacao(){ grade.classList.remove("ativa"); }
+
+function montaComparacao(){
+  if(grade.dataset.pronta === "1") return;
+  if(!prontos["barragens"]){
+    carregando.classList.add("ativo");
+    carrega("barragens").then(function(){
+      prontos["barragens"] = true;
+      carregando.classList.remove("ativo");
+      montaComparacao();
+    });
+    return;
+  }
+  var h = '<div class="grade-topo"><div><b>O que o morador acha</b>' +
+          '<span>Seis barragens do piloto. Cinco têm mapa público.</span></div>' +
+          '<button id="fecha-grade" type="button">Fechar</button></div>' +
+          '<div class="grade-itens"></div>';
+  grade.innerHTML = h;
+  var itens = grade.querySelector(".grade-itens");
+
+  var porGeo = {};
+  C.mancha.f.forEach(function(ft){
+    var k = (ft.d || {}).chave; if(!k) return;
+    (porGeo[k] = porGeo[k] || []).push(ft);
+  });
+
+  marcadores_.filter(function(m){ return m.escopo === "piloto"; })
+    .forEach(function(m){
+      var card = document.createElement("div");
+      card.className = "cartao" + (m.chave_geo ? "" : " ausente");
+      card.innerHTML = "<h3>" + m.nome + "</h3>" +
+        '<div class="meta">' + m.municipio + " · " + m.cri + " / " + m.dpa + "</div>";
+      if(m.chave_geo && porGeo[m.chave_geo]){
+        var fts = porGeo[m.chave_geo];
+        var sv = document.createElementNS(NS, "svg");
+        var b = {x0:1e9, y0:1e9, x1:-1e9, y1:-1e9};
+        fts.forEach(function(ft){
+          pontos(ft.c, C.mancha.p).forEach(function(q){
+            var X = px(q[0]), Y = py(q[1]);
+            if(X < b.x0) b.x0 = X; if(X > b.x1) b.x1 = X;
+            if(Y < b.y0) b.y0 = Y; if(Y > b.y1) b.y1 = Y;
+          });
+        });
+        var mg = Math.max(b.x1 - b.x0, b.y1 - b.y0) * 0.08;
+        sv.setAttribute("viewBox", (b.x0-mg)+" "+(b.y0-mg)+" "+
+          ((b.x1-b.x0)+2*mg)+" "+((b.y1-b.y0)+2*mg));
+        sv.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        fts.forEach(function(ft){
+          var d = caminho(ft, C.mancha.p);
+          if(d) sv.appendChild(el("path", {d:d, fill:"var(--vermelho)",
+            "fill-opacity":.5, stroke:"var(--vermelho)", "stroke-width":1,
+            "vector-effect":"non-scaling-stroke"}));
+        });
+        card.appendChild(sv);
+        var pe = C.pontos_encontro.f.filter(function(ft){
+          return (ft.d || {}).chave === m.chave_geo && ft.d.publico; }).length;
+        var rt = C.rotas.f.filter(function(ft){
+          return (ft.d || {}).chave === m.chave_geo; }).length;
+        var leg = document.createElement("div");
+        leg.className = "meta";
+        leg.innerHTML = (m.complexo ? "mancha do <b>" + m.complexo +
+          "</b>, compartilhada<br>" : "") +
+          "mancha · ZAS · <b>" + rt + "</b> rotas · <b>" + pe + "</b> pontos públicos";
+        card.appendChild(leg);
+        card.style.cursor = "pointer";
+        card.addEventListener("click", function(){
+          fechaComparacao();
+          var g = grupos().filter(function(x){ return x.chave === m.chave_geo; })[0];
+          if(g) voaPara([px(g.lon) - .06, py(g.lat) - .04,
+                         px(g.lon) + .06, py(g.lat) + .04]);
+        });
+      } else {
+        var vz = document.createElement("div");
+        vz.className = "semmapa"; vz.textContent = "nenhum mapa público";
+        card.appendChild(vz);
+        var l2 = document.createElement("div");
+        l2.className = "meta";
+        l2.innerHTML = "<b>0</b> rotas · <b>0</b> pontos · sem mancha";
+        card.appendChild(l2);
+      }
+      itens.appendChild(card);
+    });
+
+  var nota = document.createElement("div");
+  nota.className = "grade-nota";
+  nota.innerHTML = "<b>A Água Fria é a única sem mapa nenhum.</b> Ela está em " +
+    "Emergência 1 há seis boletins seguidos, o cadastro oficial diz que ela " +
+    "<i>possui</i> plano de emergência, e não há geometria pública que a gente " +
+    "ache. A pergunta não é de quem é a culpa: é <b>onde o morador deve " +
+    "procurar</b>.";
+  grade.appendChild(nota);
+  grade.dataset.pronta = "1";
+  grade.addEventListener("click", function(ev){
+    if(ev.target.id === "fecha-grade") fechaComparacao();
+  });
+}
+
+/* ------------------------------------------------------------ redesenho */
 var tm;
 window.addEventListener("resize", function(){
   clearTimeout(tm);
-  tm = setTimeout(function(){ if(atual) vai(atual); }, 220);
+  tm = setTimeout(function(){ reescala(); atualiza(); }, 220);
 });
 
-// A ficha linka para ca pedindo uma camada ja ligada, p.ex.
-// mapa.html?camada=deslizamento#regiao — assim o botao da ficha entrega o
-// que promete em vez de abrir um mapa onde o risco citado nao aparece.
-(function(){
-  var m = /[?&]camada=([a-z]+)/.exec(location.search);
-  if(m) ligadas[m[1]] = true;
-  var h = (location.hash || "#minas").slice(1);
-  vai(h in VISTAS ? h : "minas");
-})();
+/* ---------------------------------------------------------------- inicio */
+carrega("mg").then(function(){
+  prontos["mg"] = true;
+  defineVB(alvoMinas());
+  atualiza();
+  /* A ficha pode pedir uma camada ligada, p.ex. mapa.html?camada=deslizamento.
+     A camada aparece sozinha na escala em que ela cabe, mas o pedido ainda
+     importa: se a pessoa tinha DESLIGADO aquele interruptor, o link da ficha
+     tem de religa-lo -- senao o botao "ver os setores no mapa" leva a um mapa
+     sem setores. */
+  var pedida = (location.search.match(/[?&]camada=([a-z_]+)/) || [])[1];
+  if(pedida) ligadas[pedida] = true;
+
+  /* Um destino so. Antes disto o link da ficha apontava para #regiao e o
+     codigo tambem mandava para "cidade": dois voos disparavam juntos e o
+     ultimo a comecar ganhava, o que fazia o mesmo botao cair em lugares
+     diferentes no site e no arquivo unico. */
+  var h = (location.hash || "").slice(1);
+  if(h === "aguafria") abreComparacao();
+  else if(h && MARCA[h] && h !== "minas") setTimeout(function(){ vaiPara(h); }, 120);
+});
 })();
 </script>
 

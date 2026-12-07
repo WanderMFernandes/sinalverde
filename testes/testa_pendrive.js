@@ -24,7 +24,7 @@ fs.copyFileSync(ORIGEM, path.join(PENDRIVE, 'sinal-verde-offline.html'));
                 { waitUntil: 'load' });
   await pg.waitForTimeout(1500);
 
-  for (const v of ['minas','regiao','antonio','aguafria']) {
+  for (const v of ['minas','regiao','cidade','antonio','aguafria']) {
     await pg.click('button[data-vista="' + v + '"]');
     await pg.waitForTimeout(1000);
     const i = await pg.evaluate(() => ({

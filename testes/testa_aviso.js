@@ -1,4 +1,7 @@
 const { chromium } = require('playwright');
+/* Os atalhos de camera. Nao sao vistas que se substituem -- e um mapa so --
+   mas o aviso de nao-validacao tem de sobreviver a todos eles. */
+const VISTAS = ['minas', 'regiao', 'cidade', 'antonio', 'aguafria'];
 
 const path = require('path');
 /* Raiz do repositorio, deduzida do proprio arquivo: assim o teste roda em
@@ -13,7 +16,7 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
     await pg.goto(RAIZ + 'site/' + arq, { waitUntil: 'load' });
     await pg.waitForTimeout(900);
     let todas = true;
-    for (const v of ['minas','regiao','antonio','aguafria']) {
+    for (const v of VISTAS) {
       await pg.click('button[data-vista="' + v + '"]');
       await pg.waitForTimeout(800);
       // clica algo que reescreve o painel, para ver se o aviso sobrevive
@@ -25,7 +28,7 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
       });
       if (!vis) { todas = false; console.log('  AVISO SUMIU em ' + v + ' (' + arq + ')'); }
     }
-    console.log((todas ? '  ok   ' : '  FALHA ') + arq + ': aviso presente nas 4 vistas, inclusive após clique');
+    console.log((todas ? '  ok   ' : '  FALHA ') + arq + ': aviso presente nos ' + VISTAS.length + ' atalhos, inclusive após clique');
   }
   console.log('erros: ' + erros.length);
   await nav.close();

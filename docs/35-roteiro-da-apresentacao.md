@@ -1,15 +1,21 @@
 # 35 — Roteiro da apresentação para o Fábio
 
-> Terça, 08/12/2026, à tarde. Quatro telas, uma pergunta por tela.
-> Abrir `site/sinal-verde-offline.html` — um arquivo só, roda sem internet.
+> Terça, 08/12/2026, à tarde. Abrir `site/sinal-verde-offline.html` — um
+> arquivo só, roda sem internet.
+>
+> **São duas superfícies, não cinco telas:** a *ficha* (o que a pessoa vê no
+> celular) e **um mapa só**, de Minas Gerais até a pinguela, em que o zoom
+> decide o que aparece. Os botões *Ir para* não trocam de mapa: movem a
+> câmera dentro dele. Quem rolar o mouse chega nos mesmos lugares.
 
 ---
 
 ## Antes de começar (2 minutos, sozinho)
 
 1. Abrir o arquivo **antes** de entrar na sala, deixar na tela 1.
-2. Conferir que as cinco abas trocam. Se uma não abrir, apresentar as outras
-   três e não mexer.
+2. Conferir que os cinco atalhos *Ir para* movem a câmera, e que rolar o
+   mouse aproxima. Se um atalho travar, chegar no mesmo lugar com a roda —
+   é o mesmo mapa, não há tela para "não abrir".
 3. **Não** depender de WiFi, de link, de Pages, de celular com 4G.
 4. Ter o arquivo em **dois lugares**: pendrive e pasta de Downloads do notebook.
 
@@ -49,7 +55,8 @@ romper.
 
 ## Tela 2 · Minas Gerais e a região — "a escala"
 
-**Abre em:** aba *Minas Gerais*, depois *Ouro Preto e Mariana*.
+**Chegue por:** *Ir para → Minas Gerais*, depois *Ouro Preto e Mariana* — ou
+simplesmente role o mouse para baixo sobre o ponto. É o mesmo mapa.
 
 **Em Minas:** 853 municípios, e as nove estruturas num ponto só do mapa.
 
@@ -63,14 +70,37 @@ romper.
 > desce o Gualaxo e segue por mais de 100 km. Os planos do nosso recorte citam
 > 27 municípios — e o risco é publicado município por município, nunca junto."*
 
-**Se sobrar tempo:** ligar a camada *Deslizamento*, os 429 setores do Serviço
-Geológico. Serve para mostrar que o produto não é só barragem.
+**Se sobrar tempo:** desligar a camada *Mancha de inundação* no canto e ligar
+de novo. Serve para mostrar que as camadas são escolha de quem olha, não
+decoração.
+
+---
+
+### A descida, e por que vale fazê-la de uma vez
+
+Em algum momento da conversa, **aproxime sem parar**, de Minas até a rua, sem
+tocar em nenhum botão. O que acontece sozinho:
+
+| largura da tela | o que entra |
+|---|---|
+| mais de 250 km | só o contorno de Minas, o recorte verde e **uma bolha por complexo** |
+| menos de 250 km | a bolha se abre nos nove marcadores; entram a mancha e a zona de autossalvamento |
+| menos de 80 km | entram os 429 setores de deslizamento e as localidades do plano; o verde do recorte sai |
+| menos de 13 km | entram as rotas de fuga, as 10 sirenes e os 95 pontos de encontro |
+
+> *"Não troquei de tela nenhuma vez. É um mapa só, e o nível de detalhe segue
+> o zoom — igual a qualquer mapa que a pessoa já sabe usar. O que muda é que
+> aqui o detalhe que aparece é plano de emergência oficial, não ponto de
+> interesse comercial."*
+
+Essa frase vale mais que qualquer número, porque ela demonstra em dez segundos
+que **não é maquete de três telas**: é um mapa com dados dentro.
 
 ---
 
 ## Tela 3 · Antônio Pereira — "não é maquete"
 
-**Abre em:** aba *Antônio Pereira*.
+**Chegue por:** *Ir para → Antônio Pereira*, ou continue descendo o zoom.
 
 > *"Tudo nesta tela é linha e ponto do plano oficial. As rotas de fuga como
 > linha. Os pontos de encontro com o endereço que o documento escreveu, palavra
@@ -108,7 +138,8 @@ também está.
 
 ## Tela 4 · A cidade inteira — "não é um app de barragem"
 
-**Abre em:** aba *A cidade inteira*.
+**Chegue por:** *Ir para → Ouro Preto*. (O painel troca de texto sozinho
+quando a câmera passa de 80 km de largura; não há tela separada.)
 
 Esta tela existe porque até aqui tudo que o Fábio viu foi barragem, e barragem
 é a caixa errada para o projeto: é a caixa que já tem concorrente grande
@@ -147,7 +178,9 @@ some: *o que a gente não faz é desenhar o que a fonte não aguenta.*
 
 ## Tela 5 ⭐ · Água Fria — "o que o morador acha"
 
-**Abre em:** aba *O que o morador acha*. **Esta é a que ganha a reunião.**
+**Chegue por:** *Ir para → O que o morador acha*. É a única que não é
+câmera: abre uma **folha por cima do mapa**, e ao fechar o mapa continua
+exatamente onde estava. **Esta é a que ganha a reunião.**
 
 Deixe a tela falar antes de você. Seis caixas, cinco com mapa, uma vazia.
 

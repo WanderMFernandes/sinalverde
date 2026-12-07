@@ -29,6 +29,14 @@
 > a maior parte do inventário. Entrou uma quinta tela, *A cidade inteira*, e a
 > taxonomia virou a espinha da interface. Ver [37](37-mapa-multirrisco.md).
 
+> **Nota de 07/12, mais tarde.** "Telas" também saiu do vocabulário. O plano
+> previa telas que se substituem, e o que existe agora é **um mapa só**, de
+> Minas Gerais até a rua, em que o zoom decide o nível de detalhe — os botões
+> movem a câmera, não trocam de mapa. Os cinco momentos da apresentação
+> continuam os mesmos; o que mudou é que são cinco lugares do mesmo mapa, e
+> dá para ir de um ao outro rolando o mouse. Ver
+> [36](36-motor-do-mapa.md), seção 4.
+
 ## O alvo: quatro telas
 
 Apresentação para mentor não se ganha com cobertura. Se ganha com **três ou quatro telas que

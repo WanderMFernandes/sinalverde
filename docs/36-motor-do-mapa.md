@@ -90,21 +90,31 @@ Dois detalhes que custaram tempo:
 - **4 px de folga** antes de considerar arrasto. Sem isso o tremor do dedo
   no celular vira arrasto e come o toque.
 
+- **Um voo de câmera se cancela.** Clicar num atalho *Ir para* anima o
+  `viewBox` por 700 ms. Enquanto a animação corre, ela escreve no `viewBox`
+  a cada quadro — então quem girasse a roda no meio do caminho tinha o
+  gesto **apagado pelo quadro seguinte**, sem erro nenhum no console: o mapa
+  só parecia não obedecer. Agora quem toca na câmera assume a câmera
+  (`cancelaVoo()` em `zoomEm`, `moveEm`, `voltaEnquadramento` e no
+  `pointerdown`). Quem denunciou isso foi um teste de pinça, não o olho.
+
 ### Os limites de zoom, e por que esses números
 
-`ZOOM_MAX = 200`, `ZOOM_MIN = 1.6`, relativos ao enquadramento de cada
-vista. O teto foi medido:
+Com um mapa só, o enquadramento base é **Minas Gerais inteira (1 225 km de
+largura)** e os limites são relativos a ele: `ZOOM_MAX = 4000`,
+`ZOOM_MIN = 1.6`.
 
-| vista | enquadramento | a 200× |
+| zoom | largura da tela | o que ainda se lê |
 |---|---|---|
-| Minas Gerais | 1 225 km | 6 km |
-| Ouro Preto e Mariana | 97 km | 486 m |
-| Antônio Pereira | 6,3 km | 31 m |
+| 1× | 1 225 km | o estado |
+| 15× | 82 km | o município |
+| 190× | 6,4 km | o distrito |
+| 4000× | **306 m** | um quarteirão, a pinguela |
 
-Acima de 200× a vista de Antônio Pereira cai **dentro de um único segmento
-de reta** entre dois vértices do PAEBM. Continua correto e deixa de
-informar. O piso de afastamento é 1,6× porque enquadrar mais longe só
-mostra fundo vazio.
+O teto é 4000× porque é onde a tela mostra cerca de 300 m — abaixo disso
+cai-se **dentro de um único segmento de reta** entre dois vértices do
+PAEBM: continua correto e deixa de informar. O piso é 1,6× porque enquadrar
+mais longe que Minas só mostra fundo vazio.
 
 ### O canto superior direito
 
@@ -114,7 +124,81 @@ vista de deslizamento, a única em que os dois aparecem juntos.
 
 ---
 
-## 4. A bateria de testes
+## 4. O nível de detalhe: um mapa, não quatro telas
+
+O mapa é **uma cena só**, de Minas até a rua. Não existem vistas que se
+substituem: existe um `viewBox` e uma lista de camadas, cada uma com a
+**faixa de largura de tela** em que ela aparece.
+
+```js
+var ESTADO = 250, MUNIC = 80, DISTRITO = 13;   // km de largura de tela
+{id:"rotas", liga:"fuga", pacote:"barragens", de:0, ate:DISTRITO, ...}
+```
+
+A medida é **km de largura de tela**, não "nível de zoom". A diferença é
+que "a rota de fuga aparece quando a tela mostra menos de 13 km" é uma
+afirmação que se confere com uma régua, e "aparece no nível 14" não é.
+
+| largura | entra | sai |
+|---|---|---|
+| > 250 km | contorno de MG, recorte verde, **uma bolha por complexo** | — |
+| < 250 km | os nove marcadores, mancha, zona de autossalvamento | a bolha |
+| < 80 km | 429 setores de deslizamento, localidades do PAEBM, rótulos de núcleo | o verde do recorte |
+| < 13 km | rotas, 10 sirenes, 95 pontos de encontro, a pinguela | — |
+
+Três decisões que isso forçou, e cada uma veio de um defeito visto na tela:
+
+- **O verde do recorte é destaque, não chão.** Na escala do estado ele diz
+  "o recorte é aqui"; na escala da rua ele não destaca nada, porque tudo que
+  se vê está dentro dele — só pinta a tela inteira de verde. São duas
+  camadas sobre a mesma geometria: `piloto` (chão neutro, sempre) e
+  `piloto_destaque` (verde, só acima de 80 km).
+- **O mesmo ponto muda de nome com a escala.** De longe,
+  −43,5035/−20,3856 marca o *município* de Ouro Preto; de perto, com o
+  município maior que a tela, marca a *sede* — a Praça Tiradentes, de onde
+  sai a conta dos 9,5 km até a mancha. Chamar os dois de "Ouro Preto" perde
+  justamente a distinção que o painel tenta explicar.
+- **A legenda nomeia só o que está DENTRO DA TELA**, não o que está ligado.
+  Parado em Antônio Pereira a legenda anunciava três tipos de deslizamento
+  — e não há um único setor de deslizamento em Antônio Pereira: os 429
+  estão na sede e em Cachoeira do Campo. O teste é a caixa envolvente do
+  grupo contra o `viewBox`, conservador de propósito (erra para mostrar a
+  mais, nunca a menos).
+
+  E a pergunta vale **por entrada, não por camada**: as duas cores de
+  barragem moram no mesmo grupo, e em Antônio Pereira a legenda dizia que
+  laranja é *"barragem sem mapa"* quando o único ponto laranja na tela era a
+  **Cachoeira do Pinguela**, que é uma trilha. A Água Fria está a 25 km dali.
+  Legenda que *renomeia* o que está na tela é pior que legenda faltando.
+
+- **O mapa ocupa a janela; quem rola é o painel.** Na largura de desktop o
+  painel do município — que traz o inventário dos 43 riscos — esticava a
+  coluna, levava o mapa junto e empurrava a legenda para baixo da dobra. Na
+  escala da cidade a legenda ficava cortada pela borda inferior da tela.
+  Mapa que some quando o texto cresce não é mapa.
+
+### Zoom decide o que cabe; interruptor decide o que se quer
+
+São dois níveis separados. O zoom decide o que cabe na tela sem virar
+borrão; o **interruptor** decide o que a pessoa quer ver entre o que cabe.
+Com cinco categorias no mesmo mapa, isolar uma é justamente como se lê um
+mapa multirrisco. Um interruptor só aparece quando alguma camada que ele
+comanda cabe na escala atual — interruptor para camada que nem caberia na
+tela é ruído. Várias camadas podem obedecer ao mesmo: rotas, sirenes e
+pontos de encontro são um *plano de fuga* só.
+
+### O texto do painel também tem pacote
+
+O painel do município **conta** 429 setores e lista os 43 riscos do balanço.
+Como só as camadas declaravam dependência de dados, quem abrisse o mapa
+direto em `#cidade` lia *"0 setores de perigo geológico"* — número falso, que
+é pior que número ausente. Agora cada faixa declara os pacotes que o texto
+dela usa (`PACOTE_TEXTO`) e o painel se repinta quando o dado chega, a não
+ser que a pessoa tenha aberto uma ficha enquanto esperava.
+
+---
+
+## 5. A bateria de testes
 
 `./testes/roda.sh` roda tudo; `node testes/testa_zoom.js` roda um. Antes de
 rodar `testa_pendrive` ou `testa_aviso`, reconstrua o arquivo único com
@@ -124,13 +208,13 @@ Cada arquivo existe por causa de um bug que aconteceu de verdade:
 
 | arquivo | o que guarda |
 |---|---|
-| `testa_zoom.js` | zoom ancorado, marcadores que não incham, arrasto que não vira clique |
+| `testa_zoom.js` | zoom ancorado, marcadores que não incham, arrasto que não vira clique, os limiares do nível de detalhe |
 | `testa_pendrive.js` | o arquivo único copiado para uma pasta **vazia**: no pendrive não há `site/dados/` ao lado |
 | `testa_grupos.js` | sete barramentos das Forquilhas a 0,004° roubavam o clique uns dos outros |
 | `testa_aviso.js` | o aviso de não-validação some se o painel for reescrito |
 | `testa_camadas.js` | o botão de deslizamento da ficha e o liga/desliga das camadas |
 | `testa_ficha.js` | os três botões "ver no mapa" e a volta |
-| `testa_mapa.js` | as quatro vistas, no celular e no desktop |
+| `testa_mapa.js` | os atalhos de câmera, no celular e no desktop |
 | `testa_cobertura.js` | a regra do alcance, a lacuna silenciosa e as contas do inventário |
 
 Dois deles passaram **mentindo** antes de serem consertados, e isso é o que
@@ -138,3 +222,16 @@ vale lembrar: o `testa_pendrive` abria o arquivo de dentro do repositório,
 onde um `<script src>` esquecido acharia o vizinho; e o `testa_zoom` media
 um círculo decorativo, sem clique, numa asserção que dizia "o painel não
 mudou". Teste que não pode falhar não é teste.
+
+A mudança para um mapa só acrescentou uma armadilha nova, e vale escrita:
+com as camadas acendendo por faixa de zoom, um `<circle>` pode existir no
+DOM dentro de um `<g style="display:none">`. Nesse caso
+`getComputedStyle(ele).cursor` **ainda responde `pointer`** e
+`getBoundingClientRect()` responde 0×0 — então o teste escolhia uma bolha
+invisível e clicava em (0,0). `checkVisibility()`, que olha os ancestrais,
+mais um retângulo maior que zero: é o que o olho faz.
+
+Os limiares não são copiados para dentro do teste. O mapa os expõe
+(`SV.nav.limiares()`, `SV.nav.km()`, `SV.nav.faixa()`, `SV.nav.camadas()`) e
+o teste mede a regra — se alguém mudar `MUNIC` de 80 para 60, o teste
+continua medindo a coisa certa em vez de brigar com ela.

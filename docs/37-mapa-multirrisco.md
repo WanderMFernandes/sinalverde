@@ -111,11 +111,13 @@ Esses zeros são desconfortáveis, e é de propósito. Eles são a conversa com 
 prefeitura: *"a sua cidade tem 43 riscos catalogados e o sistema oficial
 publica mapa de um."*
 
-### 4.2 Vista nova: **A cidade inteira**
+### 4.2 A escala do município: **A cidade inteira**
 
-É o que o pedido descreve: a cidade, com o lugar de cada risco. Enquadra o
-**município inteiro de Ouro Preto**, com os 429 setores de perigo geológico
-dentro dele e as manchas de barragem entrando pelas bordas.
+É o que o pedido descreve: a cidade, com o lugar de cada risco. Não é uma
+vista separada — é **o que o mesmo mapa mostra quando a tela tem menos de
+80 km de largura**: o município inteiro de Ouro Preto, com os 429 setores de
+perigo geológico dentro dele e as manchas de barragem entrando pelas bordas.
+Chega-se lá pelo atalho *Ir para → Ouro Preto* ou rolando o mouse.
 
 > **"A barragem chega às bordas. A cidade tem outro risco."**
 
@@ -139,10 +141,16 @@ mesmo marrom.
 >
 > A distância de 9,5 km agora é **medida pelo próprio código** a cada desenho,
 > não digitada no texto: se a geometria mudar, a frase muda junto.
+>
+> E houve uma terceira, já com o mapa único: o painel contava os setores com
+> o que estivesse carregado no instante em que a faixa de zoom mudava. Quem
+> abrisse o mapa direto nessa escala lia **"0 setores de perigo geológico"**
+> — número falso, que é pior que número ausente. Hoje cada faixa declara os
+> pacotes que o texto dela usa e o painel se repinta quando o dado chega.
 
 ### 4.3 Painel de cobertura
 
-Em qualquer vista, a lista das 5 categorias com os 43 riscos e, para cada um
+Na escala do município, a lista das 5 categorias com os 43 riscos e, para cada um
 que não está no mapa, **uma frase dizendo por quê** — não um silêncio:
 
 | | |
@@ -199,8 +207,8 @@ invariantes — em especial a regra do alcance, que já quebrou uma vez sozinha.
 
 ## 6. O roteiro que isso cria para a conversa com o Fábio
 
-A sequência das quatro telas (doc [35](35-roteiro-da-apresentacao.md)) ganha um
-quinto momento, e ele muda o que o projeto parece ser:
+A sequência da apresentação (doc [35](35-roteiro-da-apresentacao.md)) ganha um
+momento na escala do município, e ele muda o que o projeto parece ser:
 
 > *"Até aqui a gente falou de barragem, porque é o dado que existe pronto. Mas
 > o morador de Ouro Preto não acorda com medo de barragem — ele acorda com medo

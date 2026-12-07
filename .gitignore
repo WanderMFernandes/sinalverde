@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# capturas de tela geradas para conferencia, nao versionar
+.telas/

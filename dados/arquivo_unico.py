@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Gera UM arquivo HTML com tudo dentro: ficha, mapa e dados.
+
+POR QUE
+-------
+A apresentacao e numa sala, e o pior cenario nao e o mapa estar feio: e o
+mapa nao abrir. As formas de nao abrir, em ordem de probabilidade:
+
+  1. nao ter WiFi, ou o WiFi exigir login de visitante
+  2. abrir de pendrive e o navegador bloquear os <script src> vizinhos
+  3. a pasta dados/ ficar para tras ao copiar so o .html
+  4. o GitHub Pages estar fora do ar, ou o link estar errado
+
+Um arquivo so, sem nenhuma referencia externa, elimina as quatro. Da para
+mandar por WhatsApp, abrir do Downloads, levar no pendrive.
+
+O QUE ELE FAZ
+-------------
+Embute os pacotes de dados e o CSS/JS no HTML, troca a navegacao entre as
+duas paginas por navegacao interna, e confere no fim que nao sobrou nenhuma
+referencia a arquivo externo.
+
+    python3 -I dados/arquivo_unico.py
+"""
+
+import io
+import os
+import re
+import sys
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(RAIZ, "site")
+DESTINO = os.path.join(SITE, "sinal-verde-offline.html")
+
+# Tudo: num arquivo unico nao ha carga sob demanda que valha a pena, e a
+# pessoa que abre de pendrive nao quer esperar duas vezes.
+PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
+           "deslizamento", "estruturas", "risco", "taxonomia"]
+
+
+def le(caminho):
+    with io.open(caminho, encoding="utf-8") as f:
+        return f.read()
+
+
+def principal():
+    mapa = le(os.path.join(SITE, "mapa.html"))
+    ficha = le(os.path.join(SITE, "index.html"))
+
+    # 1. os dados, embutidos no lugar das tags <script src="dados/...">
+    dados = []
+    for p in PACOTES:
+        caminho = os.path.join(SITE, "dados", p + ".js")
+        if not os.path.exists(caminho):
+            raise SystemExit("falta %s — rode dados/empacota_site.py antes" % caminho)
+        dados.append(le(caminho))
+    bloco = "<script>\n" + "\n".join(dados) + "\n</script>"
+
+    mapa = re.sub(r'<script src="dados/[^"]+\.js"></script>\s*', "", mapa)
+    mapa = mapa.replace("<script>\n\"use strict\";", bloco + "\n<script>\n\"use strict\";", 1)
+
+    # 2. nada de carregar pacote: ja esta tudo na memoria
+    mapa = mapa.replace(
+        '''  carregados[pacote] = new Promise(function(res, rej){
+    var s = document.createElement("script");
+    s.src = "dados/" + pacote + ".js";
+    s.onload = function(){ res(); };
+    s.onerror = function(){ rej(new Error("falhou: " + pacote)); };
+    document.head.appendChild(s);
+  });''',
+        '''  // Versao de arquivo unico: todo pacote ja veio embutido no HTML.
+  carregados[pacote] = Promise.resolve();''')
+
+    # 3. a ficha vira uma secao da mesma pagina, e os links viram internos
+    corpo_ficha = ficha[ficha.index("<body"):ficha.index("</body>")]
+    corpo_ficha = corpo_ficha[corpo_ficha.index(">") + 1:]
+    estilo_ficha = ficha[ficha.index("<style>") + 7:ficha.index("</style>")]
+
+    # links da ficha para o mapa
+    corpo_ficha = re.sub(r'href="mapa\.html\?camada=([a-z]+)#([a-z]+)"',
+                         r'href="#ir-\2-\1"', corpo_ficha)
+    corpo_ficha = re.sub(r'href="mapa\.html#([a-z]+)"', r'href="#ir-\1"', corpo_ficha)
+
+    # a ficha entra escondida; um botao alterna entre as duas
+    secao = ('<div id="pagina-ficha" hidden><style>' + estilo_ficha +
+             "</style>" + corpo_ficha + "</div>")
+    mapa = mapa.replace("</main>", "</main>\n" + secao, 1)
+    mapa = mapa.replace('<a class="voltar" href="index.html">Ficha de Ouro Preto</a>',
+                        '<a class="voltar" href="#ficha" id="alternar">Ficha de Ouro Preto</a>')
+
+    alternancia = '''
+<script>
+/* Navegacao interna da versao de arquivo unico. As duas paginas viram duas
+   secoes da mesma, porque nao existe segundo arquivo para linkar. */
+(function(){
+  var ficha = document.getElementById("pagina-ficha");
+  var mapaUI = [document.querySelector("nav#abas"), document.querySelector("main")];
+  var botao = document.getElementById("alternar");
+  function mostraFicha(sim){
+    ficha.hidden = !sim;
+    mapaUI.forEach(function(e){ if(e) e.style.display = sim ? "none" : ""; });
+    botao.textContent = sim ? "Voltar ao mapa" : "Ficha de Ouro Preto";
+    window.scrollTo(0, 0);
+  }
+  botao.addEventListener("click", function(ev){
+    ev.preventDefault(); mostraFicha(ficha.hidden);
+  });
+  // os botoes "ver no mapa" de dentro da ficha
+  document.addEventListener("click", function(ev){
+    var a = ev.target.closest('a[href^="#ir-"]');
+    if(!a) return;
+    ev.preventDefault();
+    var p = a.getAttribute("href").slice(4).split("-");
+    mostraFicha(false);
+    if(p[1] && window.SV && SV.ligaCamada) SV.ligaCamada(p[1]);
+    var b = document.querySelector('nav button[data-vista="' + p[0] + '"]');
+    if(b) b.click();
+  });
+})();
+</script>'''
+    mapa = mapa.replace("</body>", alternancia + "\n</body>", 1)
+
+    # 4. expor o liga-camada para a ficha embutida poder pedir
+    mapa = mapa.replace(
+        'function ligada(id){ return !!ligadas[id]; }',
+        'function ligada(id){ return !!ligadas[id]; }\nSV.ligaCamada = function(id){ ligadas[id] = true; };')
+
+    with io.open(DESTINO, "w", encoding="utf-8") as f:
+        f.write(mapa)
+
+    # 5. a checagem que da sentido ao arquivo: nenhuma referencia externa
+    texto = le(DESTINO)
+
+    # Sem tirar os comentarios, a checagem acusa o proprio texto que explica
+    # por que o arquivo usa <script src> na versao normal. Falso positivo que
+    # treina a pessoa a ignorar o alarme — pior do que nao ter alarme.
+    def sem_comentarios(t):
+        t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
+        t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
+        t = re.sub(r"(?<![:\"'])//[^\n]*", "", t)
+        return t
+
+    limpo = sem_comentarios(texto)
+    problemas = []
+    for padrao, nome in [
+        (r'<script[^>]+src=', "script externo"),
+        (r'<link[^>]+href=', "folha de estilo externa"),
+        (r'<img[^>]+src=', "imagem externa"),
+        (r'url\((?![\'"]?data:)', "url() em CSS"),
+        (r'\bfetch\s*\(', "chamada a fetch"),
+        (r'XMLHttpRequest', "XMLHttpRequest"),
+        (r'href="(?!#|mailto:|tel:|https?://)[^"]+\.html', "link para outro arquivo"),
+    ]:
+        for m in re.finditer(padrao, limpo):
+            trecho = limpo[max(0, m.start() - 40):m.start() + 60].replace("\n", " ")
+            problemas.append("%s: …%s…" % (nome, trecho))
+
+    tam = os.path.getsize(DESTINO) / 1024
+    print("-> %s" % DESTINO)
+    print("   %.0f KB, %d linhas" % (tam, texto.count("\n") + 1))
+    if problemas:
+        print("\n%d REFERENCIA(S) EXTERNA(S) — o arquivo nao e autossuficiente:"
+              % len(problemas))
+        for p in problemas[:12]:
+            print("   ! %s" % p)
+        sys.exit(1)
+    print("   nenhuma referencia externa: abre de pendrive, sem rede")
+
+
+if __name__ == "__main__":
+    principal()

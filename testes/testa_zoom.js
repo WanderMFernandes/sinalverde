@@ -638,7 +638,15 @@ async function vaiNaVista(pag, nome){
     const w = parseFloat(getComputedStyle(p).strokeWidth);
     const fator = p.getAttribute('vector-effect') === 'non-scaling-stroke'
       ? 1 : (p.getBoundingClientRect().width / (p.getBBox().width || 1));
-    return { tela: w * fator, n: g.querySelectorAll('path').length / 2 };
+    /* Contar <path> parou de medir a malha no dia em que cada grupo de
+       estilo virou UM caminho so (foi o que tirou o travamento: 5920 nos
+       para 401). O que diz quantas vias ha e o numero de subcaminhos: cada
+       via comeca com um M proprio dentro do mesmo atributo d. */
+    let vias = 0;
+    g.querySelectorAll('path').forEach(el => {
+      vias += (el.getAttribute('d') || '').split('M').length - 1;
+    });
+    return { tela: w * fator, n: vias / 2 };
   });
   ok(via && via.tela >= 1.5,
      'a rua e desenhada com espessura que o olho enxerga',
@@ -667,6 +675,77 @@ async function vaiNaVista(pag, nome){
      rel ? `desenhada ${rel.x.toFixed(4)},${rel.y.toFixed(4)} ${rel.w.toFixed(4)}x${rel.h.toFixed(4)}` +
            ` | declarada ${rel.esperado.x.toFixed(4)},${rel.esperado.y.toFixed(4)} ` +
            `${rel.esperado.w.toFixed(4)}x${rel.esperado.h.toFixed(4)}` : 'camada ausente');
+
+  /* ================================================================== [14]
+     Os dois defeitos que o Wander viu na tela dele e nenhum teste viu aqui.
+     Ambos passaram por todas as 83 checagens acima porque as checagens
+     perguntavam se a coisa EXISTE -- nunca se da para olhar, nunca quanto
+     custa. */
+  console.log('\n[14] o que a tela do usuario mostrou e a nossa nao');
+
+  /* ---- claro mesmo no computador em modo escuro.
+     A ficha declara tema escuro em :root; no arquivo de pendrive as duas
+     paginas viram um documento so e a regra da ficha, por vir depois,
+     sequestrava o mapa inteiro. Num computador em modo escuro o mapa abria
+     com ruas brancas sobre fundo preto. Todos os testes rodavam em modo
+     claro -- por isso o defeito chegou ao usuario antes de chegar a nos. */
+  for (const esquema of ['dark', 'light']) {
+    for (const arq of ['site/mapa.html', 'site/sinal-verde-offline.html']) {
+      const ctx = await navegador.newContext({ colorScheme: esquema,
+                                               viewport: { width: 1100, height: 760 } });
+      const p2 = await ctx.newPage();
+      await p2.goto(RAIZ + arq, { waitUntil: 'load' });
+      await p2.waitForTimeout(700);
+      const cor = await p2.evaluate(() => {
+        const rgb = getComputedStyle(document.body).backgroundColor
+          .match(/\d+/g).map(Number);
+        return (rgb[0] + rgb[1] + rgb[2]) / 3;   // 0 = preto, 255 = branco
+      });
+      ok(cor > 200,
+         `${arq.replace('site/', '')} abre claro com o sistema em ${esquema}`,
+         `luminosidade do fundo: ${cor.toFixed(0)}/255`);
+      await ctx.close();
+    }
+  }
+
+  /* ---- custo de desenho.
+     "Esta lagando muito": 5920 nos de SVG no centro historico, um por
+     feicao. Um atributo d aceita quantos subcaminhos se queira, e o custo do
+     navegador e por NO, nao por vertice -- juntar cada grupo de estilo num
+     caminho so derrubou para 401 e o giro de roda de 195ms para 72ms. Os
+     tetos abaixo sao folgados de proposito: existem para avisar se alguem
+     voltar a desenhar um elemento por feicao, nao para policiar 10%. */
+  const TETO = { centro: 900, cidade: 600, regiao: 600, minas: 1200 };
+  for (const vista of Object.keys(TETO)) {
+    await vaiNaVista(pag, vista);
+    await pag.waitForTimeout(500);
+    const nos = await pag.evaluate(() => document.querySelectorAll('#mapa *').length);
+    ok(nos <= TETO[vista], `${vista}: o mapa cabe em ${TETO[vista]} nos de SVG`,
+       `${nos} nos -- alguem voltou a desenhar um elemento por feicao?`);
+  }
+  await vaiNaVista(pag, 'centro');
+  await pag.waitForTimeout(400);
+  /* Medido DENTRO da pagina, nao por mouse.wheel do Playwright: cada giro
+     pelo Playwright e uma ida e volta de CDP que custa ~48ms sozinha, com
+     mapa cheio ou vazio (minas, 64 nos: 481ms os dez; centro, 401 nos:
+     1915ms). Medir por fora seria cronometrar o nosso robo, nao o mapa do
+     Wander. Por dentro, e com o layout forcado a cada giro para que o custo
+     do desenho entre na conta: 9ms em minas, 25ms no centro. */
+  const custo = await pag.evaluate(() => {
+    const svg = document.getElementById('mapa');
+    const r = svg.getBoundingClientRect();
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    const t = performance.now();
+    for (let i = 0; i < 10; i++) {
+      svg.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, clientX: x,
+        clientY: y, bubbles: true, cancelable: true }));
+      svg.getBoundingClientRect();       // forca o calculo de layout
+      document.body.offsetHeight;        // e o da pagina em volta
+    }
+    return Math.round(performance.now() - t);
+  });
+  ok(custo < 150, 'dez giros de roda no centro custam menos de 150ms',
+     `${custo}ms -- um elemento por feicao custava 195ms`);
 
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;

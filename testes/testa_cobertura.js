@@ -140,7 +140,12 @@ const CB = JSON.parse(fs.readFileSync(
   await pag.waitForTimeout(1200);
 
   const c = await pag.evaluate(() => ({
-    paths: document.querySelectorAll('#mapa path').length,
+    /* Subcaminhos, nao elementos: cada grupo de estilo e desenhado hoje
+       num <path> so, com um M por feicao dentro do mesmo atributo d. Foi
+       essa juncao que tirou o travamento de que o Wander reclamou, e
+       contar elementos passou a medir o estilo do codigo, nao o mapa. */
+    paths: [...document.querySelectorAll('#mapa path')]
+             .reduce((n, el) => n + (el.getAttribute('d') || '').split('M').length - 1, 0),
     rotulos: [...document.querySelectorAll('#mapa text')].map(t => t.textContent),
     texto: document.querySelector('#painel').innerText,
     legenda: document.querySelectorAll('#legenda div').length

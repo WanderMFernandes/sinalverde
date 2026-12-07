@@ -1,5 +1,18 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<!--
+  data-theme="light" nao e preferencia de gosto, e correcao de um defeito.
+
+  A ficha tem tema escuro e o declara em :root. O arquivo de pendrive junta
+  ficha e mapa num documento so, e as variaveis dela, declaradas depois,
+  sequestravam o mapa inteiro: num computador em modo escuro, --bg virava
+  #0B120E e o Wander abriu um mapa de ruas brancas sobre fundo preto, com a
+  legenda ilegivel. Nenhum teste pegou porque todos rodavam em modo claro.
+
+  A ficha oferece a saida -- as regras dela sao :root:not([data-theme=light])
+  -- e e esta. Mapa se le claro: e o que o Google Maps faz, e e o que
+  sobrevive a um projetor de sala de reuniao.
+-->
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,14 +40,17 @@
   --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
   --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
   --rule:#D6E4DA; --rule-strong:#B4CDBA;
-  /* Bege de carta topografica: le-se como terreno, nao disputa com o risco. */
-  --cota:#C9B79A;
-  /* A borda e quem define a rua num chao claro. */
-  --via-borda:#9AA7A0;
+  /* Toda a base recuou um tom depois que o mapa foi visto numa tela que nao
+     a minha: curva, rua e ladeira estavam com o mesmo peso dos setores de
+     risco, e a tela virou um emaranhado em que nao se identificava nada. O
+     Google Maps funciona porque a base e quase invisivel e so o que importa
+     tem cor. Aqui o que importa e o risco. */
+  --cota:#DCD0BC;
+  --via-borda:#C3CEC7;
   /* Ladeira e escadaria nao sao rua estreita: sao outra coisa. Em Ouro
      Preto sao caminho de verdade, e por isso entram -- tracejadas, para nao
      prometerem que passa carro. */
-  --via-pe:#8C9A93;
+  --via-pe:#AFBCB4;
   --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold","Helvetica Neue",system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -164,6 +180,17 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
    que as linhas da legenda continuem alinhadas entre si. */
 #legenda .amostra{width:1.15rem; height:1.15rem; flex:0 0 auto; display:block;
   margin:-.1rem -.1rem}
+#legenda i.fio{height:2.5px; border-radius:2px; width:.95rem}
+#legenda .base i.fio{width:.78rem; height:2px}
+/* display:block nao e enfeite: #legenda div ja valia para este div tambem,
+   entao o bloco da base virava um flex container e as cinco linhas da base
+   se enfileiravam lado a lado -- "Curva de nivel (50 em 50 m)" quebrou em
+   seis linhas de uma palavra e a legenda vazou pra fora da tela. */
+#legenda .base{display:block; margin-top:.45rem; padding-top:.4rem;
+  border-top:1px solid var(--rule); font-size:.76rem; color:var(--ink-2)}
+#legenda .base div{margin-top:.14rem; gap:.42rem}
+#legenda .base i{width:.78rem; height:.78rem}
+#legenda .base .amostra{width:.95rem; height:.95rem}
 
 /* --------------------------------------------------------------- painel */
 aside{
@@ -652,17 +679,48 @@ function defineVB(b){
   aplicaVB();
 }
 
-function poligonos(grupo, camada, attrs, filtro){
+/* UM <path> por chamada, nao um por feicao.
+
+   Um caminho SVG aceita varios subcaminhos no mesmo atributo d -- cada "M"
+   comeca um novo -- e feicoes que compartilham o mesmo estilo nao precisam
+   de elementos separados para nada. A diferenca nao e de elegancia:
+
+     camada            antes      depois
+     ruas              3 304          8
+     rotas de fuga       606          1
+     curvas de nivel     348          2
+     853 municipios      853          1
+
+   O centro historico tinha 5 920 nos no SVG e levava 195 ms para dez giros
+   de roda nesta maquina -- numa maquina mais modesta, o travamento que o
+   Wander viu. Cada giro reescreve atributos em todo no dimensionado e manda
+   o navegador rasterizar tudo de novo; o custo e por NO, nao por vertice.
+
+   Quem precisa de elemento proprio e quem precisa ser CLICADO, e ai o
+   elemento carrega os dados da feicao. Esta funcao continua fazendo isso
+   quando recebe aoClicar -- so que ai o motivo existe. */
+function poligonos(grupo, camada, attrs, filtro, aoClicar){
+  var pedacos = [];
   camada.f.forEach(function(ft){
     if(filtro && !filtro(ft.d || {})) return;
     var d = caminho(ft, camada.p);
     if(!d) return;
-    var a = {d:d, "vector-effect":"non-scaling-stroke"};
-    for(var k in attrs) a[k] = attrs[k];
-    var p = el("path", a);
-    if(ft.d) p.__dados = ft.d;
-    grupo.appendChild(p);
+    if(aoClicar){
+      var a1 = {d:d, "vector-effect":"non-scaling-stroke"};
+      for(var k1 in attrs) a1[k1] = attrs[k1];
+      var p1 = el("path", a1);
+      p1.__dados = ft.d;
+      p1.style.cursor = "pointer";
+      p1.addEventListener("click", function(){ aoClicar(ft.d); });
+      grupo.appendChild(p1);
+      return;
+    }
+    pedacos.push(d);
   });
+  if(!pedacos.length) return;
+  var a = {d:pedacos.join(""), "vector-effect":"non-scaling-stroke"};
+  for(var k in attrs) a[k] = attrs[k];
+  grupo.appendChild(el("path", a));
 }
 function marcadores(grupo, camada, rpx, attrs, filtro, aoClicar){
   camada.f.forEach(function(ft){
@@ -923,18 +981,34 @@ var legenda = document.getElementById("legenda");
 function mostraLegenda(itens){
   if(!itens || !itens.length){ legenda.style.display = "none"; return; }
   legenda.style.display = "block";
-  legenda.innerHTML = "<b>Legenda</b>" + itens.map(function(i){
+  /* Dois blocos. O primeiro e RISCO e FUGA, que e do que o mapa trata; o
+     segundo e a base -- altitude, curva, rua, ponto da cidade -- em corpo
+     menor e debaixo de um fio. Catorze linhas do mesmo peso faziam o olho
+     procurar; agora ele acha. Nada foi escondido: foi hierarquizado. */
+  var risco = itens.filter(function(i){ return !i[4]; });
+  var base  = itens.filter(function(i){ return  i[4]; });
+  function linha(i){
     /* Quando a entrada traz um desenho (i[3]), a amostra e o PROPRIO simbolo
        do mapa, nao um quadrado colorido. Cinco quadrados verdes identicos
        para praca, igreja, ensino, servico e turismo nao distinguiam nada:
        eram cinco linhas dizendo "verde". */
+    /* Quem no mapa e LINHA (curva de nivel, rua, divisa, limite da ZAS)
+       ganha uma linha na legenda, nao um quadrado vazio. O quadradinho de
+       contorno colorido e miolo transparente lia-se como "caixa de marcar
+       desmarcada" -- a pessoa procurava onde clicar. */
+    var soContorno = i[0] === "transparent" && i[2] && i[2] !== "transparent";
     var amostra = i[3]
       ? '<svg class="amostra" viewBox="0 0 24 24" aria-hidden="true">' +
         '<path d="' + i[3] + '" fill="' + i[0] + '"/></svg>'
+      : soContorno
+      ? '<i class="fio" style="background:' + i[2] + '"></i>'
       : '<i style="background:' + i[0] +
         (i[2] ? ';border:1.5px solid ' + i[2] : '') + '"></i>';
     return "<div>" + amostra + i[1] + "</div>";
-  }).join("");
+  }
+  legenda.innerHTML = "<b>Legenda</b>" + risco.map(linha).join("") +
+    (base.length ? '<div class="base">' + base.map(linha).join("") + "</div>"
+                 : "");
 }
 function tarjaDe(nivel){
   if(nivel === "NE-2") return '<span class="tarja ne2">Emergência 2</span>';
@@ -1341,7 +1415,8 @@ var CAMADAS = [
     poligonos(g, C.piloto, {fill:"var(--verde-claro)", "fill-opacity":.55,
       stroke:"var(--verde)", "stroke-width":1.6});
   }, legenda:function(){
-    return ["var(--verde-claro)", "Os três municípios do piloto", "var(--verde)"];
+    return ["var(--verde-claro)", "Os três municípios do piloto",
+            "var(--verde)", null, true];
   }},
 
   /* O RELEVO, por cima do chao e debaixo do assunto.
@@ -1395,7 +1470,7 @@ var CAMADAS = [
     return [paradas ? "linear-gradient(90deg," + paradas + ")"
                     : "linear-gradient(135deg,#fff,#9aa5a0)",
             "Altitude (" + C.relevo.altura_min_m + "–" +
-            C.relevo.altura_max_m + " m)", "transparent"];
+            C.relevo.altura_max_m + " m)", "transparent", null, true];
   }},
 
   /* A divisa, por cima do relevo. Linha branca por baixo e verde por cima:
@@ -1408,24 +1483,28 @@ var CAMADAS = [
       "stroke-width":1.5, "stroke-linejoin":"round"});
   }, legenda:function(km){
     return km > DISTRITO
-      ? ["transparent", "Divisa de município", "var(--verde)"] : null;
+      ? ["transparent", "Divisa de município", "var(--verde)", null, true] : null;
   }},
 
   {id:"curvas", liga:"relevo", pacote:"curvas", de:0, ate:DISTRITO,
    desenha:function(g){
+    /* Duas espessuras, dois caminhos -- nao 348. A cada 100 m a linha
+       engrossa: e assim que se le carta topografica sem contar linha uma a
+       uma. */
+    var mestras = [], finas = [];
     (C.curvas.curvas || []).forEach(function(c){
-      var d = suave(c.l);
-      /* A cada 100 m a linha engrossa: e assim que se le carta topografica
-         sem contar linha uma a uma. */
-      var mestra = (c.m % 100) === 0;
-      g.appendChild(el("path", {d:d, fill:"none",
-        stroke:"var(--cota)", _spx:(mestra ? 1.1 : 0.6),
+      ((c.m % 100) === 0 ? mestras : finas).push(suave(c.l));
+    });
+    [[finas, 0.55], [mestras, 1.0]].forEach(function(par){
+      if(!par[0].length) return;
+      g.appendChild(el("path", {d:par[0].join(""), fill:"none",
+        stroke:"var(--cota)", _spx:par[1],
         "stroke-linejoin":"round", "stroke-linecap":"round",
         "pointer-events":"none"}));
     });
   }, legenda:function(){
     return ["transparent", "Curva de nível (" + C.curvas.intervalo_m +
-            " em " + C.curvas.intervalo_m + " m)", "var(--cota)"];
+            " em " + C.curvas.intervalo_m + " m)", "var(--cota)", null, true];
   }},
 
   /* ------------------------------------------------------------ riscos */
@@ -1620,21 +1699,26 @@ var CAMADAS = [
       [1, 2, 3, 4].forEach(function(nivel){
         var sub = el("g", {"data-nivel":nivel, "data-passada":passada});
         sub.setAttribute("data-ate", ATE[nivel]);
-        vias.forEach(function(v){
-          if(v.n !== nivel) return;
-          var d = v.l.map(function(q, i){
-            return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " + py(q[1]).toFixed(6);
-          }).join("");
-          var w = LARG[nivel][passada];
-          if(!w) return;                       /* pedestre nao leva borda */
-          var a = {d:d, fill:"none", "stroke-width":w,
-            stroke:(passada ? (nivel === 4 ? "var(--via-pe)" : "#fff")
-                            : "var(--via-borda)"),
-            "stroke-linecap":"round", "stroke-linejoin":"round",
-            "vector-effect":"non-scaling-stroke"};
-          if(nivel === 4 && passada) a._dashpx = "3 2.5";
-          sub.appendChild(el("path", a));
-        });
+        var w = LARG[nivel][passada];
+        if(w){
+          var ds = [];
+          vias.forEach(function(v){
+            if(v.n !== nivel) return;
+            ds.push(v.l.map(function(q, i){
+              return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " +
+                     py(q[1]).toFixed(6);
+            }).join(""));
+          });
+          if(ds.length){
+            var a = {d:ds.join(""), fill:"none", "stroke-width":w,
+              stroke:(passada ? (nivel === 4 ? "var(--via-pe)" : "#fff")
+                              : "var(--via-borda)"),
+              "stroke-linecap":"round", "stroke-linejoin":"round",
+              "vector-effect":"non-scaling-stroke"};
+            if(nivel === 4 && passada) a._dashpx = "3 2.5";
+            sub.appendChild(el("path", a));
+          }
+        }
         g.appendChild(sub);
       });
     });
@@ -1645,9 +1729,12 @@ var CAMADAS = [
     for(var i = 0; i < subs.length; i++)
       subs[i].style.display = (km <= +subs[i].dataset.ate) ? "" : "none";
   }, legenda:function(km){
-    var fora = [["#ffffff", "Rua", "var(--via-borda)"]];
+    /* Amostra cinza, nao branca: a rua no mapa e miolo branco com fio
+       cinza em volta, e miolo branco sobre legenda branca e nada. O que
+       identifica a rua na tela e o fio. */
+    var fora = [["transparent", "Rua", "var(--via-borda)", null, true]];
     if(km <= 2.5) fora.push(["transparent", "Ladeira ou escadaria",
-                             "var(--via-pe)"]);
+                             "var(--via-pe)", null, true]);
     return fora;
   }},
 
@@ -1702,7 +1789,7 @@ var CAMADAS = [
     var ordem = ["praca", "igreja", "ensino", "servico", "turismo"], fora = [];
     ordem.forEach(function(t){
       if(algumNaTela(this.g, '[data-tipo="' + t + '"]'))
-        fora.push(["var(--ink-2)", ROTULO_TIPO[t] || t, null, SIMBOLO[t]]);
+        fora.push(["var(--ink-2)", ROTULO_TIPO[t] || t, null, SIMBOLO[t], true]);
     }, this);
     return fora.length ? fora : null;
   }},

@@ -21,6 +21,8 @@
 | 9 | "mostre a cidade, igrejas, UFOP, para se localizar" | **entra** | **feito** — 24 pontos + 1 796 vias |
 | 10 | "mostre as ruas também" (pedido de 07/12, à tarde) | **entra** | **feito** — ver 4.6 |
 | 11 | "arrume as legendas, não dá para ler" | **entra** | **feito** — corpo de 11 px para 13,5 px, fundo opaco, sombra |
+| 12 | "está feio, lagando muito, não dá pra identificar as coisas; faça bem mais clean e minimalista como o Google Maps" (07/12, à noite, com foto da tela) | **entra, é defeito** | **feito** — três causas distintas, ver 8 |
+| 13 | "arrume pra abrir no site" | **entra, é defeito** | **feito** — artefato em arquivos separados, 170 KB na abertura em vez de 2 MB |
 
 ---
 
@@ -373,3 +375,101 @@ O vermelho vira resposta, não ruído.
 - **O painel de camadas e a legenda eram os dois únicos textos sobre o mapa,
   e os dois menores da página.** 11 px sobre fundo semitransparente em cima
   de relevo claro.
+
+---
+
+## 8. A foto da tela do Wander: três reclamações, três causas diferentes
+
+A mensagem veio com uma captura, e a captura dizia mais que a mensagem: o
+mapa dele estava **escuro**, ruas brancas sobre preto, legenda cinza sobre
+cinza. Nenhuma das três queixas tinha a ver com as outras duas, e nenhuma
+era "polimento".
+
+### 8.1 "Está feio" — era um tema sequestrado, não gosto
+
+A ficha declara tema escuro em `:root` dentro de um
+`@media (prefers-color-scheme: dark)`. O arquivo de pêndrive junta ficha e
+mapa num documento só, e as variáveis dela, por serem declaradas **depois**,
+valiam para o mapa inteiro. Num computador em modo escuro — o do Wander —
+`--bg` virava `#0B120E` e o mapa abria invertido.
+
+`<html data-theme="light">` resolve, porque a regra da ficha já se protegia
+com `:root:not([data-theme="light"])`.
+
+Nenhum teste pegou **porque todos rodavam em modo claro**. O Playwright abre
+em claro por omissão, e ninguém nunca pediu o contrário. A seção [14] dos
+testes agora abre as duas páginas com `colorScheme: 'dark'` e mede a
+luminosidade do fundo.
+
+### 8.2 "Lagando muito" — um elemento de SVG por feição
+
+5 920 nós no centro histórico. O atributo `d` de um `<path>` aceita quantos
+subcaminhos se queira — cada um começa com um `M` próprio — e **o custo do
+navegador é por nó, não por vértice**. Juntando cada grupo de estilo num
+caminho só:
+
+| camada | elementos antes | depois |
+|---|---|---|
+| ruas | 3 304 | 8 |
+| rotas de fuga | 606 | 1 |
+| curvas de nível | 348 | 2 |
+| municípios de MG | 853 | 1 |
+| **total no `centro`** | **5 920** | **401** |
+
+Dez giros de roda no centro: **195 ms → 25 ms**.
+
+Duas assertivas que contavam elementos `<path>` passaram a contar
+subcaminhos. Contar elementos tinha virado uma medida do estilo do código,
+não do mapa.
+
+E a medição do custo foi para **dentro** da página. Medida por fora, cada
+`mouse.wheel` do Playwright custa ~48 ms de ida e volta de CDP com o mapa
+cheio ou vazio (minas, 64 nós: 481 ms os dez; centro, 401 nós: 1 915 ms) —
+seria cronometrar o nosso robô, não o mapa do Wander.
+
+### 8.3 "Não dá pra identificar as coisas" — catorze linhas do mesmo peso
+
+A legenda listava altitude, curva de nível, rua e praça com o mesmo corpo e
+o mesmo quadradinho de "não entre". Tudo igualmente importante é o mesmo que
+nada importante.
+
+Agora são dois blocos: **risco e fuga** em cima, **a base** embaixo de um fio
+e em corpo menor. Nada foi escondido — foi hierarquizado. Junto:
+
+- quem no mapa é **linha** (curva, rua, divisa, limite da ZAS) ganha uma
+  linha na legenda. O quadradinho de contorno colorido e miolo transparente
+  lia-se como caixa de marcar desmarcada, e a pessoa procurava onde clicar;
+- a paleta da base recuou (`--cota`, `--via-borda`, `--via-pe` mais claros);
+- `#legenda div` já valia para o próprio bloco da base, que virava um flex
+  container: as cinco linhas se enfileiravam lado a lado e "Curva de nível
+  (50 em 50 m)" quebrava em seis linhas de uma palavra, vazando para fora da
+  tela. `display:block`.
+
+### 8.4 "Arrume pra abrir no site" — o artefato era o arquivo de pêndrive
+
+O que estava publicado era `sinal-verde-offline.html`: 2 MB com tudo dentro.
+**Num arquivo único não há carga sob demanda** — o navegador só pinta a
+primeira tela depois de baixar e executar os 2 MB inteiros, relevo, curvas e
+malha viária inclusive, mesmo que a pessoa nunca acenda essas camadas.
+
+`dados/publica_artefato.py` monta a pasta do artefato a partir do `site/`
+normal, com as tags `<script src>` preservadas: **170 KB na primeira carga**
+e cada pacote descendo quando a camada dele acende.
+
+O arquivo único continua existindo e continua sendo o certo para pêndrive e
+sala sem WiFi. São dois alvos diferentes, não duas versões do mesmo.
+
+A única diferença para o `site/` é o nome da porta de entrada: o artefato
+exige `index.html` e no repositório esse nome é da ficha. O mapa vira
+`index.html`, a ficha vira `ficha.html`, os links entre as duas são
+reescritos, e o programa confere no fim que nenhuma página aponta para um
+arquivo que não foi copiado — `href` errado não levanta erro de console, só
+leva a pessoa a uma página em branco.
+
+### 8.5 O que estes quatro defeitos têm em comum
+
+Todos passaram por 83 checagens verdes. Todas perguntavam **se a coisa
+existe**; nenhuma perguntava se dá para olhar, quanto custa, ou como fica no
+computador de outra pessoa. É o mesmo erro do `data-spx` com
+`non-scaling-stroke` (seção 7): o teste que confirma o DOM e nunca mede a
+tela confirma o nosso modelo do mapa, não o mapa.

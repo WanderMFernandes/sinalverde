@@ -1019,3 +1019,100 @@ que o mapa está liso onde ele não está.
 A saída conhecida, se um dia incomodar, é guardar duas resoluções de cada
 camada e escolher pela escala — o que mapas de verdade chamam de níveis de
 detalhe. Custa quase o dobro do arquivo e não cabia antes de terça.
+
+## 12. "Faltou também colocar os nomes das cidades e distritos nos mapas"
+
+Faltava mesmo. O mapa nomeava **quatro** lugares — Ouro Preto (sede),
+Cachoeira do Campo, Antônio Pereira e Miguel Burnier — dos **25 distritos**
+dos três municípios. E não era falta de dado: os 25 já estavam no arquivo,
+com nome, município e ponto, carregados na página, usados pela HUD para
+responder "que lugar é este". Só não eram desenhados.
+
+A razão é banal e vale registrar: as camadas de nome eram quatro chamadas de
+`rotulo()` escritas à mão. Quando o mapa cobria só Ouro Preto isso passava;
+quando virou três municípios, a lista escrita à mão não acompanhou. Agora os
+nomes saem da lista, e um distrito novo aparece sozinho.
+
+### 12.1 O ponto do rótulo não é o centro do distrito
+
+A primeira decisão foi onde pôr o nome. O dado traz dois candidatos, e a
+diferença não é detalhe:
+
+| campo | o que é | fora do próprio distrito |
+|---|---|---|
+| `centro` | centroide do território | **2 de 21** |
+| `ponto` | ponto representativo da relação no OSM | **0 de 21** |
+
+Num distrito côncavo o centroide cai fora dele. Medido, acontece em dois:
+Furquim e **Santa Rita Durão — que é o distrito de Bento Rodrigues**, o nome
+mais importante deste mapa. O rótulo vai no `ponto`, e o teste lê os dois do
+disco e compara, para que a escolha não se perca numa geração futura.
+
+Dito o que o `ponto` **não** é: em 21 dos 25 a relação do OSM é
+`boundary=administrative`, então ele está dentro do distrito mas não é
+necessariamente o largo da vila. Está escrito no código e aqui, porque é a
+diferença entre "o nome marca o distrito" e "o nome marca a praça".
+
+Aproveitando a troca, Miguel Burnier andou 8,8 km: o ponto escrito à mão
+estava fora de qualquer referência do dado.
+
+### 12.2 O nome que sumia quando a câmera chegava
+
+O código já tinha este defeito descrito, em comentário, para Antônio
+Pereira: *"Com `de:DISTRITO` o rótulo sumia exatamente quando a câmera
+chegava em Antônio Pereira."* A mesma armadilha estava de pé para as sedes —
+"Mariana (sede)" só existia entre 13 e 80 km, e **a tela de Mariana não
+tinha nome nenhum**.
+
+A regra agora é dita pelo que de fato acontece: o nome da sede para em
+DISTRITO **só onde o mapa tem pontos de orientação**, porque ali quem nomeia
+passa a ser a praça, a igreja, a escola. Hoje é só o centro de Ouro Preto
+(ver `dados/pontos_cidade.py`); quando Mariana ganhar esses pontos, entra na
+mesma lista. Nos outros, a sede vai até o zoom máximo.
+
+O sufixo "(sede)" fica só nos três distritos cujo nome é igual ao do
+município — é ali que "Mariana" pode querer dizer duas coisas. Nos outros 22
+o nome não é ambíguo e o sufixo só atrapalha.
+
+### 12.3 Quem some, some por colisão — não por escolha minha
+
+Vinte e cinco nomes numa tela de município cabem porque `descolide` já
+existia: cada rótulo declara um peso, os mais pesados entram primeiro e quem
+encosta em alguém já aceito fica escondido. Os distritos entram com peso 92,
+**acima da barragem (90)**, seguindo a regra que o próprio `descolide` já
+escrevia: *"o nome do núcleo vem antes da barragem, que vem antes da praça,
+que vem antes da igreja"*. Medido na tela do município: 27 rótulos visíveis,
+17 deles distritos, nenhum repetido.
+
+Repetido era um risco real: três nomes existem nas duas listas do projeto —
+Antônio Pereira, Camargos e Catas Altas são distrito **e** localidade citada
+nos PAEBM. Havia um pulo escrito à mão para um deles; agora a camada de
+localidades compara com a lista de distritos, que não envelhece.
+
+### 12.4 Um comentário que o dado não sustentava
+
+A camada dos dois nomes vermelhos dizia: *"os dois pontos por onde a mancha
+entra no município"*. Conferido contra a mancha publicada, **nenhum dos dois
+pontos cai dentro de mancha nenhuma** — não é isso que eles são.
+
+O que o dado sustenta é outra frase: são dois distritos cujo **território**
+uma mancha alcança. E por esse critério são **oito**, não dois:
+
+> Antônio Pereira, Engenheiro Correia, Miguel Burnier, Camargos, Cláudio
+> Manuel, Furquim, Monsenhor Horta e **Santa Rita Durão**.
+
+Também medido, e importa: **nenhuma sede de distrito está dentro de mancha
+alguma**. A mancha alcança território, não o largo da vila — e as duas
+frases são diferentes para quem mora lá.
+
+O vermelho ficou nos dois que já estavam. Não inventei os outros seis nem
+apaguei estes: pintar oito nomes de vermelho é promover risco inferido a
+alerta, e essa é uma decisão do Wander, não minha. Está anotada no código,
+no lugar onde quem mexer vai ler.
+
+### 12.5 Custo
+
+Nenhum. O pacote da HUD cresceu 0,7 KB (79,3 → 80,0 KB) para levar os 25
+pontos de rótulo; a primeira carga continua em 48,5 KB. Os 25 rótulos a mais
+não mexeram no quadro: centro 24,2 → 24,9 fps, Antônio Pereira 40,8 → 39,3,
+Mariana 22,5 → 22,6 — tudo dentro do ruído da medição.

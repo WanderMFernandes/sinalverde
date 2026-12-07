@@ -1656,6 +1656,27 @@ var FOLGA_CURVA = 0.25;
    janela cobre 7 km de uma camada de 60 km. */
 var FOLGA_DESLIZE = 0.5;
 
+/* Os lugares que podem virar rotulo: so os que tem ponto. Um lugar sem
+   ponto nao e desenhado em vez de ser desenhado em qualquer lugar. */
+function lugaresNomeaveis(){
+  return ((C.contornos && C.contornos.lugares) || []).filter(function(lg){
+    return lg.ponto && lg.nome;
+  });
+}
+var LAMA_ENTRA = {"Antônio Pereira":1, "Miguel Burnier":1};
+
+/* Onde o mapa TEM pontos de orientacao, o nome da sede para em DISTRITO e
+   quem nomeia dali para dentro e a praca, a igreja, a escola -- na escala
+   em que a pessoa se acha, "Praca Tiradentes" vale mais do que "Ouro Preto
+   (sede)", e o nome da sede, mais pesado, engolia justo o marco.
+
+   So o centro de Ouro Preto tem esses pontos hoje (ver dados/pontos_cidade.py).
+   Nos outros a sede tem de ir ate 0: em Mariana, com a regra antiga, a
+   camera chegava na cidade e NAO HAVIA nome nenhum na tela -- o mesmo
+   defeito que o comentario de Antonio Pereira ja descrevia. Quando Mariana
+   ganhar pontos de orientacao, entra aqui. */
+var SEDE_CEDE_LUGAR = {"Ouro Preto":1};
+
 var CAMADAS = [
 
   /* --------------------------------------------------- fundo e limites */
@@ -1891,7 +1912,14 @@ var CAMADAS = [
       "stroke-width":1.8, "stroke-linecap":"round"});
   }, legenda:function(){ return ["var(--verde-escuro)", "Rota de fuga oficial"]; }},
 
-  {id:"localidades", de:0, ate:MUNIC, desenha:function(g){
+  /* pacote:"hud" nao e por causa do dado dela -- `localidades` vem no
+     nucleo.js, que carrega primeiro -- e sim por causa da lista de
+     distritos, que vem na HUD e so serve para nao escrever o mesmo nome
+     duas vezes. Sem esperar, esta camada desenhava antes e os tres nomes
+     repetidos (Antonio Pereira, Camargos, Catas Altas) saiam dobrados.
+     Custa nada esperar: ela so aparece abaixo de 80 km, e ali a HUD ja foi
+     pedida de qualquer forma. */
+  {id:"localidades", pacote:"hud", de:0, ate:MUNIC, desenha:function(g){
     marcadores(g, C.localidades, 3.5, {fill:"var(--ink-2)", stroke:"#fff",
       "stroke-width":1}, null, function(d){
       painel.innerHTML = "<h2>" + (d.nome || "Localidade") + "</h2>" +
@@ -1902,11 +1930,15 @@ var CAMADAS = [
         "lugar por lugar.</p>";
       travaPainel();
     });
+    /* Nome que ja e distrito nao sai duas vezes. Era um pulo escrito a
+       mao para "Antonio Pereira"; com os 25 distritos desenhados saem tres
+       repetidos -- Antonio Pereira, Camargos e Catas Altas --, entao a
+       regra passa a ser a comparacao com a lista, que nao envelhece. */
+    var ehDistrito = {};
+    lugaresNomeaveis().forEach(function(lg){ ehDistrito[lg.nome] = 1; });
     C.localidades.f.forEach(function(ft){
       var d = ft.d || {}, pt = pontoDe(ft, C.localidades.p);
-      // Antonio Pereira ja tem rotulo proprio em nomes_municipio; sem este
-      // pulo o nome sai duas vezes, uma em cima da outra.
-      if(d.nome && d.nome !== "Antônio Pereira")
+      if(d.nome && !ehDistrito[d.nome])
         rotulo(g, pt[0], pt[1], d.nome, 12, 8.5, {_peso:30});
     });
   }, legenda:function(){ return ["var(--ink-2)", "Localidade atingida"]; }},
@@ -2155,19 +2187,63 @@ var CAMADAS = [
      (sede)", de perto e "Praca Tiradentes". Gritar os dois no mesmo pixel
      fazia o nome do municipio, mais pesado, engolir justo o marco que a
      pessoa usa para se achar -- na escala construida para se achar. */
-  {id:"nomes_nucleo", de:DISTRITO, ate:MUNIC, desenha:function(g){
-    rotulo(g, -43.5035, -20.3856, "Ouro Preto (sede)", 14, 12,
-           {"font-weight":"700", _peso:100});
-    rotulo(g, -43.664, -20.349, "Cachoeira do Campo", 14, 10.5,
-           {"font-weight":"700", _peso:95});
+  /* OS NOMES DOS DISTRITOS, DO DADO E NAO DE UMA LISTA ESCRITA A MAO.
+
+     Ate aqui o mapa nomeava QUATRO lugares -- Ouro Preto (sede), Cachoeira
+     do Campo, Antonio Pereira e Miguel Burnier -- dos 25 distritos dos tres
+     municipios. Os outros 21 ja estavam no arquivo, com nome, municipio e
+     ponto, e simplesmente nao eram desenhados: um mapa de fuga em que a
+     pessoa nao le o nome do lugar para onde esta correndo.
+
+     O rotulo vai no `ponto`, nao no `centro`. `centro` e o centroide do
+     territorio, e num distrito concavo ele cai FORA do proprio distrito:
+     medido, acontece em dois -- Furquim e Santa Rita Durao, que e o
+     distrito de Bento Rodrigues, o nome mais importante deste mapa.
+     `ponto` esta dentro do poligono nos 21 que tem poligono, sem uma
+     excecao. Dito o que ele NAO e: na maioria a relacao do OSM e
+     `boundary=administrative`, entao o ponto esta dentro do distrito mas
+     nao e necessariamente o largo da vila.
+
+     Peso 92, acima da barragem (90): e a regra que descolide ja escreve --
+     "o nome do nucleo vem antes da barragem, que vem antes da praca, que
+     vem antes da igreja". Quem nao couber some por colisao, nao por
+     escolha minha. */
+  {id:"nomes_nucleo", pacote:"hud", de:DISTRITO, ate:MUNIC, desenha:function(g){
+    lugaresNomeaveis().forEach(function(lg){
+      if(!lg.sede || !SEDE_CEDE_LUGAR[lg.nome]) return;
+      rotulo(g, lg.ponto[0], lg.ponto[1], lg.nome + " (sede)", 14, 11.5,
+             {"font-weight":"700", _peso:100});
+    });
   }},
-  {id:"nomes_locais", de:0, ate:MUNIC, desenha:function(g){
-    // Os dois pontos por onde a mancha entra no municipio, em vermelho
-    // porque e o que eles sao.
-    rotulo(g, -43.48292, -20.300601, "Antônio Pereira", -9, 10.5,
-           {"font-weight":"700", fill:"var(--vermelho)", _peso:95});
-    rotulo(g, -43.845, -20.395, "Miguel Burnier", 14, 10.5,
-           {"font-weight":"700", fill:"var(--vermelho)", _peso:95});
+  {id:"nomes_distrito", pacote:"hud", de:0, ate:MUNIC, desenha:function(g){
+    lugaresNomeaveis().forEach(function(lg){
+      if(LAMA_ENTRA[lg.nome] || SEDE_CEDE_LUGAR[lg.nome]) return;
+      /* "(sede)" so nas tres sedes, que sao os distritos cujo nome e igual
+         ao do municipio: e ali que "Mariana" pode querer dizer as duas
+         coisas. Nos outros 22 o nome nao e ambiguo e o sufixo so atrapalha. */
+      rotulo(g, lg.ponto[0], lg.ponto[1], lg.nome + (lg.sede ? " (sede)" : ""),
+             lg.sede ? 14 : 13, lg.sede ? 11.5 : 9.5,
+             {"font-weight":lg.sede ? "700" : "600", _peso:lg.sede ? 100 : 92});
+    });
+  }},
+  /* Antonio Pereira e Miguel Burnier em vermelho. O comentario que estava
+     aqui dizia que sao "os dois pontos por onde a mancha entra no
+     municipio" -- conferido contra a mancha publicada, NENHUM dos dois
+     pontos cai dentro de mancha nenhuma, entao nao e isso que eles sao.
+     O que o dado sustenta: sao dois distritos cujo TERRITORIO uma mancha
+     alcanca. Pelo mesmo criterio sao OITO -- Antonio Pereira, Engenheiro
+     Correia, Miguel Burnier, Camargos, Claudio Manuel, Furquim, Monsenhor
+     Horta e Santa Rita Durao -- e nenhuma SEDE de distrito esta dentro de
+     mancha. O vermelho segue nos dois que ja estavam, sem inventar os
+     outros seis nem apagar estes: pintar oito nomes de vermelho e promover
+     risco inferido a alerta, e essa escolha nao e minha. Esta anotado para
+     o Wander decidir. */
+  {id:"nomes_locais", pacote:"hud", de:0, ate:MUNIC, desenha:function(g){
+    lugaresNomeaveis().forEach(function(lg){
+      if(!LAMA_ENTRA[lg.nome]) return;
+      rotulo(g, lg.ponto[0], lg.ponto[1], lg.nome, 13, 10.5,
+             {"font-weight":"700", fill:"var(--vermelho)", _peso:95});
+    });
   }}
 ];
 

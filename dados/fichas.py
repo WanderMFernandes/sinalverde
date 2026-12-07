@@ -365,6 +365,19 @@ def principal():
                 "chave": chave(d["nome"]), "nome": d["nome"],
                 "municipio": mun, "sede": bool(d.get("sede")),
                 "centro": [round(d["centro"][0], 5), round(d["centro"][1], 5)],
+                # O ponto do rótulo, que NÃO é o `centro`. `centro` é o
+                # centroide do território, e num distrito côncavo ele cai
+                # fora do próprio distrito: medido, acontece em Furquim e em
+                # Santa Rita Durão — que é o distrito de Bento Rodrigues, o
+                # nome mais importante deste mapa. `ponto` é o ponto que o
+                # OSM dá como representativo da relação, e está dentro do
+                # polígono nos 21 distritos que têm polígono, sem exceção.
+                #
+                # Dito o que ele não é: na maioria dos distritos a relação é
+                # `boundary=administrative`, então este ponto está dentro do
+                # distrito mas não é necessariamente o largo da vila.
+                "ponto": [round(d["ponto"][0], 5), round(d["ponto"][1], 5)]
+                         if d.get("ponto") else None,
                 "caixa": ([round(x, 4) for x in d["caixa"]]
                           if d.get("caixa") else None),
                 # Sem anel, o lugar responde por um raio de 4 km em volta do

@@ -246,6 +246,90 @@ function ok(cond, nome, extra) {
   ok(!rede.length, 'e nada disso pediu uma requisição de rede',
      rede.slice(0, 3).join(', '));
 
+  /* ================================================================
+     [6] OS NOMES DOS DISTRITOS NO MAPA
+     ----------------------------------------------------------------
+     Ate dezembro o mapa nomeava QUATRO lugares dos 25. O resto estava no
+     arquivo e nao era desenhado. Estas checagens prendem as tres decisoes
+     que isso exigiu, porque nenhuma delas levanta erro de console se
+     quebrar -- o mapa so fica mudo de novo. */
+  console.log('\n[6] os nomes dos distritos no mapa');
+
+  /* (a) O rotulo vai no `ponto`, e nao no `centro`, porque `centro` e o
+     centroide do territorio e num distrito concavo cai FORA dele. Lido do
+     disco: se um dia a geracao mudar de campo, isto fica vermelho. */
+  const CONT = JSON.parse(fs.readFileSync(
+    path.join(PROJ, 'dados', 'mapa', 'contornos.json'), 'utf8'));
+  const dentroDoAnel = (pt, anel) => {
+    let d = false;
+    for (let i = 0, n = anel.length; i < n; i++) {
+      const [x0, y0] = anel[i], [x1, y1] = anel[(i + 1) % n];
+      if ((y0 > pt[1]) !== (y1 > pt[1]) &&
+          pt[0] < (x1 - x0) * (pt[1] - y0) / (y1 - y0 + 1e-18) + x0) d = !d;
+    }
+    return d;
+  };
+  const semPonto = CONT.lugares.filter(l => !l.ponto).map(l => l.nome);
+  ok(!semPonto.length && CONT.lugares.length === N_LUGARES,
+     `os ${N_LUGARES} distritos têm ponto de rótulo`,
+     semPonto.join(', ') || `${CONT.lugares.length} lugares`);
+  const comAnel = CONT.lugares.filter(l => (l.l || []).length > 2);
+  const foraP = comAnel.filter(l => !dentroDoAnel(l.ponto, l.l)).map(l => l.nome);
+  const foraC = comAnel.filter(l => !dentroDoAnel(l.centro, l.l)).map(l => l.nome);
+  ok(!foraP.length,
+     `o ponto do rótulo cai dentro do próprio distrito nos ${comAnel.length} com polígono`,
+     foraP.join(', '));
+  ok(foraC.length > 0,
+     'e o `centro` não serviria: ele cai fora em pelo menos um',
+     `hoje: ${foraC.join(', ') || 'nenhum — o teste acima perdeu o sentido'}`);
+
+  const naTela = () => [...document.querySelectorAll('#mapa text')]
+    .filter(t => {
+      if (t.style.visibility === 'hidden') return false;
+      for (let g = t.parentNode; g && g.id !== 'mapa'; g = g.parentNode)
+        if (g.style && g.style.display === 'none') return false;
+      const b = t.getBoundingClientRect();
+      const s = document.getElementById('mapa').getBoundingClientRect();
+      return b.width && b.right > s.left && b.left < s.right &&
+             b.bottom > s.top && b.top < s.bottom;
+    }).map(t => t.textContent);
+
+  const mapa = await nav.newPage({ viewport: { width: 1280, height: 820 } });
+  await mapa.goto(RAIZ + 'mapa.html#cidade');
+  await mapa.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(), null, { timeout: 30000 });
+  await mapa.waitForTimeout(5000);
+  const noMunicipio = await mapa.evaluate(naTela);
+  const distritos = CONT.lugares.map(l => l.nome);
+  const vistos = distritos.filter(
+    n => noMunicipio.some(t => t === n || t === n + ' (sede)'));
+  ok(vistos.length >= 15,
+     'na tela do município o mapa nomeia pelo menos 15 dos distritos',
+     `${vistos.length}: ${vistos.join(', ')}`);
+  const repetido = noMunicipio.filter((n, i) => noMunicipio.indexOf(n) !== i);
+  ok(!repetido.length, 'e nenhum nome sai duas vezes na mesma tela',
+     [...new Set(repetido)].join(', '));
+
+  /* (b) A sede tem de aparecer QUANDO A CAMERA CHEGA NELA. Com a regra
+     antiga "Mariana (sede)" so existia de 13 a 80 km, entao a tela de
+     Mariana nao tinha nome nenhum -- o mesmo defeito que o codigo ja tinha
+     descrito para Antonio Pereira. */
+  await mapa.click('[data-vista="mariana"]');
+  await mapa.waitForTimeout(2800);
+  const emMariana = await mapa.evaluate(naTela);
+  ok(emMariana.indexOf('Mariana (sede)') >= 0,
+     'parado em Mariana, a tela diz "Mariana (sede)"', emMariana.join(' · '));
+
+  /* (c) ...menos onde ha ponto de orientacao. No centro historico quem
+     nomeia e a praca, nao o municipio: e a escala em que a pessoa se acha. */
+  await mapa.click('[data-vista="centro"]');
+  await mapa.waitForTimeout(2800);
+  const noCentro = await mapa.evaluate(naTela);
+  ok(noCentro.indexOf('Praça Tiradentes') >= 0 &&
+     noCentro.indexOf('Ouro Preto (sede)') < 0,
+     'no centro histórico quem nomeia é a praça, não a sede',
+     noCentro.join(' · '));
+  await mapa.close();
+
   console.log('\nerros de console: ' +
               (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;

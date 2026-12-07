@@ -38,8 +38,9 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
   console.log('   painel    : ' + destino.titulo);
   console.log('   paths     : ' + destino.paths);
 
-  // e o caminho de volta
-  await pg.click('header .voltar');
+  // e o caminho de volta, pela aba "Ficha" (antes era um link .voltar
+  // solto no cabecalho; virou aba quando o site passou a ter duas)
+  await pg.click('header #paginas a[href="index.html"]');
   await pg.waitForTimeout(700);
   const volta = await pg.evaluate(() => ({
     url: location.pathname.split('/').pop(),

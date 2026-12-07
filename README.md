@@ -28,16 +28,29 @@ desse caminho. A definição completa está em
 
 ### ➡️ **[wandermfernandes.github.io/sinalverde/site](https://wandermfernandes.github.io/sinalverde/site/)**
 
-O primeiro protótipo navegável: a **ficha de Ouro Preto**. Está no ar, é público,
-abre no celular.
+Está no ar, é público, abre no celular. São **duas abas**:
 
-Na primeira tela, sem rolar: o nome da cidade e seis símbolos — frio, chuva,
-ladeira, deslizamento, cobra, sirene. Toque em qualquer um e a página leva até a
-explicação. Quem quiser, desce e lê as oito frases inteiras.
+| | |
+|---|---|
+| **Ficha** | O que é bom saber antes de chegar num lugar, em frases. [Ouro Preto](https://wandermfernandes.github.io/sinalverde/site/#lugar=ouro-preto) escrita à mão, frase por frase, com fonte para cada uma — e mais **22 fichas de distrito** calculadas do dado: [Antônio Pereira](https://wandermfernandes.github.io/sinalverde/site/#lugar=antonio-pereira), [Mariana](https://wandermfernandes.github.io/sinalverde/site/#lugar=mariana), [Santa Rita Durão](https://wandermfernandes.github.io/sinalverde/site/#lugar=santa-rita-durao), [Passagem de Mariana](https://wandermfernandes.github.io/sinalverde/site/#lugar=passagem-de-mariana)… |
+| **[Mapa](https://wandermfernandes.github.io/sinalverde/site/mapa.html)** | O mesmo recorte, desenhado. Um mapa só, de Minas Gerais até a rua: 853 municípios, 168 setores de perigo geológico, as barragens com a mancha e a zona de autossalvamento, o plano de fuga, o relevo medido e **3 037 vias** do corredor Ouro Preto – Passagem – Mariana – Antônio Pereira. |
 
-Nenhuma planilha, nenhum gráfico de barras, nenhum número solto. Um arquivo HTML,
-sem servidor e sem nada vindo de fora — depois de aberto uma vez, **funciona em
-modo avião**.
+Na ficha de Ouro Preto, na primeira tela e sem rolar: o nome da cidade e seis
+símbolos — frio, chuva, ladeira, deslizamento, cobra, sirene. Toque em qualquer
+um e a página leva até a explicação.
+
+**As fichas de distrito não são prosa — são o cruzamento.** Escrever oito frases
+sobre cada um dos 23 distritos, de cabeça, numa noite, seria produzir exatamente
+o que este projeto existe para combater. Então cada ficha pergunta ao dado: qual
+barragem tem mancha que entra aqui, este lugar está dentro de zona de
+autossalvamento, quantos setores de perigo caem aqui, quantas sirenes, onde é o
+ponto de encontro, que altitude. **E diz o que não tem** — "não temos o
+levantamento de deslizamento de Mariana" é uma frase honesta e útil; "Mariana não
+tem risco de deslizamento" seria mentira construída a partir de um arquivo que só
+cobre Ouro Preto.
+
+Nenhuma planilha, nenhum gráfico de barras, nenhum número solto. Sem servidor e
+sem nada vindo de fora — depois de aberto uma vez, **funciona em modo avião**.
 
 <details>
 <summary>Rodar na sua máquina</summary>
@@ -47,6 +60,15 @@ git clone https://github.com/WanderMFernandes/sinalverde.git
 python3 -m http.server -d sinalverde/site 8000
 # abra http://localhost:8000
 ```
+</details>
+
+<details>
+<summary>Levar num pendrive, para a sala sem WiFi</summary>
+
+`site/sinal-verde-offline.html` é **um arquivo só**, com ficha, mapa e dados
+dentro, e zero referência externa. Copie para o pendrive, abra do Downloads,
+mande por WhatsApp. É gerado por `python3 -I dados/arquivo_unico.py`, que
+confere no fim que não sobrou nenhum link para fora.
 </details>
 
 ---

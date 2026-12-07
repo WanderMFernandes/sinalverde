@@ -117,6 +117,45 @@ a{color:var(--verde); text-underline-offset:2px}
 :root[data-theme="dark"] .sinal.atencao svg,
 :root[data-theme="dark"] .sinal.atencao .nivel{color:var(--amarelo)}
 .dica-rolar{margin-top:var(--s3); font-size:.78rem; color:var(--ink-3); text-align:center}
+
+/* ---------------------------------------------------------------- abas
+   Duas abas, e so duas: a ficha e o mapa. Nao sao filtros nem secoes --
+   sao as duas coisas que o projeto entrega, e a pessoa precisa saber que
+   as duas existem sem ter de descobrir um link no meio do texto. O mesmo
+   bloco esta identico em mapa.html; mudar um pede mudar o outro. */
+#paginas{display:flex; gap:var(--s1); margin:var(--s4) 0 0;
+  background:var(--surface-2); border:1px solid var(--rule);
+  border-radius:999px; padding:3px; width:max-content}
+#paginas a{display:block; padding:.42rem 1.1rem; border-radius:999px;
+  font-size:.92rem; font-weight:700; color:var(--ink-2); text-decoration:none}
+#paginas a.atual{background:var(--verde-escuro); color:#fff}
+#paginas a:not(.atual):hover{background:var(--surface)}
+
+/* ------------------------------------------------------- seletor de lugar
+   Os 23 distritos oficiais dos dois municipios. Nao e menu de navegacao: e
+   a pergunta "de que lugar voce quer a ficha?", que e a pergunta que o
+   projeto inteiro responde. */
+#seletor-lugar{margin:var(--s4) 0 0}
+.linha-municipios{display:flex; flex-wrap:wrap; gap:var(--s2)}
+#seletor-lugar button{font:inherit; cursor:pointer; background:var(--surface);
+  color:var(--ink); border:1px solid var(--rule); border-radius:999px}
+#seletor-lugar button:hover{border-color:var(--rule-strong)}
+#seletor-lugar button.atual{background:var(--verde);
+  border-color:var(--verde); color:#fff}
+button.municipio{font-size:1rem; font-weight:750; padding:.4rem 1.1rem}
+.grupo-lugar{margin-top:var(--s3)}
+.grupo-lugar > summary{font-size:.8rem; color:var(--ink-3); cursor:pointer;
+  list-style:none; display:inline-flex; align-items:center; gap:.3rem}
+.grupo-lugar > summary::before{content:"▸"; font-size:.7em}
+.grupo-lugar[open] > summary::before{content:"▾"}
+.grupo-lugar > summary::-webkit-details-marker{display:none}
+.grupo-lugar > div{display:flex; flex-wrap:wrap; gap:var(--s1);
+  margin-top:var(--s2)}
+.grupo-lugar button{font-size:.86rem; padding:.26rem .7rem}
+#ficha-gerada ul{margin:var(--s2) 0 0 1.1rem; line-height:1.5}
+#ficha-gerada ul ul{margin-top:var(--s1); color:var(--ink-2);
+  font-size:.92rem}
+#ficha-gerada .fonte{font-size:.8rem; color:var(--ink-3); margin-top:var(--s2)}
 .c[id]{scroll-margin-top:var(--s4)}
 section[id]{scroll-margin-top:var(--s4)}
 .c:target{box-shadow:0 0 0 3px var(--verde-claro),var(--shadow)}
@@ -232,6 +271,18 @@ footer b{color:var(--ink-2)}
     <b>Sinal Verde</b>
   </div>
 
+  <nav id="paginas" aria-label="Seções do Sinal Verde">
+    <a href="index.html" class="atual" aria-current="page">Ficha</a>
+    <a href="mapa.html">Mapa</a>
+  </nav>
+
+  <nav id="seletor-lugar" aria-label="Escolha o lugar"></nav>
+
+  <!-- A ficha de Ouro Preto e ESCRITA: oito frases, uma a uma, com fonte
+       para cada. As outras 22 sao CALCULADAS (ver site/lugares.js). Uma nao
+       substitui a outra, e por isso as duas vivem lado a lado em vez de a
+       segunda tentar imitar a primeira. -->
+  <div id="ficha-ouro-preto">
   <header class="hero">
     <p class="kicker">Minas Gerais</p>
     <h1>Ouro Preto</h1>
@@ -412,6 +463,9 @@ footer b{color:var(--ink-2)}
       <li>Nenhuma rota de evacuação é publicada sem validação da Defesa Civil.</li>
     </ul>
   </details>
+  </div><!-- /ficha-ouro-preto -->
+
+  <div id="ficha-gerada" hidden></div>
 
   <footer>
     <p><b>Esta página funciona sem internet</b> depois de aberta uma vez. Numa cidade
@@ -426,7 +480,9 @@ footer b{color:var(--ink-2)}
 
 <link rel="stylesheet" href="cobertura.css">
 <script src="dados/taxonomia.js"></script>
+<script src="dados/lugares.js"></script>
 <script src="cobertura.js"></script>
+<script src="lugares.js"></script>
 <script>
 /* O inventário dos 43 riscos, mesmo componente que o mapa usa.
    Se o pacote da taxonomia não carregar — pendrive sem a pasta dados/ ao

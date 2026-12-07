@@ -73,7 +73,7 @@ const CB = JSON.parse(fs.readFileSync(
     // abre no mapa. O teste é que precisa abrir a ficha antes de olhar.
     if (nome === 'pendrive') {
       await pag.waitForTimeout(1200);
-      await pag.click('#alternar');
+      await pag.click('header .ir-ficha');
       await pag.waitForTimeout(400);
     }
     await pag.waitForSelector(sel + ' .cobertura .cat', { timeout: 20000 })
@@ -158,8 +158,15 @@ const CB = JSON.parse(fs.readFileSync(
   ok(/\b9,5 km\b/.test(c.texto), 'a distância até a mancha é a medida (9,5 km)',
      (c.texto.match(/[\d,]+ km/) || ['nenhuma'])[0]);
   ok(c.legenda >= 6, 'a legenda nomeia os três processos e a mancha', c.legenda);
-  ok(/429/.test(c.texto) && /77/.test(c.texto),
-     'cita o total do município e o recorte da sede');
+  /* 168 setores recortados em 429 areas, 29 setores na sede. O teste
+     anterior pedia "429" e "77" -- os dois numeros de AREA -- e por isso
+     passou verde durante todo o tempo em que a tela chamava area de setor.
+     Agora pede os quatro, com a palavra certa ao lado de cada um. */
+  ok(/\b168 setores\b/.test(c.texto) && /\b429 áreas\b/.test(c.texto),
+     'distingue os 168 setores das 429 áreas do município',
+     (c.texto.match(/\d+ (?:setores|áreas)/g) || []).join(', '));
+  ok(/\b29\b/.test(c.texto),
+     'cita quantos setores caem dentro da sede');
   console.log('  erros: ' + (erros.length ? erros.join(' | ') : 'nenhum'));
   if (erros.length) falhas += erros.length;
 

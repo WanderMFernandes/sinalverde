@@ -122,6 +122,13 @@ TABELAS = [
     ("ruas.js", [
         ("ruas", "ruas.json"),
     ]),
+    # As fichas de lugar: os 23 distritos oficiais de Ouro Preto e Mariana
+    # com o que cada um tem de risco, calculado em dados/fichas.py a partir
+    # dos dados que ja estao aqui. Pacote proprio porque a ficha usa e o
+    # mapa nao -- quem so abre o mapa nunca baixa este arquivo.
+    ("lugares.js", [
+        ("fichas", "fichas.json"),
+    ]),
     ("taxonomia.js", [
         ("taxonomia", "../riscos/taxonomia.json"),
         # O balanco de cobertura: 43 riscos, a situacao de cada um e por que

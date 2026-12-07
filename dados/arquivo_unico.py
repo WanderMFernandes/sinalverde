@@ -43,7 +43,10 @@ PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
            # extra: sem eles o arquivo de pendrive abre sem cidade embaixo do
            # risco. Pesam, e e por isso que no site eles descem sob demanda —
            # aqui nao ha sob demanda que valha, entao entram.
-           "relevo", "cidade", "curvas", "ruas"]
+           "relevo", "cidade", "curvas", "ruas",
+           # As 23 fichas de lugar. Vivem do lado da ficha, nao do mapa,
+           # mas aqui as duas paginas sao a mesma.
+           "lugares"]
 
 
 def embute_locais(html):
@@ -89,7 +92,8 @@ def principal():
     # A lista do que REALMENTE entrou. O nome do pacote nao da para deduzir
     # do conteudo (barragens.js define C.mancha, C.zas, C.marcadores e
     # nenhum C.barragens), entao quem embute e quem declara.
-    bloco += ('\n<script>window.__EMBUTIDOS__ = %s;</script>\n'
+    bloco += ('\n<script>window.__EMBUTIDOS__ = %s;'
+              'window.__ARQUIVO_UNICO__ = true;</script>\n'
               % json.dumps(PACOTES))
     mapa = mapa.replace("<script>\n\"use strict\";", bloco + "\n<script>\n\"use strict\";", 1)
 
@@ -126,6 +130,9 @@ def principal():
         r'<link rel="stylesheet" href="cobertura\.css">\s*|'
         r'<script src="(?:cobertura\.js|dados/[^"]+\.js)"></script>\s*',
         "", corpo_ficha)
+    # lugares.js e da ficha e so dela: o mapa nao o carrega, entao nao
+    # chegou pelo outro lado como cobertura.js chegou. Entra aqui.
+    corpo_ficha = embute_locais(corpo_ficha)
 
     # links da ficha para o mapa
     corpo_ficha = re.sub(r'href="mapa\.html\?camada=([a-z]+)#([a-z]+)"',
@@ -133,11 +140,24 @@ def principal():
     corpo_ficha = re.sub(r'href="mapa\.html#([a-z]+)"', r'href="#ir-\1"', corpo_ficha)
 
     # a ficha entra escondida; um botao alterna entre as duas
+    corpo_ficha = corpo_ficha.replace(
+        '<a href="index.html" class="atual" aria-current="page">Ficha</a>',
+        '<a href="#ficha" class="atual ir-ficha">Ficha</a>')
+    corpo_ficha = corpo_ficha.replace('<a href="mapa.html">Mapa</a>',
+                                      '<a href="#mapa" class="ir-mapa">Mapa</a>')
     secao = ('<div id="pagina-ficha" hidden><style>' + estilo_ficha +
              "</style>" + corpo_ficha + "</div>")
     mapa = mapa.replace("</main>", "</main>\n" + secao, 1)
-    mapa = mapa.replace('<a class="voltar" href="index.html">Ficha de Ouro Preto</a>',
-                        '<a class="voltar" href="#ficha" id="alternar">Ficha de Ouro Preto</a>')
+    # No arquivo unico nao ha segunda pagina para linkar: as duas abas
+    # viram botoes que alternam entre as duas secoes do mesmo documento.
+    # Sao DUAS barras -- a do mapa e a da ficha embutida -- e as quatro
+    # ancoras precisam virar internas, senao a checagem do fim acusa
+    # "link para outro arquivo" e, pior, um clique no pendrive abre uma
+    # pagina em branco.
+    mapa = mapa.replace('<a href="index.html">Ficha</a>',
+                        '<a href="#ficha" class="ir-ficha">Ficha</a>')
+    mapa = mapa.replace('<a href="mapa.html" class="atual" aria-current="page">Mapa</a>',
+                        '<a href="#mapa" class="atual ir-mapa">Mapa</a>')
 
     alternancia = '''
 <script>
@@ -146,15 +166,21 @@ def principal():
 (function(){
   var ficha = document.getElementById("pagina-ficha");
   var mapaUI = [document.querySelector("nav#abas"), document.querySelector("main")];
-  var botao = document.getElementById("alternar");
   function mostraFicha(sim){
     ficha.hidden = !sim;
     mapaUI.forEach(function(e){ if(e) e.style.display = sim ? "none" : ""; });
-    botao.textContent = sim ? "Voltar ao mapa" : "Ficha de Ouro Preto";
+    // As duas barras de aba acompanham: a do mapa e a da ficha.
+    [].forEach.call(document.querySelectorAll(".ir-ficha"), function(a){
+      a.classList.toggle("atual", sim); });
+    [].forEach.call(document.querySelectorAll(".ir-mapa"), function(a){
+      a.classList.toggle("atual", !sim); });
     window.scrollTo(0, 0);
   }
-  botao.addEventListener("click", function(ev){
-    ev.preventDefault(); mostraFicha(ficha.hidden);
+  document.addEventListener("click", function(ev){
+    var a = ev.target.closest(".ir-ficha, .ir-mapa");
+    if(!a) return;
+    ev.preventDefault();
+    mostraFicha(a.classList.contains("ir-ficha"));
   });
   // os botoes "ver no mapa" de dentro da ficha
   document.addEventListener("click", function(ev){

@@ -76,10 +76,20 @@ header .marca{font-family:var(--display); font-weight:700; letter-spacing:-.01em
 header .marca span{color:var(--verde-claro)}
 header .trilha{font-size:.82rem; color:#B9D4C3; margin-left:auto}
 header .trilha b{color:#fff; font-weight:600}
-header .voltar{font-size:.78rem; font-weight:700; color:var(--verde-claro);
-  text-decoration:none; border:1px solid rgba(79,191,127,.45); border-radius:999px;
-  padding:.2rem .6rem; white-space:nowrap}
-header .voltar:hover{background:rgba(79,191,127,.16)}
+/* ---------------------------------------------------------------- abas
+   Duas abas, e so duas: a ficha e o mapa. Nao sao filtros nem secoes --
+   sao as duas coisas que o projeto entrega, e a pessoa precisa saber que
+   as duas existem sem ter de descobrir um link no meio do texto. O mesmo
+   bloco esta identico em index.html; mudar um pede mudar o outro.
+   Aqui ele e escuro porque mora na barra escura; la e claro. */
+header #paginas{display:flex; gap:3px; background:rgba(255,255,255,.1);
+  border:1px solid rgba(79,191,127,.3); border-radius:999px; padding:3px;
+  margin-left:auto}
+header #paginas a{display:block; padding:.2rem .78rem; border-radius:999px;
+  font-size:.82rem; font-weight:700; color:var(--verde-claro);
+  text-decoration:none; white-space:nowrap}
+header #paginas a.atual{background:var(--verde-claro); color:#0D2B1C}
+header #paginas a:not(.atual):hover{background:rgba(79,191,127,.18)}
 @media (max-width:620px){ header .trilha{width:100%; margin-left:0; order:3} }
 
 /* ------------------------------------------------------------------- abas */
@@ -296,7 +306,10 @@ table.ficha td b{font-weight:700}
 <header>
   <div class="marca">Sinal <span>Verde</span></div>
   <div class="trilha" id="trilha"></div>
-  <a class="voltar" href="index.html">Ficha de Ouro Preto</a>
+  <nav id="paginas" aria-label="Seções do Sinal Verde">
+    <a href="index.html">Ficha</a>
+    <a href="mapa.html" class="atual" aria-current="page">Mapa</a>
+  </nav>
 </header>
 
 <nav id="abas">
@@ -309,6 +322,7 @@ table.ficha td b{font-weight:700}
   <button data-vista="cidade">Ouro Preto</button>
   <button data-vista="centro">Centro histórico</button>
   <button data-vista="antonio">Antônio Pereira</button>
+  <button data-vista="mariana">Mariana</button>
   <button data-vista="aguafria" class="tese">O que o morador acha</button>
 </nav>
 
@@ -1086,7 +1100,16 @@ var ligadas = {};
    multirrisco. Varias camadas podem obedecer ao mesmo interruptor: as rotas,
    as sirenes e os pontos de encontro sao um plano de fuga so. */
 var INTERRUPTORES = [
-  {chave:"deslizamento", rotulo:"Deslizamento (429 setores)", padrao:true},
+  /* "429 setores" era errado: 429 e o numero de poligonos, e sao 168
+     setores -- o Servico Geologico recorta cada setor por nivel de perigo.
+     O rotulo agora sai do proprio dado, para nao envelhecer de novo. */
+  {chave:"deslizamento", rotulo:function(){
+     if(!C.deslizamento) return "Deslizamento";
+     var s = {}; C.deslizamento.f.forEach(function(f){
+       if(f.d && f.d.setor) s[f.d.setor] = 1; });
+     var n = Object.keys(s).length;
+     return n ? "Deslizamento (" + n + " setores)" : "Deslizamento";
+   }, padrao:true},
   /* DESLIGADA por padrao, a pedido, e o pedido tem razao: a mancha e a
      coisa mais vermelha e mais larga do mapa, e com ela ligada a pessoa nao
      ve a cidade, nao acha a barragem e nao se localiza. Ligada por padrao,
@@ -1130,7 +1153,14 @@ function montaCamadas(km){
       return c.liga === o.chave && km >= c.de && km < c.ate;
     });
   });
-  var assin = ops.map(function(o){ return o.chave; }).join(",");
+  /* A assinatura inclui o ROTULO, nao so a chave: o rotulo do
+     deslizamento conta os setores do dado, e o dado chega depois. Com
+     assinatura so de chave, a caixa ficava com "Deslizamento" para sempre,
+     sem o numero, porque o conjunto de chaves nunca mudava. */
+  var assin = ops.map(function(o){
+    return o.chave + "|" +
+      (typeof o.rotulo === "function" ? o.rotulo() : o.rotulo);
+  }).join(",");
   if(!ops.length){
     // Esvazia tambem: deixar os <label> antigos no DOM escondidos confunde
     // quem le a pagina por leitor de tela e por teste automatizado.
@@ -1155,7 +1185,10 @@ function montaCamadas(km){
       atualiza();
     });
     l.appendChild(i);
-    l.appendChild(document.createTextNode(o.rotulo));
+    // O rotulo pode ser funcao, para sair do dado em vez de ficar escrito
+    // a mao e envelhecer calado (foi o que houve com "429 setores").
+    l.appendChild(document.createTextNode(
+      typeof o.rotulo === "function" ? o.rotulo() : o.rotulo));
     caixaCamadas.appendChild(l);
   });
 }
@@ -1310,7 +1343,11 @@ var ALVOS = {
   // Cruzeiro. E a escala em que a pessoa reconhece onde esta -- igreja,
   // praca, UFOP -- e nenhum atalho levava ate aqui.
   centro:  [px(-43.5215), py(-20.3745), px(-43.4885), py(-20.4015)],
-  antonio: [px(-43.510), py(-20.265), px(-43.450), py(-20.315)]
+  antonio: [px(-43.510), py(-20.265), px(-43.450), py(-20.315)],
+  /* Mariana sede. Entrou quando a malha viaria passou a cobrir o corredor
+     Ouro Preto - Passagem - Mariana - Antonio Pereira: sem atalho, as
+     1 124 vias de Mariana existiam no arquivo e ninguem chegava la. */
+  mariana: [px(-43.4420), py(-20.3600), px(-43.3900), py(-20.4000)]
 };
 function alvoMinas(){ return folga(caixa(C.mg_contorno), 0.02); }
 function alvoRegiao(){ return folga(caixa(C.piloto), 0.04); }
@@ -1887,7 +1924,8 @@ var PACOTE_TEXTO = {
   regiao:  ["barragens"],
   cidade:  ["deslizamento", "barragens", "taxonomia"],
   centro:  ["deslizamento", "cidade"],
-  antonio: ["barragens"]
+  antonio: ["barragens"],
+  mariana: ["barragens", "cidade", "ruas"]
 };
 
 /* ---------------------------------------------------------------- pintura */
@@ -1920,6 +1958,7 @@ function atualiza(){
        ficha enquanto esperava, que ai o painel e dela. */
     if(!travado) faixaAnterior = null;
     _quadros = {};          // chegou geometria: os quadros podem ter mudado
+    _caixasFeic = {};       // e as caixas por feicao, pela mesma razao
     pinta(larguraKm());
   }).catch(function(e){
     carregando.classList.remove("ativo");
@@ -1952,6 +1991,15 @@ function pinta(km){
   sincronizaFaixa(km);
 }
 
+/* De qual conjunto de feicoes cada camada e feita. So precisa estar aqui a
+   camada cujo grupo virou um caminho so e cujas feicoes estao espalhadas:
+   nas outras, a caixa do grupo ja responde bem. */
+var FEICOES_DA_CAMADA = {
+  rotas:"rotas", sirenes:"sirenes", localidades:"localidades",
+  encontro_publico:"pontos_encontro", encontro_equipe:"pontos_encontro",
+  deslizamento:"deslizamento", zss:"zss", mancha:"mancha", zas:"zas"
+};
+
 /* A legenda nomeia so o que esta DENTRO DA TELA agora, nao o que esta
    ligado. Sem isto, parado em Antonio Pereira a legenda anunciava tres
    tipos de deslizamento -- e nao ha um unico setor de deslizamento em
@@ -1962,10 +2010,52 @@ function pinta(km){
    O teste e a caixa envolvente do grupo contra o viewBox. E conservador:
    a caixa de todos os setores juntos pode cruzar a tela sem que nenhum
    setor cruze. Erra para o lado de mostrar a mais, nunca a menos. */
+/* A caixa de cada FEICAO, em coordenadas do mapa, calculada uma vez por
+   camada e guardada. Serve para responder "tem alguma coisa desta camada
+   na tela?" sem depender da caixa do grupo inteiro.
+
+   Virou necessario quando os grupos passaram a ser um <path> so: a caixa
+   do grupo de rotas abrange de Miguel Burnier a Santa Rita Durao, 45 km,
+   e com ela parado em Mariana a legenda anunciava "Rota de fuga oficial"
+   e "Sirene" na mesma tela em que o painel diz, com razao, que Mariana
+   nao tem sirene nem rota. Legenda contradizendo o texto ao lado e a
+   primeira coisa que alguem aponta numa reuniao. */
+var _caixasFeic = {};
+function caixasDe(id, camada){
+  if(_caixasFeic[id]) return _caixasFeic[id];
+  var saida = [];
+  (camada && camada.f || []).forEach(function(ft){
+    var ps = pontos(ft.c, camada.p);
+    if(!ps.length) return;
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for(var i = 0; i < ps.length; i++){
+      var x = px(ps[i][0]), y = py(ps[i][1]);
+      if(x < x0) x0 = x; if(x > x1) x1 = x;
+      if(y < y0) y0 = y; if(y > y1) y1 = y;
+    }
+    saida.push([x0, y0, x1, y1]);
+  });
+  _caixasFeic[id] = saida;
+  return saida;
+}
+function algumaCaixaNaTela(caixas){
+  for(var i = 0; i < caixas.length; i++){
+    var c = caixas[i];
+    if(c[0] <= vbAtual.x + vbAtual.w && c[2] >= vbAtual.x &&
+       c[1] <= vbAtual.y + vbAtual.h && c[3] >= vbAtual.y) return true;
+  }
+  return false;
+}
+
 function naTela(g){
   // Camada feita so de icones: a caixa do grupo nao diz onde eles estao.
   if(g.querySelector("[data-ix]") && !g.querySelector("path:not([d^='M12 23.5'])"))
     return algumNaTela(g, "[data-ix]");
+  // Camada que declarou de qual dado ela e feita: pergunta feicao por
+  // feicao, nao pela caixa do grupo.
+  var id = g.getAttribute("data-camada");
+  if(id && FEICOES_DA_CAMADA[id] && C[FEICOES_DA_CAMADA[id]])
+    return algumaCaixaNaTela(caixasDe(id, C[FEICOES_DA_CAMADA[id]]));
   var cx;
   try { cx = g.getBBox(); } catch(e){ return true; }
   if(!cx || (!cx.width && !cx.height)) return false;
@@ -2046,7 +2136,8 @@ function travaPainel(){ travado = true; }
 
    De quebra, rolar o mouse ate a sede agora conta a sede: o lugar passou a
    ser lugar, e nao uma faixa de escala. */
-var ORDEM_LUGAR = ["centro", "antonio", "cidade", "regiao", "minas"];
+var ORDEM_LUGAR = ["centro", "antonio", "mariana", "cidade", "regiao",
+                   "minas"];
 var FOLGA_LUGAR = 1.15;        // quanto o quadro pode ser menor que a tela
 
 /* Os quadros ficam guardados. alvoMinas() percorre o contorno inteiro do
@@ -2054,6 +2145,7 @@ var FOLGA_LUGAR = 1.15;        // quanto o quadro pode ser menor que a tela
    cada giro da roda do mouse. A memoria se apaga quando chega pacote novo,
    porque ai a geometria pode ter mudado. */
 var _quadros = {};
+// _caixasFeic segue a mesma regra de _quadros: apaga quando chega pacote.
 function quadroDe(nome){
   if(!(nome in _quadros)){
     try { _quadros[nome] = MARCA[nome](); } catch(e){ _quadros[nome] = null; }
@@ -2079,7 +2171,7 @@ function faixaDe(km){ return lugarDe(); }
 
 var NOME_FAIXA = {minas:"Minas Gerais", regiao:"Ouro Preto e Mariana",
                   cidade:"Ouro Preto", centro:"Centro histórico",
-                  antonio:"Antônio Pereira"};
+                  antonio:"Antônio Pereira", mariana:"Mariana"};
 /* O painel e a trilha seguem a FAIXA de zoom, e isso nao e a mesma coisa
    que seguir as camadas: a faixa pode mudar com o conjunto de camadas
    intacto, e -- pior -- pode NAO mudar e ainda assim ser preciso repintar,
@@ -2158,9 +2250,17 @@ var TEXTOS = {
         if(d < perto) perto = d;
       });
     });
-    var conta = {}, muitoAlto = 0, naSede = 0;
+    /* SETOR e AREA nao sao a mesma coisa, e esta tela dizia "429 setores"
+       quando 429 e o numero de POLIGONOS. O Servico Geologico recorta cada
+       setor por nivel de perigo: 156 dos 168 setores estao partidos em mais
+       de um pedaco. Inflava o numero em 2,5 vezes -- e e numero que
+       qualquer um confere na fonte em um minuto. */
+    var conta = {}, muitoAlto = 0, naSede = 0, areas = 0;
+    var setores = {}, setoresSede = {};
     if(C.deslizamento) C.deslizamento.f.forEach(function(ft){
       var d = ft.d || {};
+      areas++;
+      if(d.setor) setores[d.setor] = 1;
       conta[d.processo] = (conta[d.processo] || 0) + 1;
       if(d.classe === "Muito alto") muitoAlto++;
       var ps = pontos(ft.c, C.deslizamento.p);
@@ -2168,9 +2268,12 @@ var TEXTOS = {
       var lo = 0, la = 0;
       ps.forEach(function(q){ lo += q[0]; la += q[1]; });
       lo /= ps.length; la /= ps.length;
-      if(lo >= -43.545 && lo <= -43.465 && la >= -20.425 && la <= -20.365) naSede++;
+      if(lo >= -43.545 && lo <= -43.465 && la >= -20.425 && la <= -20.365){
+        naSede++; if(d.setor) setoresSede[d.setor] = 1;
+      }
     });
-    var total = 0; for(var k in conta) total += conta[k];
+    var total = Object.keys(setores).length;
+    var totalSede = Object.keys(setoresSede).length;
     return "" +
     "<h2>A barragem chega às bordas. A cidade tem outro risco</h2>" +
     '<p class="sub">Ouro Preto · o município inteiro</p>' +
@@ -2180,23 +2283,28 @@ var TEXTOS = {
     " km</b>. Na sede não há plano de emergência de barragem, nem sirene, nem " +
     "rota de fuga — e <b>não precisa haver</b>.</p>" +
     "<p>O que há são <b>" + total + " setores de perigo geológico</b>, " +
-    muitoAlto + " na classe <b>Muito alto</b> — e <b>" + naSede +
-    "</b> dentro da sede. É o risco que mora com a pessoa, na encosta atrás " +
-    "da casa, e aparece na época de chuva.</p>" +
+    "recortados em " + areas + " áreas por nível de perigo — " + muitoAlto +
+    " delas na classe <b>Muito alto</b>. Na sede são <b>" + totalSede +
+    "</b> setores. É o risco que mora com a pessoa, na encosta atrás da " +
+    "casa, e aparece na época de chuva.</p>" +
     '<div class="dica">Três riscos diferentes da nossa taxonomia, com verbos ' +
     "diferentes, dividem esta tela: " + (conta["Deslizamento planar"] || 0) +
-    " setores de deslizamento planar, " + (conta["Fluxo de detritos"] || 0) +
+    " áreas de deslizamento planar, " + (conta["Fluxo de detritos"] || 0) +
     " de fluxo de detritos e " + (conta["Queda de blocos"] || 0) +
     " de queda de blocos.</div>" +
     (C.cobertura ? SV.blocoCobertura(C.cobertura) : ""); },
 
   centro: function(){
-    var naSede = 0, pontos = 0;
+    var naSede = 0, pontos = 0, setoresSede = {};
     if(C.deslizamento) C.deslizamento.f.forEach(function(ft){
       var ps = pontos_(ft); if(!ps) return;
       if(ps[0] >= -43.545 && ps[0] <= -43.465 &&
-         ps[1] >= -20.425 && ps[1] <= -20.365) naSede++;
+         ps[1] >= -20.425 && ps[1] <= -20.365){
+        naSede++;
+        if(ft.d && ft.d.setor) setoresSede[ft.d.setor] = 1;
+      }
     });
+    var setoresNaSede = Object.keys(setoresSede).length;
     if(C.pontos_cidade) pontos = (C.pontos_cidade.pontos || [])
       .filter(function(p){ return p.tipo !== "eixo"; }).length;
     var faltam = C.pontos_cidade ? (C.pontos_cidade.nao_encontrados || []).length : 0;
@@ -2217,9 +2325,10 @@ var TEXTOS = {
     'busca por "Rua São José" caía em Cachoeira do Campo, a 18 km daqui.' +
     (faltam ? " <b>" + faltam + "</b> nomes procurados não foram encontrados " +
               "e estão registrados como tal." : "") + "</div>" +
-    "<p>E <b>" + naSede + " setores de perigo geológico</b> estão dentro " +
-    "desta mancha urbana. O relevo em volta explica por quê: a sede é um " +
-    "fundo de vale cercado de encosta.</p>" +
+    "<p>E <b>" + setoresNaSede + " setores de perigo geológico</b> — " +
+    naSede + " áreas, recortadas por nível — estão dentro desta mancha " +
+    "urbana. O relevo em volta explica por quê: a sede é um fundo de vale " +
+    "cercado de encosta.</p>" +
     '<p class="fonte">Pontos: OpenStreetMap (ODbL) via Nominatim. ' +
     "Relevo: dado público de elevação. Setores: Serviço Geológico.</p>"; },
 
@@ -2235,7 +2344,39 @@ var TEXTOS = {
     "a gente conferiu que o nosso mapa também está.</div>" +
     "<p>Toque no ponto laranja: é a <b>Cachoeira do Pinguela</b>, e é a tela " +
     "que explica por que isso é um produto.</p>" +
-    '<p class="fonte">PAEBM das barragens Doutor e Timbopeba (Vale), Seção II.</p>'; }
+    '<p class="fonte">PAEBM das barragens Doutor e Timbopeba (Vale), Seção II.</p>'; },
+
+  /* Mariana. A tela que mostra que o recorte nao e "Ouro Preto e um
+     vizinho": e um corredor de 25 km em que a cidade que deu nome ao maior
+     desastre de barragem do pais fica a 9,9 km da mancha mais proxima e
+     nao tem sirene nenhuma -- porque a lama de 2015 desceu pelo Gualaxo,
+     nao por aqui. Dizer isso e tao informativo quanto dizer o contrario. */
+  mariana: function(){
+    var vias = 0, nomeadas = 0;
+    if(C.ruas){
+      (C.ruas.vias || []).forEach(function(v){
+        vias++; if(v.nome) nomeadas++;
+      });
+    }
+    return "" +
+    "<h2>Mariana não está na mancha, e isso é informação</h2>" +
+    '<p class="sub">Mariana · sede</p>' +
+    "<p>A cidade que dá nome ao desastre de 2015 <b>não tem sirene, não tem " +
+    "rota de fuga e não está em zona de autossalvamento</b>. A lama do " +
+    "Fundão desceu pelo rio Gualaxo do Norte e atingiu Bento Rodrigues, " +
+    "Paracatu e Barra Longa — a sede ficou fora. Da praça até a mancha mais " +
+    "próxima publicada são <b>9,9 km</b>.</p>" +
+    '<div class="dica">Quem lê "Mariana" e entende "cidade destruída" está ' +
+    "lendo a manchete, não o mapa. O lugar que a lama levou foi " +
+    "<b>Bento Rodrigues</b>, distrito de Santa Rita Durão, 20 km ao norte " +
+    "daqui — e esse sim está dentro da zona de autossalvamento de cinco " +
+    "barragens.</div>" +
+    (vias ? "<p>São <b>" + vias + " vias desenhadas</b> no corredor Ouro " +
+            "Preto – Passagem de Mariana – Mariana – Antônio Pereira, " +
+            nomeadas + " delas com nome.</p>" : "") +
+    '<p class="fonte">Manchas e zonas: PAEBM das barragens. Vias: ' +
+    "OpenStreetMap (ODbL). Distâncias medidas sobre a geometria publicada.</p>";
+  }
 };
 
 /* ======================================================================
@@ -2283,7 +2424,8 @@ var MARCA = {
   regiao:  alvoRegiao,
   cidade:  alvoCidade,
   centro:  function(){ return ALVOS.centro; },
-  antonio: function(){ return ALVOS.antonio; }
+  antonio: function(){ return ALVOS.antonio; },
+  mariana: function(){ return ALVOS.mariana; }
 };
 
 /* O mapa ganhou uma regra nova e invisivel: o que aparece depende da

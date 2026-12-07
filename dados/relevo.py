@@ -372,9 +372,21 @@ GRADE_CURVA = 700
 # alcanca dois lugares: a sede e Antonio Pereira. Tracar os 70 km do piloto
 # inteiro custou 4 MB -- cinquenta vezes o orcamento -- para entregar linhas
 # que ninguem nunca ve. O recorte nao perde nada: perde peso.
+# As MESMAS caixas de dados/ruas.py, na mesma ordem -- repetidas aqui, e nao
+# importadas, porque os dois programas rodam sozinhos e um nao deve quebrar
+# por causa do outro. (Aqui a tupla e (oeste, sul, leste, norte); la e (sul,
+# oeste, norte, leste). Confira antes de copiar.)
+#
+# Tem de ser as mesmas: curva de nivel que para numa reta no meio do mapa e
+# o mesmo defeito do retangulo de relevo cortando o municipio, so que pior,
+# porque a reta cai justo onde comecam as ruas de Mariana.
 CAIXAS_CURVA = [
-    ("sede",    (-43.57, -20.45, -43.43, -20.33)),
-    ("antonio", (-43.53, -20.34, -43.43, -20.26)),
+    ("sede",     (-43.57, -20.45, -43.43, -20.33)),
+    ("mariana",  (-43.43, -20.45, -43.34, -20.33)),
+    ("antonio",  (-43.53, -20.34, -43.43, -20.26)),
+    ("camargos", (-43.43, -20.33, -43.34, -20.26)),
+    ("caraca",   (-43.53, -20.26, -43.43, -20.20)),
+    ("bento",    (-43.43, -20.26, -43.34, -20.20)),
 ]
 # Douglas-Peucker. A fonte tem ~30 m de passo: guardar desvio de 12 m e
 # guardar ruido de amostragem com cara de precisao. 25 m fica abaixo do que

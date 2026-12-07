@@ -36,8 +36,11 @@ fs.copyFileSync(ORIGEM, path.join(PENDRIVE, 'sinal-verde-offline.html'));
       v.padEnd(9), i.paths, i.circles, i.cartoes, i.painel);
   }
 
-  // alternar para a ficha embutida e usar um botão dela
-  await pg.click('#alternar');
+  // alternar para a ficha embutida e usar um botão dela.
+  // Era um botao solto, #alternar; virou a aba "Ficha" quando o site
+  // passou a ter duas paginas. No arquivo unico as duas barras de aba
+  // (a do mapa e a da ficha) viram .ir-ficha / .ir-mapa.
+  await pg.click('header .ir-ficha');
   await pg.waitForTimeout(600);
   const f = await pg.evaluate(() => ({
     visivel: !document.getElementById('pagina-ficha').hidden,

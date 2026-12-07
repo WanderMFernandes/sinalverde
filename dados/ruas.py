@@ -80,9 +80,42 @@ API = "https://api.openstreetmap.org/api/0.6/map?bbox=%f,%f,%f,%f"
 PROFUNDIDADE = 4             # quantas vezes uma caixa pode ser partida
 
 # (nome, sul, oeste, norte, leste) -- as mesmas caixas das curvas de nivel
+# As caixas, do sul para o norte. Cada uma e um retangulo (sul, oeste,
+# norte, leste) que vem INTEIRO ou nao vem: ver a regra la em cima.
+#
+# Na primeira coleta eram duas -- Ouro Preto sede e Antonio Pereira. O
+# Wander pediu "as ruas de Mariana tambem, Passagem de Mariana, Mariana
+# toda e caminho ate Antonio Pereira, toda essa area com ruas", e isso e
+# um corredor, nao dois pontos: quem sai de Ouro Preto para Mariana passa
+# por Passagem; quem sai de Mariana para Antonio Pereira sobe pelo norte.
+# Malha que para no meio do caminho nao serve para se orientar num
+# caminho.
+#
+# Bento Rodrigues e Santa Rita Durao estao alem do que foi pedido ao pe da
+# letra, e entram assim mesmo: Bento e o lugar de que este projeto trata,
+# esta na zona de autossalvamento da Doutor, e fica a 8 km de Antonio
+# Pereira no mesmo vale. A caixa deles e barata -- e serra, tem pouca via.
+#
+# O que NAO entra: o leste de Mariana (Paracatu, Barra Longa, Gesteira,
+# Paracatu de Baixo). Sao 2 000 km2 de municipio e a rua so e desenhada
+# abaixo de 13 km de tela; baixar tudo para nunca desenhar seria pedir a
+# um servico publico de graca um trabalho que a gente joga fora. Quando o
+# mapa ganhar atalho para la, a caixa entra aqui e o resto funciona
+# sozinho.
 CAIXAS = [
-    ("sede",    -20.45, -43.57, -20.33, -43.43),
-    ("antonio", -20.34, -43.53, -20.26, -43.43),
+    # Ouro Preto: centro historico, Morro do Cruzeiro, saida para Mariana.
+    # Passagem de Mariana (-20,381 / -43,457) ja cai dentro desta.
+    ("sede",     -20.45, -43.57, -20.33, -43.43),
+    # Mariana sede e a entrada da cidade pela BR-356.
+    ("mariana",  -20.45, -43.43, -20.33, -43.34),
+    # Antonio Pereira e Vila Samarco.
+    ("antonio",  -20.34, -43.53, -20.26, -43.43),
+    # O vao entre Mariana e o norte: Camargos, e a estrada que sobe.
+    ("camargos", -20.33, -43.43, -20.26, -43.34),
+    # Subida de Antonio Pereira para Santa Rita Durao.
+    ("caraca",   -20.26, -43.53, -20.20, -43.43),
+    # Bento Rodrigues, Fazenda Santa Luzia e Santa Rita Durao.
+    ("bento",    -20.26, -43.43, -20.20, -43.34),
 ]
 
 CLASSES = {

@@ -1,0 +1,201 @@
+/* As duas abas e as 23 fichas de lugar.
+ *
+ * O que isto pega e o que nenhum outro teste pega: a ficha de distrito e
+ * GERADA do dado (site/lugares.js), entao um campo com formato inesperado
+ * nao quebra a pagina -- ele IMPRIME. Foi o que houve com `publico`, que e
+ * booleano: a ficha de Antonio Pereira saiu dizendo "— true (fica isolado
+ * na emergencia)" em todos os 27 pontos de encontro, inclusive nos 33 cujo
+ * dado diz "Nao". Pagina sem erro de console, frase mentirosa sobre para
+ * onde correr.
+ */
+const { chromium } = require('playwright');
+const path = require('path');
+const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/site/';
+
+let falhas = 0, feitos = 0;
+function ok(cond, nome, extra) {
+  feitos++;
+  if (cond) console.log('  ok   ' + nome);
+  else { falhas++; console.log('  FALHA ' + nome + (extra ? '  -> ' + extra : '')); }
+}
+
+(async () => {
+  const nav = await chromium.launch();
+  const pg = await nav.newPage({ viewport: { width: 1280, height: 900 } });
+  const erros = [];
+  pg.on('pageerror', e => erros.push(e.message));
+
+  /* ---------------------------------------------------- [1] as duas abas */
+  console.log('\n[1] as duas abas, iguais nas duas páginas');
+  for (const [arq, atual] of [['index.html', 'Ficha'], ['mapa.html', 'Mapa']]) {
+    await pg.goto(RAIZ + arq, { waitUntil: 'load' });
+    await pg.waitForTimeout(900);
+    const abas = await pg.evaluate(() =>
+      [...document.querySelectorAll('#paginas a')].map(a => ({
+        t: a.textContent.trim(), href: a.getAttribute('href'),
+        atual: a.classList.contains('atual') })));
+    ok(abas.length === 2 && abas[0].t === 'Ficha' && abas[1].t === 'Mapa',
+       `${arq}: duas abas, Ficha e Mapa`, JSON.stringify(abas.map(a => a.t)));
+    const marcada = abas.filter(a => a.atual).map(a => a.t);
+    ok(marcada.length === 1 && marcada[0] === atual,
+       `${arq}: a aba marcada é "${atual}"`, marcada.join(',') || 'nenhuma');
+    const destinos = abas.map(a => a.href).sort().join(',');
+    ok(destinos === 'index.html,mapa.html',
+       `${arq}: as abas apontam uma para a outra`, destinos);
+  }
+
+  /* ------------------------------------------------ [2] os 23 lugares */
+  console.log('\n[2] os lugares oficiais, e cada ficha de pé');
+  await pg.goto(RAIZ + 'index.html', { waitUntil: 'load' });
+  await pg.waitForTimeout(1000);
+  const lugares = await pg.evaluate(() =>
+    [...document.querySelectorAll('#seletor-lugar button')]
+      .map(b => b.dataset.lugar));
+  ok(lugares.length === 23,
+     'o seletor traz os 23 distritos oficiais dos dois municípios',
+     lugares.length + ' botões');
+  ok(lugares.includes('antonio-pereira') && lugares.includes('mariana') &&
+     lugares.includes('ouro-preto') && lugares.includes('passagem-de-mariana') &&
+     lugares.includes('santa-rita-durao'),
+     'entre eles Antônio Pereira, Mariana, Passagem e Santa Rita Durão');
+
+  /* Cada ficha tem de desenhar, sem erro, com um titulo e o aviso. E
+     NENHUMA pode imprimir "true"/"false"/"undefined"/"null" -- sinal de
+     campo cru que vazou para a tela. */
+  let semAviso = [], cru = [], vazias = [];
+  for (const chave of lugares) {
+    await pg.goto(RAIZ + 'index.html#lugar=' + chave, { waitUntil: 'load' });
+    await pg.waitForTimeout(450);
+    const r = await pg.evaluate(() => {
+      const g = document.getElementById('ficha-gerada');
+      const esc = document.getElementById('ficha-ouro-preto');
+      const vivo = (g && !g.hidden) ? g : esc;
+      const t = vivo ? vivo.innerText : '';
+      return { h1: (vivo.querySelector('h1') || {}).textContent || '',
+               aviso: /Defesa Civil/.test(t),
+               cru: /(^|[\s(—>])(true|false|undefined|null|NaN)([\s.,)<]|$)/.test(t),
+               n: t.length };
+    });
+    if (!r.aviso) semAviso.push(chave);
+    if (r.cru) cru.push(chave);
+    if (r.n < 400 || !r.h1) vazias.push(chave);
+  }
+  ok(!vazias.length, 'todas as 23 fichas desenham com título e corpo',
+     vazias.join(', '));
+  ok(!semAviso.length,
+     'todas trazem o aviso de não-validação da Defesa Civil',
+     semAviso.join(', '));
+  ok(!cru.length,
+     'nenhuma imprime valor cru (true/false/null) na cara da pessoa',
+     cru.join(', '));
+
+  /* ---------------------------------------- [3] a ficha diz o que não tem */
+  console.log('\n[3] a ausência dita em voz alta');
+  await pg.goto(RAIZ + 'index.html#lugar=mariana', { waitUntil: 'load' });
+  await pg.waitForTimeout(500);
+  const mar = await pg.evaluate(() =>
+    document.getElementById('ficha-gerada').innerText);
+  /* O levantamento de deslizamento que temos cobre Ouro Preto. Zero setor
+     em Mariana e ausencia de LEVANTAMENTO, nao ausencia de risco -- e a
+     ficha tem de dizer qual das duas. */
+  ok(/não temos o levantamento/i.test(mar),
+     'Mariana diz que falta o levantamento, não que falta risco');
+  ok(/Não temos:/.test(mar),
+     'e lista o que não temos sobre o lugar');
+
+  await pg.goto(RAIZ + 'index.html#lugar=antonio-pereira', { waitUntil: 'load' });
+  await pg.waitForTimeout(500);
+  const ap = await pg.evaluate(() =>
+    document.getElementById('ficha-gerada').innerText);
+  ok(/zona de autossalvamento/i.test(ap),
+     'Antônio Pereira diz que está em zona de autossalvamento');
+  ok(/ponto de equipe/i.test(ap),
+     'e separa ponto de encontro do morador de ponto de equipe da mineradora');
+
+  /* -------------------------------------- [4] o mapa chegou em Mariana */
+  console.log('\n[4] o atalho de Mariana, que a malha viária nova pede');
+  await pg.goto(RAIZ + 'mapa.html', { waitUntil: 'load' });
+  await pg.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(),
+                           null, { timeout: 20000 });
+  await pg.click('button[data-vista="mariana"]');
+  await pg.waitForFunction(() => !SV.nav.voando(), null, { timeout: 9000 });
+  await pg.waitForTimeout(3000);
+  const m = await pg.evaluate(() => ({
+    lugar: SV.nav.faixa(), km: SV.nav.km(),
+    legenda: [...document.querySelectorAll('#legenda div')]
+               .map(d => d.textContent),
+    painel: document.querySelector('#painel').innerText,
+    vias: [...document.querySelectorAll('g[data-camada="ruas"] path')]
+            .reduce((n, el) => n + (el.getAttribute('d') || '').split('M').length - 1, 0),
+  }));
+  ok(m.lugar === 'mariana', 'o atalho pousa no lugar "mariana"', m.lugar);
+  ok(m.vias > 200, 'e Mariana tem malha viária desenhada',
+     (m.vias / 2).toFixed(0) + ' vias');
+  /* O painel diz, com razao, que Mariana nao tem sirene nem rota. A
+     legenda nao pode dizer o contrario na mesma tela: a caixa do grupo de
+     rotas vai de Miguel Burnier a Santa Rita Durao e, antes da checagem
+     feicao por feicao, anunciava as duas. */
+  const anuncia = m.legenda.filter(t => /Sirene|Rota de fuga/.test(t));
+  ok(!anuncia.length,
+     'e a legenda não anuncia sirene nem rota onde o painel diz que não há',
+     anuncia.join(', '));
+  ok(/não tem sirene/.test(m.painel),
+     'o painel de Mariana diz que não há sirene — e isso é informação');
+
+  /* --------------------------------- [5] o mesmo no arquivo de pendrive */
+  console.log('\n[5] e tudo isso no arquivo de pêndrive, sem rede');
+  const rede = [];
+  pg.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) rede.push(r.url()); });
+  await pg.goto(RAIZ + 'sinal-verde-offline.html', { waitUntil: 'load' });
+  await pg.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(),
+                           null, { timeout: 20000 });
+  await pg.waitForTimeout(1500);
+  await pg.click('header .ir-ficha');
+  await pg.waitForTimeout(700);
+  const un = await pg.evaluate(() => ({
+    fichaVisivel: !document.getElementById('pagina-ficha').hidden,
+    lugares: document.querySelectorAll('#seletor-lugar button').length,
+  }));
+  ok(un.fichaVisivel, 'a aba Ficha abre a seção da ficha dentro do arquivo');
+  /* Aqui lugares.js e embutido no corpo da ficha, que entra no documento
+     em "</main>" -- ANTES do bloco de dados. Guardando SV.camadas na
+     entrada do modulo, ele ficava {} para sempre: 23 lugares no arquivo,
+     zero botao na tela, e nenhum erro de console para dizer por que. */
+  ok(un.lugares === 23, 'e os 23 lugares estão lá também', un.lugares + ' botões');
+
+  await pg.evaluate(() => {
+    document.querySelectorAll('#seletor-lugar details').forEach(d => d.open = true);
+  });
+  await pg.click('#seletor-lugar button[data-lugar="antonio-pereira"]');
+  await pg.waitForTimeout(600);
+  const dest = await pg.evaluate(() => {
+    const a = document.querySelector('#ficha-gerada a.vermapa');
+    return { h1: (document.querySelector('#ficha-gerada h1') || {}).textContent,
+             href: a && a.getAttribute('href') };
+  });
+  ok(dest.h1 === 'Antônio Pereira', 'a ficha do distrito desenha no arquivo único',
+     dest.h1);
+  /* No arquivo unico nao existe mapa.html. Um href para ele nao levanta
+     erro de console -- so leva quem abriu do pendrive a uma pagina em
+     branco, longe de qualquer um de nos. */
+  ok(/^#ir-/.test(dest.href || ''),
+     'e o "ver no mapa" dela é link interno, não aponta para mapa.html',
+     dest.href);
+  await pg.click('#ficha-gerada a.vermapa');
+  await pg.waitForTimeout(2500);
+  const volta = await pg.evaluate(() => ({
+    escondida: document.getElementById('pagina-ficha').hidden,
+    faixa: SV.nav.faixa() }));
+  ok(volta.escondida && volta.faixa === 'antonio',
+     'clicar nele fecha a ficha e leva a câmera a Antônio Pereira',
+     JSON.stringify(volta));
+  ok(!rede.length, 'e nada disso pediu uma requisição de rede',
+     rede.slice(0, 3).join(', '));
+
+  console.log('\nerros de console: ' +
+              (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
+  if (erros.length) falhas += erros.length;
+  console.log(`\n${feitos - falhas}/${feitos} checagens passaram`);
+  await nav.close();
+  process.exit(falhas ? 1 : 0);
+})();

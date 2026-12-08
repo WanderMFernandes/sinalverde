@@ -1178,6 +1178,47 @@ async function vaiNaVista(pag, nome){
      'e ele fica calado enquanto a página não está ampliada',
      `escala=${lupa && lupa.escala}, escondido=${lupa && lupa.escondido}`);
 
+  /* ------------------------------- 20. a imagem nunca aparece esticada
+     O sombreado e a UNICA coisa raster do mapa. Se a pessoa aperta o "+" e
+     a tela embaça, so pode ser ele -- vetor redesenhado nao borra. O
+     limiar que o desliga ja errou duas vezes (8 km, depois 13 km) sempre
+     por ser um NUMERO; agora sai da resolucao da propria imagem.
+
+     Este teste nao guarda limiar nenhum. Ele desce o zoom e, em cada
+     parada, mede quantos pixels FISICOS de tela um pixel da imagem ocupa.
+     A regra e uma so: se a imagem esta na tela, ela nao pode estar
+     esticada. E a troca tem de ser exata -- nunca os dois, nunca nenhum. */
+  console.log('\n[20] a imagem do relevo nunca aparece esticada');
+  await pag.evaluate(() => SV.nav.reenquadra());
+  await pag.waitForTimeout(400);
+  const leRelevo = () => pag.evaluate(() => {
+    const vis = id => {
+      const g = document.querySelector(`#mapa [data-camada="${id}"]`);
+      return !!g && getComputedStyle(g).display !== 'none';
+    };
+    const im = document.querySelector('#mapa image');
+    const r = im && im.getBoundingClientRect();
+    const larguraPx = (window.SV.camadas.relevo || {}).px;
+    return { km: +(SV.nav.vb().w * 111.32).toFixed(1),
+             relevo: vis('relevo'), curvas: vis('curvas'),
+             amp: (r && r.width && larguraPx)
+               ? +(r.width * devicePixelRatio / larguraPx[0]).toFixed(2) : null };
+  });
+  for (const alvo of [120, 60, 40, 30, 22, 15, 8]) {
+    let giros = 0;
+    while ((await leRelevo()).km > alvo && giros < 500) {
+      await pag.mouse.wheel(0, -200); await pag.waitForTimeout(20); giros++;
+    }
+    await pag.waitForTimeout(900);
+    const m = await leRelevo();
+    const quem = m.relevo ? `relevo ${m.amp}x` : (m.curvas ? 'curvas' : 'nenhum');
+    ok(!(m.relevo && m.amp > 1.05),
+       `tela de ${m.km} km: a imagem não está esticada`, quem);
+    ok(m.relevo !== m.curvas,
+       `tela de ${m.km} km: um dos dois desenha o terreno, nunca os dois`,
+       `relevo=${m.relevo} curvas=${m.curvas}`);
+  }
+
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;
 

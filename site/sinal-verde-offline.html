@@ -3207,16 +3207,72 @@ var ESTADO = 250, MUNIC = 80, DISTRITO = 13;
    responde outra pergunta -- "onde eu estou" -- que so faz sentido quando a
    tela mostra menos que um municipio inteiro. */
 var ORIENTA = 25;
-/* Abaixo disto o sombreado deixa de informar e passa a atrapalhar, e quem
-   conta o relevo passa a ser a curva de nivel -- que e vetor e nao borra.
-   Por isso o limiar e DISTRITO e nao um numero proprio: `curvas` desenha
-   ate DISTRITO e o sombreado comeca em DISTRITO, entao a troca de turno e
-   exata, sem faixa em que os dois aparecam nem faixa em que falte relevo.
+/* ONDE A IMAGEM ENTREGA O TURNO A CURVA -- CALCULADO, NAO ESCOLHIDO
 
-   Era 8. Entre 8 e 13 km os dois ficavam ligados ao mesmo tempo e a imagem
-   ja estava esticada 5 a 7 vezes: o fundo virava nevoa por cima do mapa, e
-   a queixa "ao dar zoom perde qualidade" era essa nevoa, nao o vetor. */
+   O sombreado e a UNICA coisa raster do mapa inteiro; todo o resto e vetor.
+   Logo, se alguem aperta o "+" e a tela embaça, so pode ser ele. E a regra
+   para desliga-lo nao e de gosto: a imagem tem uma resolucao, e ampliar
+   alem dela nao revela nada -- so borra.
+
+   Este limiar ja errou duas vezes, sempre por ser um NUMERO em vez de uma
+   relacao:
+
+     8 km   os dois desenhavam juntos entre 8 e 13, e a imagem ja estava
+            esticada 5 a 7 vezes: o fundo virava nevoa por cima do mapa.
+     13 km  (DISTRITO) a nevoa saiu da faixa da rua, mas ficou a faixa de
+            13 a 32 km inteira -- justamente a vista "a cidade", a mais
+            usada -- com a imagem esticada ate 2,04x. Medido em 8/12/2026:
+
+              tela 31,9 km  0,95x        tela 21,8 km  1,39x  esticado
+              tela 26,4 km  1,15x        tela 14,8 km  2,04x  esticado
+
+            E numa tela de alta densidade tudo isso dobra: 4x aos 15 km.
+
+   Entao o limiar passa a sair da PROPRIA imagem: ela e desenhada enquanto
+   um pixel de tela cobrir pelo menos tanto chao quanto um pixel dela.
+   `relevo.json` ja publica `px: [2720, 2277]`, e a caixa da os metros --
+   nada e escrito a mao aqui.
+
+   Duas consequencias que valem o conserto:
+
+   - O limiar ACOMPANHA o aparelho. Palco de 911 px em densidade 1: troca
+     aos 30 km. O mesmo palco em densidade 2: aos 60 km, que e onde a
+     imagem de fato comeca a ser esticada ali.
+   - No ponto de troca um pixel de tela vale SEMPRE 33 m, em qualquer
+     monitor. Entao a curva de nivel de 50 em 50 m entra sempre com o mesmo
+     espacamento em pixel -- nunca vira esteira. Por isso nao ha teto: a
+     regra se normaliza sozinha. Medido a 69 km de tela: 6 294 curvas na
+     janela, 61,3 fps.
+
+   RELEVO_MIN fica como valor de partida, para antes de o pacote do relevo
+   chegar; `ajustaTrocaRelevo()` substitui assim que ha dado. */
 var RELEVO_MIN = DISTRITO;
+
+/* A largura de tela, em km, em que a imagem do sombreado fica 1:1 com o
+   pixel FISICO da tela. Acima dela a imagem esta sendo reduzida (nitida);
+   abaixo, esticada. */
+function trocaRelevoKm(){
+  var r = C.relevo;
+  if(!r || !r.caixa || !r.px || !r.px[0]) return RELEVO_MIN;
+  var t = svg.getBoundingClientRect();
+  if(!t.width) return RELEVO_MIN;
+  var larguraM = (px(r.caixa.lon1) - px(r.caixa.lon0)) * 111320;
+  var mPorPxImagem = larguraM / r.px[0];
+  return mPorPxImagem * t.width * (window.devicePixelRatio || 1) / 1000;
+}
+
+/* Os dois limiares sao o MESMO numero, sempre: a curva desenha ate ele e a
+   imagem comeca nele. Assim nao ha faixa com os dois nem faixa sem nenhum.
+   Chamado no topo de atualiza(), que roda a cada giro da roda -- o que faz
+   isto acompanhar de graca a janela sendo redimensionada e o monitor sendo
+   trocado, sem ouvinte nenhum. */
+function ajustaTrocaRelevo(){
+  var troca = trocaRelevoKm();
+  for(var i = 0; i < CAMADAS.length; i++){
+    if(CAMADAS[i].id === "relevo") CAMADAS[i].de = troca;
+    else if(CAMADAS[i].id === "curvas") CAMADAS[i].ate = troca;
+  }
+}
 /* Quem cede espaco para quem quando dois nomes se cruzam (ver descolide). */
 var PESO_TIPO = {praca:70, servico:64, ensino:60, igreja:50, turismo:44};
 
@@ -3948,6 +4004,7 @@ var PACOTE_TEXTO = {
 var assinaturaAnterior = "";
 function atualiza(){
   if(!vbAtual) return;
+  ajustaTrocaRelevo();
   var km = larguraKm(), falta = {}, assin = [];
   CAMADAS.forEach(function(c){
     c.visivel = km >= c.de && km < c.ate && (!c.liga || ligada(c.liga));

@@ -1545,3 +1545,127 @@ E a quarta linha tem uma lição a mais: **"não arrumou" também é um dado
 medível.** Buscar o arquivo que o servidor está servindo e comparar com o
 repositório custou um comando e eliminou de vez a hipótese de cache — o que
 obrigou a procurar a causa certa em vez de pedir outro recarregamento.
+
+---
+
+## 18. "Mesmo apertando no + ainda embaça" — era o relevo, e eu tinha anotado isso como "não consertado"
+
+Esta frase fecha a investigação, porque elimina tudo o que estava fora da
+página. O botão **+** chama `zoomEm(1/1.6, centro())`, que só troca o
+`viewBox`. Não há navegador ampliando, não há lupa de sistema, não há cache.
+Se o **+** embaça, a causa está no desenho.
+
+E no desenho só existe **uma** coisa que pode embaçar:
+
+```js
+// o mapa inteiro, procurando imagens:
+grep 'el("image"' site/mapa.html   →   1 ocorrência
+```
+
+O sombreado de relevo. Todo o resto — rua, curva, mancha, rótulo, marcador —
+é vetor, e vetor redesenhado sai nítido em qualquer escala.
+
+### 18.1 A medição que eu devia ter feito na §15
+
+Quantos pixels de tela vale um pixel da imagem, descendo o zoom:
+
+| tela | ampliação | |
+|---|---|---|
+| 56,8 km | 0,53× | nítida (reduzida) |
+| 38,7 km | 0,78× | nítida |
+| 31,9 km | 0,95× | **o ponto 1:1** |
+| 26,4 km | 1,15× | esticada |
+| 21,8 km | 1,39× | esticada |
+| 14,8 km | 2,04× | esticada |
+| 12,2 km | — | desligava aqui |
+
+A faixa de **32 a 13 km** inteira — que é a vista "a cidade", a mais usada —
+mostrava uma foto esticada. Numa tela de alta densidade tudo dobra: **4× aos
+15 km**.
+
+Na §15.6 eu escrevi isto como *"fica registrado, não consertado"*, com o
+argumento de que é o limite do SRTM. O limite do SRTM é real, e a conclusão
+estava errada mesmo assim: **não poder deixar a imagem mais nítida não é
+razão para mostrá-la esticada.** A saída não era melhorar a imagem — era
+parar de desenhá-la onde ela já não tem o que mostrar.
+
+E eu tinha descartado essa saída **sem testar**, supondo que curva de nível
+numa tela de 20 km viraria esteira. Testada: 2 451 curvas na janela, 61,3
+fps, e legível. A 69 km: 6 294 curvas, 61,3 fps.
+
+### 18.2 O limiar sai da imagem, não de um número
+
+Era `RELEVO_MIN = DISTRITO`. Antes disso era 8. Duas vezes errado, sempre
+pela mesma razão: era um **número** onde devia ser uma **relação**.
+
+```js
+function trocaRelevoKm(){
+  var r = C.relevo;
+  if(!r || !r.caixa || !r.px || !r.px[0]) return RELEVO_MIN;
+  var t = svg.getBoundingClientRect();
+  if(!t.width) return RELEVO_MIN;
+  var larguraM = (px(r.caixa.lon1) - px(r.caixa.lon0)) * 111320;
+  var mPorPxImagem = larguraM / r.px[0];
+  return mPorPxImagem * t.width * (window.devicePixelRatio || 1) / 1000;
+}
+```
+
+A regra: **a imagem é desenhada enquanto um pixel de tela cobrir pelo menos
+tanto chão quanto um pixel dela.** `relevo.json` já publicava
+`px: [2720, 2277]`; a caixa dá os metros. Nada escrito à mão.
+
+`ajustaTrocaRelevo()` escreve o mesmo número nos dois limiares — `relevo.de`
+e `curvas.ate` — de modo que a troca é exata: nunca os dois na tela, nunca
+nenhum. Roda no topo de `atualiza()`, a cada giro da roda, o que faz o
+limiar acompanhar de graça o redimensionamento da janela e a troca de
+monitor, sem um ouvinte sequer.
+
+### 18.3 Duas propriedades que valem o conserto
+
+- **O limiar acompanha o aparelho.** Palco de 911 px em densidade 1: troca
+  aos 30 km. O mesmo palco em densidade 2: aos 60 km — que é onde a imagem
+  de fato começa a ser esticada ali. Um número fixo não teria como acertar
+  os dois.
+- **No ponto de troca, um pixel de tela vale sempre 33 m**, em qualquer
+  monitor. Então a curva de 50 em 50 m entra sempre com o mesmo espaçamento
+  em pixel, e nunca vira esteira. É por isso que não existe teto: a regra se
+  normaliza sozinha.
+
+### 18.4 O que se perde, dito na cara
+
+Na faixa de 32 a 13 km some a **cor por altitude**. É uma perda real: a cor
+dá o relevo num relance, e a curva exige leitura. Fica aceitável porque a
+HUD continua dizendo, em texto, a faixa de altitude da tela ("nesta tela o
+chão vai de 1.050 m a 1.230 m") — e porque a alternativa era mostrar essa
+cor **borrada**, que é informação que parece informação e não é.
+
+### 18.5 O teste não guarda limiar
+
+`testa_zoom.js` seção [20] desce o zoom e, em cada parada, mede quantos
+pixels **físicos** de tela um pixel da imagem ocupa, lendo `px` do próprio
+dado. Duas afirmações:
+
+- se a imagem está na tela, ela **não está esticada** (≤ 1,05×);
+- **um dos dois** desenha o terreno, nunca os dois e nunca nenhum.
+
+Nenhum número de limiar aparece no teste. Mudar a resolução da imagem em
+`relevo.py` move o limiar e o teste continua valendo.
+
+### 18.6 O caminho até aqui, que é o assunto
+
+| o que ele disse | o que eu achei | o que era |
+|---|---|---|
+| "perde a qualidade no zoom" | borrão do vetor | sombreado a 66 m/px (§13) |
+| "não corrigiu" | já estava certo | folha em branco no fundo do zoom (§15) |
+| "olha como fica" | vazio de novo | base a 1,77:1, invisível (§16) |
+| "embaçado, dei Ctrl+Shift+R" | cache | pinça escapando (§17) — real, mas não era |
+| "mesmo no + ainda embaça" | lupa do sistema | **o relevo esticado (§18)** |
+
+Cinco rodadas. Nas cinco a frase dele estava certa e o meu primeiro palpite
+estava errado. E a causa final estava **escrita por mim**, na seção 15.6,
+classificada como aceitável — o que é a forma mais cara de errar: não é não
+ter visto, é ter visto e arquivado.
+
+O que teria encurtado isto: a pergunta *"o botão **+** também embaça?"* separa
+num passo tudo que é externo à página de tudo que é desenho. Foi a primeira
+coisa que o Wander respondeu sem eu perguntar, e a última que eu testei.

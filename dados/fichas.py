@@ -55,6 +55,12 @@ SAIDA = os.path.join(MAPA, "fichas.json")
 # centro mais proximo erraria perto da divisa, que e justamente onde a
 # pergunta importa.
 SAIDA_CONTORNO = os.path.join(MAPA, "contornos.json")
+# A porta de entrada do mapa: o fato que abre a primeira tela, mais
+# a contagem do que existe. Fica num arquivo proprio e entra em
+# tabelas.js, que e primeira carga, porque e a PRIMEIRA coisa que a
+# pessoa le -- esperar o pacote das fichas (30 KB) para saber do que
+# o site trata seria a mesma falha que a porta esta corrigindo.
+SAIDA_PORTA = os.path.join(MAPA, "porta.json")
 # ~150 m. O contorno aqui nao e desenhado: e so usado para dizer de que lado
 # da divisa esta o centro da tela. Guardar vertice de 10 m para isso seria
 # guardar precisao que a resposta nao usa.
@@ -707,7 +713,7 @@ def principal():
                 "deslizamento": "Serviço Geológico do Brasil — setores de risco",
                 "barragens": "ANM/SIGBM e PAEBM das barragens",
                 "altitude": "modelo digital de elevação público (terrarium)",
-                "margem": "cota do terreno (terrarium) contra a mancha e as classes H1–H6 do PAEBM; a cota mais alta que a mancha alcança num raio de 2 km do ponto habitado",
+                "margem": "cota do terreno (terrarium) no ponto contra a cota sob a célula de mancha mais próxima, conferindo antes que não há divisor de águas entre as duas; classes H1–H6 do PAEBM",
                 "vias": "OpenStreetMap (ODbL)",
             },
             "municipios": saida,
@@ -715,7 +721,92 @@ def principal():
     n = sum(len(v) for v in saida.values())
     print("\n-> %s (%d KB)  %d fichas de distrito"
           % (SAIDA, os.path.getsize(SAIDA) // 1024, n))
+
+    escreve_porta(saida, marc)
     return 0
+
+
+# ---------------------------------------------------------------------------
+# A PORTA DE ENTRADA
+# ---------------------------------------------------------------------------
+# Quem abre o mapa pela primeira vez ve um estado inteiro de Minas e nenhuma
+# frase dizendo do que o site trata. O que falta nao e enfeite: e UM FATO que
+# explique o projeto em dois segundos. Temos esse fato desde a tarefa 25.
+#
+# Ele nao pode ser escrito a mao no HTML. O dia em que o plano de emergencia
+# de uma barragem mudar, a primeira tela do site passa a mentir -- e a
+# primeira tela e justamente a que ninguem relé. Entao o numero sai daqui,
+# do mesmo calculo que alimenta as fichas, e a pagina so o imprime.
+
+def escreve_porta(saida, marc):
+    """O menor numero medido e a contagem do que existe, para a 1a tela."""
+    fichas = [f for lista in saida.values() for f in lista]
+
+    # O menor "acima da lama" entre os que TEM numero. Quem tem espigao no
+    # meio nao entra: ali a comparacao nao diz nada, e por isso a ficha dele
+    # tambem nao traz numero.
+    com_numero = [f for f in fichas
+                  if (f["margem"]["pior"] or {}).get("margem_m") is not None]
+    menor = min(com_numero, key=lambda f: f["margem"]["pior"]["margem_m"]) \
+        if com_numero else None
+
+    def conta(campo):
+        total = 0
+        for f in fichas:
+            v = f.get(campo)
+            total += v if isinstance(v, int) else len(v or [])
+        return total
+
+    porta = {
+        "_sobre": ("O fato e os numeros da primeira tela do mapa. Gerado por "
+                   "dados/fichas.py; a pagina nao escreve nenhum destes "
+                   "numeros a mao."),
+        "_fontes": ["PAEBM (mancha e classes H1-H6, grade de 20 m)",
+                    "modelo digital de elevacao publico (cota do terreno)",
+                    "ANM/SIGBM e SNISB (barragens)", "IBGE (distritos)"],
+        "menor_margem": None,
+        "contagem": {
+            "lugares": len(fichas),
+            "municipios": len(saida),
+            "barragens": sum(len(v) for v in marc.values()),
+            "com_numero": len(com_numero),
+            "com_divisor": sum(1 for f in fichas
+                               if (f["margem"]["pior"] or {}).get("ha_divisor")),
+            "dentro_da_mancha": sum(1 for f in fichas
+                                    if (f["margem"]["pior"] or {})
+                                    .get("dentro_da_mancha")),
+            "em_zas": sum(1 for f in fichas if f.get("dentro_zas")),
+            "sirenes": conta("sirenes"),
+            "pontos_encontro": conta("pontos_encontro"),
+            "rotas": conta("rotas"),
+        },
+    }
+    if menor:
+        m = menor["margem"]["pior"]
+        porta["menor_margem"] = {
+            "lugar": m.get("ponto") or menor["nome"],
+            "distrito": menor["nome"],
+            "chave": chave(menor["nome"]),
+            "municipio": menor["municipio"],
+            "metros": m["margem_m"],
+            "cota_ponto": m["cota_ponto"],
+            "cota_mancha": m["cota_mancha"],
+            "km_ate_mancha": m["km_ate_mancha"],
+            "barragem": m["barragem_nome"],
+            "classe": m["classe"],
+        }
+    with io.open(SAIDA_PORTA, "w", encoding="utf-8") as f:
+        json.dump(porta, f, ensure_ascii=False, separators=(",", ":"))
+    c = porta["contagem"]
+    print("-> %s (%d B)  menor margem: %s, %s m"
+          % (SAIDA_PORTA, os.path.getsize(SAIDA_PORTA),
+             (porta["menor_margem"] or {}).get("lugar", "—"),
+             (porta["menor_margem"] or {}).get("metros", "—")))
+    print("   %d lugares, %d municipios, %d barragens, %d em ZAS, "
+          "%d sirenes, %d rotas"
+          % (c["lugares"], c["municipios"], c["barragens"], c["em_zas"],
+             c["sirenes"], c["rotas"]))
+    return porta
 
 
 if __name__ == "__main__":

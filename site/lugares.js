@@ -474,20 +474,26 @@
         'data-lugar="' + chaveDe(sede.nome) + '">' + esc(mun) + "</button>";
     });
     html += "</div>";
+    /* Os três "os outros N distritos de X" num invólucro só, para caberem
+       lado a lado em vez de uma linha cada: ver .grupos-lugar no CSS. */
+    html += '<div class="grupos-lugar">';
     MUNS.forEach(function (mun) {
       var resto = fichas.filter(function (f) {
         return f.municipio === mun && !f.sede;
       });
       if (!resto.length) return;
       html += '<details class="grupo-lugar" data-municipio="' + esc(mun) +
-        '"><summary>' + (resto.length === 1 ? "o outro distrito de "
-                                       : "os outros " + resto.length +
-                                         " distritos de ") +
-        esc(mun) + "</summary><div>" + resto.map(function (f) {
+        /* "mais 12 em Ouro Preto", e não "os outros 12 distritos de Ouro
+           Preto": o nome do município está no botão logo acima, e a frase
+           longa fazia os três grupos ocuparem três linhas inteiras da
+           primeira tela do celular. */
+        '"><summary>mais ' + resto.length + " em " + esc(mun) +
+        "</summary><div>" + resto.map(function (f) {
           return '<button type="button" data-lugar="' + chaveDe(f.nome) +
             '">' + esc(f.nome) + "</button>";
         }).join("") + "</div></details>";
     });
+    html += "</div>";
     alvo.innerHTML = html;
 
     function mostra(chave, empurra) {

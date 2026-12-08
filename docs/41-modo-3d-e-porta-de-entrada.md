@@ -183,6 +183,60 @@ Nosso: tudo tem o mesmo peso, então nada é a ação principal.
 Eles têm um kit pequeno (pílula, ícone contornado, número, sobretítulo) repetido
 sem variação. Consistência lê como cuidado, e cuidado lê como confiável.
 
+### ✅ Feito em 08/12/2026 — a porta de entrada (B1, B4, B6, metade de B3 e B5)
+
+**O que havia.** O mapa abria com: barra escura dizendo "Sinal Verde", oito
+pílulas de "Ir para" de peso igual, um mapa de Minas e — só no painel ao lado,
+que no celular fica abaixo da dobra — *"853 municípios. Nove estruturas."* Bom
+gancho, mas que já supõe que você sabe do que se trata. Nenhuma frase dizia o
+que o site é. Nenhuma ação era a óbvia. As fontes, que são a nossa única prova
+de credibilidade, estavam em cinza de 12 px no pé.
+
+**O que há agora.**
+
+| hábito | o que entrou |
+|---|---|
+| **B1** primeira tela se explica | a barra traz *"Onde está o risco em Ouro Preto, Mariana e Catas Altas"*, sempre visível, nas duas páginas. No celular ela pode ser o único texto lido antes de ficar ou sair |
+| **B4** uma frase que cabe num tweet | *"Sinal Verde põe barragem, deslizamento, chuva, rota de fuga e ponto de encontro de 3 municípios vizinhos no mesmo mapa, a partir do dado que já é público. Abre sem internet."* |
+| **B6** uma chamada principal | **um** botão verde cheio, largura toda: *"Ver Antônio Pereira no mapa"*. Oito pílulas de peso igual eram oito chamadas, que é o mesmo que nenhuma |
+| **B3** dar nome ao que faz | seis números: 25 fichas · 9 barragens · 61 sirenes · 92 pontos de encontro · 606 rotas · 7 distritos em ZAS |
+| **B5** prova de credibilidade | ANM · SNISB · PAEBM · IBGE · INMET · Serviço Geológico · OpenStreetMap, na primeira tela e não no rodapé |
+
+E a tela abre com o fato, não com a navegação:
+
+> **4 metros**
+> É a diferença entre o chão de **Antônio Pereira** e o ponto mais próximo que
+> a mancha da barragem **Doutor** alcança no plano de emergência dela. O
+> documento é público há anos. **O número não estava em mapa nenhum.**
+
+**Nenhum desses números está escrito no HTML.** Saem de `dados/mapa/porta.json`,
+gerado pelo mesmo cálculo das fichas e embarcado em `tabelas.js`, que é primeira
+carga (+0,7 KB: 47,9 → 48,6 KB). A razão é a mesma que vale para a ficha: no dia
+em que um plano de emergência mudar, a primeira tela acompanha sozinha — e a
+primeira tela é justamente a que ninguém relê.
+
+**Duas coisas a menos**, porque tirar também é desenho:
+
+- no celular a trilha ("Minas Gerais › Ouro Preto") sumiu: a HUD logo abaixo diz
+  a mesma coisa com mais contexto e com `aria-live`. Eram duas linhas iguais numa
+  tela de 390 px, e quem pagava era a frase que explica o site;
+- os três *"os outros 12 distritos de Ouro Preto"* viraram *"mais 12 em Ouro
+  Preto"*, lado a lado: três linhas de navegação viraram duas.
+
+**O contraste, que o plano tinha marcado.** `--verde` passou de `#1F8A4C`
+(4,38:1 sobre branco, 4,04:1 sobre o fundo tingido — reprova no mínimo de 4,5)
+para `#1B7A43` (**5,37:1** e **4,95:1**). Como preenchimento é indistinguível;
+como texto pequeno — a marca da ficha, os links de fonte — passa a ser legível.
+O tema escuro já passava (7,25:1) e não mudou.
+
+**Coberto por `testes/testa_porta.js`** (31 checagens), verificado contra três
+mutações de propósito. A primeira versão do teste **passou verde** com o número
+escrito à mão na página, porque procurava o algarismo no texto do bloco inteiro
+e "9" também aparecia em "9 barragens". Foi a mutação que mostrou isso; o teste
+agora lê elemento por elemento.
+
+---
+
 ### O que **não** se copia, e por quê
 
 | deles | por que não |
@@ -195,7 +249,7 @@ sem variação. Consistência lê como cuidado, e cuidado lê como confiável.
 
 ### Achado nosso, no caminho
 `--verde #1F8A4C` sobre branco dá **4,38:1** — reprova por pouco para texto pequeno
-(mínimo 4,5). Escurecer um tom.
+(mínimo 4,5). Escurecer um tom. ✅ **Feito**: `#1B7A43`, 5,37:1.
 
 ---
 
@@ -305,8 +359,8 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 | # | o quê | custo | por que nessa ordem |
 |---|---|---|---|
 | ✅ 1 | **O número** na ficha de cada distrito | feito 08/12 | prova a tese inteira e o dado já está calculado |
-| 2 | **Porta de entrada** (B1, B4, B6) | 1 dia | maior defeito do produto hoje |
-| 3 | **"O que isto faz"** (B2, B3, B5) | 1 dia | um estranho passa a saber o que é |
+| ✅ 2 | **Porta de entrada** (B1, B4, B6) | feito 08/12 | maior defeito do produto hoje |
+| 3 | **"O que isto faz"** (B2, o resto de B3) | 1 dia | um estranho passa a saber o que é |
 | 4 | **Pacote `relevo3d`** (50 m) | 1 dia | dado antes do desenho |
 | 5 | **Projeção oblíqua + interruptor 3D** | 2 dias | o coração da parte A |
 | 6 | **Terreno em perfis + rótulos retos + rosa dos ventos** | 2 dias | o que faz parecer 3D de verdade |

@@ -102,6 +102,9 @@ TABELAS = [
         ("boletins", "anm-boletins.json"),
         ("municipios_atingidos", "municipios-atingidos.json"),
         ("risco_classes", "../riscos/classes-risco-hidrodinamico.json"),
+        # A primeira tela do mapa. ~700 bytes, e tem de estar AQUI: e o
+        # texto que a pessoa le antes de qualquer camada descer.
+        ("porta", "porta.json"),
     ]),
     ("risco.js", [
         ("risco_hidro", "risco-hidrodinamico.json"),

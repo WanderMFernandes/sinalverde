@@ -35,7 +35,11 @@
    e a apresentacao pode ser de pendrive, sem servidor).
    =========================================================================== */
 :root{
-  --verde:#1F8A4C; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  /* #1F8A4C media 4,38:1 sobre branco -- reprova por pouco no minimo
+     de 4,5 para texto pequeno, e ele e usado como texto em .fonte a.
+     #1B7A43 da 5,37:1 sobre branco e 4,95:1 sobre o papel tingido,
+     e como preenchimento e indistinguivel do anterior. */
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
   --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
   --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
@@ -108,6 +112,13 @@ header{
 }
 header .marca{font-family:var(--display); font-weight:700; letter-spacing:-.01em}
 header .marca span{color:var(--verde-claro)}
+/* A frase que diz do que o site trata. Estava em lugar nenhum: a pessoa via
+   "Sinal Verde" e um mapa de Minas e tinha de adivinhar. No celular esta
+   linha pode ser o UNICO texto lido antes de decidir ficar ou sair, entao
+   ela vem na barra, sempre visivel, e nao dentro de um painel que exige
+   rolagem. #C7DED0 sobre #143D2B mede 8,4:1. */
+header .lema{font-size:.8rem; color:#C7DED0; line-height:1.25}
+header .lema b{color:#fff; font-weight:600}
 header .trilha{font-size:.82rem; color:#B9D4C3; margin-left:auto}
 header .trilha b{color:#fff; font-weight:600}
 /* ---------------------------------------------------------------- abas
@@ -124,7 +135,16 @@ header #paginas a{display:block; padding:.2rem .78rem; border-radius:999px;
   text-decoration:none; white-space:nowrap}
 header #paginas a.atual{background:var(--verde-claro); color:#0D2B1C}
 header #paginas a:not(.atual):hover{background:rgba(79,191,127,.18)}
-@media (max-width:620px){ header .trilha{width:100%; margin-left:0; order:3} }
+@media (max-width:620px){
+  header{row-gap:.18rem}
+  header .lema{width:100%; order:3}
+  /* No celular a trilha some, e nao e corte de conteudo: ela diz
+     "Minas Gerais > Ouro Preto" e a HUD, logo abaixo, diz "VOCE ESTA
+     VENDO Ouro Preto" com mais contexto e com aria-live. Eram duas
+     linhas dizendo a mesma coisa numa tela de 390 px, e quem pagava a
+     conta era a frase que explica o site. */
+  header .trilha{display:none}
+}
 
 /* ------------------------------------------------------------------- abas */
 nav{
@@ -300,6 +320,49 @@ table.ficha td b{font-weight:700}
 .aviso-validacao b{color:var(--ink)}
 .fonte a{color:var(--verde)}
 
+/* --------------------------------------------------- porta de entrada
+   A primeira tela do mapa. Ela nao e enfeite e nao e marketing: e a
+   resposta a "o que e isto e por que eu deveria olhar", que a pagina nao
+   dava. Mede-se pelo que um estranho sabe depois de dois segundos.
+
+   O fato vem do dado (SV.camadas.porta, gerado em dados/fichas.py). Nao
+   ha numero escrito a mao aqui: no dia em que o plano de emergencia de
+   uma barragem mudar, a primeira tela acompanha sozinha.
+
+   UMA acao principal, e so uma. Antes havia oito botoes de igual peso na
+   barra "Ir para" e nenhum era a acao obvia -- ter oito chamadas e nao
+   ter nenhuma. */
+.porta{border-bottom:1px solid var(--rule); padding-bottom:.9rem; margin-bottom:.2rem}
+.porta .kicker{font-size:.68rem; font-weight:700; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--ink-3); margin:0 0 .35rem}
+.porta .numerao{font-family:var(--display); font-size:2.6rem; line-height:.95;
+  font-weight:700; letter-spacing:-.03em; color:var(--ink); margin:0 0 .4rem}
+.porta .numerao span{font-size:1.1rem; font-weight:600; letter-spacing:0}
+.porta .fato{margin:.4rem 0 .7rem; font-size:.9rem}
+.porta .oque{margin:.7rem 0; font-size:.86rem; color:var(--ink-2)}
+.porta .oque b{color:var(--ink)}
+/* A acao principal: verde cheio, largura toda, impossivel de confundir com
+   as pilulas de "Ir para", que sao contorno sobre fundo claro. */
+.acao{display:block; width:100%; font:inherit; font-size:.92rem; font-weight:700;
+  padding:.62rem .9rem; border-radius:10px; cursor:pointer; text-align:center;
+  border:1px solid var(--verde); background:var(--verde); color:#fff;
+  margin:.2rem 0 .35rem}
+.acao:hover{background:var(--verde-escuro); border-color:var(--verde-escuro)}
+.acao:focus-visible{outline:3px solid var(--amarelo); outline-offset:2px}
+.porta .ou{font-size:.8rem; color:var(--ink-3); margin:0 0 .7rem; text-align:center}
+/* O inventario. E a nossa prova de credibilidade: nao temos patrocinador
+   para mostrar, temos fonte e quantidade. */
+.porta .numeros{list-style:none; margin:.7rem 0 .5rem; padding:0;
+  display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem}
+.porta .numeros li{background:var(--surface-2); border-radius:8px;
+  padding:.4rem .35rem; text-align:center; font-size:.68rem; color:var(--ink-2);
+  line-height:1.2}
+.porta .numeros b{display:block; font-family:var(--display); font-size:1.02rem;
+  color:var(--ink); font-weight:700}
+.porta .orgaos{font-size:.7rem; color:var(--ink-3); margin:.5rem 0 0;
+  line-height:1.5}
+.porta .orgaos b{color:var(--ink-2); font-weight:600}
+
 .vazio{border:2px dashed var(--laranja); border-radius:12px; padding:1.1rem .9rem;
   text-align:center; color:#8a4a09; background:#FFF8EF; margin:.6rem 0}
 .vazio > b:first-child{display:block; font-family:var(--display); font-size:1rem; margin-bottom:.3rem}
@@ -422,6 +485,7 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
 
 <header>
   <div class="marca">Sinal <span>Verde</span></div>
+  <p class="lema">Onde está o risco em <b>Ouro Preto, Mariana e Catas Altas</b></p>
   <div class="trilha" id="trilha"></div>
   <nav id="paginas" aria-label="Seções do Sinal Verde">
     <a href="index.html">Ficha</a>
@@ -3211,7 +3275,53 @@ function pontos_(ft){
 }
 
 var TEXTOS = {
-  minas: function(){ return "" +
+  /* A PORTA DE ENTRADA. Ver o bloco .porta no CSS para o porque. O que
+     muda aqui em relacao ao que havia antes: a tela abria em "853
+     municipios. Nove estruturas." -- um bom gancho, mas que ja supoe que
+     voce sabe do que se trata. Agora o primeiro paragrafo responde "o que
+     e isto", o segundo da UMA acao, e o gancho continua logo abaixo. */
+  minas: function(){
+    var p = C.porta || {}, m = p.menor_margem, n = p.contagem || {};
+    /* O lugar do fato precisa de uma vista propria no mapa, senao o botao
+       nao leva a lugar nenhum. Mesma tabela, mesma razao, que o ATALHO de
+       site/lugares.js. Sem entrada, a acao recua para a regiao inteira,
+       que existe sempre. */
+    var VISTA_DE = {"antonio-pereira":"antonio", "ouro-preto":"cidade",
+                    "mariana":"mariana", "catas-altas":"catasaltas"};
+    var vista = (m && VISTA_DE[m.chave]) || "regiao";
+    var alvo  = (m && VISTA_DE[m.chave]) ? m.lugar : "Ouro Preto e Mariana";
+    var virg = function(v){ return String(v).replace(".", ","); };
+    return "" +
+    '<div class="porta">' +
+      '<p class="kicker">Protótipo · dado oficial</p>' +
+      (m
+        ? '<p class="numerao">' + virg(m.metros) + " <span>metros</span></p>" +
+          '<p class="fato">É a diferença entre o chão de <b>' + m.lugar +
+          "</b> e o ponto mais próximo que a mancha da barragem <b>" +
+          m.barragem + "</b> alcança no plano de emergência dela. " +
+          "O documento é público há anos. <b>O número não estava em mapa " +
+          "nenhum.</b></p>"
+        : "<h2>Onde está o risco</h2>") +
+      '<p class="oque"><b>Sinal Verde</b> põe barragem, deslizamento, chuva, ' +
+      "rota de fuga e ponto de encontro de <b>" + (n.municipios || 3) +
+      " municípios vizinhos</b> no mesmo mapa, a partir do dado que já é " +
+      "público. Abre sem internet.</p>" +
+      '<button class="acao" data-vista="' + vista + '">Ver ' + alvo +
+      " no mapa</button>" +
+      '<p class="ou">ou role o mapa: quanto mais perto, mais coisa aparece</p>' +
+      '<ul class="numeros">' +
+        "<li><b>" + (n.lugares || 25) + "</b>fichas de distrito</li>" +
+        "<li><b>" + (n.barragens || 9) + "</b>barragens</li>" +
+        "<li><b>" + (n.sirenes || 0) + "</b>sirenes</li>" +
+        "<li><b>" + (n.pontos_encontro || 0) + "</b>pontos de encontro</li>" +
+        "<li><b>" + (n.rotas || 0) + "</b>rotas de fuga</li>" +
+        "<li><b>" + (n.em_zas || 0) + "</b>distritos em ZAS</li>" +
+      "</ul>" +
+      '<p class="orgaos">Tudo vem de fonte pública e cada tela diz a dela: ' +
+      "<b>ANM</b> · <b>SNISB</b> · <b>PAEBM</b> · <b>IBGE</b> · " +
+      "<b>INMET</b> · <b>Serviço Geológico do Brasil</b> · " +
+      "<b>OpenStreetMap</b></p>" +
+    "</div>" +
     "<h2>853 municípios. Nove estruturas.</h2>" +
     '<p class="sub">Minas Gerais, dezembro de 2026</p>' +
     "<p>As nove barragens deste mapa estão em <b>três municípios vizinhos</b> " +
@@ -3219,8 +3329,6 @@ var TEXTOS = {
     '<div class="dica">Na campanha de estabilidade de setembro de 2026, a ANM ' +
     "publicou uma lista de <b>34 barragens no Brasil sem estabilidade declarada</b>. " +
     "Catorze são de Minas. <b>Cinco estão aqui dentro.</b></div>" +
-    "<p><b>Role para aproximar.</b> É um mapa só: quanto mais perto, mais " +
-    "coisa aparece.</p>" +
     '<p class="fonte">Base cartográfica: IBGE, malhas municipais 2024. ' +
     "Barragens: SNISB e ANM.</p>"; },
 
@@ -3568,7 +3676,12 @@ function vaiPara(nome){
   });
 }
 
-abas.addEventListener("click", function(ev){
+/* Escuta no documento, nao na barra: a acao principal da porta de entrada
+   e um button[data-vista] que mora DENTRO do painel, e o painel e
+   reescrito a cada vista -- prender o ouvinte nele seria preciso religar
+   a cada pintura. Nao ha outro button[data-vista] na pagina, entao subir
+   o ouvinte nao duplica nada. */
+document.addEventListener("click", function(ev){
   var b = ev.target.closest("button[data-vista]");
   if(!b) return;
   if(b.dataset.vista === "aguafria") return abreComparacao();

@@ -14,7 +14,12 @@
    Zero requisicao externa: funciona em modo aviao depois de aberta.
    --------------------------------------------------------------------------- */
 :root{
-  --verde:#1F8A4C; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  /* #1F8A4C media 4,38:1 sobre branco e 4,04:1 sobre o fundo tingido --
+     reprova no minimo de 4,5 para texto pequeno, e e justamente como
+     texto pequeno que ele aparece (a marca, .78rem). #1B7A43 da 5,37:1
+     sobre branco e 4,95:1 sobre o fundo. O tema escuro ja passava
+     (#46B472 sobre #0B120E = 7,25:1) e nao muda. */
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
 
   --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
@@ -77,9 +82,20 @@ a{color:var(--verde); text-underline-offset:2px}
 :focus-visible{outline:2.5px solid var(--verde); outline-offset:3px; border-radius:4px}
 
 /* ---- marca ---- */
-.brand{display:flex; align-items:center; gap:var(--s2); margin-bottom:var(--s6)}
+.brand{display:flex; align-items:center; gap:var(--s2); margin-bottom:var(--s6);
+  flex-wrap:wrap}
 .brand b{font-family:var(--display); font-weight:800; font-size:.78rem;
   letter-spacing:.15em; text-transform:uppercase; color:var(--verde)}
+/* A frase que diz do que o site trata, igual a da barra do mapa. Quem cai
+   na ficha via "SINAL VERDE" e, logo abaixo, "Ouro Preto" -- e podia sair
+   achando que era guia de turismo. */
+.brand .lema{font-size:.8rem; color:var(--ink-2); margin:0;
+  padding-left:var(--s2); border-left:1px solid var(--rule)}
+.brand .lema b{font-family:var(--body); font-weight:600; font-size:.8rem;
+  letter-spacing:0; text-transform:none; color:var(--ink)}
+@media (max-width:520px){
+  .brand .lema{width:100%; padding-left:0; border-left:0; margin-top:2px}
+}
 
 /* ---- cabecalho ---- */
 .kicker{font-size:.76rem; letter-spacing:.16em; text-transform:uppercase;
@@ -143,7 +159,13 @@ a{color:var(--verde); text-underline-offset:2px}
 #seletor-lugar button.atual{background:var(--verde);
   border-color:var(--verde); color:#fff}
 button.municipio{font-size:1rem; font-weight:750; padding:.4rem 1.1rem}
-.grupo-lugar{margin-top:var(--s3)}
+/* Os tres "os outros N distritos de X" ficavam um por linha e comiam tres
+   linhas inteiras da primeira tela do celular -- navegacao antes de uma
+   palavra sobre o que o site e. Em linha, cabem em uma ou duas. */
+.grupos-lugar{display:flex; flex-wrap:wrap; gap:var(--s2) var(--s4);
+  margin-top:var(--s3)}
+.grupo-lugar{margin-top:0}
+.grupo-lugar[open]{width:100%}
 .grupo-lugar > summary{font-size:.8rem; color:var(--ink-3); cursor:pointer;
   list-style:none; display:inline-flex; align-items:center; gap:.3rem}
 .grupo-lugar > summary::before{content:"▸"; font-size:.7em}
@@ -294,6 +316,7 @@ footer b{color:var(--ink-2)}
       <circle cx="13" cy="19.4" r="3.4" fill="#4FBF7F"/>
     </svg>
     <b>Sinal Verde</b>
+    <p class="lema">Onde está o risco em <b>Ouro Preto, Mariana e Catas Altas</b></p>
   </div>
 
   <nav id="paginas" aria-label="Seções do Sinal Verde">

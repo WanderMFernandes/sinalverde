@@ -1445,3 +1445,103 @@ partir das mesmas duas cores e da mesma `fill-opacity` que a camada `piloto`
 declara no DOM, e cruza as duas. Não há `#F8FBF9` escrito no teste: se a
 opacidade do piloto mudar, o papel muda e a conta acompanha. Clarear a base
 de novo fica vermelho na hora.
+
+---
+
+## 17. "Dei Ctrl+Shift+R e não arrumou. Zoom deixa embaçado, deveria ser vetorizado né"
+
+A frase tem três informações e as três importam:
+
+1. **embaçado** — não é vazio (§15) nem lavado (§16). É borrado.
+2. **o recarregamento forçado não mudou nada** — então não é cache.
+3. **"deveria ser vetorizado"** — e deveria mesmo. O mapa é SVG; zoom é
+   troca de `viewBox`, e `viewBox` redesenha o vetor. Nunca borra.
+
+Se o zoom do mapa não borra e a pessoa vê borrado, **quem está ampliando não
+é o mapa**.
+
+### 17.1 A pinça escapava por cima dos painéis
+
+O gesto de pinça — dois dedos no trackpad, dois dedos na tela — chega ao
+navegador como **roda com `ctrl`**. O ouvinte de roda morava no `<svg>`:
+
+```js
+svg.addEventListener("wheel", function(ev){ ev.preventDefault(); ... });
+```
+
+Em cima do mapa, barrado: vira zoom de `viewBox`, sai vetor. Mas o seletor de
+camadas, a legenda, a HUD e o bloco da previsão são `<div>` **por cima** do
+SVG, e ali o evento nunca chega ao ouvinte.
+
+Medido em 8/12/2026, pondo o ponteiro em cada pedaço e lendo
+`defaultPrevented` na bolha:
+
+| ponteiro sobre | barrado pelo mapa |
+|---|---|
+| o mapa (`path`) | sim |
+| rótulo do seletor de camadas (`LABEL`) | **não → o navegador amplia** |
+
+### 17.2 Por que o Ctrl+Shift+R não desfaz
+
+Quando o navegador amplia por pinça, ele não redesenha nada: **estica o
+quadro já composto**. É ampliação de bitmap, e por isso borra tudo de uma
+vez, texto dos painéis incluído.
+
+E a ampliação por pinça **sobrevive ao recarregamento**. `Ctrl+Shift+R` baixa
+o arquivo novo e mantém a lupa. Foi exatamente isso que fez uma correção já
+publicada passar por não ter chegado: o arquivo no ar era o certo — conferido
+byte a byte contra o repositório — e a tela continuava borrada.
+
+### 17.3 O conserto, e o que de propósito não se conserta
+
+O palco inteiro passa a barrar a pinça e entregá-la ao mapa:
+
+```js
+palco.addEventListener("wheel", function(ev){
+  if(!ev.ctrlKey || !vbAtual) return;      // roda comum: deixa rolar
+  if(svg.contains(ev.target)) return;      // já tratado pelo ouvinte do SVG
+  ev.preventDefault();
+  ...
+}, {passive:false});
+```
+
+Três coisas ficam **intocadas**, e cada uma por um motivo:
+
+- **Roda sem `ctrl` nos painéis** continua rolando. Engolir a roda ali
+  quebraria a leitura de um painel que não cabe na tela.
+- **Zoom de navegador por `Ctrl` + `+`** continua funcionando. Aquele
+  redesenha o vetor e sai nítido — não é defeito, é acessibilidade.
+- **Pinça na tela do celular** continua ampliando a página. Bloquear isso
+  seria trocar um incômodo por uma barreira para quem enxerga pouco.
+
+### 17.4 O aviso, porque o silêncio ensina a conclusão errada
+
+Como a pinça de toque segue permitida, o estado borrado continua possível —
+e sem explicação a pessoa conclui que o mapa é de baixa qualidade e tenta
+consertar recarregando, que é justamente o que não resolve.
+
+Então, enquanto `visualViewport.scale > 1,05`, o palco mostra uma linha:
+
+> A página está ampliada pelo navegador (1,5×), e por isso o mapa fica
+> embaçado: quem amplia é o navegador, esticando o desenho pronto. Junte os
+> dedos para voltar ao normal e aproxime pelo próprio mapa — com a roda, ou
+> nos botões + e −.
+
+Não bloqueia, não insiste, some sozinho quando a escala volta a 1.
+
+### 17.5 A lição, que é a terceira igual
+
+Três rodadas, três causas diferentes, e nas três a palavra do Wander estava
+certa e o meu primeiro palpite estava errado:
+
+| o que ele disse | o que eu achei | o que era |
+|---|---|---|
+| "perde a qualidade no zoom" | borrão do vetor | sombreado a 66 m/px (§13) |
+| "não corrigiu" | nada, já estava certo | folha em branco no fundo do zoom (§15) |
+| "olha como fica" | vazio de novo | base a 1,77:1, invisível (§16) |
+| "embaçado, dei Ctrl+Shift+R" | cache | pinça escapando para o navegador (§17) |
+
+E a quarta linha tem uma lição a mais: **"não arrumou" também é um dado
+medível.** Buscar o arquivo que o servidor está servindo e comparar com o
+repositório custou um comando e eliminou de vez a hipótese de cache — o que
+obrigou a procurar a causa certa em vez de pedir outro recarregamento.

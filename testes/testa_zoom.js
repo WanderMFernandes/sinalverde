@@ -1124,6 +1124,60 @@ async function vaiNaVista(pag, nome){
   ok(rCota < rRisco, 'e continua abaixo do risco, que é quem manda na tela',
      `curva ${rCota.toFixed(2)}:1 < risco ${rRisco.toFixed(2)}:1`);
 
+  /* ------------------------------------- 19. a pinca nao escapa pro navegador
+     O gesto de pinca chega como roda COM ctrl. Barrado, vira zoom de
+     viewBox e sai vetor. Nao barrado, quem amplia e o navegador, que
+     ESTICA o quadro ja composto: embaca tudo de uma vez, texto incluido, e
+     NAO volta com Ctrl+Shift+R -- recarregar traz o arquivo novo e mantem a
+     lupa. Foi assim que uma correcao ja publicada passou dois dias
+     parecendo nao ter chegado.
+
+     O ouvinte morava no <svg>, e o seletor de camadas e a legenda sao <div>
+     POR CIMA dele: em cima deles o evento nunca chegava ao ouvinte. Este
+     teste poe o ponteiro em cada pedaco do palco e exige que o gesto seja
+     barrado em todos. */
+  console.log('\n[19] o gesto de pinça não escapa para o navegador');
+  await pag.evaluate(() => {
+    window.__pinca = [];
+    document.addEventListener('wheel', ev => window.__pinca.push(
+      { barrado: ev.defaultPrevented, alvo: ev.target.id || ev.target.tagName }),
+      { passive: true });    // na bolha: ve o que ja foi barrado ou nao
+  });
+  const pedacos = await pag.evaluate(() => ['mapa', 'canto', 'canto-esquerdo'].map(n => {
+    const e = document.getElementById(n);
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width && r.height
+      ? { n, x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) } : null;
+  }).filter(Boolean));
+  ok(pedacos.length >= 2, 'o palco tem painéis por cima do mapa para testar',
+     pedacos.map(p => p.n).join(', '));
+  for (const pe of pedacos) {
+    const antes = (await pag.evaluate(() => window.__pinca)).length;
+    await pag.mouse.move(pe.x, pe.y);
+    await pag.keyboard.down('Control');
+    await pag.mouse.wheel(0, -120);
+    await pag.keyboard.up('Control');
+    await pag.waitForTimeout(220);
+    const vistos = (await pag.evaluate(() => window.__pinca)).slice(antes);
+    ok(vistos.length > 0 && vistos.every(v => v.barrado),
+       `pinça sobre "${pe.n}" é tratada pelo mapa, não pelo navegador`,
+       vistos.map(v => v.alvo + (v.barrado ? ' barrado' : ' ESCAPOU')).join(', ') || 'nenhum evento');
+  }
+  /* E o aviso: quando mesmo assim o navegador estiver ampliando (pinca na
+     tela do celular, que nao bloqueamos de proposito), a pessoa tem de ler
+     o porque -- senao conclui que o mapa e ruim e tenta recarregar. */
+  const lupa = await pag.evaluate(() => {
+    const e = document.getElementById('lupa');
+    if (!e) return null;
+    const vv = window.visualViewport;
+    return { existe: true, escondido: e.hidden, escala: vv ? vv.scale : null };
+  });
+  ok(lupa && lupa.existe, 'existe o aviso de "quem está ampliando é o navegador"');
+  ok(lupa && lupa.escondido && Math.abs((lupa.escala || 1) - 1) < 0.05,
+     'e ele fica calado enquanto a página não está ampliada',
+     `escala=${lupa && lupa.escala}, escondido=${lupa && lupa.escondido}`);
+
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;
 

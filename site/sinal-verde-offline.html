@@ -153,6 +153,12 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
    sequestra o gesto de dois dedos para dar zoom na PAGINA inteira (header,
    painel e tudo) em vez de no mapa, e o arrasto de um dedo rola a pagina. */
 #mapa{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
+#lupa{
+  position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+  z-index:7; max-width:min(92%,460px); padding:.5rem .75rem;
+  background:var(--verde-escuro); color:#fff; border-radius:9px;
+  font-size:.82rem; line-height:1.35; box-shadow:0 2px 12px rgba(0,0,0,.28);
+}
 #mapa.arrastando{cursor:grabbing}
 
 /* ------------------------------------------------- controles de navegacao */
@@ -440,6 +446,10 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
 
 <main>
   <div id="palco">
+    <!-- So aparece quando o NAVEGADOR esta ampliando a pagina. Ver
+         vigiaLupa(): nesse estado o mapa nao esta embacado por culpa do
+         desenho, e nenhum recarregamento conserta. -->
+    <div id="lupa" hidden></div>
     <svg id="mapa" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="grade"></div>
     <!-- Uma pilha so no canto: o seletor de camadas e os controles de zoom
@@ -2632,6 +2642,64 @@ svg.addEventListener("pointerleave", soltaPonteiro);
 svg.addEventListener("click", function(ev){
   if(arrastou){ ev.stopPropagation(); ev.preventDefault(); arrastou = false; }
 }, true);
+
+/* ======================================================================
+   A PINCA QUE ESCAPAVA, E O EMBACADO QUE NENHUM RECARREGAMENTO CONSERTA
+
+   O gesto de pinca -- dois dedos no trackpad, dois dedos na tela -- chega ao
+   navegador como roda COM ctrl. O ouvinte de roda esta no <svg>, entao em
+   cima do mapa o gesto e barrado e vira zoom de viewBox: vetor, nitido.
+
+   Mas o seletor de camadas, a legenda, a HUD e o bloco da previsao sao
+   <div> POR CIMA do SVG, e ali o evento nunca chega ao ouvinte. Medido em
+   8/12/2026: com o ponteiro sobre um rotulo do seletor, defaultPrevented
+   era false e quem ampliava era o navegador -- que nao redesenha nada,
+   apenas ESTICA o quadro ja composto. Tudo embaca de uma vez, inclusive o
+   texto dos paineis.
+
+   E o pior detalhe: a ampliacao de pagina por pinca NAO volta com
+   Ctrl+Shift+R. Recarregar traz o arquivo novo e mantem a lupa. Foi assim
+   que uma correcao que estava no ar continuou parecendo nao ter chegado.
+
+   Entao o palco inteiro passa a barrar a pinca e entrega-la ao mapa. Roda
+   SEM ctrl segue intocada, para nao quebrar a rolagem dentro dos paineis.
+   Zoom de navegador por Ctrl+"+" tambem segue intocado: aquele redesenha o
+   vetor e sai nitido -- e e recurso de acessibilidade, nao defeito. */
+var palco = document.getElementById("palco");
+var lupa = document.getElementById("lupa");
+
+palco.addEventListener("wheel", function(ev){
+  if(!ev.ctrlKey || !vbAtual) return;      // roda comum: deixa rolar
+  if(svg.contains(ev.target)) return;      // ja tratado pelo ouvinte do SVG
+  ev.preventDefault();
+  var d = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+  zoomEm(Math.exp(Math.max(-120, Math.min(120, d)) * 0.0016),
+         emVB(ev.clientX, ev.clientY));
+}, {passive:false});
+
+/* O aviso existe porque sem ele a pessoa conclui a coisa errada -- que o
+   mapa e de baixa qualidade -- e tenta consertar recarregando, que e
+   justamente o que nao resolve. Nao bloqueamos a ampliacao do navegador:
+   pinca na tela do celular e recurso de quem enxerga pouco, e tirar isso
+   seria trocar um incomodo por uma barreira. So dizemos o que esta
+   acontecendo e onde fica o zoom que nao borra. */
+function vigiaLupa(){
+  var vv = window.visualViewport;
+  if(!vv || !lupa) return;
+  var amp = vv.scale > 1.05;
+  if(amp) lupa.textContent =
+    "A página está ampliada pelo navegador (" +
+    vv.scale.toFixed(1).replace(".", ",") + "×), e por isso o mapa fica " +
+    "embaçado: quem amplia é o navegador, esticando o desenho pronto. " +
+    "Junte os dedos para voltar ao normal e aproxime pelo próprio mapa — " +
+    "com a roda, ou nos botões + e −.";
+  lupa.hidden = !amp;
+}
+if(window.visualViewport){
+  visualViewport.addEventListener("resize", vigiaLupa);
+  visualViewport.addEventListener("scroll", vigiaLupa);
+  vigiaLupa();
+}
 
 /* Os botoes ancoram no centro da tela, nao no ponteiro: quem clica no "+"
    esta olhando o meio do mapa, nao o canto onde o botao fica. */

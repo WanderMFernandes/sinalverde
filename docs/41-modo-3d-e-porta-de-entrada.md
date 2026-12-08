@@ -1,0 +1,281 @@
+# 41 · Modo 3D, porta de entrada e o número que explica o projeto
+
+> **Documento criado em 08/12/2026**, a partir de três ideias do Wander levantadas no
+> mesmo dia: (1) um mapa que incline para mostrar o relevo e até onde a lama chega,
+> (2) a estética do site **Meu Guia Ouro Preto**, (3) um app de educação em risco no
+> formato Duolingo.
+>
+> As três parecem assuntos diferentes. Não são. As três são a mesma pergunta:
+> **"por que alguém abriria isto?"** — e esse é o buraco real do projeto hoje. O
+> produto está correto e invisível.
+>
+> Este documento planeja a resposta. Não implementa nada.
+
+---
+
+## 0. A síntese das três ideias
+
+| ideia | o que ela acertou | o que fica |
+|---|---|---|
+| mapa 3D | o perigo é geográfico: está no vale, e o mapa plano esconde isso | **modo 3D ligável** (parte A) |
+| estética do guia | não temos porta de entrada; não demonstramos o produto | **a disciplina, não o visual** (parte B) |
+| app Duolingo | falta um motivo pessoal para abrir, não cívico | **o número** (parte C) + um cenário de teste (parte D) |
+
+E as três convergem numa frase só, que já temos o dado para escrever e que ninguém
+no Brasil escreveu:
+
+> ### A sua casa está 7 metros acima da lama.
+
+Geográfica (o 3D ilustra), imediata (a porta de entrada entrega em 5 s) e pessoal
+(o motivo para abrir e para mandar no grupo da família).
+
+---
+
+# PARTE A · O modo 3D
+
+## A.1 O princípio, dado pelo Wander
+
+> *"que seja algo habilitável assim como é no google maps, normal é 2d para evitar
+> travamento"*
+
+Está certo, e vira três regras de projeto:
+
+1. **2D é o padrão.** Sempre. Ninguém paga por um recurso que não pediu.
+2. **3D é um interruptor**, igual às camadas que já existem (`liga:`).
+3. **O dado do 3D só é baixado quando a pessoa liga.** Quem nunca ligar não
+   carrega um byte a mais.
+
+A terceira é a que protege o celular fraco, e ela não é novidade nossa: é
+exatamente como `relevo`, `curvas`, `ruas` e `barragens` já funcionam.
+
+## A.2 A descoberta que torna isto barato
+
+Medido em 08/12/2026, em `site/mapa.html`:
+
+```js
+var COS0 = Math.cos(19 * Math.PI / 180);
+function px(lon){ return lon * COS0; }
+function py(lat){ return -lat; }
+```
+
+**A projeção inteira são duas funções de uma linha**, e toda a geometria passa por
+`pontos()`, `caminho()`, `pontoDe()` e `poligonos()`.
+
+> **Consequência:** inclinar o mapa é mudar a projeção, **não** mexer nas 26 camadas.
+> Ruas, mancha, rotas, sirenes, pontos de encontro e curvas de nível vêm juntos de
+> graça, porque todos já desenham através do mesmo funil.
+
+Isso derruba a estimativa de "semanas" para "dias".
+
+## A.3 O desenho
+
+### Projeção oblíqua
+
+```
+sx = px(lon)
+sy = py(lat) · sen(θ) − (h / 111320) · exagero · cos(θ)
+```
+
+- `θ` = ângulo da câmera acima do horizonte. **30–32°** no protótipo.
+- `exagero` = exageração vertical. **2,2–2,5×**, e **tem de estar escrito na tela**.
+  Sem isso o desenho mente sobre a inclinação da encosta.
+- `h` = altura do ponto, lida da grade de elevação.
+
+Protótipo validado em 08/12/2026 com o dado real (vale de Antônio Pereira, mancha
+do Doutor): o vale aparece, a lama desce por ele, e os dois lugares ficam nas
+encostas. **A tese está provada; falta a engenharia.**
+
+### O terreno
+
+Perfis leste-oeste, desenhados **do mais longe para o mais perto**, cada um opaco.
+A oclusão sai de graça: o morro da frente esconde o vale de trás sem cálculo nenhum.
+
+| opção | formas | ao vivo? | decisão |
+|---|---|---|---|
+| perfis vetoriais (~60–120 linhas) | ~120 | ✅ | **é esta** |
+| superfície sombreada em quads | ~36 000 | ❌ em SVG | só como figura de build |
+| canvas com re-render no zoom | — | ✅ | **não agora**: segunda via de desenho para manter |
+| WebGL / three.js | — | ✅ | **não.** Quebra rótulo, leitor de tela e bateria |
+
+### As outras camadas
+
+Todas as camadas vetoriais atravessam a mesma projeção, com a altura lida da grade.
+Rua, mancha e rota **drapejam no terreno**. Isso é o que faz parecer Google Earth —
+e continua sendo vetor, então **continua nítido em qualquer zoom**, que é a dívida
+que pagamos em `docs/38`.
+
+### Os rótulos
+
+Texto **não** sofre a inclinação: é posicionado pelo ponto projetado e desenhado
+reto. Texto cisalhado é ilegível e foi o motivo de não inclinarmos o mapa principal.
+
+### Os limites
+
+- 3D só disponível **abaixo da escala de município**. Na escala do estado não há
+  relevo para ver e o custo não se paga.
+- Ao ligar, se o desenho ficar abaixo de **50 fps**, o aviso aparece e o modo
+  continua ligado — a pessoa decide, não nós.
+- A rosa dos ventos passa a ser obrigatória no 3D: inclinado, o norte deixa de ser
+  "para cima" e a pessoa perde a referência.
+
+## A.4 O pacote de dado novo
+
+`dados/relevo3d.py` → `site/dados/relevo3d.js`
+
+- grade de elevação de **50 m** sobre os três municípios do piloto;
+- um byte por amostra, em degraus de 10 m, como já faz `altimetria.py`;
+- estimativa: **120–300 KB**, carregado **só quando a pessoa liga o 3D**.
+
+A grade de `altimetria.json` que já existe (500 m) é boa para a HUD e **grossa
+demais** para a escala de distrito: 500 m é 26 células numa tela de 13 km.
+
+## A.5 Como se mede se ficou bom
+
+| o que | como | critério |
+|---|---|---|
+| não trava | fps nas 7 vistas, 390×844, dpr 3 | ≥ 50 fps com 3D ligado |
+| não pesa quem não usa | peso da página com 3D desligado | **idêntico ao de hoje** |
+| continua nítido | largura em metros por pixel no zoom máximo | igual ao 2D |
+| não mente | exagero vertical escrito na tela | presente em 100% dos quadros |
+| norte legível | rosa dos ventos presente quando inclinado | sempre |
+
+---
+
+# PARTE B · A disciplina do guia (explicada)
+
+> *"não vamos copiar o visual ok, mas tem uma certa qualidade na demonstração do app
+> deles que ficaria bom termos"*
+
+Exato — e a palavra certa é **demonstração**. Eles são bons em *mostrar o produto*.
+Nós somos bons em *ter* o produto e péssimos em mostrá-lo. São sete hábitos, e
+nenhum deles é estético.
+
+### 1. A primeira tela se explica sozinha
+Deles: em 2 s você sabe o que é, pra quem é e o que clicar.
+Nosso hoje: logo pequeno, botão Ficha/Mapa, 3 chips de cidade, 3 links de distrito,
+aviso do INMET — **e só então** o `<h1>` com o nome da cidade. No celular isso é
+**uma tela inteira de navegação antes de dizer o que o site é**.
+
+### 2. Mostrar o produto, não descrevê-lo
+Eles enchem a página de telas do app. **Precisam de mockup porque não têm produto**
+— os dois botões de loja dizem "Disponível em breve". Nós temos produto: então a
+nossa versão disso é melhor, porque são **telas reais**, não desenho.
+
+### 3. Dar nome às funcionalidades
+Eles listam "01 Pontos turísticos · 02 Mapa interativo · 03 Agenda cultural…".
+Nós temos 8 vistas, 24 fichas, catálogo de risco, mancha por barragem, rotas,
+sirenes e modo offline — **e em nenhum lugar da página isso está escrito**. Um
+estranho não tem como saber o que a coisa faz.
+
+### 4. Uma frase que cabe num tweet
+Deles: *"A plataforma de turismo digital de Ouro Preto."*
+Nossa, hoje: não existe na página.
+
+### 5. Prova de credibilidade visível
+Eles mostram patrocinador. **O nosso equivalente é a fonte** — ANM, IBGE, INMET,
+PAEBM, SNISB — e é mais forte, porque patrocinador compra e fonte verifica.
+
+### 6. Uma chamada principal, óbvia
+Deles: um botão dourado, impossível de não ver.
+Nosso: tudo tem o mesmo peso, então nada é a ação principal.
+
+### 7. Peças consistentes
+Eles têm um kit pequeno (pílula, ícone contornado, número, sobretítulo) repetido
+sem variação. Consistência lê como cuidado, e cuidado lê como confiável.
+
+### O que **não** se copia, e por quê
+
+| deles | por que não |
+|---|---|
+| 5,3 MB, 4,3 MB em PNG, Google Fonts | não abre sem internet. O nosso abre de pendrive. **Isso é o produto** |
+| herói escuro com foto atrás do texto | sol na tela, bateria no fim: preto no branco ganha sempre |
+| voz de marketing | destrói credibilidade em assunto de barragem |
+| mockup de celular | temos produto; desenhar um seria mais fraco |
+| ouro `#C88A18` sobre creme | medido: **2,91:1**. Reprova em contraste |
+
+### Achado nosso, no caminho
+`--verde #1F8A4C` sobre branco dá **4,38:1** — reprova por pouco para texto pequeno
+(mínimo 4,5). Escurecer um tom.
+
+---
+
+# PARTE C · O número
+
+Para cada distrito: a cota do lugar, a cota da mancha oficial mais próxima, a
+distância e a diferença. Medido em 08/12/2026:
+
+| lugar | cota | mancha mais próxima | diferença |
+|---|---|---|---|
+| São Gonçalo do Bação | 983 m | 49 m | **+4 m** |
+| Antônio Pereira | 770 m | 153 m | **+7 m** |
+| Vila Samarco | 763 m | 141 m | **+9 m** |
+| Morro da Água Quente | 757 m | 232 m | **+14 m** |
+
+### ⚠️ A regra de redação, que não é negociável
+
+**"+7 m" não quer dizer seguro.** A classe **H6** — que é **92% da mancha do
+Doutor** — é definida só por energia (H×V > 4 m²/s) e **não tem teto de altura**.
+
+- ✅ *"Você está 7 m acima do ponto mais próximo que a simulação oficial alcançou."*
+- ❌ *"Sua casa está segura."*
+
+O método fica à mostra, sempre. É medição de dado oficial contra terreno público —
+não é inferência nossa, e não pode virar promessa.
+
+---
+
+# PARTE D · O cenário de decisão (teste, não produto)
+
+Do app Duolingo sobrevive **uma peça**: um cenário visual de decisão, rodando no
+motor de mapa que já existe. Não é o app, é o teste mais barato da ideia.
+
+- **Um** cenário, Antônio Pereira, ~5 minutos, três escolhas.
+- Usa a mancha oficial e os 7 m reais. Nada inventado.
+- **Registro sério**: sem pontuação, sem personagem, sem "você perdeu".
+
+### A regra de tom, também não negociável
+
+| risco | cabe jogo? |
+|---|---|
+| tempestade, ladeira, trilha, cobra, água parada | 🟢 sim |
+| **rompimento de barragem** | 🔴 **não.** Mariana e Brumadinho: 19 e 270 mortos, a 40 km daqui |
+
+Jogo divertido sobre rompimento, feito por estudantes de Ouro Preto, encerra a
+conversa com a prefeitura e com a Defesa Civil em um dia.
+
+---
+
+# A ordem
+
+| # | o quê | custo | por que nessa ordem |
+|---|---|---|---|
+| 1 | **O número** na ficha de cada distrito | ½ dia | prova a tese inteira e o dado já está calculado |
+| 2 | **Porta de entrada** (B1, B4, B6) | 1 dia | maior defeito do produto hoje |
+| 3 | **"O que isto faz"** (B2, B3, B5) | 1 dia | um estranho passa a saber o que é |
+| 4 | **Pacote `relevo3d`** (50 m) | 1 dia | dado antes do desenho |
+| 5 | **Projeção oblíqua + interruptor 3D** | 2 dias | o coração da parte A |
+| 6 | **Terreno em perfis + rótulos retos + rosa dos ventos** | 2 dias | o que faz parecer 3D de verdade |
+| 7 | **Medição de fps e nitidez, testes** | 1 dia | sem isto não sobe |
+| 8 | **Cenário de Antônio Pereira** | ~1 semana | só depois que 1–7 estiverem de pé |
+
+**Itens 1 a 3 são independentes do 3D** e entregam sozinhos. Se o tempo acabar no
+meio, o projeto fica melhor mesmo assim.
+
+## Fora de escopo, e o motivo
+
+| descartado | motivo |
+|---|---|
+| app de loja | PROX: 7 anos, melhor patrocínio do Brasil, 10 mil instalações / 536 barragens |
+| alerta de evacuação próprio | sem autoridade nem garantia de entrega; errar uma vez queima o ativo |
+| WebGL / 3D com rotação livre | quebra rótulo, leitor de tela e bateria |
+| encher o vale como piscina (banheira) | inventa número **e** é fisicamente errado para rejeito |
+| estética escura/ouro/foto | nos faria parecer startup de turismo |
+
+---
+
+## Fontes de dado usadas neste plano
+
+- Mancha e classes H1–H6: KMZ do PAEBM (Vale/Fugro, 2024) — `dados/mapa/risco-hidrodinamico.json`
+- Terreno: tiles terrarium (SRTM/NASA e fontes abertas) — `dados/relevo.py`
+- Contraste: WCAG 2.1, mínimo 4,5:1 para texto pequeno e 3:1 para objeto gráfico
+- Medições de 08/12/2026 registradas neste documento

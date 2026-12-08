@@ -493,6 +493,99 @@ function ok(cond, nome, extra) {
      'sem o pacote de previsão, o módulo devolve vazio em vez de quebrar');
   await fich.close();
 
+  /* ================================================================
+     [10] O "VER ESTE LUGAR NO MAPA" DE CADA FICHA POUSA NO LUGAR
+     ----------------------------------------------------------------
+     A seção [8] confere os BOTÕES DE VISTA contra o lugar que dá nome a
+     eles. Não cobria o caminho que a pessoa realmente usa: o link dentro
+     da ficha. Em 8/12/2026, com [8] verde, três fichas levavam para fora:
+
+       Passagem de Mariana -> "centro"    3,6 km fora
+       Santa Rita Durão    -> "antonio"   7,2 km fora, e noutro município
+       Camargos            -> "mariana"   9,0 km fora
+
+     É a falha de Catas Altas outra vez, e o teste escrito para ela não a
+     pegou porque testava a coisa ao lado. Este aqui faz o percurso do
+     usuário: abre a ficha, LÊ o href que está na tela, voa para onde ele
+     manda e pergunta se o lugar prometido está na tela.
+
+     Não lê a tabela ATALHO. Se alguém trocar a tabela por outra coisa, o
+     teste continua valendo, porque ele testa a promessa, não a
+     implementação. */
+  console.log('\n[10] o "ver este lugar no mapa" de cada ficha pousa no lugar');
+
+  const ondeFica10 = {};
+  CONT.lugares.forEach(l => { if (l.ponto) ondeFica10[l.nome] = l.ponto; });
+  const chave10 = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  const fich10 = await nav.newPage({ viewport: { width: 900, height: 1200 } });
+  await fich10.goto(RAIZ + 'index.html');
+  await fich10.waitForTimeout(3500);
+
+  const promessas = [];
+  for (const nome of Object.keys(ondeFica10)) {
+    const r = await fich10.evaluate(async h => {
+      location.hash = '#lugar=' + h;
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      await new Promise(r => setTimeout(r, 420));
+      const vis = e => e.offsetParent !== null && !e.hidden;
+      const a = [...document.querySelectorAll('a[href*="mapa.html#"]')].filter(vis)
+        .find(e => /ver este lugar/i.test(e.innerText));
+      const h1 = [...document.querySelectorAll('h1')].filter(vis)[0];
+      return { href: a ? a.getAttribute('href') : null,
+               titulo: h1 ? h1.innerText.trim() : '' };
+    }, chave10(nome));
+    if (r.href) promessas.push({ nome, vista: r.href.split('#')[1], titulo: r.titulo });
+  }
+  await fich10.close();
+  ok(promessas.length >= 10, 'há fichas com link "ver este lugar no mapa"',
+     `${promessas.length} fichas com link`);
+
+  /* Cada vista é medida UMA vez; depois todos os lugares que apontam para
+     ela são conferidos contra aquela tela. */
+  const mapa10 = await nav.newPage({ viewport: { width: 1280, height: 860 } });
+  await mapa10.goto(RAIZ + 'mapa.html');
+  await mapa10.waitForFunction(() => window.SV && SV.nav && SV.nav.vb(),
+                               null, { timeout: 30000 });
+  await mapa10.waitForTimeout(3500);
+  const telaDe = {};
+  for (const v of [...new Set(promessas.map(p => p.vista))]) {
+    telaDe[v] = await mapa10.evaluate(async vista => {
+      const b = document.querySelector(`[data-vista="${vista}"]`);
+      if (!b) return null;
+      b.click();
+      await new Promise(r => setTimeout(r, 2600));
+      const vb = SV.nav.vb();
+      return { x: vb.x, y: vb.y, w: vb.w, h: vb.h, km: +(vb.w * 111.32).toFixed(1) };
+    }, v);
+  }
+  await mapa10.close();
+
+  const COS10 = Math.cos(19 * Math.PI / 180);
+  let fora = [];
+  for (const p of promessas) {
+    const t = telaDe[p.vista];
+    if (!t) { fora.push(`${p.nome}: não existe a vista "${p.vista}"`); continue; }
+    const x = ondeFica10[p.nome][0] * COS10, y = -ondeFica10[p.nome][1];
+    if (!(x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h)) {
+      // distância até a borda, em km, para o relatório dizer o tamanho do erro
+      const cx = Math.min(Math.max(x, t.x), t.x + t.w);
+      const cy = Math.min(Math.max(y, t.y), t.y + t.h);
+      const d = Math.hypot((x - cx) / COS10, y - cy) * 111.32;
+      fora.push(`${p.nome} -> "${p.vista}" (${d.toFixed(1)} km fora)`);
+    }
+  }
+  ok(fora.length === 0,
+     `as ${promessas.length} fichas pousam no lugar que prometem`,
+     fora.join(' · '));
+  /* E o título da ficha tem de ser o lugar pedido -- senão o link pode
+     estar certo e a pessoa estar lendo outra ficha. */
+  const tituloErrado = promessas.filter(p =>
+    chave10(p.titulo) !== chave10(p.nome)).map(p => `${p.nome}≠"${p.titulo}"`);
+  ok(tituloErrado.length === 0, 'e cada ficha mostra o título do lugar pedido',
+     tituloErrado.join(' · '));
+
   console.log('\nerros de console: ' +
               (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;

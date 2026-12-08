@@ -80,10 +80,28 @@
      no mapa; os distritos sem quadro próprio caem no mais apertado que
      ainda os contém. Mandar Antônio Pereira para "regiao" -- que era o que
      acontecia -- é abrir um mapa de 60 km para quem pediu o lugar dele. */
+  /* SO ENTRA AQUI QUEM TEM QUADRO PROPRIO, E CONFERIDO CONTRA O DADO.
+     Em 8/12/2026 havia tres excecoes escritas a mao que erravam o lugar --
+     medidas contra o ponto publicado em contornos.json, o mesmo que o mapa
+     usa para nomear o distrito:
+
+       passagem-de-mariana -> "centro"     3,6 km FORA do quadro
+       santa-rita-durao    -> "antonio"    7,2 km FORA, e noutro municipio
+       camargos            -> "mariana"    9,0 km FORA
+
+     Os tres sao distritos de MARIANA, e nenhum cabe no quadro da sede de
+     Mariana (5,5 km). Nenhum quadro estreito os contem: so "cidade" e
+     "regiao" -- que e exatamente para onde a regra geral ja manda os
+     outros 22 distritos. As excecoes eram excecoes ERRADAS a uma regra
+     certa, entao sairam, e nada tomou o lugar delas.
+
+     E a mesma falha de Catas Altas descrita abaixo: o link funciona, nao
+     da erro de console, e pousa noutro lugar. Numa ficha que diz "ver ESTE
+     lugar no mapa", ao lado de rota de fuga e ponto de encontro, pousar
+     noutro lugar nao e imprecisao -- e apontar a saida errada. */
   var ATALHO = {
     "ouro-preto": "cidade", "mariana": "mariana",
-    "antonio-pereira": "antonio", "passagem-de-mariana": "centro",
-    "santa-rita-durao": "antonio", "camargos": "mariana",
+    "antonio-pereira": "antonio",
     /* Catas Altas tem quadro proprio desde dez/2026. Antes mandava para
        "antonio", com o comentario "a sede dela fica ao norte de Antonio
        Pereira" -- verdade geografica que nao sobrevive a medicao: o quadro

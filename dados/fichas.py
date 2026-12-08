@@ -261,6 +261,253 @@ def altitude(area, grade, x0, y0, larg, alt):
             "max": int(round(max(vs))), "amostras": len(vs)}
 
 
+# --------------------------------------------------------------------------
+# A MARGEM VERTICAL -- "quanto você está acima da lama"
+#
+# POR QUE ESTE CÁLCULO EXISTE
+# A ficha já dizia a que distância a mancha passa. Distância não decide nada:
+# numa cidade de morro, 150 m na horizontal pode ser 7 m ou 80 m na vertical,
+# e quem mora 80 m acima não corre para o mesmo lugar que quem mora na margem.
+# A pergunta que decide é VERTICAL.
+#
+# O MÉTODO, EM UMA FRASE
+# No ponto da mancha oficial MAIS PRÓXIMO do lugar habitado, qual é a cota do
+# terreno -- e quanto o lugar está acima dela.
+#
+# POR QUE O MAIS PRÓXIMO, E NÃO O MAIS ALTO DA VIZINHANÇA
+# Foi a primeira tentativa, e ela deu margem NEGATIVA em Antônio Pereira
+# (-65 m), Engenheiro Correia (-56 m) e Morro D'Água Quente (-48 m). O erro
+# é óbvio depois de ver: num raio de 2 km a mancha sobe o vale em direção à
+# barragem, e a barragem está acima de todo mundo. O número media a altura da
+# ORIGEM da lama, não até onde ela chega perto de você. Media o óbvio.
+# O ponto mais próximo é local por construção, e é medição pura: sem modelo,
+# sem raio escolhido a dedo, sem suposição.
+#
+# A ÚNICA TOLERÂNCIA
+# A cota é o MÁXIMO entre as células a até 100 m além da mais próxima. Uma
+# célula só é um pixel de modelo de elevação de 38 m: um ruído vira 10 m de
+# erro. Com a folga, o número é o do trecho da margem, não o de um pixel.
+#
+# O QUE ESTE NÚMERO NÃO É
+# Não é "você está seguro". A classe H6 -- 92% da mancha do Doutor -- é
+# definida só por energia (HxV > 4 m²/s) e NÃO tem teto de altura. Estar
+# acima do terreno que a mancha alcançou não diz nada sobre a lâmina ali.
+# A ficha tem de escrever "acima do terreno no ponto mais próximo que a
+# simulação oficial alcançou", nunca "seguro". Ver docs/41, Parte C.
+# --------------------------------------------------------------------------
+
+# QUANDO A COMPARAÇÃO VERTICAL SIGNIFICA ALGUMA COISA
+# Com o ponto mais próximo os números ficaram sensatos PERTO e absurdos LONGE:
+# "Lavras Novas, +658 m, mancha a 19,4 km" não informa nada, e
+# "Paracatu de Baixo, -204 m, mancha a 20,6 km" é assustador e FALSO -- há uma
+# bacia inteira entre os dois pontos, e lama não sobe divisor de águas.
+#
+# A primeira correção foi um limite de distância. Mas 1 km é número escolhido
+# a dedo, e ele deixou Catas Altas de fora por 60 m -- o que mostra que o
+# critério era o errado, não o valor. O critério certo não é distância:
+#
+#   É SE EXISTE DIVISOR DE ÁGUAS ENTRE OS DOIS PONTOS.
+#
+# Caminhando em linha reta do lugar até o ponto mais próximo da mancha, se o
+# terreno SOBE acima dos dois e volta a descer, há um espigão no meio: os dois
+# pontos estão em encostas diferentes e comparar as cotas deles não diz nada,
+# a 300 m ou a 30 km. Se não há espigão, estão na mesma encosta e a comparação
+# é legítima -- e é a mesma linha que a lama teria de vencer.
+DEGRAU_DIVISOR_M = 10.0       # tolerância: um pixel de relevo de 38 m erra menos
+IGNORA_PONTAS = 0.12          # 12% de cada ponta é o morro do próprio ponto
+
+FOLGA_KM = 0.1                # tolerância contra ruído de um pixel do relevo
+ALCANCE_KM = 40.0             # além disso a pergunta não se aplica
+PASSO_CELULA = 2              # mancha tem célula de 20 m; terreno, 38 m.
+                              # Amostrar de 2 em 2 (40 m) não perde nada.
+
+
+def _nomes_mancha(mancha):
+    """chave -> nome publicado da barragem, como está no PAEBM."""
+    fora = {}
+    for f in mancha["features"]:
+        pr = f.get("properties") or {}
+        if pr.get("chave") and pr.get("barragem"):
+            fora[pr["chave"]] = pr["barragem"]
+    return fora
+
+
+def _classes_h(caminho):
+    """H1..H6 -> o que o documento oficial diz que acontece ali."""
+    bruto = json.load(io.open(caminho, encoding="utf-8"))
+    return {c["classe"]: {"criterio": c["criterio"],
+                          "efeito_oficial": c["efeito_oficial"],
+                          "em_palavra_de_gente": c["em_palavra_de_gente"]}
+            for c in bruto["classes"]}
+
+
+def _grades_mancha(caminho):
+    """Decodifica as grades H1..H6 do RLE uma vez só."""
+    bruto = json.load(io.open(caminho, encoding="utf-8"))
+    saida = {}
+    for ch, g in bruto["grades"].items():
+        v = []
+        for valor, n in g["rle"]:
+            v.extend([valor] * n)
+        if len(v) != g["nx"] * g["ny"]:
+            raise SystemExit("grade %s inconsistente: %d != %d"
+                             % (ch, len(v), g["nx"] * g["ny"]))
+        saida[ch] = (g, v)
+    return saida
+
+
+def ha_divisor(a, b, ha, hb, grade, x0, y0, larg, alt):
+    """Existe espigão entre a e b? Anda a reta e olha se o terreno sobe
+    acima dos dois extremos e volta a descer.
+
+    Devolve (tem_divisor, cota_do_pico) -- a cota serve para a ficha poder
+    dizer POR QUE não há número, se alguém perguntar.
+    """
+    d_km = km(a, b)
+    n = max(8, min(400, int(d_km * 1000 / 40)))
+    teto = max(ha, hb) + DEGRAU_DIVISOR_M
+    pico = None
+    for i in range(1, n):
+        t = i / float(n)
+        if t < IGNORA_PONTAS or t > 1.0 - IGNORA_PONTAS:
+            continue
+        h = relevo.altura_em(grade, x0, y0, larg, alt,
+                             a[0] + (b[0] - a[0]) * t,
+                             a[1] + (b[1] - a[1]) * t)
+        if h is not None and (pico is None or h > pico):
+            pico = h
+    if pico is None:
+        return False, None
+    return pico > teto, int(round(pico))
+
+
+def margem_de(ponto, grades, grade, x0, y0, larg, alt,
+              nomes=None, classes=None):
+    """Distância até a mancha mais próxima e quanto o ponto está acima dela.
+
+    Devolve None se não houver mancha num raio de ALCANCE_KM -- aí a
+    pergunta não se aplica e a ficha não inventa número nenhum.
+    """
+    lon_r, lat_r = ponto
+    h_ref = relevo.altura_em(grade, x0, y0, larg, alt, lon_r, lat_r)
+    if h_ref is None:
+        return None
+    cos_lat = math.cos(math.radians(lat_r))
+
+    perto = []        # (distancia_km, chave, classe, lon, lat)
+    melhor = None
+    dentro = None     # classe da célula que contém o ponto, se contiver
+
+    for ch, (g, v) in grades.items():
+        c = g["celula_grau"]
+        nx, ny = g["nx"], g["ny"]
+        # a célula sob o ponto: estar DENTRO da mancha é a manchete do lugar
+        ci = int((lon_r - g["lon0"]) / c)
+        cj = int((lat_r - g["lat0"]) / c)
+        if 0 <= ci < nx and 0 <= cj < ny and v[cj * nx + ci]:
+            dentro = (ch, v[cj * nx + ci])
+        # linhas em ordem de proximidade em latitude: a poda pega cedo
+        ordem = sorted(range(ny),
+                       key=lambda j: abs(g["lat0"] + (j + .5) * c - lat_r))
+        for j in ordem:
+            lat = g["lat0"] + (j + .5) * c
+            dy = abs(lat - lat_r) * 111.32
+            if melhor is not None and dy > melhor + FOLGA_KM:
+                break          # nada nesta grade entra mais na janela
+            base = j * nx
+            for i in range(0, nx, PASSO_CELULA):
+                classe = v[base + i]
+                if not classe:
+                    continue
+                lon = g["lon0"] + (i + .5) * c
+                dx = (lon - lon_r) * 111.32 * cos_lat
+                d = math.hypot(dx, dy)
+                if melhor is None or d < melhor:
+                    melhor = d
+                if d <= (melhor or d) + FOLGA_KM:
+                    perto.append((d, ch, classe, lon, lat))
+
+    if melhor is None or melhor > ALCANCE_KM:
+        return None
+
+    # só o que de fato ficou na janela do mais próximo
+    janela = [t for t in perto if t[0] <= melhor + FOLGA_KM]
+    cota, info = None, None
+    for d, ch, classe, lon, lat in janela:
+        h = relevo.altura_em(grade, x0, y0, larg, alt, lon, lat)
+        if h is not None and (cota is None or h > cota):
+            cota, info = h, (ch, classe, d, lon, lat)
+    if cota is None:
+        return None
+
+    divisor, pico = ha_divisor(ponto, [info[3], info[4]], h_ref, cota,
+                               grade, x0, y0, larg, alt)
+    vale = not divisor
+    return {
+        "cota_ponto": int(round(h_ref)),
+        "km_ate_mancha": round(melhor, 2),
+        "cota_mancha": int(round(cota)) if vale else None,
+        "margem_m": int(round(h_ref - cota)) if vale else None,
+        "ha_divisor": divisor,
+        "cota_do_divisor": pico if divisor else None,
+        "barragem": info[0],
+        "barragem_nome": (nomes or {}).get(info[0]),
+        "classe": "H%d" % info[1],
+        "classe_texto": (classes or {}).get("H%d" % info[1]),
+        "dentro_da_mancha": bool(dentro),
+        "classe_sob_o_ponto": ("H%d" % dentro[1]) if dentro else None,
+        "celulas_na_janela": len(janela),
+    }
+
+
+def margem_do_distrito(area, nomes_loc, locs, grades, grade, x0, y0, larg,
+                       alt, nomes=None, classes=None):
+    """A margem do distrito é a do ponto habitado MAIS EXPOSTO.
+
+    Quando o distrito tem localidades mapeadas, mede cada uma. Quando não
+    tem, mede o centro -- e a ficha diz que foi o centro.
+    """
+    alvos = []
+    for f in locs["features"]:
+        p = f["geometry"]["coordinates"]
+        if f["properties"].get("nome") in nomes_loc and area.contem(p):
+            alvos.append((f["properties"]["nome"], p))
+    vistos, unicos = set(), []
+    for nome, p in alvos:
+        if nome in vistos:
+            continue
+        vistos.add(nome)
+        unicos.append((nome, p))
+    if not unicos:
+        unicos = [(None, area.centro)]
+
+    medidos = []
+    for nome, p in unicos:
+        m = margem_de(p, grades, grade, x0, y0, larg, alt, nomes, classes)
+        if m:
+            m["ponto"] = nome
+            m["origem"] = "localidade" if nome else (
+                "ponto da cidade" if area.raio_km else "centro do distrito")
+            medidos.append(m)
+    if not medidos:
+        return None
+
+    # O distrito é representado pelo ponto MAIS EXPOSTO, nesta ordem:
+    # 1. algum ponto dentro da mancha oficial -- é a manchete do lugar;
+    # 2. senão, a menor margem vertical entre os que têm margem;
+    # 3. senão, o mais perto da mancha.
+    dentro = [m for m in medidos if m.get("dentro_da_mancha")]
+    com_margem = [m for m in medidos if m.get("margem_m") is not None]
+    if dentro:
+        pior = min(dentro, key=lambda m: m["km_ate_mancha"])
+    elif com_margem:
+        pior = min(com_margem, key=lambda m: m["margem_m"])
+    else:
+        pior = min(medidos, key=lambda m: m["km_ate_mancha"])
+    return {"pior": pior,
+            "por_ponto": medidos if len(medidos) > 1 else None}
+
+
 def principal():
     print("1. lendo o que já está no repositório")
     dist = le("distritos.json")
@@ -272,6 +519,10 @@ def principal():
     rotas = le("rotas-fuga.geojson")
     locs = le("localidades.geojson")
     ruas = le("ruas.json")
+    grades_h = _grades_mancha(os.path.join(MAPA, "risco-hidrodinamico.json"))
+    nomes_barragem = _nomes_mancha(mancha)
+    classes_h = _classes_h(os.path.join(AQUI, "riscos",
+                                        "classes-risco-hidrodinamico.json"))
     marc = {}
     for e in le("barragens-marcadores.json")["estruturas"]:
         marc.setdefault(e.get("chave_geo") or "", []).append(e)
@@ -279,6 +530,7 @@ def principal():
           % (len(desliz["features"]), len(zas["features"]),
              len(mancha["features"]), len(sirenes["features"]),
              len(encontro["features"]), len(rotas["features"])))
+    print("   %d grades de classe H (célula de 20 m)" % len(grades_h))
 
     print("\n2. montando o campo de altitude (tiles já baixadas)")
     grade, x0, y0, larg, alt = relevo.monta_grade()
@@ -295,8 +547,18 @@ def principal():
                 continue
             # A sede não tem polígono no OSM (ver distritos.py). Usamos o
             # ponto da cidade com 4 km de raio, e a ficha DIZ que é isso.
+            #
+            # DISTRITO SEM POLÍGONO: antes caía em raio 0.0, o que faz da
+            # "área" um ponto. O efeito era silencioso e errado -- Morro
+            # D'Água Quente saía com altitude "763-763 m, 1 681 amostras",
+            # que é o MESMO pixel medido 1 681 vezes, e com zero sirene,
+            # zero setor e zero localidade porque nada cabe num ponto.
+            # A ficha ainda dizia "raio de 4 km", que não era o usado.
+            # Agora recebe raio próprio, menor que o da sede, e o rótulo
+            # diz o raio que de fato foi medido.
+            raio = 4.0 if d.get("sede") else (0.0 if d.get("contorno") else 2.0)
             area = Area(d["nome"], d.get("contorno"), d["centro"],
-                        raio_km=4.0 if d.get("sede") else 0.0)
+                        raio_km=raio)
             n_set, n_areas, por_nivel, por_processo = \
                 conta_deslizamento(area, desliz)
             barr = barragens_sobre(area, zas, mancha, marc)
@@ -322,11 +584,16 @@ def principal():
                 "nome": d["nome"], "municipio": mun, "codigo": d["codigo"],
                 "sede": bool(d.get("sede")),
                 "centro": d["centro"], "caixa": d.get("caixa"),
-                "limite": "polígono oficial" if d.get("contorno")
-                          else "ponto da cidade, raio de 4 km",
+                "limite": ("polígono oficial" if d.get("contorno") else
+                           "ponto da %s, raio de %g km"
+                           % ("cidade" if d.get("sede") else "localidade", raio)),
                 "altitude": altitude(area, grade, x0, y0, larg, alt),
                 "barragens": barr, "dentro_zas": dentro_zas,
                 "km_ate_mancha": dist_mancha,
+                "margem": margem_do_distrito(area, nomes_loc, locs,
+                                             grades_h, grade, x0, y0,
+                                             larg, alt, nomes_barragem,
+                                             classes_h),
                 "deslizamento": {"setores": n_set, "areas": n_areas,
                                  "por_nivel": por_nivel,
                                  "por_processo": por_processo},
@@ -440,6 +707,7 @@ def principal():
                 "deslizamento": "Serviço Geológico do Brasil — setores de risco",
                 "barragens": "ANM/SIGBM e PAEBM das barragens",
                 "altitude": "modelo digital de elevação público (terrarium)",
+                "margem": "cota do terreno (terrarium) contra a mancha e as classes H1–H6 do PAEBM; a cota mais alta que a mancha alcança num raio de 2 km do ponto habitado",
                 "vias": "OpenStreetMap (ODbL)",
             },
             "municipios": saida,

@@ -278,9 +278,105 @@
 
   /* --- o que sabemos e o que não ------------------------------------------ */
 
+  /* --- a margem vertical: "quanto você está acima da lama" ----------------
+
+     É o número que decide. Distância não decide: numa cidade de morro, 150 m
+     na horizontal pode ser 4 m ou 80 m na vertical, e quem mora 80 m acima
+     não corre para o mesmo lugar que quem mora na margem.
+
+     A REGRA DE REDAÇÃO, que não é negociável (docs/41, Parte C):
+     este número NUNCA vira "seguro". A classe H6 -- 92% da mancha do Doutor
+     -- é definida só por energia (HxV > 4 m²/s) e não declara altura de
+     lâmina. Estar acima do TERRENO que a mancha alcançou não diz nada sobre
+     quanto a lama sobe ali. O texto diz sempre "acima do terreno no ponto
+     mais próximo que a simulação oficial alcançou", com o método à mostra. */
+
+  function metros(m) {
+    return m < 1000 ? num(Math.round(m)) + " m"
+                    : num(Math.round(m / 100) / 10) + " km";
+  }
+
+  function blocoMargem(f) {
+    var m = f.margem && f.margem.pior;
+    if (!m) return "";
+    var onde = m.ponto ? esc(m.ponto) : esc(f.nome);
+    var barr = m.barragem_nome ? esc(m.barragem_nome) : "uma barragem";
+    var cls = m.classe_texto;
+    var ondeEsta = m.ponto
+      ? ""
+      : (m.origem === "centro do distrito"
+         ? " Medido no centro do distrito, não num endereço."
+         : " Medido no ponto da cidade, não num endereço.");
+
+    /* 1. dentro da mancha: é a manchete do lugar, não um detalhe */
+    if (m.dentro_da_mancha) {
+      var dc = m.classe_sob_o_ponto;
+      return cartao("perigo", "mancha",
+        onde + " está <b>dentro</b> da mancha oficial.",
+        "<p>O estudo de ruptura de <b>" + barr + "</b> traz a lama até " +
+        "aqui. A classe no ponto é <b>" + esc(dc) + "</b>." +
+        (cls ? " O documento oficial diz: <i>" + esc(cls.efeito_oficial) +
+               "</i>. Em palavra de gente: <b>" +
+               esc(cls.em_palavra_de_gente) + "</b>" : "") + esc(ondeEsta) + "</p>" +
+        '<p class="fonte">Mancha e classes H1–H6 do PAEBM, em grade de 20 m.</p>');
+    }
+
+    /* 2. há espigão entre os dois: comparar cota não diria nada */
+    if (m.ha_divisor) {
+      return cartao("", "mancha",
+        "A mancha passa a " + metros(m.km_ate_mancha * 1000) +
+        ", mas do outro lado de um espigão.",
+        "<p>Entre " + onde + " e o ponto mais próximo da mancha de <b>" +
+        barr + "</b> o terreno sobe a <b>" + num(m.cota_do_divisor) +
+        " m</b> — mais alto que os dois. Lama não sobe divisor de águas, " +
+        "então comparar as duas cotas não diria nada, e este cartão não " +
+        "traz número.</p>" +
+        '<p class="fonte">Isto <b>não</b> quer dizer que o lugar esteja ' +
+        "fora de risco: a medição é contra o ponto <b>mais próximo</b> da " +
+        "mancha. Outro trecho da mesma mancha pode alcançar por outro " +
+        "caminho. Veja os cartões de barragem e de rota.</p>");
+    }
+
+    /* 3. tem margem: o número */
+    if (m.margem_m == null) return "";
+    var acima = m.margem_m >= 0;
+    var abs = Math.abs(m.margem_m);
+    var titulo = acima
+      ? onde + " está <b>" + num(abs) + " m acima</b> da lama."
+      : onde + " está <b>" + num(abs) + " m abaixo</b> do ponto mais " +
+        "próximo da mancha.";
+    /* 20 m e 60 m não são limiares de engenharia: são faixas de leitura.
+       Abaixo de 20 m a diferença cabe numa casa de três andares, e a ficha
+       tem de gritar. Entre 20 e 60 m, atenção. Acima disso, informação. */
+    var classe = (!acima || abs <= 20) ? "perigo" : (abs <= 60 ? "atencao" : "");
+
+    return cartao(classe, "mancha", titulo,
+      "<p>A mancha oficial de <b>" + barr + "</b> passa a <b>" +
+      metros(m.km_ate_mancha * 1000) + "</b> daqui. No ponto mais próximo " +
+      "o terreno está a <b>" + num(m.cota_mancha) + " m</b>; " + onde +
+      " está a <b>" + num(m.cota_ponto) + " m</b>." + esc(ondeEsta) + "</p>" +
+      (cls
+        ? "<p>Ali a classe é <b>" + esc(m.classe) + "</b>: <i>" +
+          esc(cls.efeito_oficial) + "</i>. Em palavra de gente: <b>" +
+          esc(cls.em_palavra_de_gente) + "</b></p>"
+        : "") +
+      '<p class="fonte"><b>' + num(abs) + " m não é margem de segurança.</b> " +
+      "A classe <b>H6</b>, que domina as manchas desta região, é definida só " +
+      "por energia (altura × velocidade acima de 4 m²/s) e <b>não declara " +
+      "altura máxima de lâmina</b>. Estar acima do terreno que a simulação " +
+      "alcançou não diz quanto a lama sobe ali. Em emergência, a sirene e a " +
+      "Defesa Civil mandam mais que esta tela.</p>" +
+      '<p class="fonte">Cota do terreno: modelo de elevação público. ' +
+      "Mancha e classes: PAEBM, grade de 20 m. Comparação feita contra o " +
+      "ponto mais próximo da mancha, conferindo antes que não há divisor de " +
+      "águas entre os dois.</p>");
+  }
+
   function blocoCobertura(f) {
     var temos = [], faltam = [];
     (f.altitude ? temos : faltam).push("altitude do terreno");
+    (f.margem && f.margem.pior && f.margem.pior.margem_m != null
+      ? temos : faltam).push("altura em relação à mancha");
     (f.barragens.length ? temos : faltam).push("mancha e zona de barragem");
     (f.deslizamento.setores ? temos : faltam).push("setores de deslizamento");
     (f.rotas ? temos : faltam).push("rotas de fuga");
@@ -313,7 +409,8 @@
       "</header>" + AVISO +
       "<section><h2>O que o dado diz deste lugar</h2>" +
       '<div class="cards">' +
-      blocoBarragem(f) + blocoDeslizamento(f) + blocoFuga(f) +
+      blocoMargem(f) + blocoBarragem(f) + blocoDeslizamento(f) +
+      blocoFuga(f) +
       blocoTerreno(f) + blocoCobertura(f) +
       "</div></section>" +
       (f.localidades.length

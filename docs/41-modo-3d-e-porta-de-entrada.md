@@ -202,22 +202,77 @@ sem variação. Consistência lê como cuidado, e cuidado lê como confiável.
 # PARTE C · O número
 
 Para cada distrito: a cota do lugar, a cota da mancha oficial mais próxima, a
-distância e a diferença. Medido em 08/12/2026:
+distância e a diferença.
 
-| lugar | cota | mancha mais próxima | diferença |
-|---|---|---|---|
-| São Gonçalo do Bação | 983 m | 49 m | **+4 m** |
-| Antônio Pereira | 770 m | 153 m | **+7 m** |
-| Vila Samarco | 763 m | 141 m | **+9 m** |
-| Morro da Água Quente | 757 m | 232 m | **+14 m** |
+### ✅ Feito em 08/12/2026 — o que está na ficha
+
+Dos 25 distritos, **4 têm número**, **21 não podem ter** e **nenhum** está
+dentro da mancha:
+
+| lugar | cota | mancha a | terreno ali | diferença | classe |
+|---|---|---|---|---|---|
+| Antônio Pereira | 770 m | 150 m | 766 m | **+4 m** | H5 |
+| Morro da Água Quente | 757 m | 230 m | 746 m | **+11 m** | H4 |
+| Catas Altas | 766 m | 1,1 km | 727 m | **+39 m** | H1 |
+| Santo Antônio do Leite | 1120 m | 8,8 km | 975 m | **+145 m** | H5 |
+
+### O critério: quando a pergunta vale
+
+O número foi calculado errado **três vezes** antes de ficar de pé, e as três
+vezes o código rodou sem erro nenhum — ele imprimia:
+
+| tentativa | método | o que saiu |
+|---|---|---|
+| 1 | maior cota da mancha num raio de 2 km | Antônio Pereira **−65 m**: o raio subia o vale e media a altura da *origem* da lama |
+| 2 | célula mais próxima, só isso | Lavras Novas **+658 m a 19,4 km**, com uma bacia inteira no meio |
+| 3 | corte arbitrário de 1 km | Catas Altas ficava de fora por 60 m de distância |
+
+O critério que ficou não é um número ajustado à mão: **comparar duas cotas só
+diz alguma coisa se não houver divisor de águas entre elas.** Lama não sobe
+espigão. Então, antes de subtrair, o código percorre a reta entre o ponto e a
+célula de mancha mais próxima e pergunta se o terreno sobe acima dos dois. Se
+sobe, a ficha diz isso, **com a cota do espigão**, e não traz número.
+
+Três ramos, exclusivos no dado e não só na ordem dos `if`:
+
+1. **dentro da mancha** → é a manchete do lugar, em vermelho, com a classe H
+   da célula sob o ponto;
+2. **há espigão no meio** → explica o espigão, não dá número, e diz que isso
+   **não** quer dizer fora de risco (a medição é contra o ponto *mais próximo*;
+   outro trecho da mesma mancha pode chegar por outro caminho);
+3. **tem margem** → o número, a distância, as duas cotas, a classe oficial e a
+   ressalva da H6.
+
+A cor segue faixas de leitura, não limiares de engenharia: ≤ 20 m grita
+(vermelho — cabe numa casa de três andares), ≤ 60 m avisa (amarelo), acima
+disso é informação.
+
+### Achado de tabela, no caminho
+
+O cálculo expôs um defeito que estava na base havia semanas: distrito **sem
+polígono do OSM** recebia `raio_km = 0`. A "área" era um ponto só. Morro
+D'Água Quente dizia *"763–763 m, 1 681 amostras"* e **zero** barragem, sirene e
+rota — estando em ZAS com 3 sirenes, 4 pontos de encontro e 11 rotas. A ficha
+ficava verde por falta de área, não por falta de risco. Agora: `raio 2 km`,
+727–1181 m, 1 barragem, 3 sirenes, 11 rotas. O rótulo embaixo da ficha também
+mentia ("raio de 4 km" para um ponto de raio zero) e foi corrigido.
+
+Coberto por `testes/testa_margem.js` (19 checagens), que foi verificado contra
+duas mutações de propósito: uma palavra proibida na nossa voz e um desvio na
+aritmética — as duas ficaram vermelhas.
 
 ### ⚠️ A regra de redação, que não é negociável
 
 **"+7 m" não quer dizer seguro.** A classe **H6** — que é **92% da mancha do
 Doutor** — é definida só por energia (H×V > 4 m²/s) e **não tem teto de altura**.
 
-- ✅ *"Você está 7 m acima do ponto mais próximo que a simulação oficial alcançou."*
+- ✅ *"Você está 4 m acima do ponto mais próximo que a simulação oficial alcançou."*
 - ❌ *"Sua casa está segura."*
+
+A regra vale para a **nossa** voz. O texto oficial do PAEBM é citado em itálico
+e atribuído, e a classe H1 do documento diz literalmente *"geralmente seguro
+para veículos, pessoas e edifícios"* — apagar uma citação atribuída seria pior
+do que o problema que a regra resolve. O teste separa as duas vozes.
 
 O método fica à mostra, sempre. É medição de dado oficial contra terreno público —
 não é inferência nossa, e não pode virar promessa.
@@ -249,7 +304,7 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 
 | # | o quê | custo | por que nessa ordem |
 |---|---|---|---|
-| 1 | **O número** na ficha de cada distrito | ½ dia | prova a tese inteira e o dado já está calculado |
+| ✅ 1 | **O número** na ficha de cada distrito | feito 08/12 | prova a tese inteira e o dado já está calculado |
 | 2 | **Porta de entrada** (B1, B4, B6) | 1 dia | maior defeito do produto hoje |
 | 3 | **"O que isto faz"** (B2, B3, B5) | 1 dia | um estranho passa a saber o que é |
 | 4 | **Pacote `relevo3d`** (50 m) | 1 dia | dado antes do desenho |

@@ -45,12 +45,39 @@
      risco, e a tela virou um emaranhado em que nao se identificava nada. O
      Google Maps funciona porque a base e quase invisivel e so o que importa
      tem cor. Aqui o que importa e o risco. */
-  --cota:#DCD0BC;
-  --via-borda:#C3CEC7;
+
+  /* ...e recuou DEMAIS. Medido em 8/12/2026 na vista de Antonio Pereira,
+     contra o papel (#F8FBF9), que e o fundo que a base SEMPRE tem: a rua
+     so e desenhada abaixo de 13 km (ate:DISTRITO) e o sombreado so acima
+     (de:RELEVO_MIN), entao rua e relevo nunca dividem a tela. Nao ha fundo
+     tingido para recortar -- o miolo branco da rua some no papel e sobra o
+     fio.
+
+       traco               antes     contra o papel
+       --via-borda       #C3CEC7         1,55 : 1
+       --via-pe          #AFBCB4         1,89 : 1
+       --cota            #DCD0BC         1,46 : 1
+
+     O minimo da WCAG para um traco grafico que precisa ser visto e 3:1.
+     Nenhum dos tres chegava a dois, e na tela aferida o contraste PIORAVA
+     ao aproximar (2,21 a 6,7 km, 1,77 a 2,1 km): as vias grossas saem da
+     janela e sobram as trilhas, que sao a cor mais clara de todas.
+
+     A correcao sobe so ate passar do piso, e nao mais, porque a hierarquia
+     acima continua valendo. O vermelho do risco esta em 4,33 e o verde em
+     4,20: a base continua embaixo, e continua base.
+
+     A curva de nivel fica DE PROPOSITO abaixo de 3: ela e textura do
+     terreno, nao o que a pessoa precisa ler para achar o caminho. Quem tem
+     de passar do piso e a rua, que e por onde se anda. */
+  --cota:#AA8F66;
+  --via-borda:#71857A;
   /* Ladeira e escadaria nao sao rua estreita: sao outra coisa. Em Ouro
      Preto sao caminho de verdade, e por isso entram -- tracejadas, para nao
-     prometerem que passa carro. */
-  --via-pe:#AFBCB4;
+     prometerem que passa carro. Tracejada de 1,5 px perde mais na
+     suavizacao que um fio cheio, entao esta vai um tom mais escura que a
+     borda da rua. */
+  --via-pe:#64796E;
   /* As mesmas quatro do mostrador de frio da ficha, com os mesmos nomes.
      Repetidas e nao importadas porque as duas paginas sao independentes --
      mas se divergirem, o mesmo mes sai de uma cor na ficha e de outra no

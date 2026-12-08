@@ -1069,6 +1069,61 @@ async function vaiNaVista(pag, nome){
        `${q.toFixed(2)} m = ${(q / mPorPx).toFixed(1)} px`);
   }
 
+  /* ------------------------------------------- 18. a base da pra ver
+     A paleta da base foi clareada de proposito uma vez, e com razao: curva,
+     rua e ladeira estavam com o mesmo peso dos setores de risco e a tela
+     virava emaranhado. So que recuou demais, e ninguem mediu contra o que
+     ela de fato tem atras: PAPEL. A rua so e desenhada abaixo de 13 km e o
+     sombreado so acima, entao rua e relevo nunca dividem a tela -- a base
+     esta sempre sobre o fundo claro do piloto.
+
+     Medido em 8/12/2026 em Antonio Pereira, o traco mais escuro da base
+     estava em 1,77:1 contra esse fundo, e PIORAVA ao aproximar. O minimo da
+     WCAG para um grafico que precisa ser visto e 3:1.
+
+     Este teste nao guarda cor nenhuma escrita a mao: le as variaveis da
+     PAGINA, compoe o papel a partir das mesmas duas cores e da mesma
+     opacidade que a camada piloto usa, e cruza. Clarear a base de novo
+     fica vermelho na hora. */
+  console.log('\n[18] a base do mapa passa do piso de contraste');
+  const cores = await pag.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    const v = n => cs.getPropertyValue(n).trim();
+    // a opacidade sai do DOM, nao de um numero repetido aqui: se a camada
+    // piloto mudar de opacidade, o papel muda e a conta tem de acompanhar
+    const piso = document.querySelector('[data-camada="piloto"] path');
+    return { surface: v('--surface'), surface2: v('--surface-2'),
+             viaBorda: v('--via-borda'), viaPe: v('--via-pe'), cota: v('--cota'),
+             vermelho: v('--vermelho'), verde: v('--verde'),
+             opac: piso ? +piso.getAttribute('fill-opacity') : null };
+  });
+  const rgb = h => { const m = h.replace('#', '');
+    return [0, 2, 4].map(i => parseInt(m.slice(i, i + 2), 16)); };
+  const lum = c => { const f = u => { u /= 255;
+      return u <= 0.03928 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05); };
+  ok(cores.opac !== null && cores.opac > 0 && cores.opac <= 1,
+     'a camada piloto declara a opacidade que forma o papel', `fill-opacity=${cores.opac}`);
+  const papel = rgb(cores.surface2).map((c, i) =>
+    Math.round(c * cores.opac + rgb(cores.surface)[i] * (1 - cores.opac)));
+  console.log(`  papel #${papel.map(c => c.toString(16).padStart(2, '0')).join('').toUpperCase()}` +
+              ` (${cores.surface2} a ${cores.opac} sobre ${cores.surface})`);
+  for (const [nome, cor] of [['rua (--via-borda)', cores.viaBorda],
+                             ['ladeira (--via-pe)', cores.viaPe]]) {
+    const r = razao(rgb(cor), papel);
+    ok(r >= 3, `${nome} passa de 3:1 contra o papel`, `${cor} = ${r.toFixed(2)}:1`);
+  }
+  /* A curva de nivel fica DE PROPOSITO abaixo de 3: e textura do terreno,
+     nao o que se le para achar o caminho. Mas tem de dar para ver, e tem de
+     continuar abaixo do risco -- senao a base toma a tela de volta. */
+  const rCota = razao(rgb(cores.cota), papel);
+  const rRisco = razao(rgb(cores.vermelho), papel);
+  ok(rCota >= 2, 'a curva de nível dá para ver', `${cores.cota} = ${rCota.toFixed(2)}:1`);
+  ok(rCota < rRisco, 'e continua abaixo do risco, que é quem manda na tela',
+     `curva ${rCota.toFixed(2)}:1 < risco ${rRisco.toFixed(2)}:1`);
+
   console.log('\nerros de console: ' + (erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum'));
   if (erros.length) falhas += erros.length;
 

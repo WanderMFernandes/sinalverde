@@ -1355,3 +1355,93 @@ arco-segundo), não um parâmetro mal escolhido: abaixo de 13 km a curva de
 nível assume e o sombreado some. Ampliar menos exigiria entregar o turno à
 curva mais cedo, e a curva de 50 em 50 m numa tela de 20 km vira malha
 fechada por cima das camadas de risco. Fica registrado, não consertado.
+
+---
+
+## 16. "Olha como fica com zoom" — a base abaixo do limite de visibilidade
+
+A seção 15 tinha consertado o fundo do zoom: a roda parava onde o dado
+acabava, em vez de ampliar folha em branco. A foto seguinte do Wander mostrou
+outra coisa na mesma vista — o mapa **não** estava vazio. Estava **lavado**:
+dezenas de ruas desenhadas em cinza quase branco, um fio de espessura cada.
+
+### 16.1 Por que a rua some no papel
+
+A rua é desenhada em duas passadas: um contorno `--via-borda` e por cima um
+**miolo branco**. É o recorte de qualquer atlas, e funciona porque há fundo
+tingido para recortar. Só que:
+
+```js
+{id:"ruas",   ..., de:0,          ate:DISTRITO}    // 13 km para baixo
+{id:"relevo", ..., de:RELEVO_MIN, ate:ESTADO}      // 13 km para cima
+```
+
+**Rua e sombreado nunca dividem a tela.** A base está sempre sobre o papel
+claro do piloto — `--surface-2` a 30% sobre `--surface`, que dá `#F8FBF9`.
+Miolo branco sobre papel branco é nada, e sobra 1,45 px de fio cinza
+clarinho de cada lado.
+
+A própria legenda já tinha percebido metade disso, meses antes:
+
+> *Amostra cinza, não branca: a rua no mapa é miolo branco com fio cinza em
+> volta, e miolo branco sobre legenda branca é nada.*
+
+O conserto foi aplicado à legenda e não ao mapa, onde o mesmo acontecia.
+
+### 16.2 A medição
+
+Vista de Antônio Pereira, contraste do traço mais escuro da base contra o
+papel, pelo cálculo da WCAG:
+
+| tela | fundo | traço mais escuro | razão |
+|---|---|---|---|
+| 21,3 km | #CED7C1 (sombreado) | #95A79F | 1,70 |
+| 12,0 km | #F8FBF9 (papel) | #A0B1A9 | 2,15 |
+| 6,7 km | #F8FBF9 | #9DAFA7 | 2,21 |
+| 2,1 km | #F8FBF9 | #B5C2BB | **1,77** |
+
+O mínimo da WCAG para um gráfico que precisa ser visto é **3:1**. E repare na
+direção: **piorava ao aproximar**. As vias grossas saem da janela e sobram as
+trilhas (`--via-pe`), que são a cor mais clara de todas. Quanto mais perto,
+menos se via — exatamente a queixa, e exatamente o contrário do esperado.
+
+### 16.3 Por que estava claro assim, e por que isso não estava errado
+
+O comentário da paleta explica, e continua valendo:
+
+> *Toda a base recuou um tom depois que o mapa foi visto numa tela que não a
+> minha: curva, rua e ladeira estavam com o mesmo peso dos setores de risco,
+> e a tela virou um emaranhado em que não se identificava nada.*
+
+A decisão estava certa **quando há risco na tela**. Na foto do Wander não
+havia: nenhum setor de deslizamento cruzava aquele pedaço de Antônio Pereira.
+A base era tudo que existia, e estava abaixo do limite de ser vista.
+
+### 16.4 O conserto: subir até passar do piso, e parar aí
+
+| variável | antes | depois | contra o papel |
+|---|---|---|---|
+| `--via-borda` | #C3CEC7 | **#71857A** | 1,55 → 3,78 |
+| `--via-pe` | #AFBCB4 | **#64796E** | 1,89 → 4,48 |
+| `--cota` | #DCD0BC | **#AA8F66** | 1,46 → 2,95 |
+
+Medido na tela depois da troca: 1,77 → **3,25** a 2,1 km, 2,21 → **3,28** a
+6,7 km, e parou de piorar ao aproximar.
+
+Duas escolhas que não são arbitrárias:
+
+- **`--via-pe` vai um tom mais escura que `--via-borda`.** A ladeira é
+  tracejada de 1,5 px e sem contorno: perde mais na suavização que um fio
+  cheio, e precisa de mais folga nominal para chegar ao mesmo lugar na tela.
+- **A curva de nível fica de propósito abaixo de 3.** Ela é textura do
+  terreno, não o que se lê para achar o caminho. Quem tem de passar do piso é
+  a rua, que é por onde se anda. O vermelho do risco está em 4,33 e o verde
+  em 4,20: a base subiu e continua embaixo.
+
+### 16.5 O teste não guarda cor nenhuma
+
+`testa_zoom.js` seção [18] lê as variáveis da página, **compõe o papel** a
+partir das mesmas duas cores e da mesma `fill-opacity` que a camada `piloto`
+declara no DOM, e cruza as duas. Não há `#F8FBF9` escrito no teste: se a
+opacidade do piloto mudar, o papel muda e a conta acompanha. Clarear a base
+de novo fica vermelho na hora.

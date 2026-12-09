@@ -44,6 +44,19 @@ PACOTES = ["nucleo", "tabelas", "mg", "barragens", "contexto",
            # risco. Pesam, e e por isso que no site eles descem sob demanda —
            # aqui nao ha sob demanda que valha, entao entram.
            "relevo", "cidade", "curvas", "ruas",
+           # A grade de altura do modo 3D. Entra pela regra que abre esta
+           # lista -- "tudo", porque aqui nao ha carga sob demanda -- e pela
+           # negativa: deixar de fora faz o interruptor "Inclinar o mapa"
+           # aparecer no pendrive e recusar, porque o carregador do arquivo
+           # unico recusa pacote nao embutido (de proposito, ver abaixo).
+           # Interruptor que existe e nao funciona e pior que peso.
+           #
+           # Custa 425 KB num arquivo de 4,2 MB: +10%. Se um dia o peso do
+           # pendrive apertar, tirar daqui e a primeira economia obvia --
+           # o 3D e ferramenta de PLANEJAMENTO, e o arquivo unico serve a
+           # emergencia. Tirando, tire tambem o interruptor: ver INTERRUPTORES
+           # em site/mapa.html, chave "tresd".
+           "relevo3d",
            # As fichas de distrito. Vivem do lado da ficha, nao do mapa, mas
            # aqui as duas paginas sao a mesma.
            "lugares",

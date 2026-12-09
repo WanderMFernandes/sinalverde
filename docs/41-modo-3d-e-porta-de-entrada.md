@@ -207,6 +207,99 @@ descreve como de **planejamento**. A decisão fica para quando o interruptor
 existir: ou entra na lista `PACOTES`, ou o interruptor se desabilita no offline
 dizendo por quê. O que não pode é ficar como está e ninguém saber.
 
+### ✅ Feito em 09/12/2026 — a projeção oblíqua e o interruptor
+
+A descoberta de A.2 estava certa: **`px` não mudou numa única das 29 chamadas**.
+Ruas, mancha, rotas, curvas, sirenes e pontos de encontro inclinaram juntos, de
+graça, porque todos atravessam o mesmo funil. O que custou foi o que não estava
+no plano.
+
+**A projeção, como ficou.** A altura entra **relativa a um plano de referência**,
+e não inteira:
+
+```
+sx = px(lon)
+sy = −lat·sen(31°) − (h − hRef)·2,3·cos(31°)/111320
+hRef = mediana do terreno dentro do recorte, calculada da própria imagem
+```
+
+Sem o plano de referência (o mesmo que `hRef = 0`) a altura entra inteira: em
+Ouro Preto, a 1 140 m, **todo o desenho sobe 0,020 unidade, metade da altura de
+uma tela de 7 km**. E, pior, o inverso deixa de existir — a HUD pergunta "que
+lugar está no centro da tela" e precisa de `lat` a partir de `y`. Com a altura
+relativa, o inverso do plano é `lat = −y/sen(θ)`, exato, mais uma correção pela
+altura lida no ponto.
+
+**Os dois defeitos reais, e nenhum deu erro no console.**
+
+| defeito | sintoma | causa |
+|---|---|---|
+| 1 | tela **branca** | a geometria foi para o espaço inclinado e a **câmera** ficou no plano |
+| 2 | mancha e ruas inclinam, **curvas de nível somem** | quatro caches de coordenada de tela sobreviveram à troca de projeção |
+
+O defeito 1 foi denunciado pelo **selo do 3D**, que acusou "borda da área medida"
+no meio de Antônio Pereira — o aviso que existe para não mentir sobre a encosta
+foi o que apontou o erro. O defeito 2 é o mais instrutivo: `janelas`,
+`_caixaLinha`, `_caixasFeic` e `_caixasChave` guardam **coordenada de tela**,
+calculada uma vez. Um cache assim não sobrevive a uma troca de projeção, e o
+sintoma foi seletivo — só a camada desenhada **por janela** sumiu.
+
+**O que a troca de modo custa, e por quê.** Toda a geometria é refeita
+(`feita = false`, grupo esvaziado) e os quatro caches são zerados. É caro, e é o
+preço honesto de mudar a projeção: só acontece no clique do interruptor, nunca
+num giro da roda.
+
+**A leitura da grade, medida.** Perfil de 2 km amostrado a cada 15 m — mais fino
+que a célula de 50 m, que é o caso da rua, da curva e da rota. Segunda diferença
+da altura, que isola a oscilação ponto a ponto da inclinação real da encosta:
+
+| leitura | mediana | p90 | máximo |
+|---|---|---|---|
+| célula mais próxima | 0 m | **10 m** | 20 m |
+| bilinear | 0 m | **1,9 m** | 3,8 m |
+
+Os 10 m do p90 são o degrau da grade inteiro, virando ~3,6 px de escada numa tela
+de 7 km. Bilinear corta por cinco. **Interpolar entre amostras medidas não é
+inventar dado** — é o que a curva de nível faz entre duas cotas. `SV.nav.alturaEm`
+continua respondendo pela célula e devolvendo `null` onde não há terreno; quem
+desenha usa `alturaDesenho`. As duas são separadas **e há teste exigindo que
+continuem separadas**.
+
+**O que bilinear NÃO conserta, e vai para o item 6.** A borda da mancha. Medido
+ao longo de 160 vértices da mancha da Doutor em Antônio Pereira, 163 m entre
+vértices: segunda diferença de 10 m pela célula e 12,3 m bilinear — igual. Ali o
+dente de serra **não é da leitura**: a borda passeia por 100 m de altura (730 a
+830 m) naquele trecho, porque é a extensão modelada de uma barragem num grid de
+20 m e **não** uma linha de nível. Drapejada, ela mostra isso, e com exagero de
+2,3× são **13 px de oscilação (p90 47 px)**. É dado, não defeito — mas é dado que
+*parece* defeito. Suavizar a borda da mancha **para o desenho** é item 6, com a
+razão escrita, nunca um ajuste calado.
+
+**O selo.** `3D · exagero vertical 2,3× · câmera 31°`, na coluna da esquerda, em
+fluxo e fora da `#hud` — fora porque a HUD se esconde sozinha em algumas escalas,
+e em fluxo porque, absoluto, ele tapava o nome do lugar a 390 px. Quando o quadro
+alcança a borda da área medida, o selo acrescenta a frase do A.4.
+
+**O sombreado sai no 3D** (`plano:true`): imagem não drapeja, e um lençol reto por
+baixo de ruas que subiram parece defeito de carregamento. Quem mostra o terreno
+no 3D é a curva de nível, que é vetor — e por isso a curva passa a ir até MUNIC
+quando o modo está ligado, em vez de entregar o turno à imagem.
+
+**O pendrive.** A decisão que A.4 deixou aberta: `relevo3d` **entra** na lista
+`PACOTES` do arquivo único. 4,2 → 4,68 MB, +10%. A alternativa era um interruptor
+que aparece e recusa, porque o carregador do arquivo único rejeita pacote não
+embutido — e interruptor que existe e não funciona é pior que peso. Se o peso do
+pendrive apertar, esta é a primeira economia óbvia: o 3D é ferramenta de
+**planejamento** e o arquivo único serve à **emergência**. Tirando o pacote, tire
+junto o interruptor.
+
+`testes/testa_3d.js`, 47 verificações. Provado por mutação: comentar
+`reenquadra()` derruba 6; comentar a limpeza dos caches derruba 2, incluindo "as
+curvas continuam desenhadas"; esconder o selo derruba 15; trocar o exagero só na
+projeção derruba 2, porque a conta deixa de fechar nos três pontos. A verificação
+de "o mapa está na tela" conta **pixel**, não caixa envolvente: tela branca passa
+em todo o resto e falha só ali.
+
 ## A.5 Como se mede se ficou bom
 
 | o que | como | critério |
@@ -492,8 +585,8 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 | ✅ 2 | **Porta de entrada** (B1, B4, B6) | feito 08/12 | maior defeito do produto hoje |
 | ✅ 3 | **"O que isto faz"** (B2, o resto de B3) | feito 09/12 | um estranho passa a saber o que é |
 | ✅ 4 | **Pacote `relevo3d`** (50 m) | feito 09/12 | dado antes do desenho — e a estimativa estava errada |
-| 5 | **Projeção oblíqua + interruptor 3D** | 2 dias | o coração da parte A |
-| 6 | **Terreno em perfis + rótulos retos + rosa dos ventos** | 2 dias | o que faz parecer 3D de verdade |
+| ✅ 5 | **Projeção oblíqua + interruptor 3D** | feito 09/12 | o coração da parte A |
+| 6 | **Terreno em perfis + rótulos retos + rosa dos ventos + borda da mancha** | 2 dias | o que faz parecer 3D de verdade |
 | 7 | **Medição de fps e nitidez, testes** | 1 dia | sem isto não sobe |
 | 8 | **Cenário de Antônio Pereira** | ~1 semana | só depois que 1–7 estiverem de pé |
 

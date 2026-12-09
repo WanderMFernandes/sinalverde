@@ -489,6 +489,26 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
   pointer-events:none; font-size:.84rem; line-height:1.4;
 }
 #hud[hidden]{display:none}
+/* O SELO DO 3D. Vive na coluna da esquerda mas FORA da #hud, e a razao e a
+   mesma do aviso de validacao estar fora do #painel: a #hud se esconde
+   sozinha em algumas escalas, e um aviso que some num dos caminhos e um
+   aviso que nao existe. Aqui ele nao e decoracao -- e a frase que impede o
+   desenho de mentir sobre a inclinacao da encosta (docs/41, A.3).
+
+   EM FLUXO na coluna, nao absoluto por cima dela. Absoluto, ele tapava o
+   nome do lugar na #hud a 390 px -- medido: o selo tem 239 px de largura e
+   a coluna do celular, 66% de 390. Um aviso que cobre a resposta da HUD
+   troca um defeito por outro. */
+#selo3d{
+  align-self:flex-start; max-width:min(17.5rem,100%);
+  background:var(--ink); color:#fff; border-radius:9px;
+  padding:.3rem .55rem; font-size:.72rem; line-height:1.35;
+  font-weight:700; letter-spacing:.01em; pointer-events:none;
+  box-shadow:0 2px 10px rgba(16,42,27,.25);
+}
+#selo3d[hidden]{display:none}
+#selo3d .borda{display:block; font-weight:600; opacity:.92;
+  margin-top:.22rem; font-size:.68rem}
 #hud .rot{display:block; font-size:.68rem; text-transform:uppercase;
   letter-spacing:.07em; color:var(--ink-3); font-weight:700}
 #hud .lugar{display:block; font-family:var(--display); font-weight:800;
@@ -568,6 +588,8 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
          clima terminava embaixo da legenda, cortada no meio. Numa coluna
          so elas nao tem como se sobrepor. -->
     <div id="canto-esquerdo">
+      <!-- Ver #selo3d no CSS: dentro da coluna e fora da #hud, em fluxo. -->
+      <div id="selo3d" hidden></div>
       <div id="hud" hidden aria-live="polite"></div>
       <div id="legenda"></div>
     </div>
@@ -632,7 +654,304 @@ function remonta(est, pts, pos){
    ====================================================================== */
 var COS0 = Math.cos(19 * Math.PI / 180);
 function px(lon){ return lon * COS0; }
-function py(lat){ return -lat; }
+
+/* ----------------------------------------------------------------------
+   2b. O MODO 3D: a mesma projecao, inclinada
+
+   A projecao obliqua, do plano em docs/41:
+
+       sx = px(lon)
+       sy = py(lat) * sen(T) - (h / 111320) * exagero * cos(T)
+
+   sx NAO MUDA. Entao nenhuma das 29 chamadas de px() foi tocada, e e por
+   isso que inclinar o mapa custou dias e nao semanas: ruas, mancha, rotas,
+   sirenes, pontos de encontro e curvas de nivel atravessam este mesmo
+   funil e vem inclinadas de graca.
+
+   py() passa a receber TAMBEM a longitude, porque a altura depende do
+   ponto inteiro e nao so da latitude. Quem chama sem longitude recebe o
+   plano -- que e a resposta certa para quem nao tem um ponto no chao (uma
+   borda de tela, um rotulo sem posicao geografica).
+
+   O exagero esta na tela, sempre, enquanto o modo estiver ligado. Sem isso
+   o desenho mente sobre a inclinacao da encosta, e esse e o unico jeito de
+   este modo virar um defeito grave em vez de uma ferramenta.
+   ---------------------------------------------------------------------- */
+var R3D = {
+  /* 31 graus: medido no prototipo de 08/12. Abaixo de ~25 o vale de
+     Antonio Pereira fecha e os dois lados da encosta se sobrepoem; acima
+     de ~40 o desenho volta a parecer planta baixa. */
+  THETA: 31,
+  /* 2,3x. O relevo daqui tem 1 670 m de amplitude em 90 km de caixa: sem
+     exagero a encosta some; com 4x o Itacolomi vira agulha. */
+  EXAGERO: 2.3,
+  ligado: false,      // o interruptor pediu
+  pronto: false,      // ... e a grade chegou e foi decodificada
+  pedido: false,
+  erro: null,
+  larg: 0, alto: 0, bytes: null, meta: null,
+  /* O PLANO DE REFERENCIA, em metros. A altura entra na projecao RELATIVA a
+     ele: um ponto a esta altura cai exatamente onde cairia no mapa plano
+     inclinado, e o resto sobe ou desce em volta.
+
+     Isto nao e enfeite, e o que mantem o mapa inteiro coerente. Sem plano
+     de referencia (ou, o mesmo, com ele em 0 m) a altura entra inteira na
+     projecao: em Ouro Preto, a 1 140 m, todo o desenho sobe 0,020 unidade,
+     que e METADE da altura de uma tela de 7 km. Foi o que aconteceu na
+     primeira versao: a geometria subiu e a camera ficou onde estava, e o
+     mapa saiu da tela sem um erro no console -- so uma tela vazia.
+
+     E ele e que torna o INVERSO exato. A HUD pergunta "que lugar esta no
+     centro da tela" e precisa de lat a partir de y. Com a altura inteira na
+     conta, nao ha inverso: num morro de encosta forte a projecao se dobra
+     sobre si mesma (e por isso que o morro da frente esconde o vale de
+     tras) e um mesmo y vem de tres latitudes. Com a altura RELATIVA, o
+     inverso do plano e lat = -y / sen(T), exato, e uma unica correcao com a
+     altura lida ali resolve o resto.
+
+     Vale a MEDIANA do terreno dentro do recorte, calculada na hora em que a
+     grade e decodificada -- da propria imagem, por histograma de 256
+     baldes. Nao vem no metadado de proposito: numero publicado e numero que
+     pode divergir do dado sem ninguem notar. */
+  hRef: 0,
+  /* Quantas celulas em volta o DESENHO pode procurar quando a celula do
+     ponto nao tem dado. 3 celulas = 150 m, a propria resolucao da grade.
+     Isto nao inventa dado -- a grade continua dizendo 255 ali, e
+     SV.nav.alturaEm devolve null. E o desenho se recusando a fazer um pico
+     de 800 m num vertice de divisa que caiu meio pixel fora do recorte.
+     Qualquer busca maior que isto seria extrapolacao, e extrapolar terreno
+     e exatamente o defeito que o recorte existe para nao cometer. */
+  BUSCA: 3
+};
+R3D.SEN = Math.sin(R3D.THETA * Math.PI / 180);
+R3D.COS = Math.cos(R3D.THETA * Math.PI / 180);
+
+/* Ligado E com dado. Tudo o que muda de comportamento pergunta por aqui,
+   para nunca existir o estado "inclinado sem altura", que desenharia o
+   mapa achatado por sen(31) e pareceria um defeito de zoom. */
+R3D.ativo = function(){ return this.ligado && this.pronto; };
+
+/* A altura crua da grade, em metros, ou null. Esta e a funcao HONESTA:
+   null quer dizer "a grade nao tem terreno aqui". */
+R3D.cru = function(lon, lat){
+  if(!this.pronto) return null;
+  var c = this.meta.caixa;
+  var i = Math.floor((lon - c.lon0) / (c.lon1 - c.lon0) * this.larg);
+  var j = Math.floor((c.lat1 - lat) / (c.lat1 - c.lat0) * this.alto);
+  if(i < 0 || i >= this.larg || j < 0 || j >= this.alto) return null;
+  var v = this.bytes[j * this.larg + i];
+  return v === this.meta.sem_dado ? null : v * this.meta.degrau_m + this.meta.base_m;
+};
+
+/* A altura que o DESENHO usa: BILINEAR entre as quatro celulas em volta.
+
+   Medido em 09/12/2026, num perfil de 2 km amostrado a cada 15 m -- isto e,
+   mais fino que a celula de 50 m, que e o caso da rua, da curva de nivel e
+   da rota de fuga. A medida e a SEGUNDA diferenca da altura, que isola a
+   oscilacao de ponto a ponto da inclinacao real da encosta:
+
+     pela celula mais proxima   mediana 0 m, p90 10 m, maximo 20 m
+     bilinear                   mediana 0 m, p90 1,9 m, maximo 3,8 m
+
+   Os 10 m do p90 sao o degrau da grade inteiro: quando a amostragem e mais
+   fina que a celula, a leitura por celula mais proxima transforma a borda
+   de cada celula num degrau, e com exagero de 2,3x cada degrau vira ~3,6 px
+   numa tela de 7 km. Bilinear corta isso por cinco.
+
+   O QUE ELA NAO CONSERTA, e e bom estar escrito: a borda da mancha. Medido
+   ao longo de 160 vertices da mancha da Doutor em Antonio Pereira (163 m
+   entre vertices, mediana), a segunda diferenca fica em 10 m pela celula e
+   12,3 m bilinear -- praticamente igual. Ali o dente de serra NAO e da
+   leitura: a borda da mancha passeia por 100 m de altura (730 a 830 m)
+   naquele trecho, porque e a extensao modelada de uma barragem num grid de
+   20 m e nao uma linha de nivel. Drapejada, ela mostra isso, e com exagero
+   de 2,3x sao 13 px de oscilacao (p90 47 px). E dado, nao defeito -- mas e
+   dado que parece defeito, e suavizar a borda da mancha para o DESENHO e
+   item do plano 41 (item 6), com a razao escrita, nao um ajuste calado.
+
+   Interpolar entre amostras medidas nao e inventar dado -- e a mesma coisa
+   que a curva de nivel faz entre duas cotas. Quem quer o DADO pergunta a
+   R3D.cru, que continua respondendo pela celula e devolvendo null onde nao
+   ha terreno. */
+R3D.desenho = function(lon, lat){
+  if(!this.pronto) return 0;
+  var c = this.meta.caixa, m = this.meta;
+  var fx = (lon - c.lon0) / (c.lon1 - c.lon0) * this.larg - 0.5;
+  var fy = (c.lat1 - lat) / (c.lat1 - c.lat0) * this.alto - 0.5;
+  var i0 = Math.floor(fx), j0 = Math.floor(fy);
+  var tx = fx - i0, ty = fy - j0;
+  var ok = true, v = [0, 0, 0, 0], n = 0;
+  for(var dj = 0; dj < 2; dj++){
+    for(var di = 0; di < 2; di++){
+      var i = i0 + di, j = j0 + dj;
+      var b = (i < 0 || i >= this.larg || j < 0 || j >= this.alto)
+              ? m.sem_dado : this.bytes[j * this.larg + i];
+      if(b === m.sem_dado){ ok = false; }
+      else v[n] = b * m.degrau_m + m.base_m;
+      n++;
+    }
+  }
+  if(ok)
+    return v[0] * (1 - tx) * (1 - ty) + v[1] * tx * (1 - ty) +
+           v[2] * (1 - tx) * ty + v[3] * tx * ty;
+  /* Algum dos quatro nao tem terreno: cai para a celula com dado mais
+     proxima dentro de BUSCA, e so entao para a base. Ver BUSCA. */
+  var h = this.cru(lon, lat);
+  if(h !== null) return h;
+  i0 = Math.floor((lon - c.lon0) / (c.lon1 - c.lon0) * this.larg);
+  j0 = Math.floor((c.lat1 - lat) / (c.lat1 - c.lat0) * this.alto);
+  for(var r = 1; r <= this.BUSCA; r++){
+    for(var bj = -r; bj <= r; bj++){
+      for(var bi = -r; bi <= r; bi++){
+        if(Math.max(Math.abs(bi), Math.abs(bj)) !== r) continue;
+        var ii = i0 + bi, jj = j0 + bj;
+        if(ii < 0 || ii >= this.larg || jj < 0 || jj >= this.alto) continue;
+        var bb = this.bytes[jj * this.larg + ii];
+        if(bb !== m.sem_dado) return bb * m.degrau_m + m.base_m;
+      }
+    }
+  }
+  return m.base_m;
+};
+
+/* A altura em unidades do mapa (1 unidade ~ 111,32 km), ja com exagero e
+   camera. E o segundo termo da projecao, e nada mais. */
+/* Metros -> unidades do mapa, com exagero e camera. 1 unidade ~ 111,32 km. */
+R3D.emUnidades = function(m){ return m / 111320 * this.EXAGERO * this.COS; };
+
+/* O segundo termo da projecao: quanto este ponto sobe (ou desce) em relacao
+   ao plano de referencia. */
+R3D.levanta = function(lon, lat){
+  if(lon === null || lon === undefined) return 0;
+  return this.emUnidades(this.desenho(lon, lat) - this.hRef);
+};
+
+/* A mediana do terreno com dado, por histograma. Uma passada em 2,7 M
+   bytes, uma vez, quando a grade chega. */
+R3D.mediana = function(){
+  var h = new Int32Array(256), k, n = 0;
+  for(k = 0; k < this.bytes.length; k++) h[this.bytes[k]]++;
+  for(k = 0; k < 255; k++) n += h[k];
+  var meio = n / 2, soma = 0;
+  for(k = 0; k < 255; k++){
+    soma += h[k];
+    if(soma >= meio) return k * this.meta.degrau_m + this.meta.base_m;
+  }
+  return this.meta.base_m;
+};
+
+function py(lat, lon){
+  if(!R3D.ativo()) return -lat;
+  return -lat * R3D.SEN - R3D.levanta(lon, lat);
+}
+/* O inverso de py, para a HUD. Exato no plano de referencia; fora dele, uma
+   correcao com a altura lida no proprio ponto. O resto do erro e a diferenca
+   de terreno ao longo dessa correcao -- medido no item 7. */
+function latDeY(y, lon){
+  if(!R3D.ativo()) return -y;
+  var lat = -y / R3D.SEN;
+  if(lon !== null && lon !== undefined)
+    lat = -(y + R3D.levanta(lon, lat)) / R3D.SEN;
+  return lat;
+}
+
+/* O interruptor. Baixa o pacote (425 KB) na PRIMEIRA vez que alguem liga, e
+   nunca antes -- e a terceira regra de docs/41 A.1. Desligar nao descarta a
+   grade: quem ligou uma vez ja pagou, e pagar de novo seria castigo. */
+/* Trocar de modo troca a PROJECAO, e a geometria ja desenhada esta no
+   espaco antigo, assada no DOM. Entao tudo e refeito: `feita = false` e o
+   grupo esvaziado. E caro -- e o preco honesto de inclinar o mapa, medido
+   no item 7 -- e so acontece no clique do interruptor, nunca num giro da
+   roda. */
+R3D.invalida = function(){
+  CAMADAS.forEach(function(c){
+    while(c.g.firstChild) c.g.removeChild(c.g.firstChild);
+    c.feita = false;
+  });
+  /* E os quatro caches que guardam COORDENADA DE TELA, calculados uma vez
+     cada: a janela de cada camada e as caixas de cada feicao. Esquecer
+     estes foi o segundo defeito desta implementacao, e o sintoma era
+     bonito de errado: a mancha e as ruas inclinavam, e as curvas de nivel
+     sumiam. As curvas sao desenhadas POR JANELA, e a janela estava sendo
+     comparada com caixas calculadas no espaco plano -- nenhuma batia, a
+     camada ficava com zero feicoes, e nada no console.
+     Um cache de coordenada de tela nao sobrevive a uma troca de projecao,
+     e esta lista e a lista inteira deles: se alguem criar o quinto, esta e
+     a linha que tem de crescer junto. */
+  janelas = {};
+  _caixaLinha = {};
+  _caixasFeic = {};
+  _caixasChave = {};
+  assinaturaAnterior = "";
+};
+
+R3D.trocou = function(ligou){
+  this.invalida();
+  this.reenquadra(ligou);
+  atualiza();
+};
+
+R3D.liga = function(quer){
+  var antes = this.ativo();
+  this.ligado = !!quer;
+  if(antes && !this.ativo()) this.trocou(false);       // desligou
+  if(!quer || this.pronto || this.pedido) return;
+  this.pedido = true;
+  var eu = this;
+  carrega("relevo3d").then(function(){
+    var c = C.relevo3d;
+    if(!c || !c.png) throw new Error("pacote sem imagem");
+    return new Promise(function(res, rej){
+      var img = new Image();
+      img.onload = function(){ res(img); };
+      img.onerror = function(){ rej(new Error("imagem ilegível")); };
+      img.src = c.png;
+    });
+  }).then(function(img){
+    var c = C.relevo3d;
+    /* Decodificar e ler um canvas de 2,7 M pixels: ~10,8 MB de RGBA, que
+       solto em seguida, e 2,7 MB de Uint8Array que fica. Medido no item 7.
+       willReadFrequently:false de proposito -- e UMA leitura, nao um laco. */
+    var cv = document.createElement("canvas");
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    var ctx = cv.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    var d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    var n = cv.width * cv.height, bytes = new Uint8Array(n), k;
+    // Cinza de 8 bits: R = G = B = o valor. Le so o R.
+    for(k = 0; k < n; k++) bytes[k] = d[k * 4];
+    if(!c.grade || c.grade[0] !== cv.width || c.grade[1] !== cv.height)
+      throw new Error("a imagem não tem o tamanho que o dado anuncia");
+    eu.larg = cv.width; eu.alto = cv.height;
+    eu.bytes = bytes; eu.meta = c;
+    eu.hRef = eu.mediana();
+    /* A grade cobre a caixa do sombreado, e nada garante que alguem nao
+       mude uma das duas: se as caixas divergirem, o terreno sai deslocado
+       sem erro nenhum no console. Melhor recusar. */
+    if(C.relevo && C.relevo.caixa &&
+       (C.relevo.caixa.lon0 !== c.caixa.lon0 || C.relevo.caixa.lat1 !== c.caixa.lat1))
+      throw new Error("a caixa da grade não é a do sombreado");
+    eu.pronto = true;
+    /* O eixo y troca de escala (passa a valer sen(31) do que valia) e a
+       geometria no DOM esta no espaco antigo. Sem refazer as duas coisas o
+       mapa some: a camera fica no espaco velho, a geometria nao muda, e nao
+       ha um erro no console -- so uma tela branca. Foi o primeiro defeito
+       desta implementacao, e o selo do 3D e que o denunciou, acusando borda
+       de area medida no meio de Antonio Pereira. */
+    eu.trocou(true);
+  }).catch(function(e){
+    eu.erro = e.message || "falhou";
+    eu.pronto = false;
+    eu.ligado = false;
+    ligadas.tresd = false;
+    /* Falha alto: a caixa de camadas reescreve o rotulo com o motivo. O
+       jeito antigo de errar aqui seria ficar inclinado sem altura, que
+       desenha o mapa achatado por sen(31) e parece defeito de zoom. */
+    caixaCamadas.dataset.assin = "";
+    assinaturaAnterior = "";
+    atualiza();
+  });
+};
 
 /* ======================================================================
    3. Geometria -> caminho SVG
@@ -640,7 +959,8 @@ function py(lat){ return -lat; }
 function anel(pts, fechar){
   var d = "", i;
   for(i = 0; i < pts.length; i++){
-    d += (i ? "L" : "M") + px(pts[i][0]).toFixed(5) + " " + py(pts[i][1]).toFixed(5);
+    d += (i ? "L" : "M") + px(pts[i][0]).toFixed(5) + " " +
+         py(pts[i][1], pts[i][0]).toFixed(5);
   }
   return d + (fechar ? "Z" : "");
 }
@@ -667,7 +987,7 @@ function caixa(camada, filtro){
   camada.f.forEach(function(ft){
     if(filtro && !filtro(ft.d || {})) return;
     pontos(ft.c, cs).forEach(function(p){
-      var X = px(p[0]), Y = py(p[1]);
+      var X = px(p[0]), Y = py(p[1], p[0]);
       if(X<x0)x0=X; if(X>x1)x1=X; if(Y<y0)y0=Y; if(Y>y1)y1=Y;
     });
   });
@@ -676,6 +996,47 @@ function caixa(camada, filtro){
 function folga(b, pct){
   var w = b[2]-b[0], h = b[3]-b[1], m = Math.max(w,h) * pct;
   return [b[0]-m, b[1]-m, b[2]+m, b[3]+m];
+}
+
+/* A caixa NA TELA de um retangulo geografico, como [x0,y0,x1,y1].
+   Em 2D e o proprio retangulo: y so depende da latitude.
+   Inclinado, nao e. O retangulo encolhe por sen(31 graus) E a borda de
+   cima sobe pela ALTURA DO TERRENO dentro dele -- quanto, so a grade sabe.
+   Entao a caixa sai dos quatro cantos mais a faixa de altura medida ali.
+
+   A faixa e AMOSTRADA, 33 x 33 celulas. Amostrar aqui e honesto porque o
+   resultado so enquadra a camera: errar 20 m na altura maxima desloca a
+   borda da tela em 0,4 px. Usar a faixa global da grade (400 a 2 078 m)
+   seria mais simples e erraria para o lado ruim: numa tela de 7 km como a
+   de Antonio Pereira sobraria 3,3 km de ceu vazio, metade do quadro. */
+function caixaGeo(lon0, lat0, lon1, lat1){
+  var x0 = px(lon0), x1 = px(lon1);
+  if(x1 < x0){ var tx = x0; x0 = x1; x1 = tx; }
+  var nMin = Math.min(lat0, lat1), nMax = Math.max(lat0, lat1);
+  if(!R3D.ativo()) return [x0, -nMax, x1, -nMin];
+  /* Inclinado, o retangulo encolhe por sen(31) E o terreno dentro dele sobe
+     e desce em volta do plano de referencia. A margem e a amplitude desse
+     sobe-e-desce, posta METADE em cima e METADE embaixo -- simetrica de
+     proposito: assim o centro da tela continua sendo o centro geografico do
+     quadro, que e de onde a HUD tira a resposta. Margem so no topo
+     deslocaria o centro e a HUD passaria a nomear o lugar errado.
+
+     Amostrada em 33 x 33 celulas. Amostrar aqui e honesto porque o
+     resultado so enquadra a camera: errar 20 m na altura maxima desloca a
+     borda da tela em 0,4 px. Usar a faixa global da grade (400 a 2 078 m)
+     seria mais simples e erraria para o lado ruim -- numa tela de 7 km como
+     a de Antonio Pereira sobraria 3,3 km de ceu vazio, metade do quadro. */
+  var N = 33, lo = 1e9, hi = -1e9, i, j, v;
+  for(j = 0; j < N; j++){
+    var la = nMin + (nMax - nMin) * j / (N - 1);
+    for(i = 0; i < N; i++){
+      v = R3D.levanta(lon0 + (lon1 - lon0) * i / (N - 1), la);
+      if(v < lo) lo = v;
+      if(v > hi) hi = v;
+    }
+  }
+  var m = (hi - lo) / 2;
+  return [x0, -nMax * R3D.SEN - m, x1, -nMin * R3D.SEN + m];
 }
 
 /* ======================================================================
@@ -727,6 +1088,7 @@ function el(nome, attrs){
     else if(k === "_spx"){ e.dataset.spx = v; }
     else if(k === "_dypx"){ e.dataset.dypx = v; }
     else if(k === "_lat"){ e.dataset.lat = v; }
+    else if(k === "_lon"){ e.dataset.lon = v; }
     else if(k === "_peso"){ e.dataset.peso = v; }
     else if(k === "_dashpx"){ e.dataset.dashpx = v; }
     else e.setAttribute(k, v);
@@ -746,7 +1108,13 @@ function dimensiona(e){
   if(d.rpx) e.setAttribute("r", raio(+d.rpx));
   if(d.fpx) e.setAttribute("font-size", raio(+d.fpx));
   if(d.spx) e.setAttribute("stroke-width", raio(+d.spx));
-  if(d.lat) e.setAttribute("y", (py(+d.lat) + raio(+(d.dypx || 0))).toFixed(6));
+  /* O y do rotulo e recalculado a cada giro da roda, porque o deslocamento
+     em pixel depende da escala. Com 3D ligado ele depende TAMBEM da altura
+     do chao ali, entao a longitude vem guardada junto. O texto em si nao
+     sofre a inclinacao: e posicionado pelo ponto projetado e desenhado
+     reto, que e a regra de docs/41 ("texto cisalhado e ilegivel"). */
+  if(d.lat) e.setAttribute("y", (py(+d.lat, d.lon === undefined ? null : +d.lon) +
+                                 raio(+(d.dypx || 0))).toFixed(6));
   /* Tracejado em PIXEL. stroke-dasharray mora no sistema de coordenadas do
      elemento, e vector-effect:non-scaling-stroke corrige a ESPESSURA mas
      nao o padrao do traco. Com "5 3" fixo, a 68 km de tela os riscos ficam
@@ -972,7 +1340,7 @@ function marcadores(grupo, camada, rpx, attrs, filtro, aoClicar){
   camada.f.forEach(function(ft){
     if(filtro && !filtro(ft.d || {})) return;
     var p = pontoDe(ft, camada.p);
-    var a = {cx:px(p[0]).toFixed(6), cy:py(p[1]).toFixed(6), _rpx:rpx,
+    var a = {cx:px(p[0]).toFixed(6), cy:py(p[1], p[0]).toFixed(6), _rpx:rpx,
              "vector-effect":"non-scaling-stroke"};
     for(var k in attrs) a[k] = attrs[k];
     var c = el("circle", a);
@@ -992,11 +1360,11 @@ function marcadores(grupo, camada, rpx, attrs, filtro, aoClicar){
 function suave(pts){
   if(pts.length < 3){
     return "M" + pts.map(function(q){
-      return px(q[0]).toFixed(5) + " " + py(q[1]).toFixed(5);
+      return px(q[0]).toFixed(5) + " " + py(q[1], q[0]).toFixed(5);
     }).join("L");
   }
   var X = [], Y = [];
-  for(var i = 0; i < pts.length; i++){ X.push(px(pts[i][0])); Y.push(py(pts[i][1])); }
+  for(var i = 0; i < pts.length; i++){ X.push(px(pts[i][0])); Y.push(py(pts[i][1], pts[i][0])); }
   var d = "M" + X[0].toFixed(5) + " " + Y[0].toFixed(5);
   for(var j = 0; j < X.length - 1; j++){
     var x0 = X[j === 0 ? 0 : j - 1], y0 = Y[j === 0 ? 0 : j - 1];
@@ -1015,7 +1383,7 @@ function rotulo(grupo, lon, lat, texto, dyPx, tamPx, extra){
   /* extra.peso entra como data-peso e poe o rotulo na disputa por espaco
      (ver descolide). Sem peso, o rotulo e sempre desenhado: e o caso dos
      poucos que nao tem concorrente nenhum na escala deles. */
-  var a = {x:px(lon).toFixed(6), _lat:lat, _dypx:(dyPx || 0),
+  var a = {x:px(lon).toFixed(6), _lat:lat, _lon:lon, _dypx:(dyPx || 0),
     _fpx:(tamPx || 11), "text-anchor":"middle",
     "font-family":"var(--display)", "font-weight":"700",
     fill:"var(--ink)", stroke:"#fff", _spx:3,
@@ -1510,6 +1878,7 @@ function fichaBarragem(m){
 var grade = document.getElementById("grade");
 var carregando = document.getElementById("carregando");
 var caixaCamadas = document.getElementById("camadas");
+var selo3d = document.getElementById("selo3d");
 
 /* Camadas opcionais: o plano (doc 31) separa "risco geral", que vai na
    ficha, de "risco menor", que aparece so no mapa e conforme o zoom.
@@ -1553,7 +1922,29 @@ var INTERRUPTORES = [
   {chave:"fuga",         rotulo:"Plano de fuga",              padrao:true},
   {chave:"relevo",       rotulo:"Relevo",                     padrao:true},
   {chave:"cidade",       rotulo:"Pontos da cidade",           padrao:true},
-  {chave:"zss",          rotulo:"Zona secundária",            padrao:false}
+  {chave:"zss",          rotulo:"Zona secundária",            padrao:false},
+  /* O 3D. Desligado por padrao, e isto e regra do projeto, nao preferencia:
+     "normal e 2d para evitar travamento" (Wander, 09/12). Quem nunca ligar
+     nao baixa um byte da grade de altura.
+
+     Tem `escala` propria porque nao comanda camada nenhuma -- comanda a
+     PROJECAO. Acima de MUNIC nao ha relevo para ver numa tela de 80 km, e
+     o custo nao se paga; e o plano diz "3D so abaixo da escala de
+     municipio".
+
+     `escala` e FUNCAO e nao um par de numeros, e nao e estilo: esta lista e
+     avaliada 260 linhas ANTES de `var MUNIC = 80`, entao `ate:MUNIC` valia
+     `undefined` e `km < undefined` e sempre falso -- o interruptor nunca
+     aparecia, sem erro nenhum no console. Funcao le o valor na hora.
+
+     O rotulo e funcao para poder dizer o estado: a grade sao 425 KB, e
+     quem clica merece saber que esta baixando e quando chegou. */
+  {chave:"tresd", escala:function(km){ return km < MUNIC; },
+   padrao:false, rotulo:function(){
+    if(R3D.erro) return "3D (não deu: " + R3D.erro + ")";
+    if(R3D.ligado && !R3D.pronto) return "3D (baixando o relevo…)";
+    return "Inclinar o mapa (3D)";
+  }}
 ];
 function ligada(chave){
   if(!(chave in ligadas)){
@@ -1571,6 +1962,10 @@ function montaCamadas(km){
   // Um interruptor aparece quando ALGUMA camada que ele comanda cabe nesta
   // escala. Interruptor para camada que nem caberia na tela e ruido.
   var ops = INTERRUPTORES.filter(function(o){
+    /* Com `escala` propria o interruptor vale pela PROPRIA escala: e o caso
+       do 3D, que comanda a projecao e nao uma camada. Sem isso ele nunca
+       apareceria, porque nenhuma CAMADA tem liga:"tresd". */
+    if(o.escala) return o.escala(km);
     return CAMADAS.some(function(c){
       return c.liga === o.chave && km >= c.de && km < c.ate;
     });
@@ -1603,6 +1998,7 @@ function montaCamadas(km){
     i.type = "checkbox"; i.checked = ligada(o.chave);
     i.addEventListener("change", function(){
       ligadas[o.chave] = i.checked;
+      if(o.chave === "tresd") R3D.liga(i.checked);
       assinaturaAnterior = "";     // força repintar
       atualiza();
     });
@@ -1693,7 +2089,8 @@ var PINO = "M12 23.5C12 23.5 21 15.6 21 9A9 9 0 1 0 3 9c0 6.6 9 14.5 9 14.5z";
 
 function alfinete(alvo, lon, lat, opcoes){
   var o = opcoes || {};
-  var g = el("g", {_ipx:o.px || 30, _ix:px(lon).toFixed(6), _iy:py(lat).toFixed(6)});
+  var g = el("g", {_ipx:o.px || 30, _ix:px(lon).toFixed(6),
+                   _iy:py(lat, lon).toFixed(6)});
   /* Halo branco por fora, desenhado como um traco grosso ATRAS do corpo.
      E o que faz o pino sobreviver em cima do vermelho da mancha, do marrom
      do deslizamento ou do bege da cidade -- sem ele o simbolo some no fundo
@@ -1764,12 +2161,17 @@ var ALVOS = {
   // O centro historico: ~3 km de ponta a ponta, da rodoviaria ao Morro do
   // Cruzeiro. E a escala em que a pessoa reconhece onde esta -- igreja,
   // praca, UFOP -- e nenhum atalho levava ate aqui.
-  centro:  [px(-43.5215), py(-20.3745), px(-43.4885), py(-20.4015)],
-  antonio: [px(-43.510), py(-20.265), px(-43.450), py(-20.315)],
+  /* Guardados em LON/LAT, nao em coordenada de tela. Eram coordenada de
+     tela, calculada uma vez no carregamento -- e com o 3D ligado o quadro
+     de tela de um retangulo geografico deixa de ser o mesmo, entao estes
+     quatro atalhos pousariam no lugar de antes de inclinar. caixaGeo()
+     responde conforme o modo do momento. */
+  centro:  [-43.5215, -20.3745, -43.4885, -20.4015],
+  antonio: [-43.510, -20.265, -43.450, -20.315],
   /* Mariana sede. Entrou quando a malha viaria passou a cobrir o corredor
      Ouro Preto - Passagem - Mariana - Antonio Pereira: sem atalho, as
      1 124 vias de Mariana existiam no arquivo e ninguem chegava la. */
-  mariana: [px(-43.4420), py(-20.3600), px(-43.3900), py(-20.4000)],
+  mariana: [-43.4420, -20.3600, -43.3900, -20.4000],
   /* Catas Altas. O quadro contem os DOIS lugares do municipio -- a sede
      (-20,0748) e Morro D'Agua Quente (-20,1134), 4,3 km ao sul -- porque
      sao so dois e um quadro que mostrasse um e cortasse o outro teria o
@@ -1782,7 +2184,7 @@ var ALVOS = {
      pousava em Antonio Pereira, que e distrito de Ouro Preto, e nao via
      nada do lugar que tinha pedido. Nao dava erro: so mostrava outro
      lugar. */
-  catasaltas: [px(-43.437), py(-20.048), px(-43.376), py(-20.136)]
+  catasaltas: [-43.437, -20.048, -43.376, -20.136]
 };
 function alvoMinas(){ return folga(caixa(C.mg_contorno), 0.02); }
 function alvoRegiao(){ return folga(caixa(C.piloto), 0.04); }
@@ -1871,7 +2273,13 @@ function ajustaTrocaRelevo(){
   var troca = trocaRelevoKm();
   for(var i = 0; i < CAMADAS.length; i++){
     if(CAMADAS[i].id === "relevo") CAMADAS[i].de = troca;
-    else if(CAMADAS[i].id === "curvas") CAMADAS[i].ate = troca;
+    /* Com o 3D ligado a imagem do sombreado nao desenha (plano:true), e
+       entao a curva nao tem a quem entregar o turno: ela vai ate o teto do
+       proprio modo 3D. Sem isto a faixa de `troca` a MUNIC ficaria sem
+       relevo nenhum -- inclinada e lisa, o pior dos dois mundos. Medido em
+       docs/36: 6 294 curvas a 69 km de tela, 61,3 fps. */
+    else if(CAMADAS[i].id === "curvas")
+      CAMADAS[i].ate = R3D.ativo() ? MUNIC : troca;
   }
 }
 /* Quem cede espaco para quem quando dois nomes se cruzam (ver descolide). */
@@ -1914,7 +2322,8 @@ function abrePonto(pt){
 function simbolo(alvo, pt){
   var d = SIMBOLO[pt.tipo];
   if(!d) return null;
-  var g = el("g", {_ipx:19, _ix:px(pt.lon).toFixed(6), _iy:py(pt.lat).toFixed(6),
+  var g = el("g", {_ipx:19, _ix:px(pt.lon).toFixed(6),
+                   _iy:py(pt.lat, pt.lon).toFixed(6),
                    "data-tipo":pt.tipo});
   // halo branco por tras, como no alfinete: sobrevive em cima do relevo
   g.appendChild(el("path", {d:d, transform:"translate(-12,-12)", fill:"none",
@@ -2055,6 +2464,7 @@ var CAMADAS = [
      depende de resolucao: linha fina em 1 200 m e linha fina em 1 200 m em
      qualquer zoom. As duas convivem entre 8 e 13 km. */
   {id:"relevo", liga:"relevo", pacote:"relevo", de:RELEVO_MIN, ate:ESTADO,
+   plano:true,
    desenha:function(g){
     var r = C.relevo, c = r.caixa;
     var im = el("image", {
@@ -2297,7 +2707,8 @@ var CAMADAS = [
 
   /* ----------------------------------------------- a Cachoeira do Pinguela */
   {id:"pinguela", liga:"fuga", pacote:"barragens", de:0, ate:DISTRITO, desenha:function(g){
-    var pg = el("circle", {cx:px(-43.467415).toFixed(5), cy:py(-20.277464).toFixed(5),
+    var pg = el("circle", {cx:px(-43.467415).toFixed(5),
+      cy:py(-20.277464, -43.467415).toFixed(5),
       _rpx:7.5, fill:"var(--laranja)", stroke:"#fff", "stroke-width":1.8,
       "vector-effect":"non-scaling-stroke"});
     pg.style.cursor = "pointer";
@@ -2331,11 +2742,11 @@ var CAMADAS = [
     var gs = grupos();
     var clon = gs.reduce(function(a,x){ return a + x.lon; }, 0) / gs.length;
     var clat = gs.reduce(function(a,x){ return a + x.lat; }, 0) / gs.length;
-    g.appendChild(el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
+    g.appendChild(el("circle", {cx:px(clon).toFixed(5), cy:py(clat, clon).toFixed(5),
       _rpx:26, fill:"var(--vermelho)", "fill-opacity":.14,
       stroke:"var(--vermelho)", "stroke-width":1, _dashpx:"4 3",
       "vector-effect":"non-scaling-stroke"}));
-    var bolha = el("circle", {cx:px(clon).toFixed(5), cy:py(clat).toFixed(5),
+    var bolha = el("circle", {cx:px(clon).toFixed(5), cy:py(clat, clon).toFixed(5),
       _rpx:15, fill:"var(--vermelho)", stroke:"#fff", "stroke-width":2,
       "vector-effect":"non-scaling-stroke"});
     bolha.style.cursor = "pointer";
@@ -2406,7 +2817,8 @@ var CAMADAS = [
       var partes = (pt.linha_tipo === "MultiLineString") ? pt.linha : [pt.linha];
       partes.forEach(function(seg){
         var d = seg.map(function(q, i){
-          return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " + py(q[1]).toFixed(6);
+          return (i ? "L" : "M") + px(q[0]).toFixed(6) + " " +
+                 py(q[1], q[0]).toFixed(6);
         }).join("");
         /* Fita de rua: borda cinza por baixo, miolo branco por cima. A
            primeira versao fazia o contrario -- branco grosso, miolo verde
@@ -2603,12 +3015,50 @@ var PACOTE_TEXTO = {
 
 /* ---------------------------------------------------------------- pintura */
 var assinaturaAnterior = "";
+/* O selo do 3D, reescrito a cada atualiza() -- isto e, a cada giro da roda,
+   cada voo e cada troca de camada. Enquanto o modo estiver ligado a frase
+   esta na tela; e se o terreno acabar dentro do quadro, ela diz isso
+   tambem, porque mancha sem chao embaixo e aceitavel escrito e nao e
+   aceitavel calado (docs/41, A.4). */
+function pintaSelo3D(){
+  if(!R3D.ativo()){ selo3d.hidden = true; return; }
+  var txt = "3D · exagero vertical " +
+            R3D.EXAGERO.toFixed(1).replace(".", ",") + "× · câmera " +
+            R3D.THETA + "°";
+  var c = R3D.meta.caixa;
+  /* O quadro sai da borda da grade? vbAtual vive no espaco da tela, e a
+     grade, em lon/lat: compara no espaco da tela, que e onde a borda
+     aparece. */
+  var b = caixaGeo(c.lon0, c.lat0, c.lon1, c.lat1);
+  var passou = vbAtual.x < b[0] || vbAtual.y < b[1] ||
+               vbAtual.x + vbAtual.w > b[2] || vbAtual.y + vbAtual.h > b[3];
+  /* textContent, nao innerHTML: o texto sai de constantes nossas, e
+     mapa.html nao tem um esc() global -- escrever HTML aqui seria criar o
+     primeiro lugar do arquivo onde alguem poderia interpolar dado. */
+  selo3d.textContent = txt;
+  if(passou){
+    var sp = document.createElement("span");
+    sp.className = "borda";
+    sp.textContent = "O terreno acaba na borda da área medida. A mancha da " +
+                     "Doutor continua rio Doce abaixo, fora dela.";
+    selo3d.appendChild(sp);
+  }
+  selo3d.hidden = false;
+}
+
 function atualiza(){
   if(!vbAtual) return;
   ajustaTrocaRelevo();
+  pintaSelo3D();
   var km = larguraKm(), falta = {}, assin = [];
   CAMADAS.forEach(function(c){
-    c.visivel = km >= c.de && km < c.ate && (!c.liga || ligada(c.liga));
+    /* `plano:true` marca a camada que so faz sentido sem inclinacao. Hoje
+       e uma so: o sombreado e uma IMAGEM, e imagem nao drapeja -- com o
+       mapa inclinado ela ficaria um lencol reto por baixo de ruas e
+       mancha que subiram, parecendo defeito de carregamento. No 3D quem
+       mostra o terreno sao as curvas de nivel, que sao vetor e drapejam. */
+    c.visivel = km >= c.de && km < c.ate && (!c.liga || ligada(c.liga)) &&
+                !(c.plano && R3D.ativo());
     if(c.visivel) assin.push(c.id);
     if(c.visivel && !c.feita && c.pacote && !prontos[c.pacote]) falta[c.pacote] = true;
   });
@@ -2705,7 +3155,7 @@ function naJanela(id, lista, pontosDe, folga){
       var ps = pontosDe(f);
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for(var i = 0; i < ps.length; i++){
-        var x = px(ps[i][0]), y = py(ps[i][1]);
+        var x = px(ps[i][0]), y = py(ps[i][1], ps[i][0]);
         if(x < x0) x0 = x; if(x > x1) x1 = x;
         if(y < y0) y0 = y; if(y > y1) y1 = y;
       }
@@ -2773,7 +3223,7 @@ function desenhaRuas(g){
           if(v.n !== nivel) return;
           ds.push(linhas[iv].map(function(q, i){
             return (i ? "L" : "M") + px(q[0]).toFixed(5) + " " +
-                   py(q[1]).toFixed(5);
+                   py(q[1], q[0]).toFixed(5);
           }).join(""));
         });
         if(ds.length){
@@ -2849,7 +3299,7 @@ function caixasDe(id, camada){
     if(!ps.length) return;
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for(var i = 0; i < ps.length; i++){
-      var x = px(ps[i][0]), y = py(ps[i][1]);
+      var x = px(ps[i][0]), y = py(ps[i][1], ps[i][0]);
       if(x < x0) x0 = x; if(x > x1) x1 = x;
       if(y < y0) y0 = y; if(y > y1) y1 = y;
     }
@@ -2870,7 +3320,7 @@ function chavesNaTela(id, camada){
       if(!ps.length) return;
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for(var i = 0; i < ps.length; i++){
-        var x = px(ps[i][0]), y = py(ps[i][1]);
+        var x = px(ps[i][0]), y = py(ps[i][1], ps[i][0]);
         if(x < x0) x0 = x; if(x > x1) x1 = x;
         if(y < y0) y0 = y; if(y > y1) y1 = y;
       }
@@ -3045,7 +3495,10 @@ function sincronizaFaixa(km){
 var hud = document.getElementById("hud");
 var COS19 = Math.cos(19 * Math.PI / 180);
 function lonDe(x){ return x / COS19; }
-function latDe(y){ return -y; }
+/* O inverso de py. Em 2D, -y. Inclinado, ver latDeY: exato no plano de
+   referencia, com uma correcao pela altura lida no ponto. A longitude vem
+   junto porque a altura depende dela. */
+function latDe(y, lon){ return latDeY(y, lon); }
 
 /* Ponto dentro de poligono, raycasting. A alternativa barata seria "o
    centro mais proximo", e ela erra exatamente onde a pergunta importa: na
@@ -3118,7 +3571,8 @@ function altitudeNaTela(){
   if(!g) return null;
   var c = g.cx;
   var lo0 = lonDe(vbAtual.x), lo1 = lonDe(vbAtual.x + vbAtual.w);
-  var la1 = latDe(vbAtual.y), la0 = latDe(vbAtual.y + vbAtual.h);
+  var la1 = latDe(vbAtual.y, (lo0 + lo1) / 2);
+  var la0 = latDe(vbAtual.y + vbAtual.h, (lo0 + lo1) / 2);
   function col(lon){ return Math.floor((lon - c.lon0) / (c.lon1 - c.lon0) * g.nx); }
   function lin(lat){ return Math.floor((c.lat1 - lat) / (c.lat1 - c.lat0) * g.ny); }
   var i0 = Math.max(0, col(lo0)), i1 = Math.min(g.nx - 1, col(lo1));
@@ -3193,7 +3647,7 @@ function montaHUD(){
   if(!vbAtual || !hud) return;
   var km = larguraKm();
   var lon = lonDe(vbAtual.x + vbAtual.w / 2);
-  var lat = latDe(vbAtual.y + vbAtual.h / 2);
+  var lat = latDe(vbAtual.y + vbAtual.h / 2, lon);
   var onde = lugarNoPonto(lon, lat);
   var partes = [];
 
@@ -3717,10 +4171,10 @@ var MARCA = {
   minas:   alvoMinas,
   regiao:  alvoRegiao,
   cidade:  alvoCidade,
-  centro:  function(){ return ALVOS.centro; },
-  antonio: function(){ return ALVOS.antonio; },
-  mariana: function(){ return ALVOS.mariana; },
-  catasaltas: function(){ return ALVOS.catasaltas; }
+  centro:  function(){ return caixaGeo.apply(null, ALVOS.centro); },
+  antonio: function(){ return caixaGeo.apply(null, ALVOS.antonio); },
+  mariana: function(){ return caixaGeo.apply(null, ALVOS.mariana); },
+  catasaltas: function(){ return caixaGeo.apply(null, ALVOS.catasaltas); }
 };
 
 /* O mapa ganhou uma regra nova e invisivel: o que aparece depende da
@@ -3756,8 +4210,8 @@ SV.nav.rotulos = function(){
    conversao lon/lat -> viewBox so existe aqui dentro: deixar o teste refazer
    a conta seria o teste conferindo a si mesmo. */
 SV.nav.caixaEm = function(lon0, lat0, lon1, lat1){
-  return {x:px(lon0), y:py(lat1),
-          w:px(lon1) - px(lon0), h:py(lat0) - py(lat1)};
+  var b = caixaGeo(lon0, lat0, lon1, lat1);
+  return {x:b[0], y:b[1], w:b[2] - b[0], h:b[3] - b[1]};
 };
 /* Pousa a camera numa caixa de lon/lat. caixaEm so CALCULA a caixa, e
    quem escreveu o primeiro teste da HUD achou que ela movia o mapa: as
@@ -3765,7 +4219,46 @@ SV.nav.caixaEm = function(lon0, lat0, lon1, lat1){
    resposta certa para a tela em que o mapa ja estava. Teste verde sem
    testar nada. */
 SV.nav.vaiCaixa = function(lon0, lat0, lon1, lat1, ms){
-  voaPara([px(lon0), py(lat1), px(lon1), py(lat0)], ms == null ? 700 : (ms || 1));
+  voaPara(caixaGeo(lon0, lat0, lon1, lat1), ms == null ? 700 : (ms || 1));
+};
+/* A troca de modo muda a ESCALA do eixo y: 2D tem y = -lat, inclinado tem
+   y = -lat*sen(31). Entao o quadro da camera tem de ser recalculado em
+   volta do MESMO lugar do chao, senao o mapa sai da tela.
+
+   `jaTrocou` diz se R3D.ativo() ja responde o modo NOVO: ao ligar sim (o
+   dado acabou de chegar), ao desligar e preciso ler o centro antes. */
+R3D.reenquadra = function(ligou){
+  if(!vbAtual) return;
+  var lon = lonDe(vbAtual.x + vbAtual.w / 2);
+  var yc = vbAtual.y + vbAtual.h / 2;
+  /* A latitude do centro, lida no modo ANTIGO. Ligando, o antigo era o
+     plano (y = -lat). Desligando, era o inclinado, e vale o mesmo inverso
+     que a HUD usa. */
+  var lat = ligou ? -yc : -(yc + this.levanta(lon, -yc / this.SEN)) / this.SEN;
+  /* A mesma largura em x, centrada no mesmo lugar do chao, no modo NOVO.
+     voaPara ajusta a altura a proporcao do palco -- e o quadro passa a
+     cobrir ~2x mais latitude, que e o que uma camera inclinada faz: o
+     horizonte recua. */
+  var y = ligou ? -lat * this.SEN : -lat;
+  var meia = vbAtual.w / 2;
+  voaPara([px(lon) - meia, y, px(lon) + meia, y], 1);
+};
+
+/* Para a HUD e para os testes: a altura CRUA, em metros, ou null onde a
+   grade nao tem terreno. Nunca a de desenho -- quem pergunta a altura de um
+   ponto tem de receber o dado, nao o remendo que evita um pico na divisa
+   (ver R3D.BUSCA). */
+SV.nav.alturaEm = function(lon, lat){ return R3D.cru(lon, lat); };
+/* A altura que o DESENHO usa (bilinear, com os remendos de borda). Separada
+   da de cima de proposito: as duas respondem perguntas diferentes, e o
+   teste existe para garantir que continuem separadas. */
+SV.nav.alturaDesenho = function(lon, lat){ return R3D.desenho(lon, lat); };
+/* O y de tela de um ponto, que e onde o dente de serra aparece. */
+SV.nav.yDe = function(lon, lat){ return py(lat, lon); };
+SV.nav.tresD = function(){
+  return {ligado:R3D.ligado, pronto:R3D.pronto, erro:R3D.erro,
+          angulo:R3D.THETA, exagero:R3D.EXAGERO,
+          sen:R3D.SEN, cos:R3D.COS};
 };
 SV.dados = C;
 SV.nav.camadas = function(){
@@ -3855,7 +4348,7 @@ function montaComparacao(){
         var b = {x0:1e9, y0:1e9, x1:-1e9, y1:-1e9};
         fts.forEach(function(ft){
           pontos(ft.c, C.mancha.p).forEach(function(q){
-            var X = px(q[0]), Y = py(q[1]);
+            var X = px(q[0]), Y = py(q[1], q[0]);
             if(X < b.x0) b.x0 = X; if(X > b.x1) b.x1 = X;
             if(Y < b.y0) b.y0 = Y; if(Y > b.y1) b.y1 = Y;
           });
@@ -3885,8 +4378,8 @@ function montaComparacao(){
         card.addEventListener("click", function(){
           fechaComparacao();
           var g = grupos().filter(function(x){ return x.chave === m.chave_geo; })[0];
-          if(g) voaPara([px(g.lon) - .06, py(g.lat) - .04,
-                         px(g.lon) + .06, py(g.lat) + .04]);
+          if(g) voaPara(caixaGeo(g.lon - .0635, g.lat - .04,
+                                 g.lon + .0635, g.lat + .04));
         });
       } else {
         var vz = document.createElement("div");

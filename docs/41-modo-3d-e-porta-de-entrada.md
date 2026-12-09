@@ -795,6 +795,84 @@ motor de mapa que já existe. Não é o app, é o teste mais barato da ideia.
 Jogo divertido sobre rompimento, feito por estudantes de Ouro Preto, encerra a
 conversa com a prefeitura e com a Defesa Civil em um dia.
 
+### ✅ Feito em 09/12/2026 — "Três decisões", e o que ele se recusa a fazer
+
+Item 8 da ordem. Mora dentro de `mapa.html`, como uma vista da barra que toma o
+painel e conduz três perguntas enquanto a câmera se move. Reaproveita o motor
+inteiro: a mancha, os pontos de encontro, o 3D, a ficha.
+
+A regra de tom desta parte do plano é a mais dura do projeto, e ela decidiu a
+forma: **o cenário não julga a resposta.** Não há certo, não há errado, não há
+"você morreu". A pessoa diz o que faria; o produto responde com o que os
+**documentos** dizem sobre aquela decisão, citado e atribuído; no fim, as três
+respostas ficam lado a lado com os três fatos, e acaba. Sem conclusão, de
+propósito.
+
+| decisão | o que o produto responde | de onde sai |
+|---|---|---|
+| **Onde fica a sua casa?** (Vila Samarco ou o centro) | as duas cotas, a distância até a mancha, a margem, a classe de perigo e o efeito oficial palavra por palavra | `fichas.margem.por_ponto` |
+| **A sirene tocou. Para onde você vai?** (4 pontos mais próximos) | quantos pontos públicos o plano lista, e em quantos a coluna *Isolado* diz *Sim* | `pontos-encontro.geojson` |
+| **Você levaria o carro?** | o texto oficial da classe põe **veículos e pessoas na mesma frase** — e este site não diz por onde ir | `risco_hidro` + a contagem de rotas |
+
+#### O achado: o próprio plano marca 6 dos 9
+
+Dos **9 pontos de encontro públicos** que o plano da Barragem Doutor lista em
+Ouro Preto, **6 estão marcados como `Isolado: Sim`** na própria tabela do
+documento. Não é leitura nossa: é uma coluna do PAEBM, reproduzida sem reescrita
+(ver `dados/consolida_paebm.py`).
+
+E o cenário **para aí**. O documento não define o termo naquela tabela, e a tela
+diz isso com todas as letras — *"o que 'isolado' significa nessa tabela, o
+documento não define, e nós não vamos inventar"*. Inventar um sentido plausível
+("fica ilhado pela lama") seria exatamente o tipo de coisa que este projeto não
+faz, e é uma das mutações que o teste derruba.
+
+#### As três recusas, cada uma com um teste atrás
+
+1. **"+7 m" nunca vira "seguro".** A frase do método aparece inteira, colada no
+   número, e a classe H6 traz o bloco que nega: *não declara teto de
+   profundidade; a mancha é até onde a simulação chegou, não até onde a lama
+   consegue chegar* — com os **91,9%** lidos de `area_por_classe`. O teste exige
+   que a palavra "seguro" só exista **sendo negada**, frase a frase (e que
+   "Inseguro para veículos e pessoas", citação oficial, não conte como violação
+   da regra que ela própria sustenta).
+2. **Não manda ninguém por rua nenhuma.** As 606 rotas têm `validada_por` nulo,
+   todas. A decisão 3 diz isso: *"um mapa que manda alguém por uma rua, num
+   momento desses, precisa de uma assinatura que não temos"*.
+3. **Não é jogo.** Sem pontuação, sem personagem, sem parabéns. O teste varre as
+   sete telas atrás de palavra de jogo e só aceita as que aparecem negadas.
+
+#### Dois defeitos silenciosos, dos que este projeto coleciona
+
+1. **O 3D ligava pela metade.** `R3D.liga(true)` chamado de fora do interruptor
+   acendia o selo e a rosa e deixava a **caixinha desmarcada** e a camada
+   `terreno` apagada: a tela dizia "3D desligado" e estava inclinada. O cenário
+   foi o primeiro caller de fora; o conserto é `ligaChave()`, que liga o caminho
+   inteiro — estado, caixinha e modo.
+2. **Ligar o 3D cancelava o voo.** `reenquadra()` dispara um `voaPara` próprio, e
+   `voaPara` incrementa `vooId`: pedir as duas coisas juntas deixava a câmera
+   parada a **5,4 km** em vez dos 2,2 km pedidos, sem erro nenhum. O conserto é
+   `R3D.quandoPronto()`: as duas coisas em ordem, não juntas.
+
+#### Uma mutação escapou, de novo, e de novo ensinou
+
+Trocar `m.margem_m` por um `"7 m"` literal **passava no teste** — porque o teste
+conferia "a tela diz 7" contra "o dado diz 7", e as duas coisas eram verdade. O
+único teste que separa *ler o dado* de *concordar com ele por coincidência* é
+**mexer no dado**: hoje o teste troca a margem para 42 m, a cota para 1 234 m e a
+distância para 987 m, reabre o cenário e exige que a tela mude junto.
+
+#### E um espelho que quebrou
+
+A porta de entrada diz *"Um mapa só, N escalas"*, contando a barra. O teste
+contava **com o mesmo seletor e a mesma exceção escrita à mão** — então, no dia
+em que o nono botão entrou, a página passou a dizer 7 e o teste a exigir 8, e
+nenhum dos dois estava medindo o que dizia medir. Os dois passaram a perguntar ao
+mapa: `SV.nav.vistas()` devolve os **alvos de câmera que têm botão**, e a regra
+se mantém sozinha quando o décimo botão entrar.
+
+`testes/testa_cenario.js`, **44 verificações**, oito mutações provadas.
+
 ---
 
 # A ordem
@@ -808,7 +886,7 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 | ✅ 5 | **Projeção oblíqua + interruptor 3D** | feito 09/12 | o coração da parte A |
 | ✅ 6 | **Terreno em perfis + rótulos retos + rosa dos ventos + borda da mancha** | feito 09/12 | o que faz parecer 3D de verdade |
 | ✅ 7 | **Medição de fps e nitidez, testes** | feito 09/12 | sem isto não sobe |
-| 8 | **Cenário de Antônio Pereira** | ~1 semana | só depois que 1–7 estiverem de pé |
+| ✅ 8 | **Cenário de Antônio Pereira** | feito 09/12 | só depois que 1–7 estiverem de pé |
 
 **Itens 1 a 3 são independentes do 3D** e entregam sozinhos. Se o tempo acabar no
 meio, o projeto fica melhor mesmo assim.

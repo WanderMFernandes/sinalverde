@@ -245,6 +245,25 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
    por isso o `~` alcanca.) */
 #grade.ativa ~ #canto{display:none}
 
+/* ------------------------------------------------------------- cenario */
+.cen-ops{display:flex; flex-direction:column; gap:.45rem; margin:.9rem 0}
+.cen-ops button{
+  font:inherit; text-align:left; cursor:pointer; color:var(--ink);
+  background:var(--surface); border:1px solid var(--rule); border-radius:10px;
+  padding:.6rem .7rem; line-height:1.4;
+}
+.cen-ops button:hover{border-color:var(--ink-3); background:var(--surface-2)}
+.cen-ops button span{display:block; font-size:.82rem; color:var(--ink-2);
+  margin-top:.15rem}
+.cen-eco{background:var(--surface-2); border-radius:9px; padding:.5rem .65rem;
+  margin:.8rem 0}
+/* O numero grande e o mesmo gesto da ficha: a margem e a frase inteira do
+   projeto, entao ela tem corpo de manchete e a legenda vem colada. */
+.cen-numero{font-size:2.6rem; font-weight:800; line-height:1; margin:.9rem 0 .2rem}
+.cen-numero-leg{font-size:.82rem; color:var(--ink-2); margin:0 0 .9rem}
+.cen-registro td span{display:block; font-size:.82rem; color:var(--ink-2);
+  margin-top:.2rem}
+
 /* ---------------------------------------------------------------- rosa */
 /* Dentro de #canto, embaixo dos botoes. So aparece no 3D. Em 2D a projecao e quase isometrica (os dois eixos
    diferem 0,8%, que e a espessura do proprio traco) e uma barra de escala
@@ -598,6 +617,9 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
   <button data-vista="mariana">Mariana</button>
   <button data-vista="catasaltas">Catas Altas</button>
   <button data-vista="aguafria" class="tese">O que o morador acha</button>
+  <!-- Nao e uma vista de camera como as outras: toma o painel e conduz tres
+       decisoes. Fica na mesma barra porque e por ali que se chega a tudo. -->
+  <button data-vista="cenario" class="tese">Três decisões</button>
 </nav>
 
 <main>
@@ -2637,6 +2659,24 @@ R3D.trocou = function(ligou){
   atualiza();
 };
 
+/* Chama `fn` quando a troca de modo tiver TERMINADO: agora, se nao ha
+   nada em curso, ou assim que a grade chegar (ou falhar).
+
+   Existe por um acidente concreto: reenquadra() dispara um voaPara proprio
+   com ms=1, e voaPara incrementa vooId -- ou seja, ligar o 3D CANCELA
+   qualquer voo em andamento. Quem liga o modo e quer ir a um lugar, como o
+   cenario de decisao, tinha a camera parada a 5,4 km em vez dos 2,2 km que
+   pediu, sem erro nenhum. As duas coisas sao em ordem, nao juntas. */
+R3D._espera = [];
+R3D.quandoPronto = function(fn){
+  if(!this.ligado || this.pronto || this.erro) return fn();
+  this._espera.push(fn);
+};
+R3D._avisa = function(){
+  var fs = this._espera; this._espera = [];
+  fs.forEach(function(f){ try { f(); } catch(e){} });
+};
+
 R3D.liga = function(quer){
   var antes = this.ativo();
   this.ligado = !!quer;
@@ -2644,7 +2684,7 @@ R3D.liga = function(quer){
      tirado de outro enquadramento, nao descreve o que a pessoa vai ver
      quando ligar de novo -- e o aviso so vale enquanto for verdade agora. */
   if(antes && !this.ativo()){ this.fps.esquece(); this.trocou(false); }
-  if(!quer || this.pronto || this.pedido) return;
+  if(!quer || this.pronto || this.pedido){ this._avisa(); return; }
   this.pedido = true;
   var eu = this;
   carrega("relevo3d").then(function(){
@@ -2688,6 +2728,7 @@ R3D.liga = function(quer){
        desta implementacao, e o selo do 3D e que o denunciou, acusando borda
        de area medida no meio de Antonio Pereira. */
     eu.trocou(true);
+    eu._avisa();
   }).catch(function(e){
     eu.erro = e.message || "falhou";
     eu.pronto = false;
@@ -2699,6 +2740,7 @@ R3D.liga = function(quer){
     caixaCamadas.dataset.assin = "";
     assinaturaAnterior = "";
     atualiza();
+    eu._avisa();          // falhou tambem e "terminou": quem espera segue
   });
 };
 
@@ -3795,6 +3837,22 @@ var INTERRUPTORES = [
     return "Inclinar o mapa (3D)";
   }}
 ];
+/* Liga ou desliga uma camada pelo CAMINHO INTEIRO: o estado, a caixinha
+   na tela e, no caso do 3D, o modo. Existe porque chamar R3D.liga() de
+   fora do interruptor deixava os tres fora de sincronia -- o selo e a
+   rosa apareciam, a camada `terreno` NAO, e a caixinha ficava desmarcada,
+   que e o pior dos tres: a tela dizia "3D desligado" e estava inclinada.
+   Apareceu quando o cenario de decisao virou o primeiro caller de fora.
+   Marcar .checked por codigo nao dispara "change", entao nao recorre. */
+function ligaChave(chave, quer){
+  quer = !!quer;
+  ligadas[chave] = quer;
+  var cx = caixaCamadas.querySelector('input[data-chave="' + chave + '"]');
+  if(cx) cx.checked = quer;
+  if(chave === "tresd") R3D.liga(quer);
+  assinaturaAnterior = "";
+  atualiza();
+}
 function ligada(chave){
   if(!(chave in ligadas)){
     var i = INTERRUPTORES.filter(function(x){ return x.chave === chave; })[0];
@@ -3845,9 +3903,10 @@ function montaCamadas(km){
     var l = document.createElement("label");
     var i = document.createElement("input");
     i.type = "checkbox"; i.checked = ligada(o.chave);
+    i.dataset.chave = o.chave;     // para ligaChave() achar a caixinha
     i.addEventListener("change", function(){
+      if(o.chave === "tresd") return ligaChave("tresd", i.checked);
       ligadas[o.chave] = i.checked;
-      if(o.chave === "tresd") R3D.liga(i.checked);
       assinaturaAnterior = "";     // força repintar
       atualiza();
     });
@@ -5630,6 +5689,11 @@ var NOME_FAIXA = {minas:"Minas Gerais", regiao:"Ouro Preto e Mariana",
    nao estava mais na tela. Por isso a sincronia e chamada a cada giro da
    roda, e nao de dentro de pinta(), que so roda quando as camadas trocam. */
 function sincronizaFaixa(km){
+  /* O cenario e dono do painel enquanto durar. `travado` nao basta: ele e
+     zerado aqui embaixo e em vaiPara(), e o cenario sobrevive aos dois --
+     a camera voa entre os passos, e um voo que apagasse a pergunta no meio
+     seria o fim do cenario sem aviso nenhum. */
+  if(cenarioAtivo()) return;
   var f = lugarDe();
   if(f === faixaAnterior) return;
   faixaAnterior = f; travado = false;
@@ -5924,11 +5988,20 @@ function oQueIstoFaz(n){
   var mil = function(v){
     return String(v == null ? "?" : v).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   };
-  /* 8 escalas: contadas na própria barra, menos a folha de comparação,
-     que não é uma escala do mapa. Contar em vez de escrever "8" evita o
-     número que envelhece calado no dia em que uma vista entrar ou sair. */
-  var escalas = document.querySelectorAll(
-    'nav#abas button[data-vista]:not([data-vista="aguafria"])').length;
+  /* Quantas escalas a barra oferece: contadas, nunca escritas -- um "7"
+     a mao envelhece calado no dia em que uma vista entrar ou sair.
+
+     A conta e sobre MARCA, a tabela de alvos de CAMERA, e nao sobre os
+     botoes da barra com uma lista de excecoes. Nem tudo que mora na barra
+     e uma escala: "aguafria" abre a folha de comparacao e "cenario"
+     conduz tres decisoes no painel, e nenhum dos dois move a camera para
+     uma escala nova. Com a lista de excecoes, cada botao novo desses
+     exigia lembrar de acrescenta-lo em DOIS lugares (aqui e no teste) --
+     e o dia em que alguem esquecesse, a porta prometeria uma escala que
+     nao existe. Sendo alvo de camera COM botao, a regra se mantem sozinha. */
+  var escalas = Object.keys(MARCA).filter(function(v){
+    return document.querySelector('nav#abas button[data-vista="' + v + '"]');
+  }).length;
 
   var ITENS = [
     {t:"Um mapa só, " + escalas + " escalas",
@@ -6429,6 +6502,14 @@ SV.nav.tresD = function(){
           fps:R3D.fps.valor, limiarFps:R3D.fps.LIMIAR};
 };
 SV.dados = C;
+/* As vistas de CAMERA que a barra oferece: alvo em MARCA e botao na
+   barra. A porta de entrada conta por aqui para dizer "N escalas", e o
+   teste confere por aqui -- nenhum dos dois mantem lista de excecoes. */
+SV.nav.vistas = function(){
+  return Object.keys(MARCA).filter(function(v){
+    return !!document.querySelector('nav#abas button[data-vista="' + v + '"]');
+  });
+};
 SV.nav.camadas = function(){
   return CAMADAS.filter(function(c){ return c.visivel && c.feita; })
                 .map(function(c){ return c.id; });
@@ -6451,6 +6532,421 @@ function vaiPara(nome){
   });
 }
 
+
+/* ======================================================================
+   9. O CENARIO DE DECISAO -- Antonio Pereira
+   ----------------------------------------------------------------------
+   Item 8 do plano docs/41, parte D: "do app Duolingo sobrevive UMA peca:
+   um cenario visual de decisao, rodando no motor de mapa que ja existe.
+   Nao e o app, e o teste mais barato da ideia. Um cenario, Antonio
+   Pereira, ~5 minutos, tres escolhas. Registro serio: sem pontuacao, sem
+   personagem, sem 'voce perdeu'."
+
+   E a regra que manda em tudo aqui, do mesmo plano:
+
+     | tempestade, ladeira, trilha, cobra, agua parada | cabe jogo |
+     | ROMPIMENTO DE BARRAGEM                          | NAO CABE  |
+     Mariana e Brumadinho: 19 e 270 mortos, a 40 km daqui.
+
+   Entao este cenario NAO julga a resposta. Nao ha certo, nao ha errado,
+   nao ha "voce morreu". A pessoa diz o que faria; o produto responde com
+   o que os DOCUMENTOS dizem sobre aquela decisao, citado e atribuido. No
+   fim, as tres respostas ficam lado a lado com os tres fatos. E so isso,
+   e e de proposito.
+
+   Tres consequencias praticas que moldaram o codigo:
+
+   1. NENHUM numero e escrito a mao. Os 7 m, os 4 m, a classe H6, o texto
+      oficial do efeito, a contagem de pontos isolados: tudo sai de C, dos
+      mesmos arquivos que a ficha e o mapa usam. Se o dado mudar, o
+      cenario muda junto -- e se o dado sumir, o passo diz que nao sabe,
+      em vez de inventar.
+   2. O cenario NAO MANDA NINGUEM POR LUGAR NENHUM. As 606 rotas do mapa
+      tem validada_por nulo, todas. Dizer "va por aqui" seria apresentar
+      como oficial o que nao foi validado -- a regra que este projeto nao
+      quebra. O passo 3 diz isso com todas as letras.
+   3. "Isolado" e palavra do plano, nao nossa. A coluna existe na tabela
+      do PAEBM (ver dados/consolida_paebm.py) e o valor e "Sim" ou "Nao".
+      O documento nao define o termo ali, e o cenario nao finge saber: diz
+      que a marca esta la, em quantos pontos, e para.
+   ====================================================================== */
+
+/* O unico lugar do arquivo que escapa HTML antes de interpolar. O resto
+   do mapa concatena o mesmo dado cru (ver o painel do ponto de encontro),
+   e isso nunca mordeu porque o dado vem dos nossos proprios arquivos
+   gerados -- mas aqui entra texto de PAEBM em volume, frase inteira de
+   PDF, e e o padrao que vale a pena espalhar, nao o contrario. */
+function escH(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+/* Os dois lugares do cenario, com a coordenada que localidades.geojson
+   publica. Sao os dois pontos que a ficha de Antonio Pereira ja mede
+   separadamente, e a diferenca entre eles e o cenario inteiro: 7 m e H6
+   num, 4 m e H5 no outro. */
+var CEN_CASAS = [
+  {chave:"Vila Samarco",    lon:-43.474994, lat:-20.289882,
+   rotulo:"Na Vila Samarco"},
+  {chave:"Antônio Pereira", lon:-43.482920, lat:-20.300601,
+   rotulo:"No centro de Antônio Pereira"}
+];
+
+var cenario = null;      // {passo, casa, ponto, respostas:[]} ou null
+function cenarioAtivo(){ return !!cenario; }
+
+/* A ficha de Antonio Pereira, do mesmo C que a aba Ficha le. */
+function cenFicha(){
+  var m = C.fichas && C.fichas.municipios;
+  if(!m || !m["Ouro Preto"]) return null;
+  for(var i = 0; i < m["Ouro Preto"].length; i++)
+    if(m["Ouro Preto"][i].nome === "Antônio Pereira") return m["Ouro Preto"][i];
+  return null;
+}
+/* A medida daquele ponto: cota, distancia, classe e o texto oficial. */
+function cenMedida(chave){
+  var f = cenFicha();
+  var pp = f && f.margem && f.margem.por_ponto;
+  if(!pp) return null;
+  for(var i = 0; i < pp.length; i++) if(pp[i].ponto === chave) return pp[i];
+  return null;
+}
+/* Os pontos de encontro PUBLICOS do distrito, com distancia ate a casa.
+   Vem da mesma camada que o mapa desenha. */
+function cenPontos(casa){
+  if(!C.pontos_encontro) return [];
+  var fora = [];
+  C.pontos_encontro.f.forEach(function(ft){
+    var d = ft.d || {};
+    /* Tres filtros, e cada um muda o numero que o passo 2 escreve.
+       `publico`: o ponto de equipe e da mineradora, nao do morador.
+       `chave`: e o plano da Barragem DOUTOR que esta sendo lido -- sem
+       isso entram pontos do plano da Timbopeba e a contagem passa a nao
+       bater com a ficha de Antonio Pereira (deu 10 contra 9, e a ficha
+       estava certa). `municipio`: o plano da Doutor tambem tem pontos em
+       Mariana, a 5 km, que nao sao "o entorno de Antonio Pereira".
+       Com os tres: 9 publicos, 6 marcados como isolados -- exatamente o
+       que a ficha publica. */
+    if(!d.publico || d.chave !== "doutor" || d.municipio !== "Ouro Preto") return;
+    var p = pontoDe(ft, C.pontos_encontro.p);
+    /* Distancia em linha reta, em metros. Reta, e o texto diz que e reta:
+       distancia de caminhada exigiria roteamento sobre uma malha que
+       ninguem validou, e seria um numero com cara de promessa. */
+    var dx = (p[0] - casa.lon) * 111320 * Math.cos(casa.lat * Math.PI / 180);
+    var dy = (p[1] - casa.lat) * 111320;
+    fora.push({d:d, lon:p[0], lat:p[1], m:Math.round(Math.hypot(dx, dy))});
+  });
+  fora.sort(function(a, b){ return a.m - b.m; });
+  return fora;
+}
+
+function cenVoa(lon, lat, km, ms){
+  var dLat = km / 2 / 111.320, dLon = dLat / Math.cos(lat * Math.PI / 180);
+  SV.nav.vaiCaixa(lon - dLon, lat - dLat, lon + dLon, lat + dLat,
+                  ms === undefined ? 900 : ms);
+}
+
+/* Os tres pacotes de que o cenario depende: `barragens` (pontos de
+   encontro e rotas), `lugares` (a ficha com a medida dos 7 m) e `risco`
+   (as classes H1..H6 e a area de cada uma). Sao pedidos aqui, e nao na
+   lista da vista, porque o cenario e a unica tela que precisa dos tres
+   juntos -- quem so abre o mapa nao paga por eles. */
+function cenAbre(){
+  var falta = ["barragens", "lugares", "risco"].filter(function(q){
+    return !prontos[q];
+  });
+  if(falta.length){
+    carregando.classList.add("ativo");
+    Promise.all(falta.map(function(q){
+      return carrega(q).then(function(){ prontos[q] = true; });
+    })).then(function(){
+      carregando.classList.remove("ativo");
+      cenAbre();
+    }).catch(function(){
+      carregando.classList.remove("ativo");
+    });
+    return;
+  }
+  cenario = {passo:0, casa:null, ponto:null, respostas:[]};
+  travaPainel();
+  /* Duas camadas acesas, e nao por enfeite. A mancha porque o cenario
+     inteiro e sobre ela: dizer "7 m acima" com a mancha apagada seria
+     falar de uma coisa que a pessoa nao esta vendo. O plano de fuga
+     porque a decisao 2 e escolher um ponto de encontro, e o ponto tem de
+     estar no mapa quando a pergunta aparecer. As duas nascem DESLIGADAS
+     no mapa normal, de proposito -- aqui elas sao o assunto. */
+  ligaChave("mancha", true);
+  ligaChave("fuga", true);
+  cenVoa(-43.4785, -20.2955, 4.5, 700);
+  cenPinta();
+}
+function cenFecha(){
+  cenario = null;
+  travado = false; faixaAnterior = null;
+  sincronizaFaixa(larguraKm());
+}
+
+/* O cabecalho, igual em todo passo: diz o que isto e e o que nao e, toda
+   vez. Nao e repeticao a toa -- a pessoa pode cair aqui pelo meio. */
+function cenTopo(n){
+  return '<p class="sub">Cenário de decisão · ' +
+         (n ? "decisão " + n + " de 3" : "três decisões, sem nota") + '</p>';
+}
+
+function cenPinta(){
+  if(!cenario) return;
+  var h = "";
+  if(cenario.passo === 0) h = cenAbertura();
+  else if(cenario.passo === 1) h = cenPasso1();
+  else if(cenario.passo === 2) h = cenPasso2();
+  else if(cenario.passo === 3) h = cenPasso3();
+  else h = cenRegistro();
+  painel.innerHTML = h;
+  painel.scrollTop = 0;
+  if(typeof SV.ligaCobertura === "function") SV.ligaCobertura(painel);
+}
+
+function cenAbertura(){
+  return "<h2>Três decisões em Antônio Pereira</h2>" + cenTopo(0) +
+    "<p><b>Isto não é um jogo.</b> Não há pontuação, não há personagem e " +
+    "ninguém perde. São três decisões que um morador de Antônio Pereira " +
+    "teria de tomar, e o que os documentos oficiais dizem sobre cada uma. " +
+    "No fim, o que você respondeu fica ao lado do que está escrito nos " +
+    "planos.</p>" +
+    "<p>Leva uns cinco minutos. Nenhuma resposta é certa ou errada aqui — " +
+    "este site não avalia ninguém e não tem como saber o que aconteceria.</p>" +
+    '<p class="aviso-validacao" style="margin:0 0 .8rem">' +
+    "<b>Nada aqui foi validado pela Defesa Civil.</b> Em emergência real, " +
+    "siga a orientação da Defesa Civil e a sirene. Em caso de risco, " +
+    "ligue 199.</p>" +
+    '<div class="cen-ops"><button type="button" data-cen="comeca">' +
+    "Começar</button></div>";
+}
+
+/* ------------------------------------------------- decisao 1: onde voce esta */
+function cenPasso1(){
+  var h = "<h2>Onde fica a sua casa?</h2>" + cenTopo(1) +
+    "<p>As duas ficam em Antônio Pereira, a menos de um quilômetro uma da " +
+    "outra. A simulação oficial da Barragem Doutor mede as duas de um " +
+    "jeito diferente.</p>";
+  if(cenario.respostas[0] === undefined){
+    h += '<div class="cen-ops">';
+    CEN_CASAS.forEach(function(c, i){
+      h += '<button type="button" data-cen-op="' + i + '">' +
+           escH(c.rotulo) + "</button>";
+    });
+    h += "</div>";
+    return h;
+  }
+  var casa = cenario.casa, m = cenMedida(casa.chave);
+  h += '<p class="cen-eco">Você respondeu: <b>' + escH(casa.rotulo) +
+       "</b></p>";
+  if(!m){
+    h += "<p>A medida deste ponto não está carregada agora, então o " +
+         "cenário não vai afirmar nada sobre ele.</p>";
+  } else {
+    h += "<p>O terreno aí tem <b>" + m.cota_ponto + " m</b>. A mancha da " +
+      "Barragem Doutor, no ponto mais próximo que a simulação oficial " +
+      "alcançou — <b>" + Math.round(m.km_ate_mancha * 1000) + " m</b> dali " +
+      "—, chega a <b>" + m.cota_mancha + " m</b>.</p>" +
+      '<p class="cen-numero">' + m.margem_m + " m</p>" +
+      '<p class="cen-numero-leg">acima do terreno no ponto mais próximo ' +
+      "que a simulação oficial alcançou</p>" +
+      "<p>" + (m.ha_divisor
+        ? "Entre os dois pontos há um divisor de águas, a " +
+          m.cota_do_divisor + " m."
+        : "<b>Não há divisor de águas</b> entre os dois pontos.") + "</p>" +
+      "<p>A classe de perigo ali é <b>" + escH(m.classe) + "</b>. O texto " +
+      "oficial do efeito, palavra por palavra: <i>“" +
+      escH(m.classe_texto && m.classe_texto.efeito_oficial) + "”</i></p>";
+    if(m.classe === "H6") h += cenNaoESeguro();
+  }
+  h += cenBotaoProximo("Próxima decisão");
+  return h;
+}
+
+/* A regra de redacao do plano, que nao e negociavel: "+N m" nunca vira
+   "seguro". Esta funcao e o lugar onde ela mora. */
+function cenNaoESeguro(){
+  var a = C.risco_hidro && C.risco_hidro.area_por_classe &&
+          C.risco_hidro.area_por_classe.doutor;
+  var pct = a && a.H6 ? a.H6.pct_area : null;
+  return '<div class="dica"><b>Isto não quer dizer “seguro”.</b> ' +
+    "H6 é a classe mais severa da escala" +
+    (pct ? " e cobre <b>" + String(pct).replace(".", ",") +
+           "%</b> da área da mancha da Doutor" : "") +
+    ". Ela é definida por um critério de altura vezes velocidade, e " +
+    "<b>não declara teto de profundidade</b>: a mancha é até onde a " +
+    "simulação chegou, não até onde a lama consegue chegar.</div>";
+}
+
+/* ------------------------------------------- decisao 2: para onde voce vai */
+function cenPasso2(){
+  var casa = cenario.casa;
+  var h = "<h2>A sirene tocou. Para onde você vai?</h2>" + cenTopo(2);
+  var perto = cenPontos(casa).slice(0, 4);
+  if(!perto.length){
+    h += "<p>Os pontos de encontro não estão carregados agora.</p>" +
+         cenBotaoProximo("Próxima decisão");
+    return h;
+  }
+  h += "<p>Estes são os quatro pontos de encontro <b>públicos</b> mais " +
+       "próximos da sua casa, como o plano da Barragem Doutor os publica. " +
+       "A distância é em linha reta — caminhando é mais.</p>";
+  if(cenario.respostas[1] === undefined){
+    h += '<div class="cen-ops">';
+    perto.forEach(function(p, i){
+      h += '<button type="button" data-cen-op="' + i + '"><b>' +
+           escH(p.d.codigo) + "</b> · " + p.m + " m<br><span>" +
+           escH(p.d.referencia) + "</span></button>";
+    });
+    h += "</div>";
+    return h;
+  }
+  var alvo = cenario.ponto;
+  var todos = cenPontos(casa);
+  var isol = todos.filter(function(p){ return p.d.isolado === "Sim"; });
+  h += '<p class="cen-eco">Você respondeu: <b>' + escH(alvo.d.codigo) +
+       "</b> — " + escH(alvo.d.referencia) + "</p>";
+  h += "<p>O plano da Barragem Doutor lista <b>" + todos.length +
+    " pontos de encontro públicos</b> em Ouro Preto. A tabela do próprio " +
+    "plano tem uma coluna chamada <i>Isolado</i>, e em <b>" + isol.length +
+    " deles</b> o valor é <i>Sim</i>.</p>";
+  h += "<p>O que você escolheu está marcado como <b>" +
+    (alvo.d.isolado === "Sim" ? "Isolado: Sim" :
+     alvo.d.isolado === "Não"  ? "Isolado: Não" : "sem valor nessa coluna") +
+    "</b>.</p>";
+  h += '<div class="dica">O que “isolado” significa nessa tabela, o ' +
+    "documento não define — e nós não vamos inventar. O que dá para " +
+    "afirmar é que a marca está lá, e em " + isol.length + " dos " +
+    todos.length + " pontos públicos.</div>";
+  h += '<p class="fonte">PAEBM da Barragem Doutor, Seção II: pontos de ' +
+       "encontro. Reprodução, sem reescrita.</p>";
+  h += cenBotaoProximo("Última decisão");
+  return h;
+}
+
+/* ------------------------------------------------- decisao 3: levar o carro */
+function cenPasso3(){
+  var h = "<h2>Você levaria o carro?</h2>" + cenTopo(3) +
+    "<p>Todo mundo sai ao mesmo tempo, pelas mesmas ruas.</p>";
+  if(cenario.respostas[2] === undefined){
+    h += '<div class="cen-ops">' +
+      '<button type="button" data-cen-op="0">Levaria o carro</button>' +
+      '<button type="button" data-cen-op="1">Iria a pé</button>' +
+      '<button type="button" data-cen-op="2">Não sei</button></div>';
+    return h;
+  }
+  var m = cenMedida(cenario.casa.chave);
+  h += '<p class="cen-eco">Você respondeu: <b>' +
+       escH(cenario.respostas[2].rotulo) + "</b></p>";
+  if(m && m.classe_texto && m.classe_texto.efeito_oficial){
+    h += "<p>O texto oficial da classe do seu ponto (<b>" + escH(m.classe) +
+      "</b>) começa assim: <i>“" +
+      escH(m.classe_texto.efeito_oficial.split(".")[0]) + ".”</i></p>" +
+      "<p>O documento <b>não separa</b> quem está a pé de quem está de " +
+      "carro. Ele põe os dois na mesma frase.</p>";
+  }
+  h += '<div class="dica"><b>E este site não diz por onde ir.</b> ' +
+    "As rotas que o mapa desenha são reprodução do que os planos " +
+    "publicam. Nenhuma das " + (C.rotas ? C.rotas.f.length : 606) +
+    " foi validada por Defesa Civil — e nós não validamos nada. Um mapa " +
+    "que manda alguém por uma rua, num momento desses, precisa de uma " +
+    "assinatura que não temos.</div>";
+  h += cenBotaoProximo("Ver o registro");
+  return h;
+}
+
+/* ---------------------------------------------------------- o registro */
+function cenRegistro(){
+  var casa = cenario.casa, m = cenMedida(casa.chave);
+  var alvo = cenario.ponto;
+  var todos = cenPontos(casa);
+  var isol = todos.filter(function(p){ return p.d.isolado === "Sim"; });
+  var linhas = [
+    ["Onde fica a sua casa?", casa.rotulo,
+     m ? m.margem_m + " m acima do terreno no ponto mais próximo que a " +
+         "simulação oficial alcançou · classe " + m.classe
+       : "medida não carregada"],
+    ["Para onde você vai?", alvo ? alvo.d.codigo : "—",
+     alvo ? "A tabela do plano marca este ponto como “Isolado: " +
+           (alvo.d.isolado || "—") + "”. São " + isol.length + " de " +
+           todos.length + " pontos públicos com “Sim”."
+         : "—"],
+    ["Levaria o carro?",
+     cenario.respostas[2] ? cenario.respostas[2].rotulo : "—",
+     m && m.classe_texto
+       ? "O texto oficial da classe " + m.classe + " põe veículos e " +
+         "pessoas na mesma frase."
+       : "—"]
+  ];
+  var h = "<h2>O registro</h2>" + cenTopo(0) +
+    "<p>Suas três respostas, ao lado do que os documentos dizem. " +
+    "<b>Não há nota.</b> Este registro não foi enviado para lugar " +
+    "nenhum: ele existe só nesta tela, e some quando você sair.</p>" +
+    '<table class="ficha cen-registro">';
+  linhas.forEach(function(l){
+    h += "<tr><th>" + escH(l[0]) + "</th><td><b>" + escH(l[1]) +
+         "</b><br><span>" + escH(l[2]) + "</span></td></tr>";
+  });
+  h += "</table>";
+  h += '<div class="dica">O cenário acaba sem conclusão de propósito. ' +
+    "Rompimento de barragem não é assunto para jogo: Mariana e Brumadinho " +
+    "mataram 19 e 270 pessoas, a 40 km daqui. O que este cenário faz é " +
+    "pôr três decisões reais ao lado do que está escrito — e parar.</div>";
+  h += '<div class="cen-ops">' +
+    '<button type="button" data-cen="recomeca">Responder de novo</button>' +
+    '<button type="button" data-cen="sai">Voltar ao mapa</button></div>';
+  return h;
+}
+
+function cenBotaoProximo(rot){
+  return '<div class="cen-ops"><button type="button" data-cen="proximo">' +
+         escH(rot) + "</button></div>";
+}
+
+/* Um ouvinte so, no painel, porque o painel e reescrito a cada passo. */
+painel.addEventListener("click", function(ev){
+  if(!cenario) return;
+  var b = ev.target.closest("button[data-cen], button[data-cen-op]");
+  if(!b) return;
+  var acao = b.dataset.cen;
+  if(acao === "comeca"){ cenario.passo = 1; cenPinta(); return; }
+  if(acao === "proximo"){ cenario.passo++; cenPasseia(); cenPinta(); return; }
+  if(acao === "recomeca"){ cenAbre(); return; }
+  if(acao === "sai"){ cenFecha(); return; }
+  var i = +b.dataset.cenOp;
+  if(cenario.passo === 1){
+    cenario.casa = CEN_CASAS[i];
+    cenario.respostas[0] = CEN_CASAS[i];
+    /* O 3D primeiro, o voo DEPOIS que ele assentou. Ligar reenquadra a
+       camera, e reenquadrar cancela qualquer voo em curso: pedindo as
+       duas coisas juntas, a camera parava a 5,4 km de tela em vez dos
+       2,2 km pedidos, sem erro nenhum. */
+    ligaChave("tresd", true);
+    var casa = cenario.casa;
+    R3D.quandoPronto(function(){ cenVoa(casa.lon, casa.lat, 2.2); });
+  } else if(cenario.passo === 2){
+    var perto = cenPontos(cenario.casa).slice(0, 4);
+    cenario.ponto = perto[i];
+    cenario.respostas[1] = perto[i];
+    if(perto[i]) cenVoa((cenario.casa.lon + perto[i].lon) / 2,
+                        (cenario.casa.lat + perto[i].lat) / 2,
+                        Math.max(1.6, perto[i].m / 1000 * 2.4));
+  } else if(cenario.passo === 3){
+    cenario.respostas[2] = {rotulo:b.textContent.trim()};
+  }
+  cenPinta();
+});
+
+/* A camera entre passos. O passo 2 ja voa ao escolher o ponto; o 3 volta
+   para a casa, que e de onde a decisao do carro e tomada. */
+function cenPasseia(){
+  if(!cenario || !cenario.casa) return;
+  if(cenario.passo === 3) cenVoa(cenario.casa.lon, cenario.casa.lat, 2.6);
+}
+
 /* Escuta no documento, nao na barra: a acao principal da porta de entrada
    e um button[data-vista] que mora DENTRO do painel, e o painel e
    reescrito a cada vista -- prender o ouvinte nele seria preciso religar
@@ -6460,6 +6956,7 @@ document.addEventListener("click", function(ev){
   var b = ev.target.closest("button[data-vista]");
   if(!b) return;
   if(b.dataset.vista === "aguafria") return abreComparacao();
+  if(b.dataset.vista === "cenario") return cenAbre();
   /* data-camada liga o interruptor antes do voo. Sem isso, "Ver as
      manchas" levaria a um mapa sem mancha nenhuma quando a camada
      estivesse desligada -- e a mancha nasce DESLIGADA de propósito. Um

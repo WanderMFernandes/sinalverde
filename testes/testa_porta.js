@@ -300,10 +300,14 @@ const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   ok(semNumero.length === 0, 'e os números que ela cita vêm do dado',
      semNumero.join(' · '));
 
-  /* A contagem de escalas é a da própria barra: a página conta a si
-     mesma em vez de guardar uma constante que envelhece calada. */
-  const escalas = await pg.evaluate(() => document.querySelectorAll(
-    'nav#abas button[data-vista]:not([data-vista="aguafria"])').length);
+  /* A contagem de escalas é a dos ALVOS DE CÂMERA que têm botão, não a
+     dos botões da barra: nem tudo que mora ali é uma escala ("O que o
+     morador acha" abre uma folha, "Três decisões" conduz o cenário). O
+     teste espelhava o seletor da página, com a mesma exceção escrita à
+     mão nos dois lugares -- e no dia em que o nono botão entrou, a página
+     passou a dizer 7 e o teste a exigir 8. Agora os dois perguntam a
+     mesma coisa ao mapa. */
+  const escalas = await pg.evaluate(() => SV.nav.vistas().length);
   const itEscala = (secao.itens || []).filter(i => /escalas/.test(i.titulo))[0];
   ok(itEscala && new RegExp('\\b' + escalas + ' escalas\\b').test(itEscala.titulo),
      `o item das escalas diz ${escalas}, que é quantas a barra tem`,

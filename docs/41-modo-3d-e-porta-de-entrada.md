@@ -122,12 +122,90 @@ reto. Texto cisalhado é ilegível e foi o motivo de não inclinarmos o mapa pri
 
 `dados/relevo3d.py` → `site/dados/relevo3d.js`
 
-- grade de elevação de **50 m** sobre os três municípios do piloto;
-- um byte por amostra, em degraus de 10 m, como já faz `altimetria.py`;
-- estimativa: **120–300 KB**, carregado **só quando a pessoa liga o 3D**.
+- grade de elevação de **50 m**, um byte por célula, em degraus de 10 m;
+- estimativa deste plano: **120–300 KB**, carregado **só quando a pessoa liga o 3D**.
 
 A grade de `altimetria.json` que já existe (500 m) é boa para a HUD e **grossa
 demais** para a escala de distrito: 500 m é 26 células numa tela de 13 km.
+
+### ✅ Feito em 09/12/2026 — e a estimativa acima estava errada por dez vezes
+
+Medido com o dado real, caixa de 89,7 × 75,2 km, 1794 × 1503 células:
+
+| opção | peso do PNG | depois do base64 |
+|---|---|---|
+| caixa inteira, um byte por célula, cru | 2 633 KB | 3 511 KB |
+| o mesmo no varint de polilinha (o codec das camadas) | 2 633 KB | — |
+| caixa inteira, PNG de 8 bits com filtro por linha | 633 KB | 844 KB |
+| **recortada, fora do recorte = 255 (sem dado)** | **317 KB** | **425 KB** |
+| o mesmo com degrau de 7 m em vez de 10 m | 349 KB | 465 KB |
+| o mesmo com célula de 40 m em vez de 50 m | 427 KB | 570 KB |
+
+Três coisas que só a medição diz:
+
+1. **o varint não serve aqui.** O codec que o projeto usa em todas as camadas
+   ganha zero: 83,8% das diferenças entre células vizinhas caberiam em 2 bits,
+   mas o varint tem piso de 1 byte. O PNG ganha 4× porque o filtro por linha é
+   feito exatamente para campo de altura;
+2. **o recorte é o que torna os 50 m pagáveis.** 60% da caixa fica fora dele, e
+   região de valor constante some no zlib. Sem recorte, 50 m custaria o dobro;
+3. **a estimativa do plano era de um décimo do custo real sem recorte.** Foi por
+   isso que este item veio antes do desenho.
+
+### O recorte: a primeira regra estava errada, e medir mostrou
+
+A primeira versão recortou pelos **três municípios do piloto**. Parecia óbvio: é
+o piloto. Medindo quantos pontos que o site **já desenha** ficavam sem terreno
+embaixo, apareceram 99 — e nenhum deles era borda de município:
+
+- **9 sirenes e 3 pontos de encontro da Forquilha**, em São Gonçalo do Bação e
+  Ribeirão do Eixo, que são de **Itabirito**;
+- **Gesteira e Barreto**, de **Barra Longa**, e 68 vértices da mancha da Doutor
+  rio abaixo de Mariana — o corredor que 2015 destruiu.
+
+O risco de uma barragem não respeita divisa, e o nosso recorte respeitava. Ligar
+o 3D ali deixaria a mancha flutuando sobre nada. A regra passou a ser:
+
+> **Terreno onde o site mostra risco.**
+
+Recorte = união dos três municípios **com a mancha de inundação e as ZAS**, mais
+1 km em volta destas (para o terreno sob a mancha ter margem e não virar uma fita
+com parede vertical). Custou **19 672 células** a mais, 1,8% do que o recorte
+municipal já cobria, e **6 KB** no PNG. Era barato; o que faltava era a pergunta.
+
+Depois da troca: **zero** dos 1 549 pontos que o site desenha dentro da caixa
+está sem terreno. É o invariante que `testes/testa_relevo3d.js` guarda, lendo os
+mesmos arquivos que o mapa desenha — se amanhã entrar uma sirene em outro
+município, o teste fica vermelho antes de o 3D mentir.
+
+### O que continua fora, e isso é a caixa, não o recorte
+
+680 pontos desenhados — 565 vértices da mancha da Doutor, 79 pontos de
+referência, 29 pontos sensíveis, 7 localidades — estão **fora da caixa** de
+`relevo.py` (lon −43,96 a −43,10). A mancha da Doutor segue mais de 60 km pelo
+rio Doce. **Nenhum recorte os alcança, só uma caixa maior.** Então:
+
+- `relevo3d.json` publica `aviso_borda`: *"O terreno acaba na borda desta caixa.
+  A mancha da Doutor continua rio Doce abaixo, fora dela."*
+- **o item 5 tem de dizer isso na tela** quando a vista chegar à borda. Mancha
+  sem terreno embaixo é aceitável se estiver escrito; não é aceitável calada.
+
+### Por que "sem dado" e não o vizinho repetido
+
+Repetir o último valor conhecido comprime igual (314 KB contra 311 KB, medido) e
+desenha um terreno liso, plausível e **falso** vale abaixo. Terreno inventado com
+cara de dado é o defeito que este projeto mais evita. Fora do recorte a célula
+vale 255, e quem desenha sabe que ali não há terreno.
+
+### Decisão aberta, para o item 5
+
+O arquivo único do pendrive (`sinal-verde-offline.html`, 4,2 MB) **não** embute
+`relevo3d.js`. O carregador da versão offline já recusa pacote não embutido com
+erro nomeado, então o 3D falharia alto, não calado. Embutir custa +425 KB (+10%)
+num arquivo que serve a Defesa Civil em emergência, para um modo que o plano
+descreve como de **planejamento**. A decisão fica para quando o interruptor
+existir: ou entra na lista `PACOTES`, ou o interruptor se desabilita no offline
+dizendo por quê. O que não pode é ficar como está e ninguém saber.
 
 ## A.5 Como se mede se ficou bom
 
@@ -413,7 +491,7 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 | ✅ 1 | **O número** na ficha de cada distrito | feito 08/12 | prova a tese inteira e o dado já está calculado |
 | ✅ 2 | **Porta de entrada** (B1, B4, B6) | feito 08/12 | maior defeito do produto hoje |
 | ✅ 3 | **"O que isto faz"** (B2, o resto de B3) | feito 09/12 | um estranho passa a saber o que é |
-| 4 | **Pacote `relevo3d`** (50 m) | 1 dia | dado antes do desenho |
+| ✅ 4 | **Pacote `relevo3d`** (50 m) | feito 09/12 | dado antes do desenho — e a estimativa estava errada |
 | 5 | **Projeção oblíqua + interruptor 3D** | 2 dias | o coração da parte A |
 | 6 | **Terreno em perfis + rótulos retos + rosa dos ventos** | 2 dias | o que faz parecer 3D de verdade |
 | 7 | **Medição de fps e nitidez, testes** | 1 dia | sem isto não sobe |

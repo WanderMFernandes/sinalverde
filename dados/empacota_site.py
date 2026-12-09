@@ -92,6 +92,12 @@ IMAGENS = [
     ("relevo.js", [
         ("relevo", "relevo.png", "relevo.json"),
     ]),
+    # A grade de altura de 50 m usada pelo modo 3D, recortada pelos tres
+    # municipios (fora deles o pixel vale 255 = sem dado). Pacote proprio,
+    # e so ele: quem nunca liga o 3D nunca baixa estes 415 KB.
+    ("relevo3d.js", [
+        ("relevo3d", "relevo3d.png", "relevo3d.json"),
+    ]),
 ]
 
 # JSON que entra inteiro, sem mexer na geometria (nao tem geometria).
@@ -271,7 +277,7 @@ def principal():
             caminho = os.path.normpath(os.path.join(MAPA, arq_png))
             if not os.path.exists(caminho):
                 print(f"  (pulando {chave}: {arq_png} não existe — "
-                      f"rode dados/relevo.py)")
+                      f"rode dados/{chave}.py)")
                 continue
             with open(caminho, "rb") as f:
                 png = f.read()

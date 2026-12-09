@@ -117,6 +117,9 @@ reto. Texto cisalhado é ilegível e foi o motivo de não inclinarmos o mapa pri
   continua ligado — a pessoa decide, não nós.
 - A rosa dos ventos passa a ser obrigatória no 3D: inclinado, o norte deixa de ser
   "para cima" e a pessoa perde a referência.
+  **Medido em 09/12 e corrigido:** a projeção que acabou sendo construída *não
+  gira* — o norte continua exatamente para cima. A rosa é obrigatória por outro
+  motivo, e o motivo mudou o desenho dela. Ver a seção do item 6.
 
 ## A.4 O pacote de dado novo
 
@@ -293,12 +296,139 @@ pendrive apertar, esta é a primeira economia óbvia: o 3D é ferramenta de
 **planejamento** e o arquivo único serve à **emergência**. Tirando o pacote, tire
 junto o interruptor.
 
-`testes/testa_3d.js`, 47 verificações. Provado por mutação: comentar
+`testes/testa_3d.js`, 47 verificações **na entrega deste item** (o item 6
+levou o arquivo a 74). Provado por mutação: comentar
 `reenquadra()` derruba 6; comentar a limpeza dos caches derruba 2, incluindo "as
 curvas continuam desenhadas"; esconder o selo derruba 15; trocar o exagero só na
 projeção derruba 2, porque a conta deixa de fechar nos três pontos. A verificação
 de "o mapa está na tela" conta **pixel**, não caixa envolvente: tela branca passa
 em todo o resto e falha só ali.
+
+### ✅ Feito em 09/12/2026 — o terreno, os rótulos e a rosa
+
+Item 6 da ordem. Quatro peças; três delas mudaram de ideia no meio, cada uma
+porque uma medição contrariou o que estava escrito aqui.
+
+#### 1. O terreno em perfis — e por que ele não bastou
+
+Perfis leste-oeste, desenhados do mais longe (norte) para o mais perto (sul),
+cada um opaco: a oclusão sai de graça da ordem de pintura, e são ~140 perfis em
+vez de 36 000 quadriláteros. Cada perfil quebra onde a grade **não tem dado**, em
+polígonos separados; os buracos ficam buracos. A primeira versão desenhava a
+linha inteira de ponta a ponta da janela, e ao encostar na borda do recorte
+pintava chão liso sobre Itabirito e Barra Longa — **terreno inventado com cara
+de dado**, que é o defeito que este projeto mais evita.
+
+E então a tela ficou parecendo uma hachura bonita, que se lê como curva de nível
+— não como morro. A medição explica:
+
+> entre dois perfis vizinhos (8 px de tela = **73 m de chão**) a encosta sobe uns
+> **15 m**, que o exagero de 2,3× vira **3,3 px** — menos que os 8 px de
+> espaçamento. **Nenhum perfil cruza o de trás.** Não há oclusão para ver, por
+> mais perfis que se desenhe.
+
+Aumentar o exagero resolveria mentindo mais, e 2,3× já está declarado na tela.
+A saída foi **perspectiva aérea**: o perfil mais ao norte é quase a cor do fundo,
+o mais ao sul é a cor cheia, com a linha acompanhando. É pista de profundidade,
+não dado: diz "isto está mais longe", que é verdade, e não codifica risco nenhum.
+São quatro variáveis de CSS (`--terreno-longe`/`--terreno`,
+`--terreno-linha-longe`/`--terreno-linha`) e uma interpolação por perfil.
+
+**Uma representação do relevo por vez.** As curvas de nível ganharam
+`plano:true` e saem quando se inclina. Medido em Antônio Pereira: a curva
+desenhada por cima do terreno, sem oclusão, vira uma malha que atravessa os
+morros da frente e apaga a forma que o perfil acabou de construir — e custa o
+maior caminho do mapa em cima do segundo maior.
+
+#### 2. A borda da mancha
+
+`suaveM:500` na mancha e na ZAS: a suavização age **só no levantamento**, nunca
+na geometria. A janela saiu de medição, não de gosto:
+
+| janela | p90 | p99 | desloca até |
+|---|---|---|---|
+| 0 | 8,62 px | 23,59 px | 0 px |
+| 250 m | 6,66 | 22,79 | 4 |
+| **500 m** | **3,66** | **22,48** | **8** |
+| 1 000 m | 2,06 | 17,20 | 14 |
+| 2 000 m | 1,02 | 11,94 | 14 |
+
+500 m é o joelho: o p90 cai pela metade e o deslocamento fica em 8 px, que nesta
+tela valem ~22 m de cota — **dois degraus da própria grade**, que é de 10 m. A
+regra que escolhe o número é essa: *a suavização nunca desloca a borda mais do
+que a quantização do dado que ela lê.*
+
+#### 3. Os rótulos retos — já estavam, agora estão medidos
+
+Nenhum `<text>` do mapa tem transformação: o ponto é projetado, o texto é
+desenhado reto a partir dele. O que faltava era a garantia. O teste mede a
+**matriz de tela** (`getScreenCTM`) de cada um dos 79 rótulos e exige `b` e `c`
+nulos — nem rotação nem cisalhamento, venha a transformação de onde vier na
+árvore. Um `rotate(-12)` posto de propósito no desenhador derruba a verificação.
+
+#### 4. A rosa dos ventos — o plano errou o motivo, e o motivo é o desenho
+
+O plano pedia a rosa porque "o norte deixa de ser para cima". **Não deixa**: a
+projeção é `py = −lat·sen(31°) − levanta()`, que comprime e levanta, mas não
+gira. Uma rosa dizendo "N ↑" seria verdadeira e inútil.
+
+O que a inclinação tira é a **isometria**. Em 2D uma unidade de tela vale 111 km
+nos dois eixos (é para isso que `px` carrega o `cos(19°)`), com 0,8% de erro — a
+espessura do próprio traço. Inclinado, a unidade vertical passa a cobrir **216
+km** onde a horizontal cobre 110: **1 km para o norte desenha 1,9 vez menos que
+1 km para o leste**. Esse é o referencial que se perde, e é o que a rosa tem de
+devolver.
+
+Daí ela ser um **"L" com os dois braços marcados com a mesma distância** — o
+braço norte visivelmente mais curto, com a flecha do norte em cima. A rosa é a
+barra de escala de um mapa que tem duas escalas. O teste exige que a razão entre
+os braços seja `sen(31°)` com 1% de folga: desenhar os dois iguais faz a rosa
+virar enfeite e passar a mentir, e derruba a verificação.
+
+Ressalva que o desenho não cabe: o braço norte mede o **plano de referência**.
+Andar 1 km para o norte numa encosta que sobe move mais do que `sen(31°)` manda,
+porque o levantamento muda junto. A rosa mostra a projeção, não o passeio.
+
+**Onde ela mora, e por quê.** Começou absoluta no canto inferior direito do
+palco. Na tela de 390 px a lista de camadas empurra os botões de zoom para baixo
+e a rosa caiu **em cima do "Reenquadrar"** — o mesmo acidente que a HUD e a
+legenda já tinham tido. Consertado do mesmo jeito: a rosa é o último item da
+*mesma coluna* dos controles, e numa coluna só dois elementos não têm como se
+sobrepor. De brinde, `#camadas` passou a ceder espaço (`min-height:0;
+overflow-y:auto`), então a lista rola e os controles ficam — antes disso a coluna
+já transbordava o palco em silêncio numa tela baixa.
+
+Em 2D a rosa não aparece: ali a projeção é quase isométrica e uma barra de escala
+comum bastaria. Fica anotado como melhoria de 2D, **não feita aqui**, porque é
+mobília nova numa tela que o Fábio já viu.
+
+#### O que o teste ganhou
+
+`testes/testa_3d.js` foi de 47 para **74 verificações**. As novas:
+
+- a rosa não existe em 2D, existe em 3D, carrega o mesmo número nos dois braços,
+  a razão é `sen(31°)`, o braço mede o que o rótulo diz, e não encosta em
+  `#navmapa`, `#camadas` nem `#canto-esquerdo` — em 1280 px e em 390 px;
+- os 79 rótulos estão retos, por matriz de tela;
+- **o terreno quebra exatamente onde a grade acaba.** O teste reconstrói os
+  perfis a partir de sete atributos `data-` do grupo (latitude inicial, passo,
+  faixa de longitude, número de amostras), pergunta à grade por `SV.nav.alturaEm`
+  onde há dado, conta as corridas contíguas e compara com o número de polígonos
+  desenhados. Em Antônio Pereira: 140 = 140, um polígono por perfil. Numa janela
+  que atravessa a borda a oeste (24% com dado): 88 trechos, e os dois números
+  continuam batendo. Tirar a quebra do produto derruba as duas pontas.
+
+#### Dois enganos do próprio teste, corrigidos no teste
+
+1. **"Entra exatamente o terreno"** era falso. Inclinar pode trazer conteúdo novo
+   para o quadro, porque o relevo *levanta* a geometria: o que está acima do
+   plano de referência sobe para dentro da tela — em Antônio Pereira é a camada
+   de deslizamento. Exigir o contrário seria exigir que a projeção não levantasse
+   nada. O que **sai** continua fechado (sombreado e curvas, só).
+2. **A régua da rosa estava errada, não a rosa.** O teste media px por km como
+   `largura/viewBox.w`, mas o `<svg>` é `xMidYMid meet`: a escala é o *menor* dos
+   dois lados, e naquela tela quem manda é a altura. Dava 9% de erro e acusava a
+   rosa de mentir. A régua foi refeita a partir do atributo `viewBox`.
 
 ## A.5 Como se mede se ficou bom
 
@@ -308,7 +438,8 @@ em todo o resto e falha só ali.
 | não pesa quem não usa | peso da página com 3D desligado | **idêntico ao de hoje** |
 | continua nítido | largura em metros por pixel no zoom máximo | igual ao 2D |
 | não mente | exagero vertical escrito na tela | presente em 100% dos quadros |
-| norte legível | rosa dos ventos presente quando inclinado | sempre |
+| norte legível | rosa dos ventos presente quando inclinado | sempre ✅ |
+| escala legível | a rosa mostra a **compressão norte-sul**, não só o norte | razão = sen(θ) ✅ |
 
 ---
 
@@ -586,7 +717,7 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 | ✅ 3 | **"O que isto faz"** (B2, o resto de B3) | feito 09/12 | um estranho passa a saber o que é |
 | ✅ 4 | **Pacote `relevo3d`** (50 m) | feito 09/12 | dado antes do desenho — e a estimativa estava errada |
 | ✅ 5 | **Projeção oblíqua + interruptor 3D** | feito 09/12 | o coração da parte A |
-| 6 | **Terreno em perfis + rótulos retos + rosa dos ventos + borda da mancha** | 2 dias | o que faz parecer 3D de verdade |
+| ✅ 6 | **Terreno em perfis + rótulos retos + rosa dos ventos + borda da mancha** | feito 09/12 | o que faz parecer 3D de verdade |
 | 7 | **Medição de fps e nitidez, testes** | 1 dia | sem isto não sobe |
 | 8 | **Cenário de Antônio Pereira** | ~1 semana | só depois que 1–7 estiverem de pé |
 

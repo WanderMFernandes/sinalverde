@@ -123,8 +123,20 @@ const camadasDesenhadas = pg => pg.evaluate(() =>
      [3] LIGANDO, O MAPA CONTINUA NA TELA E AS CAMADAS CONTINUAM LÁ
      ----------------------------------------------------------------
      Este é o teste que teria pegado os dois defeitos. Compara o conjunto
-     de camadas desenhadas antes e depois: a lista tem de ser a MESMA, a
-     menos do sombreado, que é imagem e não drapeja. */
+     de camadas desenhadas antes e depois.
+
+     O que SAI é fechado: só o sombreado (é imagem, não drapeja) e as
+     curvas de nível. Uma representação do relevo por vez -- curva por cima
+     de perfil, sem oclusão, vira uma malha que atravessa os morros e apaga
+     a forma que o perfil acabou de construir. Qualquer outra camada que
+     suma é defeito, e é o defeito dos caches.
+
+     O que ENTRA é aberto, e a razão está medida: além do terreno, inclinar
+     pode trazer conteúdo novo para o quadro, porque o relevo LEVANTA a
+     geometria -- o que está acima do plano de referência sobe para dentro
+     da tela. Em Antônio Pereira é a camada de deslizamento que aparece
+     assim. Exigir "entra exatamente o terreno" seria exigir que a projeção
+     não levantasse nada, que é o contrário do que ela faz. */
   console.log('\n[3] ligando, o mapa continua na tela e as camadas também');
   await pg.evaluate(() => document.querySelector('button[data-vista="antonio"]').click());
   await pg.waitForTimeout(2500);
@@ -137,12 +149,25 @@ const camadasDesenhadas = pg => pg.evaluate(() =>
   ok(d.ligado && d.pronto && !d.erro, 'a grade chegou e o modo está ativo', JSON.stringify(d));
   ok(baixados.length === 1, 'relevo3d.js foi baixado UMA vez', String(baixados.length));
   const depois = await camadasDesenhadas(pg);
-  const sumiram = antes.filter(c => depois.indexOf(c) < 0);
-  ok(sumiram.length === 0 || (sumiram.length === 1 && sumiram[0] === 'relevo'),
-     'nenhuma camada sumiu ao inclinar (o sombreado pode sair: é imagem)',
+  const sumiram = antes.filter(c => depois.indexOf(c) < 0).sort();
+  const chegaram = depois.filter(c => antes.indexOf(c) < 0).sort();
+  ok(sumiram.every(c => c === 'curvas' || c === 'relevo'),
+     'ao inclinar não some nada além do sombreado e das curvas',
      'sumiram: ' + JSON.stringify(sumiram));
-  ok(depois.indexOf('curvas') >= 0,
-     'as curvas de nível continuam desenhadas (o defeito dos caches)');
+  ok(sumiram.indexOf('curvas') >= 0,
+     'as curvas saem (uma representação do relevo por vez)',
+     'sumiram: ' + JSON.stringify(sumiram));
+  ok(chegaram.indexOf('terreno') >= 0,
+     'e entra o terreno em perfis',
+     'chegaram: ' + JSON.stringify(chegaram));
+  /* As outras continuam desenhadas. Era aqui que o defeito dos caches
+     aparecia: mancha, ruas e fuga inclinavam e as curvas sumiam porque a
+     janela delas era comparada com caixa calculada no espaço plano. Hoje
+     as curvas saem de propósito, então quem guarda o defeito é a lista
+     inteira que SOBROU. */
+  for (const c of ['mancha', 'ruas', 'fuga', 'pontos'])
+    if (antes.indexOf(c) >= 0)
+      ok(depois.indexOf(c) >= 0, `"${c}" continua desenhada depois de inclinar`);
   /* E o mapa está NA TELA. Esta é a verificação que teria pegado o defeito
      1, e ela conta PIXEL, não caixa envolvente: a geometria pode ter caixa
      perto do quadro e mesmo assim não desenhar um traço visível, e foi
@@ -319,6 +344,210 @@ const camadasDesenhadas = pg => pg.evaluate(() =>
   ok(typeof h.dentroDado === 'number' && Math.abs(h.dentroDado - h.dentroDesenho) < 30,
      'dentro, dado e desenho concordam (a interpolação não desloca o terreno)',
      JSON.stringify(h));
+
+  /* ================================================================
+     [8] A ROSA DOS VENTOS
+     ----------------------------------------------------------------
+     docs/41 (A.3) pede a rosa no 3D. O motivo que o plano dá ("o norte
+     deixa de ser para cima") não vale para a projeção que foi construída
+     -- ela não gira. O que a rosa tem de dizer é o que de fato muda: a
+     ISOMETRIA acaba. Então o teste é esse: os dois braços carregam a MESMA
+     distância e o braço norte tem de ser sen(31°) do braço leste. Se
+     alguém desenhar os dois iguais, a rosa vira enfeite e passa a mentir.
+     E a rosa não pode cobrir controle nenhum -- já cobriu o "Reenquadrar"
+     na tela de 390 px, e é por isso que ela foi para dentro da coluna. */
+  console.log('\n[8] a rosa dos ventos: os dois braços e a mesma distância');
+  await pg.evaluate(() => document.querySelector('button[data-vista="antonio"]').click());
+  await pg.waitForTimeout(2500);
+  /* A seção [7] deixa o 3D LIGADO. Desliga explicitamente em vez de supor
+     o estado: um teste que herda estado da seção de cima falha pelo motivo
+     errado -- foi o que aconteceu na primeira execução deste bloco. */
+  if ((await pg.evaluate(() => SV.nav.tresD().ligado))) {
+    await liga3d(pg);
+    await pg.waitForTimeout(1500);
+  }
+  const roseta = () => pg.evaluate(() => {
+    const el = document.getElementById('rosa');
+    if (el.hidden) return { visivel: false };
+    const d = el.querySelector('path').getAttribute('d');
+    // "M3.5 8.5V41.3H58.6M58.6 37.8v7"
+    const m = d.match(/^M([\d.]+) ([\d.]+)V([\d.]+)H([\d.]+)/);
+    const [x0, yTopo, yBase, xFim] = m.slice(1).map(Number);
+    const r = el.getBoundingClientRect();
+    const txt = [...el.querySelectorAll('text')].map(t => t.textContent);
+    return {
+      visivel: true, norte: yBase - yTopo, leste: xFim - x0, txt,
+      caixa: { x: r.x, y: r.y, w: r.width, h: r.height },
+      outros: ['#navmapa', '#camadas', '#canto-esquerdo', '#palco']
+        .map(q => { const b = document.querySelector(q).getBoundingClientRect();
+                    return { q, x: b.x, y: b.y, w: b.width, h: b.height }; }),
+      aria: el.getAttribute('aria-label'), sen: SV.nav.tresD().sen, km: SV.nav.km()
+    };
+  });
+  const semRosa = await roseta();
+  ok(semRosa.visivel === false, 'em 2D não há rosa (a projeção é isométrica)');
+  await liga3d(pg);
+  await pg.waitForTimeout(3000);
+  const r8 = await roseta();
+  ok(r8.visivel === true, 'ligado o 3D, a rosa aparece');
+  ok(r8.txt.length === 3 && r8.txt[0] === 'N' && r8.txt[1] === r8.txt[2],
+     'o mesmo número nos dois braços -- é a comparação que a rosa existe para fazer',
+     JSON.stringify(r8.txt));
+  const razao = r8.norte / r8.leste;
+  ok(Math.abs(razao - r8.sen) < 0.01,
+     `o braço norte é sen(31°) do braço leste (${razao.toFixed(3)} vs ${r8.sen.toFixed(3)})`);
+  ok(r8.leste > 38 && r8.leste < 92,
+     'o braço leste fica na faixa que a escada 1-2-5 promete (40 a 90 px)',
+     String(Math.round(r8.leste)));
+  /* A distância escrita é a distância real? Converte o braço de volta a km
+     pela mesma régua que a HUD usa, e compara com o rótulo. */
+  const kmRotulo = r8.txt[2].endsWith('km')
+    ? parseFloat(r8.txt[2].replace(',', '.'))
+    : parseFloat(r8.txt[2]) / 1000;
+  /* A régua: px por unidade de viewBox. NÃO é largura/vbw -- o <svg> é
+     "xMidYMid meet", então a escala é o MENOR dos dois lados, e aqui quem
+     manda é a altura. Medir pela largura dava 9% de erro e acusava a rosa
+     de mentir; a rosa estava certa e a régua do teste é que estava errada.
+     Refeita aqui a partir do atributo viewBox, sem usar nada do mapa. */
+  const kmBraco = await pg.evaluate(l => {
+    const el = document.querySelector('#mapa');
+    const r = el.getBoundingClientRect();
+    const [, , vw, vh] = el.getAttribute('viewBox').split(/\s+/).map(Number);
+    const s = Math.min(r.width / vw, r.height / vh);
+    return l / s * 111.320;
+  }, r8.leste);
+  ok(Math.abs(kmBraco - kmRotulo) / kmRotulo < 0.02,
+     `o braço mede o que o rótulo diz (${kmBraco.toFixed(3)} km vs ${kmRotulo} km)`);
+  ok(/norte é para cima/.test(r8.aria) && /1,9 vezes/.test(r8.aria),
+     'a rosa se explica por extenso para quem não vê o desenho', r8.aria);
+  const palco8 = r8.outros.find(o => o.q === '#palco');
+  const dentro = r8.caixa.x >= palco8.x && r8.caixa.y >= palco8.y &&
+                 r8.caixa.x + r8.caixa.w <= palco8.x + palco8.w + 1 &&
+                 r8.caixa.y + r8.caixa.h <= palco8.y + palco8.h + 1;
+  ok(dentro, 'a rosa inteira está dentro do palco', JSON.stringify(r8.caixa));
+
+  /* ================================================================
+     [9] A ROSA NÃO COBRE CONTROLE, NEM NA TELA DE 390 px
+     ----------------------------------------------------------------
+     É a regressão do acidente real: absoluta no canto, ela caía em cima
+     do "Reenquadrar" quando a lista de camadas empurrava os botões para
+     baixo. Testa nas duas larguras. */
+  console.log('\n[9] a rosa não cobre nenhum controle');
+  for (const [w, hh] of [[1280, 800], [390, 760]]) {
+    await pg.setViewportSize({ width: w, height: hh });
+    await pg.waitForTimeout(1200);
+    const r = await roseta();
+    if (!r.visivel) { ok(false, `em ${w} px a rosa sumiu`); continue; }
+    for (const o of r.outros) {
+      if (o.q === '#palco') continue;
+      const bate = r.caixa.x < o.x + o.w && o.x < r.caixa.x + r.caixa.w &&
+                   r.caixa.y < o.y + o.h && o.y < r.caixa.y + r.caixa.h;
+      ok(!bate, `em ${w} px a rosa não encosta em ${o.q}`,
+         JSON.stringify([r.caixa, o]));
+    }
+    const p = r.outros.find(o => o.q === '#palco');
+    ok(r.caixa.y + r.caixa.h <= p.y + p.h + 1,
+       `em ${w} px a rosa não passa do pé do palco`);
+  }
+  await pg.setViewportSize({ width: 1280, height: 800 });
+  await pg.waitForTimeout(1500);
+
+  /* ================================================================
+     [10] OS RÓTULOS FICAM RETOS
+     ----------------------------------------------------------------
+     Regra de docs/41: "texto cisalhado é ilegível". A inclinação entra em
+     py(), que move o PONTO; o texto é desenhado reto a partir dele. O
+     jeito de garantir isso para sempre não é ler o código -- é medir a
+     matriz de tela de cada <text>: b e c nulos significam nem rotação nem
+     cisalhamento, venha a transformação de onde vier na árvore. */
+  console.log('\n[10] os rótulos são desenhados retos');
+  const retos = await pg.evaluate(() => {
+    const t = [...document.querySelectorAll('#mapa text')];
+    const tortos = t.map(e => {
+      const m = e.getScreenCTM();
+      return m && (Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 || m.a <= 0 || m.d <= 0)
+        ? { txt: e.textContent.slice(0, 20), b: m.b, c: m.c, a: m.a, d: m.d } : null;
+    }).filter(Boolean);
+    return { total: t.length, tortos };
+  });
+  ok(retos.total > 20, `há rótulos na tela para conferir (${retos.total})`);
+  ok(retos.tortos.length === 0,
+     'nenhum rótulo está girado ou cisalhado pela projeção',
+     JSON.stringify(retos.tortos.slice(0, 3)));
+
+  /* ================================================================
+     [11] O TERRENO NÃO INVENTA CHÃO ONDE A GRADE NÃO MEDIU
+     ----------------------------------------------------------------
+     Este é o defeito que o recorte existe para não cometer, e que a
+     primeira versão desta camada cometia: o perfil era uma linha inteira
+     de ponta a ponta da janela, então ao encostar na borda do recorte ele
+     pintava chão liso sobre Itabirito e Barra Longa -- terreno inventado
+     com cara de dado.
+
+     O teste RECONSTRÓI os perfis a partir dos sete data- do grupo,
+     pergunta à grade (SV.nav.alturaEm, que é o DADO) onde há terreno, conta
+     as corridas contíguas e compara com o número de polígonos desenhados.
+     Os dois números têm de ser o mesmo. */
+  console.log('\n[11] o terreno quebra exatamente onde a grade acaba');
+  async function confereTerreno(nome) {
+    const r = await pg.evaluate(() => {
+      const g = document.querySelector('g[data-camada="terreno"]');
+      if (!g) return null;
+      const n = a => Number(g.getAttribute(a));
+      const perfis = n('data-perfis'), amostras = n('data-amostras');
+      const lat0 = n('data-lat0'), dlat = n('data-dlat');
+      const lon0 = n('data-lon0'), lon1 = n('data-lon1');
+      const passo = (lon1 - lon0) / Math.max(1, amostras - 1);
+      let esperados = 0, comDado = 0, total = 0;
+      for (let k = 0; k < perfis; k++) {
+        const lat = lat0 - k * dlat;
+        let corrida = 0;
+        for (let i = 0; i <= amostras; i++) {
+          const tem = i < amostras &&
+                      SV.nav.alturaEm(lon0 + i * passo, lat) !== null;
+          if (i < amostras) { total++; if (tem) comDado++; }
+          if (tem) corrida++;
+          else { if (corrida > 1) esperados++; corrida = 0; }
+        }
+      }
+      const xs = [...g.querySelectorAll('path')].map(p => {
+        const m = p.getAttribute('d').match(/^M([-\d.]+)/);
+        return Number(m[1]);
+      });
+      return { esperados, desenhados: n('data-trechos'), perfis, amostras,
+               fracaoComDado: total ? comDado / total : 0,
+               xMin: Math.min(...xs), xMax: Math.max(...xs),
+               caixa: SV.nav.tresD() && null };
+    });
+    return r;
+  }
+  await pg.evaluate(() => document.querySelector('button[data-vista="antonio"]').click());
+  await pg.waitForTimeout(3000);
+  const t11a = await confereTerreno('antonio');
+  ok(t11a && t11a.perfis > 40 && t11a.amostras > 80,
+     `em Antônio Pereira há perfis para conferir (${t11a && t11a.perfis} perfis × ${t11a && t11a.amostras} amostras)`);
+  ok(t11a.desenhados === t11a.esperados,
+     `o desenho tem exatamente os trechos que a grade permite (${t11a.desenhados} = ${t11a.esperados})`);
+  ok(t11a.fracaoComDado > 0.99,
+     'Antônio Pereira está inteiro dentro do recorte',
+     t11a.fracaoComDado.toFixed(4));
+  ok(t11a.desenhados === t11a.perfis,
+     'dentro do recorte, um polígono por perfil -- nenhuma quebra inventada',
+     `${t11a.desenhados} vs ${t11a.perfis}`);
+
+  /* Agora uma janela que ATRAVESSA a borda do recorte. A oeste de Ouro
+     Preto a grade acaba; os perfis têm de quebrar, e o número de quebras
+     tem de continuar batendo com o que a grade diz. */
+  await pg.evaluate(() => SV.nav.vaiCaixa(-43.90, -20.30, -43.66, -20.46, 0));
+  await pg.waitForTimeout(3000);
+  const t11b = await confereTerreno('borda');
+  ok(t11b.fracaoComDado > 0.02 && t11b.fracaoComDado < 0.98,
+     `a janela escolhida realmente atravessa a borda (${(t11b.fracaoComDado * 100).toFixed(0)}% com dado)`);
+  ok(t11b.desenhados === t11b.esperados,
+     `na borda o desenho também para onde a grade para (${t11b.desenhados} = ${t11b.esperados})`);
+  ok(t11b.desenhados !== t11b.perfis,
+     'na borda os perfis de fato quebraram (senão o teste acima não provaria nada)',
+     `${t11b.desenhados} vs ${t11b.perfis}`);
 
   ok(erros.length === 0, 'nenhum erro de página em todo o percurso',
      erros.slice(0, 3).join(' | '));

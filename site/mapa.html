@@ -75,6 +75,23 @@
      terreno, nao o que a pessoa precisa ler para achar o caminho. Quem tem
      de passar do piso e a rua, que e por onde se anda. */
   --cota:#AA8F66;
+  /* O terreno do modo 3D. Preenchimento OPACO -- e dele que sai a oclusao,
+     e translucido nao oclui nada. Tom de papel levemente mais quente que o
+     fundo, para a pilha de perfis ler como terreno e nao como mancha; a
+     linha de cima e o que desenha a forma, e tem contraste de 3:1 contra o
+     proprio preenchimento, o minimo da WCAG para traco que precisa ser
+     visto. */
+  /* Quatro cores, nao duas: o terreno e desenhado com PERSPECTIVA AEREA,
+     que e a unica pista de profundidade que esta projecao consegue dar
+     nesta escala. Medido em Antonio Pereira: entre dois perfis vizinhos
+     (8 px de tela = 73 m de chao) a encosta sobe uns 15 m, que o exagero
+     de 2,3x transforma em 3,3 px -- menos do que os 8 px de espacamento.
+     Nenhum perfil cruza o de tras, entao NAO HA OCLUSAO para ver, por mais
+     perfis que se desenhe. Sem a perspectiva o resultado e uma hachura
+     bonita que se le como curva de nivel, nao como morro.
+     "longe" e o norte, no alto; "perto" e o sul, embaixo. */
+  --terreno-longe:#FAF9F5;      --terreno:#E8E3D5;
+  --terreno-linha-longe:#CFC7B4; --terreno-linha:#9A8C6E;
   --via-borda:#71857A;
   /* Ladeira e escadaria nao sao rua estreita: sao outra coisa. Em Ouro
      Preto sao caminho de verdade, e por isso entram -- tracejadas, para nao
@@ -227,6 +244,20 @@ main{flex:1; display:flex; min-height:0; flex-direction:column}
    nao faz nada e pior do que botao nenhum. (#navmapa vem depois de #grade,
    por isso o `~` alcanca.) */
 #grade.ativa ~ #canto{display:none}
+
+/* ---------------------------------------------------------------- rosa */
+/* Dentro de #canto, embaixo dos botoes. So aparece no 3D. Em 2D a projecao e quase isometrica (os dois eixos
+   diferem 0,8%, que e a espessura do proprio traco) e uma barra de escala
+   comum bastaria -- mas isso e acrescentar mobilia a tela que o Fabio ja
+   viu. Fica anotado em docs/41 como melhoria de 2D, nao feita aqui. */
+#rosa{
+  align-self:flex-end; flex:none;
+  background:rgba(255,255,255,.975); border:1px solid var(--rule);
+  border-radius:10px; padding:.35rem .45rem .3rem; color:var(--ink);
+  box-shadow:0 2px 12px rgba(16,42,27,.13); backdrop-filter:blur(5px);
+  pointer-events:none; line-height:0;
+}
+#rosa[hidden]{display:none}
 
 /* -------------------------------------------------------------- legenda */
 /* A legenda e texto para LER, nao rodape. Estava em .72rem (uns 11 px) com
@@ -438,6 +469,12 @@ table.ficha td b{font-weight:700}
   border:1px solid var(--rule); border-radius:11px; padding:.55rem .7rem;
   font-size:.84rem; color:var(--ink); box-shadow:0 2px 12px rgba(16,42,27,.13);
   backdrop-filter:blur(5px); display:none;
+  /* Quem cede espaco na coluna e esta caixa, nao os botoes nem a rosa:
+     #canto tem max-height e nenhum overflow, entao sem isto a lista de
+     camadas empurrava o "Reenquadrar" e a rosa para fora do palco numa
+     tela de 350 px de altura. A lista rola; os controles ficam. E a mesma
+     decisao que a legenda ja tinha ("encolher e preferivel a cobrir"). */
+  min-height:0; overflow-y:auto;
 }
 #camadas.ativo{display:block}
 #camadas b{display:block; font-size:.74rem; text-transform:uppercase;
@@ -581,6 +618,12 @@ ul.lamas i{width:1rem; height:1rem; border-radius:3px; flex:0 0 auto;
         <button class="lupa" id="maislonge" title="Afastar" aria-label="Afastar">−</button>
         <button id="reset">Reenquadrar</button>
       </div>
+      <!-- A rosa e o ultimo item da MESMA coluna dos controles, e nao um
+           absoluto no canto do palco. Foi absoluta primeiro, e na tela de
+           390 px caiu em cima do "Reenquadrar" -- o mesmo acidente que a
+           HUD e a legenda tiveram, consertado do mesmo jeito: numa coluna
+           so, dois elementos nao tem como se sobrepor. -->
+      <div id="rosa" role="img" hidden></div>
     </div>
     <!-- A HUD e a legenda dividem a MESMA coluna. Separadas, as duas eram
          absolutas no canto esquerdo (uma no topo, outra no pe) e se
@@ -826,6 +869,65 @@ R3D.levanta = function(lon, lat){
   return this.emUnidades(this.desenho(lon, lat) - this.hRef);
 };
 
+/* Quantos metros de caminho a suavizacao da altura cobre. 0 = sem
+   suavizacao, que e o padrao: quem drapeja uma rua quer a rua no chao. A
+   camada pede, declarando `suaveM`. */
+R3D.suaveM = 0;
+
+/* A altura de cada vertice de um caminho, suavizada ao longo do PROPRIO
+   caminho por uma media movel de suaveM metros de comprimento de arco.
+
+   POR QUE ISTO EXISTE, e por que so a mancha pede. A mancha nao e uma
+   linha de nivel: e a extensao modelada de uma ruptura, calculada num grid
+   de 20 m, e a cota do terreno sob a borda dela varia. Drapejada vertice a
+   vertice e com exagero de 2,3x, isso vira um bico de serra que parece
+   defeito de desenho -- e ruido esconde a unica coisa que esta tela tem a
+   dizer: a lama desce POR ESTE vale, e estes dois lugares estao nas
+   encostas.
+
+   QUAL JANELA. Medido em 09/12/2026 num anel de 1 200 vertices da mancha
+   da Doutor em Antonio Pereira (163 m entre vertices, mediana). A medida e
+   a segunda diferenca do LEVANTAMENTO em pixel -- do termo da altura, e nao
+   do y inteiro, que carrega tambem o ziguezague geografico do anel:
+
+     janela     p90      p99     desloca ate
+          0   8,62 px  23,59 px      0 px
+        250   6,66     22,79         4
+     -> 500   3,66     22,48         8
+       1000   2,06     17,20        14
+       2000   1,02     11,94        14
+
+   500 m e o joelho: o p90 cai pela metade e o deslocamento fica em 8 px,
+   que nesta tela valem ~22 m de cota -- DOIS degraus da propria grade, que
+   e de 10 m. A regra que escolhe o numero e essa: a suavizacao nunca
+   desloca a borda mais do que a quantizacao do dado que ela le.
+
+   O p99 quase nao se move, e isso e certo: aqueles sao degraus de terreno
+   de verdade, onde a borda cruza uma encosta forte. O ruido sai, o degrau
+   fica.
+
+   O que ela NAO faz: nao mexe em lon, nao mexe em lat, nao muda a area da
+   mancha nem onde ela chega -- so a altura em que a borda e desenhada. E
+   SV.nav.alturaEm continua respondendo o terreno de verdade. */
+R3D.suaviza = function(pts){
+  var n = pts.length, i, bruto = new Array(n), s = new Array(n), arco = new Array(n);
+  arco[0] = 0;
+  for(i = 0; i < n; i++){
+    bruto[i] = this.levanta(pts[i][0], pts[i][1]);
+    if(i) arco[i] = arco[i-1] +
+      Math.sqrt(Math.pow((pts[i][0]-pts[i-1][0]) * 104000, 2) +
+                Math.pow((pts[i][1]-pts[i-1][1]) * 110600, 2));
+  }
+  var meia = this.suaveM / 2, a = 0, b = 0, soma = 0, q = 0;
+  /* Janela deslizante sobre o arco: uma passada, nao n janelas. */
+  for(i = 0; i < n; i++){
+    while(b < n && arco[b] <= arco[i] + meia){ soma += bruto[b]; q++; b++; }
+    while(arco[a] < arco[i] - meia){ soma -= bruto[a]; q--; a++; }
+    s[i] = q ? soma / q : bruto[i];
+  }
+  return s;
+};
+
 /* A mediana do terreno com dado, por histograma. Uma passada em 2,7 M
    bytes, uma vez, quando a grade chega. */
 R3D.mediana = function(){
@@ -957,10 +1059,22 @@ R3D.liga = function(quer){
    3. Geometria -> caminho SVG
    ====================================================================== */
 function anel(pts, fechar){
-  var d = "", i;
-  for(i = 0; i < pts.length; i++){
+  var d = "", i, n = pts.length;
+  if(!R3D.ativo() || !R3D.suaveM || n < 3){
+    for(i = 0; i < n; i++){
+      d += (i ? "L" : "M") + px(pts[i][0]).toFixed(5) + " " +
+           py(pts[i][1], pts[i][0]).toFixed(5);
+    }
+    return d + (fechar ? "Z" : "");
+  }
+  /* Com suavizacao: a ALTURA e suavizada ao longo do proprio caminho, e
+     nada mais. A latitude entra crua -- suavizar y inteiro apagaria
+     deslocamento geografico de verdade num caminho norte-sul. Ver
+     R3D.suaviza. */
+  var lift = R3D.suaviza(pts);
+  for(i = 0; i < n; i++){
     d += (i ? "L" : "M") + px(pts[i][0]).toFixed(5) + " " +
-         py(pts[i][1], pts[i][0]).toFixed(5);
+         (-pts[i][1] * R3D.SEN - lift[i]).toFixed(5);
   }
   return d + (fechar ? "Z" : "");
 }
@@ -1241,6 +1355,34 @@ function agendaRotulos(){
 }
 
 function limpa(){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
+
+/* Mistura duas cores "#rrggbb". Existe para a perspectiva aerea do
+   terreno: as duas pontas ficam no CSS, com as outras cores, e a conta
+   acontece aqui. Devolve "#rrggbb" para caber em atributo de SVG. */
+function misturaCor(a, b, t){
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  var n = "#";
+  for(var i = 1; i < 7; i += 2){
+    var va = parseInt(a.substr(i, 2), 16), vb = parseInt(b.substr(i, 2), 16);
+    var v = Math.round(va + (vb - va) * t).toString(16);
+    n += v.length < 2 ? "0" + v : v;
+  }
+  return n;
+}
+/* Le uma variavel do CSS e devolve "#rrggbb". O navegador normaliza para
+   "rgb(r, g, b)"; a forma hexadecimal volta aqui porque e a que cabe em
+   atributo e a que misturaCor espera. */
+var _corCache = {};
+function corCSS(nome){
+  if(_corCache[nome]) return _corCache[nome];
+  var v = getComputedStyle(document.documentElement)
+            .getPropertyValue(nome).trim();
+  var m = v.match(/^rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+  if(m) v = "#" + [m[1], m[2], m[3]].map(function(c){
+    var h = (+c).toString(16); return h.length < 2 ? "0" + h : h;
+  }).join("");
+  return (_corCache[nome] = v);
+}
 
 /* preserveAspectRatio="xMidYMid meet" encaixa o viewBox inteiro e sobra
    margem num dos eixos. Usar so a largura, como antes, erra a escala sempre
@@ -1879,6 +2021,7 @@ var grade = document.getElementById("grade");
 var carregando = document.getElementById("carregando");
 var caixaCamadas = document.getElementById("camadas");
 var selo3d = document.getElementById("selo3d");
+var rosa = document.getElementById("rosa");
 
 /* Camadas opcionais: o plano (doc 31) separa "risco geral", que vai na
    ficha, de "risco menor", que aparece so no mapa e conforme o zoom.
@@ -2273,13 +2416,7 @@ function ajustaTrocaRelevo(){
   var troca = trocaRelevoKm();
   for(var i = 0; i < CAMADAS.length; i++){
     if(CAMADAS[i].id === "relevo") CAMADAS[i].de = troca;
-    /* Com o 3D ligado a imagem do sombreado nao desenha (plano:true), e
-       entao a curva nao tem a quem entregar o turno: ela vai ate o teto do
-       proprio modo 3D. Sem isto a faixa de `troca` a MUNIC ficaria sem
-       relevo nenhum -- inclinada e lisa, o pior dos dois mundos. Medido em
-       docs/36: 6 294 curvas a 69 km de tela, 61,3 fps. */
-    else if(CAMADAS[i].id === "curvas")
-      CAMADAS[i].ate = R3D.ativo() ? MUNIC : troca;
+    else if(CAMADAS[i].id === "curvas") CAMADAS[i].ate = troca;
   }
 }
 /* Quem cede espaco para quem quando dois nomes se cruzam (ver descolide). */
@@ -2383,6 +2520,17 @@ function simbolo(alvo, pt){
    mudanca e nao se resolve aqui. */
 var FOLGA_RUA = 0.5;
 var FOLGA_CURVA = 0.25;
+/* O terreno e FUNDO e e o maior caminho do modo 3D: janela estreita, pela
+   mesma logica que deu 0,25 a curva de nivel. O que falta na beirada por
+   180 ms e chao, nao rua. */
+var FOLGA_TERRENO = 0.2;
+/* Um perfil a cada 8 px de tela e uma amostra a cada 4 px: as duas em
+   PIXEL para a densidade do desenho nao depender da escala. Os tetos sao
+   duros de proposito -- ver o comentario da camada. */
+var LINHAS_PX = 8;
+var AMOSTRA_PX = 4;
+var MAX_PERFIS = 140;
+var MAX_AMOSTRAS = 420;
 /* O deslizamento nao e linha, e preenchimento translucido em dez passadas,
    e desenhava o MUNICIPIO INTEIRO mesmo numa tela de 3,6 km: 386 KB sempre
    presentes, a maior camada sem janela. Na tela do centro historico a
@@ -2432,6 +2580,141 @@ var CAMADAS = [
     poligonos(g, C.piloto, {fill:"var(--surface-2)", "fill-opacity":.3,
       stroke:"none"});
   }},
+  /* O TERRENO, EM PERFIS LESTE-OESTE
+
+     So existe com o 3D ligado (`so3d`), e e o que faz o mapa inclinado
+     parecer terreno em vez de um mapa plano espremido.
+
+     Cada perfil e uma linha de latitude constante: o chao de leste a oeste
+     naquela faixa, desenhado como um poligono CHEIO que desce ate abaixo da
+     janela. Os perfis sao desenhados do mais LONGE (norte, em cima) para o
+     mais PERTO (sul, embaixo), cada um opaco -- entao o morro da frente
+     tapa o vale de tras sem calculo de oclusao nenhum. E a razao de o plano
+     ter escolhido perfis vetoriais e nao uma superficie em quads: 36 000
+     quads em SVG nao desenham ao vivo, ~110 perfis desenham.
+
+     O que isto NAO e: nao e sombreamento. Nao ha iluminacao, nao ha normal,
+     nao ha cor por altura. A forma vem do espacamento das linhas, que e o
+     que uma carta de perfil faz ha um seculo. Sombrear exigiria uma segunda
+     via de desenho para manter, e `docs/41` ja recusou isso.
+
+     Densidade: um perfil a cada LINHAS_PX pixels de TELA, e uma amostra a
+     cada AMOSTRA_PX -- as duas em pixel, nao em grau, para o desenho ter a
+     mesma densidade em qualquer escala. A amostra nunca fica mais fina que
+     a celula de 50 m da grade: amostrar mais fino que o dado so gasta. */
+  {id:"terreno", liga:"tresd", pacote:"relevo3d", de:0, ate:MUNIC,
+   so3d:true, janela:true, desenha:function(g){
+    while(g.firstChild) g.removeChild(g.firstChild);
+    if(!R3D.ativo()) return;
+    var j = janelas.terreno = janelaDaTela(FOLGA_TERRENO);
+    j.w = vbAtual.w;
+    var tela = svg.getBoundingClientRect();
+    if(!tela.width) return;
+    var unidPorPx = vbAtual.w / tela.width;
+
+    /* O passo em latitude que da LINHAS_PX de tela. y = -lat*sen(T), entao
+       dy de tela vale dLat*sen(T). */
+    var dLat = LINHAS_PX * unidPorPx / R3D.SEN;
+    /* O passo em longitude: o maior entre AMOSTRA_PX de tela e a celula da
+       grade. px() embute cos(19), entao a volta e dividir por ele. */
+    var dLonPx = AMOSTRA_PX * unidPorPx / COS0;
+    var dLonCel = R3D.meta.passo_m / 111320 /
+                  Math.cos(19 * Math.PI / 180);
+    var dLon = Math.max(dLonPx, dLonCel);
+
+    var lon0 = lonDe(j.x0), lon1 = lonDe(j.x1);
+    /* A faixa de latitude da janela. Como o terreno LEVANTA o desenho, a
+       janela em y cobre latitudes mais ao sul do que -y/sen diria: a sobra
+       vem da amplitude do terreno, que a grade publica. */
+    var sobra = R3D.emUnidades(R3D.meta.degrau_m * 254) / R3D.SEN;
+    var latN = -(j.y0) / R3D.SEN;
+    var latS = -(j.y1) / R3D.SEN - sobra;
+    var nLinhas = Math.floor((latN - latS) / dLat);
+    if(nLinhas < 2) return;
+    /* Teto duro. Sem ele, uma janela grande com dLat pequeno encheria a
+       tela de caminho e o modo travaria -- e travar e justamente o que o
+       interruptor existe para a pessoa poder evitar. */
+    if(nLinhas > MAX_PERFIS){
+      dLat *= nLinhas / MAX_PERFIS;
+      nLinhas = MAX_PERFIS;
+    }
+    var nAmostras = Math.min(MAX_AMOSTRAS,
+                             Math.floor((lon1 - lon0) / dLon) + 1);
+    var passoLon = (lon1 - lon0) / Math.max(1, nAmostras - 1);
+    /* Ate onde cada poligono desce: a base da janela mais a sobra, para o
+       preenchimento nunca terminar dentro da tela. */
+    var chao = (j.y1 + (j.y1 - j.y0)).toFixed(5);
+
+    /* Do mais LONGE (norte) para o mais PERTO (sul): a ordem no DOM e a
+       ordem de pintura. Ela garante a oclusao ONDE ela existe (perfil que
+       cruza o de tras), e e ela que da sentido a perspectiva aerea, que e
+       o que se ve na maior parte da tela. Ver o comentario das cores. */
+    var frag = document.createDocumentFragment();
+    var cLonge = corCSS("--terreno-longe"), cPerto = corCSS("--terreno");
+    var sLonge = corCSS("--terreno-linha-longe"),
+        sPerto = corCSS("--terreno-linha");
+    var trechos = 0;
+    for(var k = 0; k < nLinhas; k++){
+      var lat = latN - k * dLat;
+      /* 0 no perfil mais ao norte, 1 no mais ao sul. */
+      var t = nLinhas > 1 ? k / (nLinhas - 1) : 1;
+      var fill = misturaCor(cLonge, cPerto, t);
+      var traco = misturaCor(sLonge, sPerto, t);
+      /* O perfil e quebrado onde a grade NAO TEM TERRENO. Cada trecho
+         contiguo com dado vira um poligono proprio; os buracos ficam
+         buracos. Esta e a regra do recorte chegando ate o desenho: a
+         primeira versao desenhava a linha inteira, e um perfil que
+         encostasse no recorte pintava chao liso sobre Itabirito e Barra
+         Longa -- terreno inventado com cara de dado, que e o defeito que
+         este projeto mais evita (ver o cabecalho de dados/relevo3d.py). */
+      var trecho = null, i, lon, xPri = 0, xUlt = 0;
+      for(i = 0; i <= nAmostras; i++){
+        lon = lon0 + Math.min(i, nAmostras - 1) * passoLon;
+        var tem = i < nAmostras && R3D.cru(lon, lat) !== null;
+        if(tem){
+          if(trecho === null){ trecho = ""; xPri = px(lon); }
+          xUlt = px(lon);
+          trecho += (trecho ? "L" : "M") + xUlt.toFixed(5) + " " +
+                    py(lat, lon).toFixed(5);
+        } else if(trecho !== null){
+          if(xUlt > xPri){        // um ponto so nao e um perfil
+            frag.appendChild(el("path", {
+              d: trecho + "L" + xUlt.toFixed(5) + " " + chao +
+                 "L" + xPri.toFixed(5) + " " + chao + "Z",
+              fill:fill, stroke:traco,
+              "stroke-width":.9, "stroke-linejoin":"round",
+              "vector-effect":"non-scaling-stroke"}));
+            trechos++;
+          }
+          trecho = null;
+        }
+      }
+      /* Nao ha descarga final: o laco vai ate i == nAmostras, onde `tem` e
+         falso por construcao, e e esse passo que fecha o ultimo trecho. */
+    }
+    g.appendChild(frag);
+    /* Sete atributos, uns 80 bytes num caminho de ~500 KB. Nao sao enfeite:
+       e por eles que testes/testa_3d.js consegue RECONSTRUIR cada perfil
+       (latitude k = lat0 - k*dlat, longitudes de lon0 a lon1 em `amostras`
+       passos), perguntar a grade onde ha dado e conferir que o numero de
+       trechos desenhados e exatamente o numero de corridas com dado. Sem
+       eles, o unico jeito de testar o recorte chegando ao desenho seria
+       olhar a tela. */
+    g.setAttribute("data-perfis", nLinhas);
+    g.setAttribute("data-trechos", trechos);
+    g.setAttribute("data-amostras", nAmostras);
+    g.setAttribute("data-lat0", latN.toFixed(7));
+    g.setAttribute("data-dlat", dLat.toFixed(9));
+    g.setAttribute("data-lon0", lon0.toFixed(7));
+    g.setAttribute("data-lon1", lon1.toFixed(7));
+  }, legenda:function(){
+    /* A cor de PERTO: e a da frente do desenho, que e onde a pessoa olha. */
+    return ["var(--terreno)", "Terreno (perfis de " +
+            Math.round(R3D.meta ? R3D.meta.passo_m : 50) + " m, exagero " +
+            String(R3D.EXAGERO).replace(".", ",") + "×)",
+            "var(--terreno-linha)", null, true];
+  }},
+
   {id:"piloto_destaque", de:MUNIC, ate:1/0, desenha:function(g){
     poligonos(g, C.piloto, {fill:"var(--verde-claro)", "fill-opacity":.55,
       stroke:"var(--verde)", "stroke-width":1.6});
@@ -2508,7 +2791,15 @@ var CAMADAS = [
       ? ["transparent", "Divisa de município", "var(--verde)", null, true] : null;
   }},
 
+  /* A curva de nivel e `plano` pela MESMA razao que o sombreado, por outro
+     caminho: no 3D quem mostra o relevo e a camada `terreno`, e as duas
+     juntas brigam. Medido na tela de Antonio Pereira: a curva desenhada por
+     cima do terreno, sem oclusao, vira uma malha de linhas que atravessa os
+     morros da frente e some a forma que o perfil acabou de construir -- e
+     custa o maior caminho do mapa em cima do segundo maior. Uma
+     representacao do relevo por vez. */
   {id:"curvas", liga:"relevo", pacote:"curvas", de:0, ate:DISTRITO, janela:true,
+   plano:true,
    desenha:function(g){
     /* Duas espessuras, dois caminhos -- nao 348. A cada 100 m a linha
        engrossa: e assim que se le carta topografica sem contar linha uma a
@@ -2571,7 +2862,13 @@ var CAMADAS = [
       ["#6b3fa0", "Queda de blocos — não entre"],
       ["#1d6fb8", "Fluxo de detritos — saia"]]; }},
 
-  {id:"mancha", liga:"mancha", pacote:"barragens", de:0, ate:ESTADO, desenha:function(g){
+  /* `suaveM`: so a mancha e a ZAS pedem, e so no 3D. Ver R3D.suaviza, que
+     traz a tabela de medidas e a regra que escolheu os 500 m. A rua, a
+     rota, a curva e o setor de deslizamento NAO pedem: aqueles ESTAO no
+     chao, e drapejam vertice a vertice. A mancha e uma superficie de agua
+     modelada por cima dele. */
+  {id:"mancha", liga:"mancha", pacote:"barragens", de:0, ate:ESTADO,
+   suaveM:500, desenha:function(g){
     // Uma passada por barragem. Ver a tabela LAMA, la em cima, para a razao
     // de cada mancha ter cor propria e de o nome vir escrito junto.
     ORDEM_LAMA.forEach(function(ch){
@@ -2634,7 +2931,8 @@ var CAMADAS = [
      a lei manda sair por conta propria, porque ali nao da tempo de avisar.
      O pedido era tirar o que estraga a visibilidade, nao tirar a fronteira
      mais importante que um morador tem para saber de que lado ele mora. */
-  {id:"zas", liga:"zas", pacote:"barragens", de:0, ate:ESTADO, desenha:function(g){
+  {id:"zas", liga:"zas", pacote:"barragens", de:0, ate:ESTADO,
+   suaveM:500, desenha:function(g){
     poligonos(g, C.zas, {fill:"none", stroke:"var(--laranja)",
       "stroke-width":1.6, _dashpx:"6 4"});
   }, legenda:function(){ return ["transparent", "Zona de autossalvamento",
@@ -3046,19 +3344,150 @@ function pintaSelo3D(){
   selo3d.hidden = false;
 }
 
+/* ======================================================================
+   A ROSA DOS VENTOS -- que e, aqui, uma barra de escala de DOIS eixos
+   ----------------------------------------------------------------------
+   docs/41 (A.3) pede a rosa como obrigatoria no 3D, com esta razao: "o
+   norte deixa de ser 'para cima' e a pessoa perde a referencia". Medido na
+   projecao que acabou sendo construida, a razao esta ERRADA e o pedido
+   esta certo -- por outro motivo. Vale escrever qual, porque e o motivo
+   que decide o desenho.
+
+   A nossa projecao NAO gira: py = -lat*sen(31) - levanta(). O norte
+   continua exatamente para cima. Uma rosa que dissesse so "N para cima"
+   seria verdadeira e inutil.
+
+   O que a inclinacao faz e tirar a ISOMETRIA. Em 2D, px = lon*cos(19) e
+   py = -lat: um grau de longitude vira 0,9455 unidade e um grau de
+   latitude vira 1 unidade, e o arquivo todo (larguraKm, as faixas de zoom,
+   as janelas das camadas) trata uma unidade como 111,320 km nos DOIS
+   eixos, com 0,8% de erro -- a espessura do proprio traco. Inclinado, um
+   grau de latitude passa a valer sen(31) = 0,515 unidade. A unidade
+   vertical passa a cobrir 216 km onde a horizontal cobre 110: 1 km para o
+   norte desenha 1,9 vez menos que 1 km para o leste. Esse e o referencial
+   que se perde, e nenhum texto o devolve tao rapido quanto ver o MESMO
+   numero escrito ao lado de dois tracos de tamanhos diferentes.
+
+   Dai o desenho: um "L" com os dois bracos marcados com a mesma
+   distancia, o braco norte visivelmente mais curto, e a flecha do norte em
+   cima. A rosa e a barra de escala de um mapa que tem duas escalas.
+
+   Uma ressalva que o desenho nao cabe e o selo diz: o braco norte mede o
+   PLANO DE REFERENCIA. Andar 1 km para o norte numa encosta que sobe move
+   mais do que sen(31) manda, porque levanta() muda junto. A rosa mostra a
+   projecao, nao o passeio.
+   ====================================================================== */
+/* O braco leste-oeste que se PEDE, em pixels de tela. O que sai da escada
+   fica entre 40 e 90 px (ver arredondaEscala). Um so numero, sem ramo para
+   tela estreita: a rosa vive na coluna dos controles, cuja largura e a da
+   caixa de camadas (uns 210 px mesmo em 390 px de tela). */
+var ROSA_PX = 64;
+/* A escada 1-2-5 de barra de escala. Sem ela a barra marcaria "0,37 km",
+   que ninguem usa para estimar distancia.
+
+   Escolhe o degrau MAIS PROXIMO em escala logaritmica, nao o de baixo. A
+   versao que arredondava para baixo podia encolher o braco a 40% do
+   pedido (2,49 km viram 1 km), e um braco de 26 px com um rotulo de 35 px
+   em cima fica ilegivel -- visto na tela de 390 px. Pelo mais proximo, o
+   braco nunca sai da faixa de 40 a 90 px, que e sempre maior que o rotulo. */
+function arredondaEscala(km){
+  if(!(km > 0)) return 0;
+  var p = Math.pow(10, Math.floor(Math.log(km) / Math.LN10));
+  var melhor = 0, dist = Infinity;
+  [1, 2, 5, 10].forEach(function(n){
+    var c = n * p, d = Math.abs(Math.log(c / km));
+    if(d < dist){ dist = d; melhor = c; }
+  });
+  return melhor;
+}
+function rotuloDist(km){
+  if(km < 1) return Math.round(km * 1000) + " m";
+  return String(Math.round(km * 100) / 100).replace(".", ",") + " km";
+}
+function pintaRosa(){
+  if(!R3D.ativo()){ rosa.hidden = true; return; }
+  var s = escala();
+  if(!s){ rosa.hidden = true; return; }
+  /* px por km, no mesmo 111,320 que larguraKm() usa. Nao um valor mais
+     exato: a rosa tem de concordar com todas as outras distancias do
+     produto, e 0,8% e menos do que a espessura do traco. */
+  var pxPorKm = s / 111.320;
+  var km = arredondaEscala(ROSA_PX / pxPorKm);
+  if(!km){ rosa.hidden = true; return; }
+  var L = km * pxPorKm, N = L * R3D.SEN;
+  var x0 = 3.5, yTopo = 8.5, yBase = yTopo + N;
+  /* Largura: o braco mais o rotulo do norte, que fica DENTRO do L. 9 px de
+     corpo, uns 6,2 px por caractere de digito mais o espaco: "500 m" cabe
+     em 32. O max() cobre o caso em que o rotulo do leste, centrado no
+     braco, e mais largo que o braco (acontece com o braco de 46 px). */
+  var rotulo = rotuloDist(km);
+  var larguraTexto = rotulo.length * 6.2 + 4;
+  /* Tres larguras possiveis, a maior ganha: o braco leste; o rotulo do
+     norte, que fica DENTRO do L e pode transbordar quando o braco e curto;
+     e o rotulo do leste, que e centrado no braco e sobra dos dois lados. */
+  var W = Math.max(x0 + L + 3,
+                   x0 + 5.5 + larguraTexto + 3,
+                   x0 + L / 2 + larguraTexto / 2 + 3);
+  var H = yBase + 15;
+  var g = [];
+  g.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W.toFixed(1) +
+         '" height="' + H.toFixed(1) + '" viewBox="0 0 ' + W.toFixed(1) +
+         ' ' + H.toFixed(1) + '" aria-hidden="true">');
+  /* O L, com marca de ponta nos dois bracos: sem as marcas o traco nao
+     diz onde acaba, e e justamente o COMPRIMENTO que esta sendo
+     comparado. A ponta do braco norte e a base da flecha. */
+  g.push('<path fill="none" stroke="currentColor" stroke-width="1.4" ' +
+         'stroke-linecap="square" d="M' + x0.toFixed(1) + ' ' +
+         yTopo.toFixed(1) + 'V' + yBase.toFixed(1) + 'H' +
+         (x0 + L).toFixed(1) + 'M' + (x0 + L).toFixed(1) + ' ' +
+         (yBase - 3.5).toFixed(1) + 'v7"/>');
+  g.push('<path fill="currentColor" d="M' + x0.toFixed(1) + ' 0.6L' +
+         (x0 + 3.4).toFixed(1) + ' ' + yTopo.toFixed(1) + 'H' +
+         (x0 - 3.4).toFixed(1) + 'Z"/>');
+  var fonte = 'font-family:inherit;font-size:9px;font-weight:700;' +
+              'letter-spacing:.02em;fill:currentColor';
+  g.push('<text x="' + (x0 + 5.5).toFixed(1) + '" y="7.5" style="' + fonte +
+         '">N</text>');
+  /* O mesmo numero duas vezes, de proposito: e a comparacao. */
+  g.push('<text x="' + (x0 + 5.5).toFixed(1) + '" y="' +
+         (yTopo + N / 2 + 3.2).toFixed(1) + '" style="' + fonte + '">' +
+         rotulo + '</text>');
+  g.push('<text x="' + (x0 + L / 2).toFixed(1) + '" y="' +
+         (yBase + 11.5).toFixed(1) + '" text-anchor="middle" style="' +
+         fonte + '">' + rotulo + '</text>');
+  g.push('</svg>');
+  /* innerHTML com SVG montado de constantes e de numeros: `rotulo` sai de
+     rotuloDist(), que so produz digitos, virgula, espaco, "m" e "km" --
+     nao ha caminho de dado externo ate aqui. */
+  rosa.innerHTML = g.join("");
+  rosa.setAttribute("aria-label",
+    "Rosa dos ventos. O norte é para cima. A mesma distância de " + rotulo +
+    " desenha " + (1 / R3D.SEN).toFixed(1).replace(".", ",") +
+    " vezes mais curta no sentido norte-sul do que no leste-oeste, porque o " +
+    "mapa está inclinado " + R3D.THETA + " graus.");
+  rosa.hidden = false;
+}
+
 function atualiza(){
   if(!vbAtual) return;
   ajustaTrocaRelevo();
   pintaSelo3D();
+  pintaRosa();
   var km = larguraKm(), falta = {}, assin = [];
   CAMADAS.forEach(function(c){
-    /* `plano:true` marca a camada que so faz sentido sem inclinacao. Hoje
-       e uma so: o sombreado e uma IMAGEM, e imagem nao drapeja -- com o
-       mapa inclinado ela ficaria um lencol reto por baixo de ruas e
-       mancha que subiram, parecendo defeito de carregamento. No 3D quem
-       mostra o terreno sao as curvas de nivel, que sao vetor e drapejam. */
+    /* Duas marcas, uma para cada modo.
+
+       `plano:true`: a camada so faz sentido sem inclinacao. Sao duas. O
+       sombreado e uma IMAGEM, e imagem nao drapeja -- com o mapa
+       inclinado ela ficaria um lencol reto por baixo de ruas e mancha que
+       subiram, parecendo defeito de carregamento. As curvas de nivel
+       drapejam, mas brigam com a camada `terreno` (ver o comentario dela):
+       uma representacao do relevo por vez.
+
+       `so3d:true`: a camada so existe inclinada. Hoje e o `terreno`, que
+       desenha os perfis -- em 2D eles seriam faixas horizontais lisas. */
     c.visivel = km >= c.de && km < c.ate && (!c.liga || ligada(c.liga)) &&
-                !(c.plano && R3D.ativo());
+                !(c.plano && R3D.ativo()) && !(c.so3d && !R3D.ativo());
     if(c.visivel) assin.push(c.id);
     if(c.visivel && !c.feita && c.pacote && !prontos[c.pacote]) falta[c.pacote] = true;
   });
@@ -3104,7 +3533,12 @@ function ajustaDetalhe(km){
 function pinta(km){
   CAMADAS.forEach(function(c){
     if(c.visivel && !c.feita && (!c.pacote || prontos[c.pacote])){
+      /* `suaveM` e um pedido DA CAMADA, e vale so durante o desenho dela.
+         Fica aqui, e nao dentro de cada desenha(), para nenhuma camada
+         poder esquecer de devolver ao zero e drapejar a rua suavizada. */
+      R3D.suaveM = c.suaveM || 0;
       c.desenha(c.g); c.feita = true;
+      R3D.suaveM = 0;
     }
     c.g.style.display = (c.visivel && c.feita) ? "" : "none";
     /* Uma camada pode ter detalhe PROPRIO por escala, sem virar quatro
@@ -3253,7 +3687,9 @@ function agendaJanelas(){
     CAMADAS.forEach(function(c){
       if(!c.janela || !c.visivel || !c.feita) return;
       if(janelaValida(c.id)) return;
+      R3D.suaveM = c.suaveM || 0;
       c.desenha(c.g);
+      R3D.suaveM = 0;
       if(c.aoReescalar) c.aoReescalar(c.g, larguraKm());
       mudou = true;
     });

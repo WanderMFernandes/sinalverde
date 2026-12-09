@@ -549,6 +549,103 @@ const camadasDesenhadas = pg => pg.evaluate(() =>
      'na borda os perfis de fato quebraram (senão o teste acima não provaria nada)',
      `${t11b.desenhados} vs ${t11b.perfis}`);
 
+  /* ================================================================
+     [12] O AVISO DE LENTIDÃO -- e o modo continua ligado
+     ----------------------------------------------------------------
+     docs/41: "ao ligar, se o desenho ficar abaixo de 50 fps, o aviso
+     aparece e o modo continua ligado -- a pessoa decide, não nós". As duas
+     metades são a promessa: o aviso TEM de aparecer, e o modo NÃO pode se
+     desligar sozinho. Um modo que se desliga sozinho deixa a pessoa sem
+     saber por quê, que é o contrário de decidir.
+
+     O número entra por SV.nav.simulaArrasto, que entrega quadros e
+     milissegundos ao MESMO caminho que um arrasto de verdade percorre. A
+     primeira versão escrevia o fps direto e perguntava "continua ligado?",
+     e a mutação mostrou o buraco: um produto que se desligasse sozinho
+     dentro do medidor passava no teste, porque o atalho pulava o medidor.
+     (A alternativa -- deixar a máquina de teste lenta de propósito --
+     mediria o contêiner, não o produto.) */
+  console.log('\n[12] o aviso de lentidão aparece, e o 3D continua ligado');
+  await pg.evaluate(() => document.querySelector('button[data-vista="antonio"]').click());
+  await pg.waitForTimeout(2500);
+  if (!(await pg.evaluate(() => SV.nav.tresD().ligado))) {
+    await liga3d(pg); await pg.waitForTimeout(6000);
+  }
+  const seloTxt = () => pg.evaluate(() => document.getElementById('selo3d').textContent);
+  ok(!/quadros por segundo/.test(await seloTxt()),
+     'sem medição, o selo não fala de fps');
+  /* Um arrasto de verdade, e LONGO: o medidor descarta gesto de menos de
+     meio segundo, porque dois ou três quadros dão qualquer número. Um laço
+     por contagem de passos não garante o tempo; este é por relógio. */
+  await pg.mouse.move(640, 420); await pg.mouse.down();
+  for (let t = Date.now(), i = 0; Date.now() - t < 1200; i++)
+    await pg.mouse.move(640 + 60 * Math.sin(i / 3), 420 + 40 * Math.cos(i / 4));
+  await pg.mouse.up();
+  await pg.waitForTimeout(500);
+  const medido = await pg.evaluate(() => SV.nav.tresD().fps);
+  ok(typeof medido === 'number' && medido > 0,
+     `um arrasto de verdade produz uma medição (${medido && medido.toFixed(1)} fps)`,
+     String(medido));
+  const limiar = await pg.evaluate(() => SV.nav.tresD().limiarFps);
+  ok(limiar === 50, 'o limiar é o do plano (50)', String(limiar));
+  /* Arrasto curto não mede: dois ou três quadros dão qualquer número. */
+  const curto = await pg.evaluate(() => SV.nav.simulaArrasto(6, 200));
+  ok(curto === medido,
+     'um arrasto de menos de meio segundo é descartado, não vira medição');
+  await pg.evaluate(() => SV.nav.simulaArrasto(31, 1000));
+  const lento = await seloTxt();
+  ok(/31 quadros por segundo/.test(lento),
+     'abaixo do limiar o selo diz o número medido', lento);
+  ok(/continua\s+inclinado/.test(lento),
+     'e diz que o modo continua ligado -- quem decide é a pessoa', lento);
+  ok(await pg.evaluate(() => SV.nav.tresD().ligado),
+     'o modo de fato NÃO se desligou sozinho');
+  await pg.evaluate(() => SV.nav.simulaArrasto(58, 1000));
+  ok(!/quadros por segundo/.test(await seloTxt()),
+     'acima do limiar o aviso some');
+  /* Desligar esquece a medição: um fps tirado de outro enquadramento, dez
+     minutos atrás, não descreve o que a pessoa vai ver ao ligar de novo. */
+  await pg.evaluate(() => SV.nav.simulaArrasto(31, 1000));
+  await liga3d(pg); await pg.waitForTimeout(1500);
+  await liga3d(pg); await pg.waitForTimeout(3000);
+  ok((await pg.evaluate(() => SV.nav.tresD().fps)) === null,
+     'desligar e religar esquece a medição antiga');
+  ok(!/quadros por segundo/.test(await seloTxt()),
+     'e o aviso velho não volta junto');
+
+  /* ================================================================
+     [13] CONTINUA NÍTIDO: A PROJEÇÃO NÃO TOCA NO EIXO X
+     ----------------------------------------------------------------
+     docs/41 (A.2): inclinar é mexer em py, não em px -- e por isso as 26
+     camadas não precisaram ser tocadas. A consequência que a pessoa vê é
+     esta: o metro por pixel no sentido LESTE-OESTE é o mesmo nos dois
+     modos, então o zoom máximo continua tão nítido quanto o do 2D, e
+     continua sendo vetor (nenhuma imagem é esticada no 3D).
+
+     No sentido norte-sul ele MUDA, e muda de propósito: é a compressão que
+     a rosa declara. Exigir que os dois fossem iguais seria exigir que a
+     inclinação não acontecesse. */
+  console.log('\n[13] a nitidez do eixo x não muda com a inclinação');
+  await pg.evaluate(() => document.querySelector('button[data-vista="centro"]').click());
+  await pg.waitForTimeout(2500);
+  const mpx = () => pg.evaluate(() => {
+    const el = document.querySelector('#mapa');
+    const r = el.getBoundingClientRect();
+    const [, , vw, vh] = el.getAttribute('viewBox').split(/\s+/).map(Number);
+    const s = Math.min(r.width / vw, r.height / vh);
+    // metros por pixel de tela no sentido leste-oeste
+    return { x: 111320 / s, imagens: document.querySelectorAll('#mapa image').length };
+  });
+  if (await pg.evaluate(() => SV.nav.tresD().ligado)) { await liga3d(pg); await pg.waitForTimeout(2000); }
+  const n2 = await mpx();
+  await liga3d(pg); await pg.waitForTimeout(6000);
+  const n3 = await mpx();
+  ok(Math.abs(n3.x / n2.x - 1) < 0.001,
+     `o metro por pixel leste-oeste é o mesmo (${n2.x.toFixed(2)} vs ${n3.x.toFixed(2)} m/px)`);
+  ok(n3.imagens === 0,
+     'no 3D não há imagem nenhuma sendo esticada: é tudo vetor',
+     String(n3.imagens));
+
   ok(erros.length === 0, 'nenhum erro de página em todo o percurso',
      erros.slice(0, 3).join(' | '));
   await nav.close();

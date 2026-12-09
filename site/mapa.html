@@ -996,7 +996,10 @@ R3D.trocou = function(ligou){
 R3D.liga = function(quer){
   var antes = this.ativo();
   this.ligado = !!quer;
-  if(antes && !this.ativo()) this.trocou(false);       // desligou
+  /* Desligou: esquece a medicao. Um numero de fps de dez minutos atras,
+     tirado de outro enquadramento, nao descreve o que a pessoa vai ver
+     quando ligar de novo -- e o aviso so vale enquanto for verdade agora. */
+  if(antes && !this.ativo()){ this.fps.esquece(); this.trocou(false); }
   if(!quer || this.pronto || this.pedido) return;
   this.pedido = true;
   var eu = this;
@@ -1737,13 +1740,69 @@ svg.addEventListener("pointermove", function(ev){
 function soltaPonteiro(ev){
   ponteiros.delete(ev.pointerId);
   if(ponteiros.size < 2) distInicial = 0;
-  if(ponteiros.size === 0){ ultimo = null; svg.classList.remove("arrastando"); }
+  if(ponteiros.size === 0){
+    ultimo = null; svg.classList.remove("arrastando");
+    R3D.fps.para();          // acabou o gesto: fecha a medicao de quadros
+  }
   var i = capturados.indexOf(ev.pointerId);
   if(i >= 0){
     capturados.splice(i, 1);
     try { svg.releasePointerCapture(ev.pointerId); } catch(e){}
   }
 }
+/* ----------------------------------------------------------------------
+   O MEDIDOR DE QUADROS, e por que ele existe
+
+   docs/41 promete: "ao ligar, se o desenho ficar abaixo de 50 fps, o aviso
+   aparece e o modo continua ligado -- a pessoa decide, nao nos". Isto e a
+   promessa cumprida.
+
+   Mede so DURANTE o arrasto, que e quando quadro importa e quando o laco
+   ja estaria rodando de qualquer jeito -- parado, nao ha laco e nao ha
+   bateria gasta. Mede so com o 3D ligado: o aviso e sobre o custo do 3D, e
+   dizer "seu aparelho esta lento" sobre o mapa normal nao ajuda ninguem.
+
+   O limiar de 50 vem do plano. Medido nesta maquina (testes/mede_custo_3d.js):
+   em 390x844 dpr 3 os cinco enquadramentos entregam 60 fps nos dois modos;
+   em 1280x820 o pior caso e Mariana, 37,8 -> 28,4. Ou seja: no aparelho que
+   o plano nomeia o aviso nao deve aparecer nunca, e e justamente por isso
+   que ele precisa existir -- o aparelho que o plano nomeia nao e o unico. */
+R3D.fps = {
+  valor: null,     // o ultimo arrasto medido, em quadros por segundo
+  LIMIAR: 50,
+  _t0: 0, _n: 0, _raf: 0,
+  comeca: function(){
+    if(!R3D.ativo() || this._raf) return;
+    var m = this;
+    this._t0 = performance.now(); this._n = 0;
+    (function passo(){ m._n++; m._raf = requestAnimationFrame(passo); })();
+  },
+  para: function(){
+    if(!this._raf) return;
+    cancelAnimationFrame(this._raf); this._raf = 0;
+    this.registra(this._n, performance.now() - this._t0);
+  },
+  /* A parte que DECIDE o que fazer com um arrasto medido, separada da
+     parte que conta. A separacao existe por causa de uma mutacao que
+     escapou: o teste forcava `valor` direto e perguntava "o modo continua
+     ligado?", entao um produto que se desligasse sozinho aqui dentro
+     passava no teste. Agora o teste entra por aqui, que e o mesmo caminho
+     do arrasto de verdade. */
+  registra: function(n, ms){
+    /* Arrasto curto nao mede nada: dois ou tres quadros dao qualquer
+       numero. Meio segundo e o minimo para a conta significar algo. */
+    if(ms < 500 || n < 3) return;
+    this.valor = n / (ms / 1000);
+    if(typeof pintaSelo3D === "function") pintaSelo3D();
+  },
+  esquece: function(){ this.valor = null; }
+};
+/* So o "comeca" entra como ouvinte proprio. O "para" vive DENTRO de
+   soltaPonteiro, e nao num ouvinte ao lado: num ouvinte de pointerup
+   registrado antes dele, `ponteiros` ainda nao foi atualizado e a medicao
+   nunca terminava -- defeito real, pego pelo teste do arrasto. */
+svg.addEventListener("pointerdown", function(){ R3D.fps.comeca(); });
+
 svg.addEventListener("pointerup", soltaPonteiro);
 svg.addEventListener("pointercancel", soltaPonteiro);
 svg.addEventListener("pointerleave", soltaPonteiro);
@@ -3341,6 +3400,17 @@ function pintaSelo3D(){
                      "Doutor continua rio Doce abaixo, fora dela.";
     selo3d.appendChild(sp);
   }
+  /* O aviso de lentidão. O modo CONTINUA LIGADO: quem decide é a pessoa, e
+     para decidir ela precisa do número, não de um modo que se desliga
+     sozinho e a deixa sem saber por quê. */
+  if(R3D.fps.valor !== null && R3D.fps.valor < R3D.fps.LIMIAR){
+    var sl = document.createElement("span");
+    sl.className = "borda";
+    sl.textContent = "Neste aparelho o desenho está em " +
+      Math.round(R3D.fps.valor) + " quadros por segundo. O mapa continua " +
+      "inclinado — desligue o 3D se ficar ruim de arrastar.";
+    selo3d.appendChild(sl);
+  }
   selo3d.hidden = false;
 }
 
@@ -4691,10 +4761,25 @@ SV.nav.alturaEm = function(lon, lat){ return R3D.cru(lon, lat); };
 SV.nav.alturaDesenho = function(lon, lat){ return R3D.desenho(lon, lat); };
 /* O y de tela de um ponto, que e onde o dente de serra aparece. */
 SV.nav.yDe = function(lon, lat){ return py(lat, lon); };
+/* Entrega ao medidor um arrasto de `quadros` em `ms` milissegundos, pelo
+   MESMO caminho que um arrasto de verdade percorre. Existe para o teste do
+   aviso de lentidão: a alternativa seria deixar a máquina de teste lenta de
+   propósito, que mede o contêiner e não o produto. Não escreve `valor`
+   direto de propósito -- um atalho assim deixaria passar qualquer coisa
+   que alguém acrescentasse em `registra`, e foi exatamente o que uma
+   mutação mostrou (ver o comentário de R3D.fps.registra). */
+SV.nav.simulaArrasto = function(quadros, ms){
+  R3D.fps.registra(quadros, ms);
+  return R3D.fps.valor;
+};
 SV.nav.tresD = function(){
   return {ligado:R3D.ligado, pronto:R3D.pronto, erro:R3D.erro,
           angulo:R3D.THETA, exagero:R3D.EXAGERO,
-          sen:R3D.SEN, cos:R3D.COS};
+          sen:R3D.SEN, cos:R3D.COS,
+          /* `fps` e null ate o primeiro arrasto medido. `limiarFps` e o
+             numero abaixo do qual o selo avisa. Expostos para o teste poder
+             forcar o aviso sem ter de deixar a maquina lenta de verdade. */
+          fps:R3D.fps.valor, limiarFps:R3D.fps.LIMIAR};
 };
 SV.dados = C;
 SV.nav.camadas = function(){

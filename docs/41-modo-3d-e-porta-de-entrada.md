@@ -430,13 +430,102 @@ mobília nova numa tela que o Fábio já viu.
    dois lados, e naquela tela quem manda é a altura. Dava 9% de erro e acusava a
    rosa de mentir. A régua foi refeita a partir do atributo `viewBox`.
 
+### ✅ Feito em 09/12/2026 — a medição do custo, e o aviso que o plano prometeu
+
+Item 7 da ordem. `testes/mede_custo_3d.js` — **medição, não teste**: não falha,
+imprime uma tabela. Os mesmos gestos (arrasto contínuo de 2 s, contando os
+quadros entregues), na mesma tela, com o 3D desligado e ligado.
+
+#### O critério do plano estava errado, e passou assim mesmo
+
+O plano pedia **≥ 50 fps em 390×844 dpr 3**. Nessa tela o modo entrega
+**59,5 a 60,8 fps nos cinco enquadramentos, nos dois modos** — o critério passa
+com folga. Mas o critério, como piso absoluto, nunca foi alcançável: o mapa 2D
+de hoje já roda a **28 fps no centro histórico** em 1280×820 nesta mesma
+máquina (a tabela está no comentário de `FOLGA_RUA`, em `site/mapa.html`, de
+quando a janela das camadas foi apertada). Um piso de 50 fps reprovaria o
+produto que já existe, sem 3D nenhum.
+
+Então o que vale é o **custo relativo**:
+
+| vista | 2D fps | 3D fps | razão | 2D KB | 3D KB | maior caminho no 3D |
+|---|---|---|---|---|---|---|
+| **desktop 1280×820** | | | | | | |
+| centro histórico | 28,3 | **31,1** | 1,10 | 1 284 | 863 | ruas 288 KB |
+| Antônio Pereira | 60,2 | 42,9 | **0,71** | 1 383 | 1 170 | terreno 496 KB |
+| Mariana | 38,0 | 30,4 | 0,80 | 1 348 | 891 | terreno 405 KB |
+| Catas Altas | 60,2 | 49,5 | 0,82 | 2 089 | 1 302 | terreno 699 KB |
+| Ouro Preto (69 km) | 60,7 | 60,2 | 0,99 | 896 | 629 | deslizamento 386 KB |
+| **celular 390×844 dpr 3** | | | | | | |
+| centro histórico | 60,6 | 60,6 | 1,00 | 1 284 | 836 | ruas 293 KB |
+| Antônio Pereira | 60,5 | 59,5 | 0,98 | 1 383 | 884 | ruas 457 KB |
+| Mariana | 60,5 | 60,5 | 1,00 | 1 348 | 739 | ruas 298 KB |
+| Catas Altas | 60,8 | 60,4 | 0,99 | 2 089 | 781 | ruas 436 KB |
+| Ouro Preto (69 km) | 60,5 | 60,8 | 1,01 | 896 | 523 | deslizamento 386 KB |
+
+Três leituras que não estavam previstas:
+
+1. **O pior caso é o desktop, não o celular.** Em 390 px a janela recorta tanta
+   geometria que o terreno nem é o maior caminho — são as ruas. O modo custa
+   onde há tela sobrando para desenhar.
+2. **O centro histórico fica MAIS RÁPIDO com o 3D ligado** (28,3 → 31,1). As
+   curvas de nível são o maior caminho do mapa ali, e elas saem ao inclinar.
+3. **O caminho desenhado DIMINUI em todas as dez linhas**, de 10% a 63%. O
+   terreno é mais barato do que as curvas que ele substitui.
+
+**Esta máquina não é o celular do Fábio.** É um contêiner Linux com Chromium
+sem interface e sem GPU, e 60 fps aqui é o teto do relógio, não do desenho. Os
+números servem para comparar os dois modos entre si e para pegar regressão —
+não para prometer fps em aparelho nenhum.
+
+#### O aviso de lentidão, que o plano prometia e não existia
+
+> "Ao ligar, se o desenho ficar abaixo de 50 fps, o aviso aparece e o modo
+> continua ligado — a pessoa decide, não nós."
+
+Agora existe. Mede **só durante o arrasto** (é quando quadro importa, e o laço
+já estaria rodando de qualquer jeito; parado, não há laço nem bateria gasta) e
+**só com o 3D ligado** (dizer "seu aparelho está lento" sobre o mapa normal não
+ajuda ninguém). Arrasto de menos de meio segundo é descartado: dois ou três
+quadros dão qualquer número. Abaixo de 50, o selo ganha a linha: *"Neste
+aparelho o desenho está em N quadros por segundo. O mapa continua inclinado —
+desligue o 3D se ficar ruim de arrastar."* Desligar o modo esquece a medição.
+
+As duas metades são a promessa, e o teste cobra as duas: o aviso **tem** de
+aparecer e o modo **não** pode se desligar sozinho. Um modo que se desliga
+sozinho deixa a pessoa sem saber por quê, que é o contrário de decidir.
+
+#### A nitidez
+
+`px` não foi tocado — é a observação A.2 deste plano, e esta é a consequência
+que a pessoa vê: **4,20 m/px no sentido leste-oeste nos dois modos**, e zero
+imagens no SVG com o 3D ligado (é tudo vetor, nada é esticado). No sentido
+norte-sul o metro por pixel *muda*, e muda de propósito: é a compressão que a
+rosa declara.
+
+#### Dois defeitos que a medição e a mutação acharam
+
+1. **O medidor nunca terminava.** O "para" estava num ouvinte de `pointerup`
+   registrado *antes* de `soltaPonteiro`, então `ponteiros` ainda não tinha sido
+   atualizado e a condição `size === 0` nunca era verdadeira. Hoje o "para" vive
+   dentro de `soltaPonteiro`, onde a ordem não é suposição.
+2. **Uma mutação escapou.** O teste escrevia o fps direto e perguntava "o modo
+   continua ligado?" — então um produto que se desligasse sozinho *dentro do
+   medidor* passava, porque o atalho pulava o medidor. A decisão foi separada da
+   contagem (`R3D.fps.registra`) e o teste passou a entrar pelo mesmo caminho do
+   arrasto de verdade. Refeita a mutação, ela derruba três verificações.
+
+`testes/testa_3d.js`: 74 → **86 verificações**.
+
 ## A.5 Como se mede se ficou bom
 
 | o que | como | critério |
 |---|---|---|
-| não trava | fps nas 7 vistas, 390×844, dpr 3 | ≥ 50 fps com 3D ligado |
-| não pesa quem não usa | peso da página com 3D desligado | **idêntico ao de hoje** |
-| continua nítido | largura em metros por pixel no zoom máximo | igual ao 2D |
+| não trava | fps nas 5 vistas que têm 3D, 390×844, dpr 3 | ≥ 50 fps com 3D ligado — medido **59,5 a 60,8** ✅ |
+| não trava (desktop) | o mesmo em 1280×820 | custo relativo; pior caso **0,71×** (42,9 fps) ✅ |
+| diz quando trava | aviso no selo abaixo de 50 fps, modo continua ligado | ✅ |
+| não pesa quem não usa | peso da página com 3D desligado | **idêntico ao de hoje** ✅ |
+| continua nítido | largura em metros por pixel no zoom máximo | igual ao 2D no eixo x: **4,20 m/px** ✅ |
 | não mente | exagero vertical escrito na tela | presente em 100% dos quadros |
 | norte legível | rosa dos ventos presente quando inclinado | sempre ✅ |
 | escala legível | a rosa mostra a **compressão norte-sul**, não só o norte | razão = sen(θ) ✅ |
@@ -718,7 +807,7 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 | ✅ 4 | **Pacote `relevo3d`** (50 m) | feito 09/12 | dado antes do desenho — e a estimativa estava errada |
 | ✅ 5 | **Projeção oblíqua + interruptor 3D** | feito 09/12 | o coração da parte A |
 | ✅ 6 | **Terreno em perfis + rótulos retos + rosa dos ventos + borda da mancha** | feito 09/12 | o que faz parecer 3D de verdade |
-| 7 | **Medição de fps e nitidez, testes** | 1 dia | sem isto não sobe |
+| ✅ 7 | **Medição de fps e nitidez, testes** | feito 09/12 | sem isto não sobe |
 | 8 | **Cenário de Antônio Pereira** | ~1 semana | só depois que 1–7 estiverem de pé |
 
 **Itens 1 a 3 são independentes do 3D** e entregam sozinhos. Se o tempo acabar no

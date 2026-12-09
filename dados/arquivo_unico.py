@@ -171,6 +171,17 @@ def principal():
     mapa = mapa.replace('<a href="mapa.html" class="atual" aria-current="page">Mapa</a>',
                         '<a href="#mapa" class="atual ir-mapa">Mapa</a>')
 
+    # O "Abrir as fichas" da secao "o que isto faz" mora numa string de
+    # JavaScript dentro do mapa, e nao no HTML. Mesma razao das quatro
+    # ancoras acima: aqui nao existe segundo arquivo para linkar. A classe
+    # ir-ficha o entrega ao mesmo alternador das abas.
+    #
+    # Se o texto em site/mapa.html mudar, esta troca para de casar -- e a
+    # checagem do fim deste arquivo acusa "link para outro arquivo" e o
+    # build falha. E o acoplamento que a gente quer: barulhento.
+    mapa = mapa.replace('\'<a class="ver" href="index.html">\'',
+                        '\'<a class="ver ir-ficha" href="#ficha">\'')
+
     alternancia = '''
 <script>
 /* Navegacao interna da versao de arquivo unico. As duas paginas viram duas

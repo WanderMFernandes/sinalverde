@@ -722,7 +722,7 @@ def principal():
     print("\n-> %s (%d KB)  %d fichas de distrito"
           % (SAIDA, os.path.getsize(SAIDA) // 1024, n))
 
-    escreve_porta(saida, marc)
+    escreve_porta(saida, marc, desliz)
     return 0
 
 
@@ -738,7 +738,7 @@ def principal():
 # primeira tela e justamente a que ninguem relé. Entao o numero sai daqui,
 # do mesmo calculo que alimenta as fichas, e a pagina so o imprime.
 
-def escreve_porta(saida, marc):
+def escreve_porta(saida, marc, desliz):
     """O menor numero medido e a contagem do que existe, para a 1a tela."""
     fichas = [f for lista in saida.values() for f in lista]
 
@@ -779,8 +779,26 @@ def escreve_porta(saida, marc):
             "sirenes": conta("sirenes"),
             "pontos_encontro": conta("pontos_encontro"),
             "rotas": conta("rotas"),
+            # 168 setores em 429 areas desenhadas: um setor do Servico
+            # Geologico costuma ser recortado em varios poligonos. Guardar
+            # os dois evita a confusao que ja houve na documentacao, que
+            # chamou de "429 setores" o que sao 429 AREAS.
+            "setores_deslizamento": len({
+                f["properties"].get("setor")
+                for f in desliz["features"]
+                if (f.get("properties") or {}).get("setor")}),
+            "areas_deslizamento": len(desliz["features"]),
         },
     }
+    # O balanco de cobertura mora noutro arquivo (dados/cobertura.py). Aqui
+    # entra so o resumo, porque a primeira tela promete "dizemos o que FALTA"
+    # e essa promessa precisa do numero junto para nao ser conversa.
+    cob = os.path.join(MAPA, "cobertura-riscos.json")
+    if os.path.exists(cob):
+        with io.open(cob, encoding="utf-8") as f:
+            r = json.load(f).get("resumo") or {}
+        porta["contagem"]["riscos_catalogados"] = r.get("total")
+        porta["contagem"]["riscos_no_mapa"] = r.get("desenhado")
     if menor:
         m = menor["margem"]["pior"]
         porta["menor_margem"] = {
@@ -803,9 +821,10 @@ def escreve_porta(saida, marc):
              (porta["menor_margem"] or {}).get("lugar", "—"),
              (porta["menor_margem"] or {}).get("metros", "—")))
     print("   %d lugares, %d municipios, %d barragens, %d em ZAS, "
-          "%d sirenes, %d rotas"
+          "%d sirenes, %d rotas, %d setores, %s riscos catalogados"
           % (c["lugares"], c["municipios"], c["barragens"], c["em_zas"],
-             c["sirenes"], c["rotas"]))
+             c["sirenes"], c["rotas"], c["setores_deslizamento"],
+             c.get("riscos_catalogados", "?")))
     return porta
 
 

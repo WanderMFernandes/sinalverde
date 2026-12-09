@@ -363,6 +363,41 @@ table.ficha td b{font-weight:700}
   line-height:1.5}
 .porta .orgaos b{color:var(--ink-2); font-weight:600}
 
+/* ------------------------------------------- o que isto faz (hábito B2/B3)
+   O guia turístico que serviu de referência enche a página de telas do
+   app. Eles PRECISAM de mockup: os dois botões de loja deles dizem
+   "disponível em breve". Nós temos produto -- então a nossa versão de
+   "mostre, não descreva" não é uma captura de tela, que é a foto de um
+   produto, e sim o produto fazendo a coisa: cada item leva a uma vista em
+   que aquilo está na tela, ligando a camada se precisar.
+
+   Capturas tambem seriam PNG dentro do HTML, e o arquivo de pendrive ja
+   tem 4,2 MB. Pagar peso para mostrar a foto do que esta a um clique
+   seria pagar duas vezes pela mesma coisa.
+
+   Os numeros sao do dado (SV.camadas.porta). O "8 escalas" e contado na
+   propria barra de abas: a pagina conta a si mesma em vez de guardar uma
+   constante que envelhece calada. */
+.faz{border-top:1px solid var(--rule); margin-top:1rem; padding-top:.8rem}
+.faz > h3{font-family:var(--display); font-size:.95rem; margin:0 0 .1rem}
+.faz > .sub{font-size:.78rem; color:var(--ink-3); margin:0 0 .7rem}
+.faz ol{list-style:none; counter-reset:f; margin:0; padding:0}
+.faz li{counter-increment:f; display:grid; grid-template-columns:1.6rem 1fr;
+  gap:.1rem .5rem; padding:.55rem 0; border-top:1px solid var(--rule)}
+.faz li:first-child{border-top:0}
+.faz li::before{content:counter(f,decimal-leading-zero);
+  font-family:var(--display); font-size:.78rem; font-weight:700;
+  color:var(--verde); padding-top:.1rem}
+.faz b{font-size:.88rem; color:var(--ink)}
+.faz p{grid-column:2; margin:.1rem 0 0; font-size:.8rem; color:var(--ink-2)}
+.faz .ver{grid-column:2; justify-self:start; margin-top:.35rem; font:inherit;
+  font-size:.76rem; font-weight:700; cursor:pointer; padding:.26rem .66rem;
+  border-radius:999px; border:1px solid var(--verde); background:transparent;
+  color:var(--verde); text-decoration:none; display:inline-block}
+.faz .ver:hover{background:var(--verde); color:#fff}
+.faz .ver:focus-visible{outline:3px solid var(--amarelo); outline-offset:2px}
+.faz .ver::after{content:" →"}
+
 .vazio{border:2px dashed var(--laranja); border-radius:12px; padding:1.1rem .9rem;
   text-align:center; color:#8a4a09; background:#FFF8EF; margin:.6rem 0}
 .vazio > b:first-child{display:block; font-family:var(--display); font-size:1rem; margin-bottom:.3rem}
@@ -3274,6 +3309,84 @@ function pontos_(ft){
   return [lo / ps.length, la / ps.length];
 }
 
+/* ------------------------------------------------- o que isto faz
+   Ver o bloco .faz no CSS para o porquê de não haver captura de tela
+   aqui. Cada item que pode ser mostrado traz um botão que vai à vista
+   onde aquilo aparece, ligando a camada se ela não estiver ligada. */
+function oQueIstoFaz(n){
+  var mil = function(v){
+    return String(v == null ? "?" : v).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  };
+  /* 8 escalas: contadas na própria barra, menos a folha de comparação,
+     que não é uma escala do mapa. Contar em vez de escrever "8" evita o
+     número que envelhece calado no dia em que uma vista entrar ou sair. */
+  var escalas = document.querySelectorAll(
+    'nav#abas button[data-vista]:not([data-vista="aguafria"])').length;
+
+  var ITENS = [
+    {t:"Um mapa só, " + escalas + " escalas",
+     p:"De Minas Gerais ao quarteirão sem trocar de mapa: quanto mais perto, " +
+       "mais coisa aparece sozinha. Role, ou use a barra de cima.",
+     vista:"cidade", rotulo:"Ver Ouro Preto"},
+    {t:"Até onde a lama chega",
+     p:"A mancha modelada de cada uma das " + mil(n.barragens) + " barragens, " +
+       "uma cor por barragem, extraída dos KMZ dos planos de emergência. " +
+       "A lama de uma não é a da outra: sai de lugar diferente e desce " +
+       "vale diferente.",
+     vista:"regiao", camada:"mancha", rotulo:"Ver as manchas"},
+    {t:"Zona de autossalvamento",
+     p:"A faixa onde, pelo plano, não dá tempo de esperar socorro. " +
+       mil(n.em_zas) + " dos " + mil(n.lugares) + " distritos têm parte " +
+       "dentro de uma.",
+     vista:"regiao", camada:"zas", rotulo:"Ver a ZAS"},
+    {t:"O plano de fuga, como ele foi publicado",
+     p:mil(n.rotas) + " rotas, " + mil(n.pontos_encontro) +
+       " pontos de encontro e " + mil(n.sirenes) + " sirenes, reproduzidos " +
+       "dos planos oficiais. Nenhum deles foi validado pela Defesa Civil, " +
+       "e cada tela diz isso.",
+     vista:"antonio", camada:"fuga", rotulo:"Ver em Antônio Pereira"},
+    {t:"Setores de deslizamento",
+     p:mil(n.setores_deslizamento) + " setores de risco em " +
+       mil(n.areas_deslizamento) + " áreas desenhadas, do Serviço " +
+       "Geológico do Brasil — numa cidade que é ladeira de ponta a ponta.",
+     vista:"cidade", camada:"deslizamento", rotulo:"Ver os setores"},
+    {t:"Uma ficha por distrito",
+     p:mil(n.lugares) + " fichas: o que há de barragem, encosta, sirene e " +
+       "rota em cada lugar — e, onde a conta faz sentido, quantos metros " +
+       "o lugar está acima da mancha.",
+     ficha:true, rotulo:"Abrir as fichas"},
+    {t:"O que falta, dito por nós",
+     p:"Catálogo de " + mil(n.riscos_catalogados) + " riscos da região com " +
+       "a situação de cada um. Só " + mil(n.riscos_no_mapa) + " estão " +
+       "desenhados, e o catálogo diz por que os outros não estão. " +
+       "Mapa que não mostra o próprio buraco é mapa em que não se confia."},
+    {t:"Abre sem internet",
+     p:"Zero requisição externa: nenhuma fonte, nenhum mapa de terceiro, " +
+       "nenhum rastreador. Há uma versão de arquivo único que roda de " +
+       "pendrive, numa sala sem sinal — que é a situação de boa parte " +
+       "dos distritos daqui."}
+  ];
+
+  return '<div class="faz">' +
+    "<h3>O que isto faz</h3>" +
+    '<p class="sub">Cada item abaixo leva à tela em que ele acontece.</p>' +
+    "<ol>" + ITENS.map(function(it){
+      return "<li><b>" + it.t + "</b><p>" + it.p + "</p>" +
+        (it.vista
+          ? '<button class="ver" data-vista="' + it.vista + '"' +
+            (it.camada ? ' data-camada="' + it.camada + '"' : "") +
+            ">" + it.rotulo + "</button>"
+          : "") +
+        (it.ficha
+          /* href="index.html" é reescrito pelos dois empacotadores: vira
+             ficha.html no artefato publicado e âncora interna no arquivo
+             de pendrive. Mesmo caminho das abas do topo. */
+          ? '<a class="ver" href="index.html">' + it.rotulo + "</a>"
+          : "") +
+        "</li>";
+    }).join("") + "</ol></div>";
+}
+
 var TEXTOS = {
   /* A PORTA DE ENTRADA. Ver o bloco .porta no CSS para o porque. O que
      muda aqui em relacao ao que havia antes: a tela abria em "853
@@ -3322,6 +3435,7 @@ var TEXTOS = {
       "<b>INMET</b> · <b>Serviço Geológico do Brasil</b> · " +
       "<b>OpenStreetMap</b></p>" +
     "</div>" +
+    oQueIstoFaz(n) +
     "<h2>853 municípios. Nove estruturas.</h2>" +
     '<p class="sub">Minas Gerais, dezembro de 2026</p>' +
     "<p>As nove barragens deste mapa estão em <b>três municípios vizinhos</b> " +
@@ -3685,6 +3799,15 @@ document.addEventListener("click", function(ev){
   var b = ev.target.closest("button[data-vista]");
   if(!b) return;
   if(b.dataset.vista === "aguafria") return abreComparacao();
+  /* data-camada liga o interruptor antes do voo. Sem isso, "Ver as
+     manchas" levaria a um mapa sem mancha nenhuma quando a camada
+     estivesse desligada -- e a mancha nasce DESLIGADA de propósito. Um
+     botão que promete uma coisa e entrega a tela sem ela é pior do que
+     um botão que não existe. */
+  if(b.dataset.camada){
+    ligadas[b.dataset.camada] = true;
+    assinaturaAnterior = "";
+  }
   vaiPara(b.dataset.vista);
 });
 

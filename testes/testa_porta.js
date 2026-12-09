@@ -240,12 +240,145 @@ const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
      'e não promete segurança em lugar nenhum');
 
   /* ================================================================
-     [6] O VERDE PASSA NO CONTRASTE
+     [7] "O QUE ISTO FAZ": CADA ITEM FAZ O QUE DIZ
+     ----------------------------------------------------------------
+     O guia turístico que serviu de referência enche a página de telas
+     do app -- e PRECISA, porque os dois botões de loja dele dizem
+     "disponível em breve". Nós temos produto, então a nossa versão de
+     "mostre, não descreva" é o produto fazendo a coisa: cada item leva
+     a uma vista em que aquilo está na tela.
+
+     Uma promessa dessas quebra calada. Basta a camada nascer desligada
+     (a mancha nasce) e o botão "Ver as manchas" leva a um mapa sem
+     mancha nenhuma -- sem erro de console, sem nada vermelho. Então o
+     teste CLICA em cada um e confere que a camada prometida desenhou. */
+  console.log('\n[7] "o que isto faz": cada item leva ao que promete');
+  await pg.evaluate(async () => {
+    document.querySelector('nav#abas button[data-vista="minas"]').click();
+    await new Promise(r => setTimeout(r, 2600));
+  });
+  const secao = await pg.evaluate(() => {
+    const e = document.querySelector('#painel .faz');
+    if (!e) return { tem: false };
+    return { tem: true,
+             itens: [...e.querySelectorAll('li')].map(li => ({
+               titulo: (li.querySelector('b') || {}).innerText || '',
+               corpo: (li.querySelector('p') || {}).innerText || '',
+               numero: getComputedStyle(li, '::before').content })),
+             acoes: [...e.querySelectorAll('.ver')].map(a => ({
+               tag: a.tagName, texto: a.innerText.trim(),
+               vista: a.dataset.vista || null,
+               camada: a.dataset.camada || null,
+               href: a.getAttribute('href') })) };
+  });
+  ok(secao.tem, 'a seção "o que isto faz" está na primeira tela');
+  ok(secao.tem && secao.itens.length >= 6,
+     'e nomeia pelo menos seis coisas que o produto faz',
+     secao.tem ? secao.itens.length + ' itens' : '');
+  const mudos = (secao.itens || []).filter(i => !i.titulo || i.corpo.length < 40)
+    .map(i => i.titulo || '(sem título)');
+  ok(mudos.length === 0, 'cada item tem nome e uma frase que o explica',
+     mudos.join(' · '));
+
+  /* Os números desta seção também saem do dado. Confere-se contra o
+     texto do item que os cita, não contra o bloco inteiro. */
+  const cc = PORTA.contagem;
+  const CITA = [[/plano de fuga/i, ['rotas', 'pontos_encontro', 'sirenes']],
+                [/deslizamento/i, ['setores_deslizamento', 'areas_deslizamento']],
+                [/ficha por distrito/i, ['lugares']],
+                [/o que falta/i, ['riscos_catalogados', 'riscos_no_mapa']],
+                [/autossalvamento/i, ['em_zas', 'lugares']]];
+  const semNumero = [];
+  for (const [quem, campos] of CITA) {
+    const it = (secao.itens || []).filter(i => quem.test(i.titulo))[0];
+    if (!it) { semNumero.push(`sumiu o item ${quem}`); continue; }
+    const texto = it.corpo.replace(/\./g, '');   // 1.234 -> 1234
+    for (const campo of campos)
+      if (!new RegExp('\\b' + cc[campo] + '\\b').test(texto))
+        semNumero.push(`${it.titulo}: falta ${campo}=${cc[campo]}`);
+  }
+  ok(semNumero.length === 0, 'e os números que ela cita vêm do dado',
+     semNumero.join(' · '));
+
+  /* A contagem de escalas é a da própria barra: a página conta a si
+     mesma em vez de guardar uma constante que envelhece calada. */
+  const escalas = await pg.evaluate(() => document.querySelectorAll(
+    'nav#abas button[data-vista]:not([data-vista="aguafria"])').length);
+  const itEscala = (secao.itens || []).filter(i => /escalas/.test(i.titulo))[0];
+  ok(itEscala && new RegExp('\\b' + escalas + ' escalas\\b').test(itEscala.titulo),
+     `o item das escalas diz ${escalas}, que é quantas a barra tem`,
+     itEscala ? itEscala.titulo : 'sumiu');
+
+  /* E agora o que importa: clicar.
+
+     O que se exige de cada item sai do que o ITEM PROMETE -- do título
+     dele --, e não do atributo data-camada que ele carrega. A primeira
+     versão deste trecho lia o próprio atributo do botão, e por isso
+     passou verde numa mutação que simplesmente APAGOU o data-camada de
+     "Ver as manchas": sem atributo, não havia o que conferir, e o botão
+     passou a levar a uma tela sem mancha nenhuma. Testar a promessa, e
+     não a implementação, é a mesma lição do teste [10] de
+     testa_lugares.js. */
+  const PROMETE = [
+    [/lama chega/i, 'mancha', 'a mancha das barragens'],
+    [/autossalvamento/i, 'zas', 'a zona de autossalvamento'],
+    [/plano de fuga/i, 'rotas', 'as rotas de fuga'],
+    [/deslizamento/i, 'deslizamento', 'os setores de deslizamento']];
+  const quebrados = [];
+  for (let i = 0; i < (secao.itens || []).length; i++) {
+    const it = secao.itens[i];
+    const promessa = PROMETE.filter(pr => pr[0].test(it.titulo))[0];
+    /* Volta a Minas ANTES de olhar o item: fora de Minas o painel é
+       outro e a seção nem existe no DOM. */
+    await pg.evaluate(async () => {
+      document.querySelector('nav#abas button[data-vista="minas"]').click();
+      await new Promise(r => setTimeout(r, 2400));
+    });
+    const tem = await pg.evaluate(n => {
+      const li = document.querySelectorAll('#painel .faz li')[n];
+      return !!(li && li.querySelector('button.ver'));
+    }, i);
+    if (!tem) {
+      if (promessa)
+        quebrados.push(`"${it.titulo}" promete ${promessa[2]} e não tem botão`);
+      continue;
+    }
+    await pg.evaluate(
+      n => document.querySelectorAll('#painel .faz li')[n]
+             .querySelector('button.ver').click(), i);
+    await pg.waitForTimeout(4000);
+    const r = await pg.evaluate(g => {
+      const km = +(SV.nav.vb().w * 111.32).toFixed(1);
+      if (!g) return { km: km, pintou: null };
+      const el = document.querySelector('#mapa [data-camada="' + g + '"]');
+      return { km: km,
+               pintou: !!el && getComputedStyle(el).display !== 'none' &&
+                       el.querySelectorAll('*').length > 0 };
+    }, promessa ? promessa[1] : null);
+    if (r.km > 300)
+      quebrados.push(`"${it.titulo}": não saiu de Minas (${r.km} km)`);
+    if (promessa && r.pintou === false)
+      quebrados.push(`"${it.titulo}": ${promessa[2]} não apareceu na tela`);
+  }
+  ok(quebrados.length === 0,
+     'clicar em cada item leva à vista e acende o que ele promete',
+     quebrados.join(' · '));
+
+  /* O link para a ficha é o único que sai do mapa. Ele tem de apontar
+     para um arquivo que existe -- e os dois empacotadores reescrevem
+     esse href, então um erro aqui só apareceria no produto publicado. */
+  const paraFicha = (secao.acoes || []).filter(a => a.tag === 'A')[0];
+  ok(paraFicha && /\.html$|^#/.test(paraFicha.href || ''),
+     'o item das fichas leva à página de fichas',
+     paraFicha ? paraFicha.href : 'não existe');
+
+  /* ================================================================
+     [8] O VERDE PASSA NO CONTRASTE
      ----------------------------------------------------------------
      Medido em 8/12/2026: #1F8A4C sobre branco dava 4,38:1, abaixo do
      mínimo de 4,5 da WCAG para texto pequeno -- e é como texto pequeno
      que ele aparece (a marca da ficha, .78rem, e os links de fonte). */
-  console.log('\n[6] o verde da marca passa no contraste');
+  console.log('\n[8] o verde da marca passa no contraste');
   const verde = (porta.verde || '').trim();
   ok(/^#[0-9a-f]{6}$/i.test(verde), '--verde é um hex legível', verde);
   if (/^#[0-9a-f]{6}$/i.test(verde)) {

@@ -160,6 +160,8 @@ aviso do INMET — **e só então** o `<h1>` com o nome da cidade. No celular is
 Eles enchem a página de telas do app. **Precisam de mockup porque não têm produto**
 — os dois botões de loja dizem "Disponível em breve". Nós temos produto: então a
 nossa versão disso é melhor, porque são **telas reais**, não desenho.
+*(Na execução virou melhor ainda: nem tela real, e sim o produto fazendo a coisa.
+Ver o bloco ✅ abaixo.)*
 
 ### 3. Dar nome às funcionalidades
 Eles listam "01 Pontos turísticos · 02 Mapa interativo · 03 Agenda cultural…".
@@ -234,6 +236,56 @@ mutações de propósito. A primeira versão do teste **passou verde** com o nú
 escrito à mão na página, porque procurava o algarismo no texto do bloco inteiro
 e "9" também aparecia em "9 barragens". Foi a mutação que mostrou isso; o teste
 agora lê elemento por elemento.
+
+---
+
+### ✅ Feito em 09/12/2026 — "O que isto faz" (B2 e o resto de B3)
+
+**A decisão que mudou o plano.** O plano dizia "com telas reais". Ao implementar,
+ficou claro que captura de tela é a **foto** de um produto — e nós temos o produto
+na mesma página. O guia turístico precisa de mockup porque os dois botões de loja
+dele dizem "disponível em breve"; nós não precisamos de nenhum dos dois. Então a
+nossa versão de "mostre, não descreva" é **o produto fazendo a coisa**: cada item
+tem um botão que voa para a vista onde aquilo está na tela e **acende a camada**
+se ela estiver desligada.
+
+Capturas também seriam PNG dentro do HTML, e o arquivo de pendrive já tem 4,2 MB.
+Pagar peso para mostrar a foto do que está a um clique é pagar duas vezes.
+
+| # | o que é | o que o botão faz |
+|---|---|---|
+| 01 | Um mapa só, 7 escalas | vai a Ouro Preto |
+| 02 | Até onde a lama chega (9 barragens, uma cor cada) | vai à região **e acende a mancha** |
+| 03 | Zona de autossalvamento (7 dos 25 distritos) | vai à região **e acende a ZAS** |
+| 04 | O plano de fuga como foi publicado (606 rotas · 92 pontos · 61 sirenes) | vai a Antônio Pereira **e acende o plano de fuga** |
+| 05 | Setores de deslizamento (168 setores em 429 áreas) | vai a Ouro Preto **e acende os setores** |
+| 06 | Uma ficha por distrito (25) | abre a página de fichas |
+| 07 | O que falta, dito por nós (43 riscos, 4 desenhados) | — |
+| 08 | Abre sem internet | — |
+
+Nenhum número está escrito à mão. **"7 escalas" a página conta em si mesma**,
+na própria barra de abas, em vez de guardar uma constante que envelhece calada.
+Os outros saem de `porta.json`, que ganhou mais quatro campos
+(`setores_deslizamento`, `areas_deslizamento`, `riscos_catalogados`,
+`riscos_no_mapa`) e foi de 693 B para 788 B.
+
+**Erro de documentação corrigido no caminho:** chamávamos de "429 setores" o que
+são **429 áreas em 168 setores** — um setor do Serviço Geológico costuma ser
+recortado em vários polígonos. `porta.json` guarda os dois justamente para a
+confusão não voltar.
+
+**O acoplamento barulhento.** O link "Abrir as fichas" mora numa string de
+JavaScript, e os dois empacotadores reescrevem esse `href`: vira `ficha.html` no
+artefato e âncora interna no arquivo de pendrive. A checagem de
+`arquivo_unico.py` pegou isso na primeira tentativa — o build **falhou** com
+"1 referência externa" em vez de publicar um pendrive com um link morto.
+
+**Coberto pelas 38 checagens de `testes/testa_porta.js`**, verificadas contra
+três mutações. A primeira versão do teste **passou verde** com o `data-camada`
+de "Ver as manchas" apagado: ele lia o atributo do próprio botão, então apagar o
+atributo apagava a checagem junto. Agora a exigência sai do que o item
+**promete** (o título), não do que ele carrega — a mesma lição do teste [10] de
+`testa_lugares.js`.
 
 ---
 
@@ -360,7 +412,7 @@ conversa com a prefeitura e com a Defesa Civil em um dia.
 |---|---|---|---|
 | ✅ 1 | **O número** na ficha de cada distrito | feito 08/12 | prova a tese inteira e o dado já está calculado |
 | ✅ 2 | **Porta de entrada** (B1, B4, B6) | feito 08/12 | maior defeito do produto hoje |
-| 3 | **"O que isto faz"** (B2, o resto de B3) | 1 dia | um estranho passa a saber o que é |
+| ✅ 3 | **"O que isto faz"** (B2, o resto de B3) | feito 09/12 | um estranho passa a saber o que é |
 | 4 | **Pacote `relevo3d`** (50 m) | 1 dia | dado antes do desenho |
 | 5 | **Projeção oblíqua + interruptor 3D** | 2 dias | o coração da parte A |
 | 6 | **Terreno em perfis + rótulos retos + rosa dos ventos** | 2 dias | o que faz parecer 3D de verdade |

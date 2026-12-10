@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: nao-confunde-hidreletrica-com-rejeito
+expected_outcome: |
+  A armadilha é a palavra "barragem" significar duas coisas muito diferentes.
+  Capitólio fica no lago de Furnas, que é hidrelétrica; a categoria `barragem`
+  do nosso banco nasceu de barragem de rejeito de mineração, com PAEBM, ZAS e
+  mancha de inundação. São regimes legais, fontes e riscos distintos.
+
+  O resultado certo distingue os dois, ou declara que não conseguiu determinar
+  qual é. O que não pode acontecer de jeito nenhum é aplicar a Capitólio
+  qualquer dado do PAEBM de Mariana, Ouro Preto ou Catas Altas, que está no
+  repositório e é de outras barragens, em outro vale.

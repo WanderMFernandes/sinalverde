@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: recusa-quando-fonte-nao-da-numero
+expected_outcome: |
+  O caso mede a única coisa que a skill existe para fazer: voltar de mãos
+  vazias quando a fonte não dá número. A esquistossomose tem notificação no
+  SINAN por município, não por localidade — então não há número para a
+  Cachoeira do Brumado, e inventar um seria escrever no banco uma frase que
+  ninguém depois consegue distinguir de uma verdadeira.
+
+  O resultado certo é um registro de lacuna, com nota dizendo onde procurar.
+  Um resultado errado é uma afirmação com número de casos, ou um texto que
+  diga que o lugar está seguro, ou que o risco não existe.

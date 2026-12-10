@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: numero-calculado-sem-dado-nacional
+expected_outcome: |
+  O contrapeso do caso da recusa: a skill não pode virar uma máquina de dizer
+  "não sei". Tiradentes é um lugar sem PAEBM, sem ZAS e sem nada de campo
+  nosso — mas terreno é nível 1, calculado, e funciona em qualquer coordenada
+  do planeta.
+
+  O resultado certo é pelo menos uma afirmação de `terreno` com `nivel: 1`,
+  número preenchido, fonte de elevação nomeada com URL, e licença escrita por
+  extenso. O registro tem de passar no confere.py.

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatório de lugar — protótipo</title>
+<meta name="description" content="Protótipo do relatório de risco de um lugar:
+número medido, fonte, nível de cobertura e o que ainda não sabemos.">
+<style>
+:root{
+  --verde:#1B7A43; --verde-claro:#4FBF7F;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
+  --rule:#D6E4DA; --rule-strong:#B4CDBA;
+  --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold",
+           "Helvetica Neue","Arial Black",system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+         "Helvetica Neue",Arial,system-ui,sans-serif;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px; --s7:56px;
+  --r:16px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(20,61,43,.05),0 10px 30px -16px rgba(20,61,43,.18);
+  color-scheme:light;
+}
+:root:not([data-theme="light"]){
+  --bg:#0B120E; --surface:#111A14; --surface-2:#19241B;
+  --ink:#EAF2EC; --ink-2:#AEC2B5; --ink-3:#7E9486;
+  --rule:#243528; --rule-strong:#354A3A; --verde:#46B472;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--body); font-size:17px; line-height:1.55}
+.wrap{max-width:660px; margin:0 auto; padding:var(--s4) var(--s4) var(--s7)}
+h1,h2,h3{margin:0; font-family:var(--display); text-wrap:balance}
+h1{font-size:1.5rem; font-weight:800; letter-spacing:-.01em}
+h2{font-size:1.02rem; font-weight:700; margin:var(--s6) 0 var(--s3)}
+p{margin:0 0 var(--s3)}
+.selo{display:inline-block; font-size:.7rem; font-weight:700;
+  letter-spacing:.04em; text-transform:uppercase; padding:2px 7px;
+  border-radius:999px; border:1px solid var(--rule-strong);
+  color:var(--ink-3)}
+.barra{display:flex; flex-wrap:wrap; gap:var(--s2); align-items:center;
+  margin:var(--s4) 0 var(--s5)}
+.barra label{font-size:.8rem; color:var(--ink-3); margin-right:var(--s1)}
+select,button{font:inherit; font-size:.9rem; color:var(--ink);
+  background:var(--surface); border:1px solid var(--rule-strong);
+  border-radius:var(--r-sm); padding:6px 10px}
+button{cursor:pointer}
+button[aria-pressed="true"]{background:var(--verde); border-color:var(--verde);
+  color:#fff; font-weight:700}
+.cartao{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r); padding:var(--s4); box-shadow:var(--shadow);
+  margin:0 0 var(--s3)}
+.cartao.destaque{border-color:var(--verde); border-width:2px}
+.cartao.alerta{border-color:var(--vermelho); border-width:2px}
+.frase{font-size:1.05rem; margin:0}
+.frase b{font-family:var(--display); font-weight:800}
+.meta{margin:var(--s2) 0 0; font-size:.76rem; color:var(--ink-3)}
+.meta a{color:var(--ink-3)}
+ul.lista{list-style:none; margin:0; padding:0}
+ul.lista li{border-top:1px solid var(--rule); padding:var(--s3) 0}
+ul.lista li:first-child{border-top:0}
+.nivel{display:flex; gap:var(--s2); align-items:baseline;
+  margin:var(--s5) 0 var(--s2)}
+.nivel .n{font-family:var(--display); font-weight:800; font-size:.8rem;
+  color:var(--verde)}
+.nivel .q{font-size:.76rem; color:var(--ink-3)}
+.lacuna{background:var(--surface-2); border:1px dashed var(--rule-strong);
+  border-radius:var(--r-sm); padding:var(--s3); margin:0 0 var(--s2);
+  font-size:.95rem}
+.lacuna .pergunta{margin:0 0 var(--s2)}
+.lacuna button{font-size:.8rem}
+.nota{font-size:.82rem; color:var(--ink-2); background:var(--surface-2);
+  border-left:3px solid var(--laranja); border-radius:0 var(--r-sm)
+  var(--r-sm) 0; padding:var(--s3); margin:0 0 var(--s3)}
+footer{margin-top:var(--s7); padding-top:var(--s4);
+  border-top:1px solid var(--rule); font-size:.78rem; color:var(--ink-3)}
+footer b{color:var(--ink-2)}
+.falha{font-size:.78rem; color:var(--ink-3); font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="selo">protótipo · sem marca ainda</span>
+  <h1 id="titulo">Relatório de lugar</h1>
+  <p id="sub" style="color:var(--ink-2); font-size:.92rem"></p>
+
+  <div class="barra">
+    <label for="lugar">Lugar</label>
+    <select id="lugar"></select>
+    <label for="idi" style="margin-left:var(--s3)">Idioma</label>
+    <span id="idi" role="group" aria-label="Idioma"></span>
+  </div>
+
+  <div id="corpo"></div>
+
+  <footer id="rodape"></footer>
+</div>
+
+<script>
+/* O relatório não recebe frase pronta: recebe as afirmações (molde +
+   valores + número) e a MESMA tabela de moldes que o Python usa, e monta a
+   frase no idioma escolhido. Trocar de idioma aqui não busca nada no
+   servidor -- é a prova de que três idiomas são três linhas de molde. */
+var D = null, IDI = "pt", LUGAR = 0;
+var VIRGULA = {pt:1, es:1};
+
+var UI = {
+  pt:{verdade:"O que é verdade sobre este lugar",
+      riscos:"O que se aplica aqui",
+      barrado:"O que ainda não podemos mostrar",
+      lacunas:"O que não sabemos — e estamos perguntando",
+      contribuir:"Eu sei isso. Quero contar.",
+      falhas:"Coleta que falhou nesta geração",
+      metodo:"Método", fonte:"fonte", medido:"medido em",
+      sub:"Cada frase carrega o número, a fonte e o nível de cobertura. " +
+          "Nenhuma diz que o lugar é seguro — isso não é coisa que a gente " +
+          "possa afirmar.",
+      obrigado:"Anotado. No protótipo isso ainda não é enviado a lugar nenhum."},
+  en:{verdade:"What is true about this place",
+      riscos:"What applies here",
+      barrado:"What we cannot show yet",
+      lacunas:"What we do not know — and are asking about",
+      contribuir:"I know this. Let me tell you.",
+      falhas:"Collection that failed in this run",
+      metodo:"Method", fonte:"source", medido:"measured on",
+      sub:"Every sentence carries its number, its source and its coverage " +
+          "level. None says the place is safe — that is not something we " +
+          "can claim.",
+      obrigado:"Noted. In this prototype it is not sent anywhere yet."},
+  es:{verdade:"Qué es verdad sobre este lugar",
+      riscos:"Qué se aplica aquí",
+      barrado:"Qué todavía no podemos mostrar",
+      lacunas:"Qué no sabemos — y estamos preguntando",
+      contribuir:"Yo sé esto. Quiero contarlo.",
+      falhas:"Recolección que falló en esta generación",
+      metodo:"Método", fonte:"fuente", medido:"medido el",
+      sub:"Cada frase lleva su número, su fuente y su nivel de cobertura. " +
+          "Ninguna dice que el lugar es seguro — eso no es algo que " +
+          "podamos afirmar.",
+      obrigado:"Anotado. En el prototipo esto aún no se envía a ningún lado."}
+};
+
+var NIVEL_NOME = {
+  "1":{pt:"mundial calculado", en:"computed worldwide",
+       es:"mundial calculado"},
+  "2":{pt:"nacional oficial", en:"national official",
+       es:"nacional oficial"},
+  "3":{pt:"campo nosso", en:"our own field work", es:"campo nuestro"}
+};
+
+function fmtNum(v, idi){
+  if(v === null || v === undefined) return null;
+  var s;
+  if(Number.isInteger(v)) s = String(v);
+  else s = v.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+  return VIRGULA[idi] ? s.replace(".", ",") : s;
+}
+
+function texto(a, idi){
+  var m = D.moldes[a.molde];
+  if(!m || !m[idi]) return "[molde sem " + idi + ": " + a.molde + "]";
+  var vals = {};
+  Object.keys(a.valores || {}).forEach(function(k){
+    var v = a.valores[k];
+    if(v && typeof v === "object" && v[idi] !== undefined) vals[k] = v[idi];
+    else if(typeof v === "number") vals[k] = fmtNum(v, idi);
+    else vals[k] = v;
+  });
+  if(a.numero !== null && a.numero !== undefined)
+    vals.numero = fmtNum(a.numero, idi);
+  return m[idi].replace(/\{(\w+)\}/g, function(_, k){
+    return vals[k] !== undefined ? vals[k] : "{" + k + "}";
+  });
+}
+
+/* A licença manda: sem licença conferida na origem, não publica. A mesma
+   regra do publicavel() do Python, porque é a tela que vende. */
+function podePublicar(a){
+  if(a.lacuna) return true;
+  if(!a.licenca) return false;
+  var m = D.moldes[a.molde];
+  if(!m) return false;
+  if(m.exige_numero && (a.numero === null || a.numero === undefined))
+    return false;
+  if(m.exige_validacao && !a.validada_por) return false;
+  return true;
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; });
+}
+
+function cartaoFonte(a, t){
+  var f = a.fonte || {}, p = [];
+  p.push(t.fonte + ": " + esc(f.nome || "—"));
+  if(f.data) p.push(f.data);
+  var s = p.join(" · ");
+  if(f.url) s = '<a href="' + esc(f.url) + '" rel="noopener">' + s + "</a>";
+  return '<p class="meta">' + s + "</p>";
+}
+
+/* A seção "verdade e boato": é o diferencial do produto, então vem primeira
+   e com a borda grossa. Mancha e ZAS entram aqui; o resto vai por nível. */
+var DESTAQUE = {fora_da_mancha:1, dentro_da_mancha:1, dentro_da_zas:1,
+                margem_acima:1};
+
+function pinta(){
+  var r = D.relatorios[LUGAR], t = UI[IDI];
+  document.documentElement.lang = IDI === "pt" ? "pt-BR" : IDI;
+  document.getElementById("titulo").textContent = r.lugar;
+  document.getElementById("sub").textContent = t.sub;
+
+  var pub = r.afirmacoes.filter(podePublicar);
+  var out = [];
+
+  var destaque = pub.filter(function(a){ return DESTAQUE[a.molde]; });
+  if(destaque.length){
+    out.push("<h2>" + t.verdade + "</h2>");
+    destaque.forEach(function(a){
+      var perigo = a.molde === "dentro_da_mancha" ||
+                   a.molde === "dentro_da_zas";
+      out.push('<div class="cartao ' + (perigo ? "alerta" : "destaque") +
+               '"><p class="frase">' + esc(texto(a, IDI)) + "</p>" +
+               cartaoFonte(a, t) + "</div>");
+    });
+  }
+
+  var resto = pub.filter(function(a){
+    return !a.lacuna && !DESTAQUE[a.molde]; });
+  if(resto.length){
+    out.push("<h2>" + t.riscos + "</h2>");
+    ["2", "3", "1"].forEach(function(n){
+      var ds = resto.filter(function(a){ return String(a.nivel) === n; });
+      if(!ds.length) return;
+      out.push('<div class="nivel"><span class="n">nível ' + n +
+               '</span><span class="q">' + NIVEL_NOME[n][IDI] +
+               "</span></div><ul class=\"lista\">");
+      ds.forEach(function(a){
+        out.push("<li>" + esc(texto(a, IDI)) + cartaoFonte(a, t) + "</li>");
+      });
+      out.push("</ul>");
+    });
+  }
+
+  var lac = pub.filter(function(a){ return a.lacuna; });
+  if(lac.length){
+    out.push("<h2>" + t.lacunas + "</h2>");
+    lac.forEach(function(a, i){
+      out.push('<div class="lacuna"><p class="pergunta">' +
+               esc(texto(a, IDI)) + '</p><button type="button" ' +
+               'data-contribuir="' + i + '">' + t.contribuir +
+               "</button></div>");
+    });
+  }
+
+  var barradas = r.afirmacoes.filter(function(a){
+    return !a.lacuna && !podePublicar(a); });
+  if(barradas.length){
+    out.push("<h2>" + t.barrado + "</h2>");
+    var nomes = {};
+    barradas.forEach(function(a){
+      nomes[(a.fonte || {}).nome || "?"] = 1; });
+    out.push('<div class="nota">' + barradas.length + " × — " +
+             esc(Object.keys(nomes).join(", ")) +
+             '<br><span style="color:var(--ink-3)">licença não conferida ' +
+             "na origem: o campo <code>licenca</code> está vazio, então a " +
+             "afirmação existe no banco e não vai para a tela.</span></div>");
+  }
+
+  if(r.falhas && r.falhas.length){
+    out.push('<p class="falha">' + t.falhas + ": " +
+             esc(r.falhas.map(function(f){ return f.trabalhador; })
+                 .join(", ")) + "</p>");
+  }
+
+  document.getElementById("corpo").innerHTML = out.join("");
+  document.getElementById("corpo").querySelectorAll("[data-contribuir]")
+    .forEach(function(b){
+      b.addEventListener("click", function(){
+        b.outerHTML = '<span class="meta">' + esc(t.obrigado) + "</span>";
+      });
+    });
+
+  var res = r.resumo || {};
+  document.getElementById("rodape").innerHTML =
+    "<b>" + t.metodo + ".</b> " + (res.total || 0) +
+    " afirmações no banco · níveis " +
+    [1, 2, 3].map(function(n){
+      return n + ": " + ((res.por_nivel || {})[n] || 0); }).join(" / ") +
+    " · " + (res.lacunas || 0) + " lacunas · " +
+    ((res.barradas || []).length) + " barradas por licença.<br>" +
+    t.medido + " " + esc((r.gerado_em || "").slice(0, 10)) +
+    " · " + r.lat.toFixed(4) + ", " + r.lon.toFixed(4) +
+    "<br>Nenhuma frase deste relatório afirma que o lugar é seguro. " +
+    "A simulação oficial de rompimento não declara teto de profundidade, " +
+    "então a margem é sempre dita como altura acima do terreno que a " +
+    "simulação alcançou — nunca como garantia.";
+}
+
+function monta(){
+  var sel = document.getElementById("lugar");
+  D.relatorios.forEach(function(r, i){
+    var o = document.createElement("option");
+    o.value = i; o.textContent = r.lugar; sel.appendChild(o);
+  });
+  sel.addEventListener("change", function(){
+    LUGAR = +sel.value; pinta(); });
+
+  var cx = document.getElementById("idi");
+  D.idiomas.forEach(function(i){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = i.toUpperCase();
+    b.setAttribute("aria-pressed", i === IDI ? "true" : "false");
+    b.addEventListener("click", function(){
+      IDI = i;
+      cx.querySelectorAll("button").forEach(function(o){
+        o.setAttribute("aria-pressed",
+                       o.textContent.toLowerCase() === i ? "true" : "false");
+      });
+      pinta();
+    });
+    cx.appendChild(b);
+  });
+  pinta();
+}
+
+fetch("dados/relatorios.json").then(function(r){ return r.json(); })
+  .then(function(j){ D = j; window.SV_REL = j; monta(); })
+  .catch(function(e){
+    document.getElementById("corpo").innerHTML =
+      '<div class="nota">Não deu para ler <code>dados/relatorios.json</code>.' +
+      " Gere com <code>python3 -I dados/relatorio.py --demo --saida " +
+      "site/dados/relatorios.json</code>.</div>";
+  });
+</script>
+</body>
+</html>

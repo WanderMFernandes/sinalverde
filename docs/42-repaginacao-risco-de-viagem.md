@@ -137,7 +137,14 @@ que o projeto nasceu para resolver.
 A sua ideia — *"não sabemos tal coisa, se você souber nos responda"* — é a melhor coisa da
 reunião, e ela é exatamente o oposto de um feed: **a gente publica a lacuna, não o boato.**
 O banco já sabe o que não sabe (`numero: null`, `nivel` ausente), então a lista de perguntas
-abertas por lugar **sai de graça da estrutura**. Três regras:
+abertas por lugar **sai de graça da estrutura**.
+
+> **Correção do Wander, 10/12:** não é wikipédia no sentido de editar. **O usuário ENVIA
+> informação nova; não mexe no que já está lá.** Isso simplifica muito: não precisa de
+> histórico de versão, não precisa de reversão, não precisa de moderação de edição. É caixa
+> de entrada, não wiki editável.
+
+Três regras:
 
 1. a contribuição nasce em fila, nunca publicada direta;
 2. categorias fechadas para contribuição: crime em grão fino, `dificuldade_locomocao`
@@ -352,6 +359,86 @@ empresa.
 
 ---
 
+---
+
+## ✅ Feito em 10/12/2026 — o protótipo, e as quatro coisas que ele ensinou
+
+Construído: `dados/afirmacao.py` (o esquema), `dados/moldes.py` (20 moldes × 3 idiomas),
+`dados/relatorio.py` (cinco trabalhadores) e `site/relatorio.html` (a tela). Cinco lugares
+de demonstração: Mariana, Antônio Pereira, Catas Altas, **Kyoto e Cusco**.
+
+Funciona de ponta a ponta. Mariana sai com **9,85 km fora da mancha oficial da Doutor** —
+o mesmo número que a medição independente deu —, Cusco sai com **3 336 m de altitude** e
+hospital a 0,5 km, e Antônio Pereira sai com quatro cartões vermelhos: dentro da mancha e
+dentro da ZAS da Doutor **e** da Timbopeba.
+
+### 1. "O farmácia mais próximo" — molde com valor traduzível não basta
+
+A primeira versão do molde era `"O {equipamento} mais próximo"`. Com
+`{equipamento}="farmácia"` ela imprimiu **"O farmácia mais próximo"**. Português e espanhol
+têm gênero; inglês não — então o defeito aparece em dois dos três idiomas e **passa
+despercebido por quem revisa o inglês**.
+
+A correção não é escrever dois moldes por equipamento: é a concordância morar **dentro** do
+valor traduzível, que passa a ser a locução inteira (`"a farmácia mais próxima"`), e o molde
+ficar sem artigo ao lado do encaixe (`"Distância até {equipamento} mapeado: {numero} km."`).
+`sem_genero_junto_do_encaixe()` recusa o contrário, e foi **verificado por mutação**: com o
+molde errado de volta, o teste acusa.
+
+Isso não enfraquece a tese dos três idiomas — confirma o preço dela. Molde traduz número de
+graça; **gramática, não.**
+
+### 2. A ODbL tem compartilhamento pela mesma licença — e isso é problema de negócio
+
+O próprio servidor do Overpass declara: *"The data is made available under ODbL."* A ODbL
+exige atribuição **e compartilhamento pela mesma licença**. Um banco derivado de OSM que a
+gente **distribua** pode ter de sair sob ODbL também — o que colide de frente com "super
+banco de dados proprietário que a gente vende".
+
+Não é impedimento resolvido aqui, e não dá para resolver lendo: é pergunta para quem entende
+de licença de dado. Entra na lista de abertas. Enquanto isso, o campo `licenca` do OSM está
+preenchido com a ressalva escrita por extenso.
+
+### 3. Cartão verde embaixo de cartão vermelho
+
+Visto na tela, não no código: Antônio Pereira mostrava quatro cartões vermelhos de "está
+DENTRO" e, logo abaixo, um cartão **verde** dizendo "está a 13,19 km fora da mancha da
+Xingu". Verde embaixo de vermelho, na mesma seção, é tranquilizar ao lado do alerta.
+
+Regra nova, já no código: **se o lugar está dentro de alguma mancha, as outras não entram.**
+Estar longe de uma terceira barragem não muda nada para quem já está dentro de duas.
+
+### 4. O relatório de Kyoto é fino — e esse é o preço de "mundial desde o começo"
+
+Kyoto sai com **4 afirmações de nível 1, zero de nível 2, zero de nível 3** e quatro lacunas
+declaradas. O relatório é honesto: o rodapé diz `níveis 1: 4 / 2: 0 / 3: 0` e a tela declara
+que fora do Brasil ainda não lemos dado de barragem.
+
+Honesto, sim. **Mas alguém pagaria R$ 9,90 por ele?** Essa é a pergunta que o protótipo
+coloca na mesa, e ela é a mesma decisão de escopo, vista pelo lado do caixa: para Mariana o
+relatório tem 17 afirmações e três níveis; para Kyoto tem quatro e um nível. O produto pago
+provavelmente precisa de um piso de cobertura — "este lugar ainda não tem relatório pago" —
+em vez de vender fino pelo mesmo preço.
+
+### O que estava no ar, e o que não estava
+
+| Fonte | Estado em 10/12/2026 |
+|---|---|
+| ladrilhos terrarium (elevação) | ✅ |
+| Open-Meteo | ✅ |
+| USGS (sismos) | ✅ coleta, ❌ **barrado por licença não conferida** |
+| `overpass-api.de` | ❌ conexão resetada |
+| `overpass.kumi.systems` | ❌ erro de servidor (banco desmontado) |
+| `overpass.private.coffee` | ❌ erro |
+| **API crua do OSM** (`api.openstreetmap.org`) | ✅ **é o caminho que funciona hoje** |
+
+O trabalhador tenta Overpass e cai para a API crua. Custa caro — a caixa vem inteira, 3,5 MB
+para 5 km — e em cidade densa estoura o limite da API, então ele encolhe o raio uma vez
+antes de desistir. Em Kyoto nem assim passou, e **a falha entrou no relatório como falha
+nomeada**, que é o comportamento certo.
+
+---
+
 ## As perguntas que continuam abertas
 
 Não dá para fechar estas aqui sozinho:
@@ -366,6 +453,10 @@ Não dá para fechar estas aqui sozinho:
 6. **A aula precisa de alinhamento com a BNCC** para a Secretaria de Educação comprar?
 7. **O conteúdo de Nível 1 que não tem número** — aviso consular, por exemplo — pode entrar
    citado, ou fica fora?
+8. **A ODbL do OpenStreetMap obriga a gente a abrir o banco derivado?** Achado do protótipo;
+   decide se OSM pode ser fonte de um produto pago ou se só serve para a versão grátis.
+9. **Existe piso de cobertura para cobrar?** O relatório de Kyoto tem 4 afirmações; o de
+   Mariana, 17. Vender os dois a R$ 9,90 é vender coisas diferentes pelo mesmo preço.
 
 ## Fora de escopo, e o motivo
 

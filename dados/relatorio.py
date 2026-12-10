@@ -1,0 +1,559 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+dados/relatorio.py — o protótipo do relatório de um lugar.
+
+O QUE ELE PROVA
+---------------
+1. Que "mundial calculado" existe: dá uma coordenada qualquer do planeta e
+   sai número -- altitude, altura acima do vale, inclinação, chuva prevista,
+   sismos no raio de 100 km, distância ao hospital. Sem ninguém ter ido lá.
+2. Que "nacional oficial" e "campo nosso" entram por cima, onde existem:
+   nos três municípios do piloto sai a conta da mancha, a ZAS, a sirene, o
+   ponto de encontro e as rotas não validadas.
+3. Que três idiomas são três moldes, não três redações.
+4. Que licença não conferida BARRA a publicação, antes de a gente cobrar.
+
+CADA TRABALHADOR É ISOLADO DE PROPÓSITO
+---------------------------------------
+Host fora do ar, cota estourada, servidor que reseta a conexão: a falha
+entra no relatório como falha, nomeada, e os outros trabalhadores seguem.
+Protótipo que só funciona com tudo no ar não é protótipo, é demonstração.
+
+COMO RODAR
+----------
+  python3 -I dados/relatorio.py --lugar "Mariana" --lon -43.4166 --lat -20.3778
+  python3 -I dados/relatorio.py --demo        # grava site/dados/relatorios.json
+"""
+
+import argparse
+import datetime
+import json
+import math
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+
+import afirmacao as A                                          # noqa: E402
+import moldes as M                                             # noqa: E402
+import relevo as R                                             # noqa: E402
+
+MAPA = os.path.join(AQUI, "mapa")
+UA = {"User-Agent": "sinal-verde-mapa-de-risco/1.0"}
+
+# As licenças que o projeto JÁ carrega nos pacotes de dado, reaproveitadas
+# com a mesma redação. "a conferir na origem" é estado de primeira classe:
+# barra a publicação e aparece no relatório como pendência, que é
+# exatamente o trabalho da tarefa #39.
+LIC = {
+    "terrarium": "dado público; ver https://github.com/tilezen/joerd",
+    "open-meteo": "dado aberto; ver https://open-meteo.com/en/license",
+    # ODbL, declarada pelo próprio servidor na resposta ("The data is made
+    # available under ODbL"). ATENÇÃO, e isto é achado de negócio, não
+    # detalhe: a ODbL tem COMPARTILHAMENTO PELA MESMA LICENÇA. Banco derivado
+    # de OSM que a gente distribua pode ter de sair sob ODbL também -- o que
+    # colide com "super banco de dados proprietário". Entra como pergunta
+    # aberta no docs/42, não como impedimento resolvido aqui.
+    "osm": "ODbL — atribuição obrigatória e compartilhamento pela mesma "
+           "licença; ver https://www.openstreetmap.org/copyright",
+    "usgs": None,    # obra do governo dos EUA, mas não conferido na origem
+    "paebm": "documento público do PAEBM; uso citado e atribuído",
+}
+
+
+def agora():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(
+        timespec="seconds")
+
+
+def pega_json(url, tentativas=3, timeout=45):
+    erro = None
+    for n in range(tentativas):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except Exception as e:                                 # noqa: BLE001
+            erro = e
+            if n < tentativas - 1:
+                time.sleep([1, 3][n])
+    raise erro
+
+
+# =========================================================== NÍVEL 1 · terreno
+def grade_local(lon, lat, raio_km=2.0, z=13):
+    """Baixa os ladrilhos terrarium que cobrem a caixa e devolve
+    (altura_em(lon,lat), lista de alturas da caixa, passo_m).
+
+    z=13 dá cerca de 18 m por pixel nesta latitude -- fino o suficiente para
+    achar o fundo de vale, grosso o suficiente para a caixa de 2 km caber em
+    poucos ladrilhos."""
+    kx, ky = A.km_por_grau(lat)
+    dlon, dlat = raio_km / kx, raio_km / ky
+    x0, x1 = R.tile_x(lon - dlon, z), R.tile_x(lon + dlon, z)
+    y0, y1 = R.tile_y(lat + dlat, z), R.tile_y(lat - dlat, z)
+    tx0, tx1 = int(math.floor(x0)), int(math.floor(x1))
+    ty0, ty1 = int(math.floor(y0)), int(math.floor(y1))
+
+    ladrilhos = {}
+    for tx in range(tx0, tx1 + 1):
+        for ty in range(ty0, ty1 + 1):
+            larg, alt, canais, px = R.le_png(R.baixa(z, tx, ty))
+            ladrilhos[(tx, ty)] = (larg, alt, canais, px)
+
+    def altura(lo, la):
+        fx, fy = R.tile_x(lo, z), R.tile_y(la, z)
+        tx, ty = int(math.floor(fx)), int(math.floor(fy))
+        d = ladrilhos.get((tx, ty))
+        if not d:
+            return None
+        larg, alt, canais, px = d
+        i = min(larg - 1, max(0, int((fx - tx) * larg)))
+        j = min(alt - 1, max(0, int((fy - ty) * alt)))
+        k = (j * larg + i) * canais
+        return (px[k] * 256.0 + px[k + 1] + px[k + 2] / 256.0) - 32768.0
+
+    # amostra uma grade de 41x41 na caixa: 1 681 pontos, passo de ~100 m
+    n = 41
+    alturas = []
+    for jj in range(n):
+        for ii in range(n):
+            lo = lon - dlon + 2 * dlon * ii / (n - 1)
+            la = lat - dlat + 2 * dlat * jj / (n - 1)
+            h = altura(lo, la)
+            if h is not None:
+                alturas.append(h)
+    passo_m = 2 * raio_km * 1000.0 / (n - 1)
+    return altura, alturas, passo_m
+
+
+def n1_terreno(lugar, lon, lat):
+    fonte = A.fonte("ladrilhos de elevação terrarium (SRTM/NASA e outras)",
+                    "https://github.com/tilezen/joerd", "contínuo")
+    altura, caixa, passo = grade_local(lon, lat)
+    h = altura(lon, lat)
+    saida = []
+    if h is None:
+        return saida
+    saida.append(A.afirma(lugar, "terreno", "altitude", 1, fonte,
+                          LIC["terrarium"], {"lugar": lugar},
+                          numero=round(h), unidade="m"))
+    if caixa:
+        fundo = min(caixa)
+        saida.append(A.afirma(lugar, "terreno", "acima_do_vale", 1, fonte,
+                              LIC["terrarium"], {"lugar": lugar},
+                              numero=round(h - fundo), unidade="m"))
+    # inclinação: média do gradiente nas quatro direções, a ~100 m
+    kx, ky = A.km_por_grau(lat)
+    d = 0.1
+    viz = [altura(lon + d / kx, lat), altura(lon - d / kx, lat),
+           altura(lon, lat + d / ky), altura(lon, lat - d / ky)]
+    gs = [abs(v - h) / 100.0 for v in viz if v is not None]
+    if gs:
+        graus = math.degrees(math.atan(sum(gs) / len(gs)))
+        saida.append(A.afirma(lugar, "terreno", "inclinacao", 1, fonte,
+                              LIC["terrarium"], {"lugar": lugar},
+                              numero=round(graus, 1), unidade="graus"))
+    return saida
+
+
+# ============================================================= NÍVEL 1 · clima
+def n1_clima(lugar, lon, lat, dias=3):
+    url = ("https://api.open-meteo.com/v1/forecast"
+           f"?latitude={lat:.4f}&longitude={lon:.4f}"
+           f"&daily=precipitation_sum&forecast_days={dias}&timezone=auto")
+    d = pega_json(url)
+    soma = sum(v for v in (d.get("daily", {}).get("precipitation_sum") or [])
+               if v is not None)
+    fonte = A.fonte("Open-Meteo", "https://open-meteo.com", agora()[:10])
+    return [A.afirma(lugar, "clima", "chuva_prevista", 1, fonte,
+                     LIC["open-meteo"], {"lugar": lugar, "dias": dias},
+                     numero=round(soma, 1), unidade="mm")]
+
+
+# ============================================================= NÍVEL 1 · sismo
+def n1_sismo(lugar, lon, lat, raio=100, mag=4.0, desde="1975-01-01"):
+    url = ("https://earthquake.usgs.gov/fdsnws/event/1/query"
+           f"?format=geojson&latitude={lat:.4f}&longitude={lon:.4f}"
+           f"&maxradiuskm={raio}&minmagnitude={mag}&starttime={desde}"
+           "&orderby=magnitude&limit=1000")
+    d = pega_json(url)
+    fs = d.get("features", [])
+    fonte = A.fonte("catálogo de sismos do USGS",
+                    "https://earthquake.usgs.gov/fdsnws/event/1/",
+                    agora()[:10])
+    vals = {"lugar": lugar, "magnitude": mag, "raio": raio,
+            "desde": desde[:4]}
+    saida = [A.afirma(lugar, "sismo", "sismos_proximos", 1, fonte,
+                      LIC["usgs"], vals, numero=len(fs), unidade="sismos")]
+    if fs:
+        p = fs[0]["properties"]
+        g = fs[0]["geometry"]["coordinates"]
+        quando = datetime.datetime.fromtimestamp(
+            p["time"] / 1000, datetime.timezone.utc).strftime("%m/%Y")
+        saida.append(A.afirma(
+            lugar, "sismo", "sismo_maior", 1, fonte, LIC["usgs"],
+            {"quando": quando,
+             "distancia": round(A.distancia_km(lon, lat, g[0], g[1]))},
+            numero=round(p.get("mag") or 0, 1), unidade="magnitude"))
+    return saida
+
+
+# =========================================================== NÍVEL 1 · socorro
+OVERPASS = ("https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter")
+
+# A locução INTEIRA, com artigo e concordância, porque é ela que entra no
+# encaixe do molde (ver regra 5 em moldes.py).
+EQUIPAMENTO = {
+    "hospital": {"pt": "o hospital mais próximo",
+                 "en": "the nearest hospital",
+                 "es": "el hospital más cercano"},
+    "pharmacy": {"pt": "a farmácia mais próxima",
+                 "en": "the nearest pharmacy",
+                 "es": "la farmacia más cercana"},
+    "police": {"pt": "o posto de polícia mais próximo",
+               "en": "the nearest police station",
+               "es": "el puesto de policía más cercano"},
+    "drinking_water": {"pt": "o ponto de água potável mais próximo",
+                       "en": "the nearest drinking water point",
+                       "es": "el punto de agua potable más cercano"},
+}
+
+
+def _osm_api(lon, lat, raio_km):
+    """Equipamentos pela API crua do OSM. É o host que ruas.py já usa, e em
+    10/12/2026 era o único de pé: overpass-api.de resetava a conexão e os dois
+    espelhos devolviam erro de servidor (o kumi, com o banco desmontado).
+
+    Custa caro -- a caixa vem inteira, 3,5 MB para 5 km -- então o Overpass
+    continua sendo o caminho preferido quando volta. Aqui vale a regra do
+    protótipo: funcionar hoje, com o que está no ar."""
+    import xml.etree.ElementTree as ET
+    kx, ky = A.km_por_grau(lat)
+    dlon, dlat = raio_km / kx, raio_km / ky
+    url = ("https://api.openstreetmap.org/api/0.6/map?bbox="
+           f"{lon - dlon:.5f},{lat - dlat:.5f},"
+           f"{lon + dlon:.5f},{lat + dlat:.5f}")
+    req = urllib.request.Request(url, headers=UA)
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            arvore = ET.fromstring(r.read())
+    except Exception:                                          # noqa: BLE001
+        # A API recusa caixa com nós demais (400). Em cidade densa -- Kyoto,
+        # Cusco -- 5 km estoura. Encolhe uma vez e tenta de novo, em vez de
+        # devolver nada: meio raio com hospital é melhor que raio nenhum.
+        if raio_km <= 1.5:
+            raise
+        return _osm_api(lon, lat, raio_km / 2.5)
+
+    nos = {}
+    for n in arvore.iter("node"):
+        nos[n.get("id")] = (float(n.get("lon")), float(n.get("lat")))
+    achados = []
+    for el in list(arvore.iter("node")) + list(arvore.iter("way")):
+        am = None
+        for t in el.findall("tag"):
+            if t.get("k") == "amenity":
+                am = t.get("v")
+                break
+        if am not in EQUIPAMENTO:
+            continue
+        if el.tag == "node":
+            c = nos.get(el.get("id"))
+        else:
+            pts = [nos[nd.get("ref")] for nd in el.findall("nd")
+                   if nd.get("ref") in nos]
+            c = (sum(p[0] for p in pts) / len(pts),
+                 sum(p[1] for p in pts) / len(pts)) if pts else None
+        if c:
+            achados.append((am, c[0], c[1]))
+    return achados
+
+
+def _overpass(lon, lat, raio_m):
+    chaves = "|".join(EQUIPAMENTO)
+    q = (f'[out:json][timeout:40];'
+         f'nwr(around:{raio_m},{lat:.5f},{lon:.5f})'
+         f'["amenity"~"^({chaves})$"];out center 400;')
+    ultimo = None
+    for base in OVERPASS:
+        try:
+            d = pega_json(base + "?data=" + urllib.parse.quote(q),
+                          tentativas=1, timeout=60)
+            saida = []
+            for el in d.get("elements", []):
+                t = el.get("tags") or {}
+                am = t.get("amenity")
+                lo = el.get("lon", (el.get("center") or {}).get("lon"))
+                la = el.get("lat", (el.get("center") or {}).get("lat"))
+                if am in EQUIPAMENTO and lo is not None and la is not None:
+                    saida.append((am, lo, la))
+            return saida
+        except Exception as e:                                 # noqa: BLE001
+            ultimo = e
+    raise ultimo
+
+
+def n1_socorro(lugar, lon, lat, raio_km=5.0):
+    try:
+        achados = _overpass(lon, lat, int(raio_km * 1000))
+    except Exception:                                          # noqa: BLE001
+        achados = _osm_api(lon, lat, raio_km)
+
+    perto = {}
+    for am, lo, la in achados:
+        km = A.distancia_km(lon, lat, lo, la)
+        if am not in perto or km < perto[am]:
+            perto[am] = km
+
+    fonte = A.fonte("OpenStreetMap", "https://www.openstreetmap.org",
+                    agora()[:10])
+    saida = []
+    if not perto:
+        return [A.afirma(lugar, "socorro", "sem_equipamento_mapeado", 1,
+                         fonte, LIC["osm"],
+                         {"lugar": lugar, "raio": round(raio_km, 1)})]
+    for am, km in sorted(perto.items(), key=lambda kv: kv[1]):
+        saida.append(A.afirma(
+            lugar, "socorro", "equipamento_mais_proximo", 1, fonte,
+            LIC["osm"], {"lugar": lugar, "equipamento": EQUIPAMENTO[am]},
+            numero=round(km, 1), unidade="km"))
+    return saida
+
+
+# ===================================================== NÍVEL 2 e 3 · o nosso
+_CACHE = {}
+
+
+def geo(arq):
+    if arq not in _CACHE:
+        with open(os.path.join(MAPA, arq), encoding="utf-8") as f:
+            _CACHE[arq] = json.load(f)
+    return _CACHE[arq]
+
+
+def n23_barragem(lugar, lon, lat):
+    """O que só nós temos. Devolve [] fora da área do piloto -- e isso é o
+    comportamento certo: o relatório então declara a lacuna, em vez de
+    inventar."""
+    saida = []
+    f_paebm = A.fonte("PAEBM / Vale S.A., consolidado por nós",
+                      None, "2026-12")
+
+    man = geo("mancha-inundacao.geojson")["features"]
+    zas = geo("zas.geojson")["features"]
+    chaves = sorted({f["properties"].get("chave") for f in man})
+
+    # Cinco barragens numa lista é ruído: para a seção "verdade e boato" o
+    # que importa é a que a pessoa teme, e ela é a mais perto. Então: SEMPRE
+    # as que contêm o ponto (é o fato mais grave que existe sobre o lugar) e,
+    # dessas que não contêm, as duas mais próximas dentro de 15 km.
+    perto = []
+    for ch in chaves:
+        mf = [f for f in man if f["properties"].get("chave") == ch]
+        polis = [p for f in mf for p in A.aneis(f["geometry"])]
+        d = A.dist_a_borda_km(polis, lon, lat)
+        if d is None:
+            continue
+        perto.append((A.dentro(polis, lon, lat), d, ch,
+                      mf[0]["properties"].get("barragem") or ch, polis))
+    dentro_de = [x for x in perto if x[0]]
+    # Se o lugar está dentro de ALGUMA mancha, as outras não entram. Medido
+    # na tela em 10/12/2026: Antônio Pereira mostrava quatro cartões
+    # vermelhos de "está DENTRO" e, logo abaixo, um cartão verde dizendo
+    # "está a 13,19 km fora da mancha da Xingu". Verde embaixo de vermelho,
+    # na mesma seção, é tranquilizar ao lado do alerta -- e estar longe de
+    # uma terceira barragem não muda nada para quem já está dentro de duas.
+    fora_de = [] if dentro_de else sorted(
+        [x for x in perto if not x[0] and x[1] <= 15.0],
+        key=lambda x: x[1])[:2]
+
+    for esta_dentro, d, ch, nome, polis in dentro_de + fora_de:
+        vals = {"lugar": lugar, "barragem": nome}
+        if esta_dentro:
+            saida.append(A.afirma(lugar, "barragem", "dentro_da_mancha", 2,
+                                  f_paebm, LIC["paebm"], vals))
+        else:
+            saida.append(A.afirma(lugar, "barragem", "fora_da_mancha", 2,
+                                  f_paebm, LIC["paebm"], vals,
+                                  numero=round(d, 2), unidade="km"))
+        zf = [f for f in zas if f["properties"].get("chave") == ch]
+        zpolis = [p for f in zf for p in A.aneis(f["geometry"])]
+        if zpolis and A.dentro(zpolis, lon, lat):
+            saida.append(A.afirma(lugar, "barragem", "dentro_da_zas", 2,
+                                  f_paebm, LIC["paebm"], vals))
+
+    # campo nosso: sirene, ponto de encontro, rotas
+    def mais_perto(arq):
+        melhor = None
+        for f in geo(arq)["features"]:
+            c = f["geometry"]["coordinates"]
+            km = A.distancia_km(lon, lat, c[0], c[1])
+            if melhor is None or km < melhor:
+                melhor = km
+        return melhor
+
+    s = mais_perto("sirenes.geojson")
+    if s is not None and s <= 25:
+        # metro abaixo de 1 km, km acima: "10951 m" é número certo e frase
+        # errada, e o mapa já resolve isso assim (rotuloDist, em mapa.html).
+        if s < 1.0:
+            saida.append(A.afirma(lugar, "barragem", "sirene_mais_proxima",
+                                  3, f_paebm, LIC["paebm"],
+                                  {"lugar": lugar},
+                                  numero=round(s * 1000), unidade="m"))
+        else:
+            saida.append(A.afirma(lugar, "barragem",
+                                  "sirene_mais_proxima_km", 3, f_paebm,
+                                  LIC["paebm"], {"lugar": lugar},
+                                  numero=round(s, 1), unidade="km"))
+    p = mais_perto("pontos-encontro.geojson")
+    if p is not None and p <= 25:
+        saida.append(A.afirma(lugar, "barragem", "ponto_de_encontro", 3,
+                              f_paebm, LIC["paebm"], {"lugar": lugar},
+                              numero=round(p, 1), unidade="km"))
+
+    raio = 5.0
+    n = 0
+    for f in geo("rotas-fuga.geojson")["features"]:
+        if any(A.distancia_km(lon, lat, c[0], c[1]) <= raio
+               for c in f["geometry"]["coordinates"]):
+            n += 1
+    if n:
+        saida.append(A.afirma(lugar, "barragem", "rotas_nao_validadas", 3,
+                              f_paebm, LIC["paebm"],
+                              {"lugar": lugar, "raio": raio}, numero=n,
+                              unidade="rotas", validada_por=None))
+    return saida
+
+
+# ==================================================================== lacunas
+def lacunas(lugar, afirmacoes):
+    """A lista do que não se sabe sai da estrutura: categoria sem nenhuma
+    afirmação publicável é lacuna. Não precisa de curadoria."""
+    tem = {a["categoria"] for a in afirmacoes if A.publicavel(a)[0]}
+    saida = []
+    if "barragem" not in tem:
+        saida.append(A.lacuna(lugar, "barragem", "lacuna_barragem"))
+    if "doenca" not in tem:
+        saida.append(A.lacuna(lugar, "doenca", "lacuna_doenca"))
+    if "transito" not in tem:
+        saida.append(A.lacuna(lugar, "transito", "lacuna_transito"))
+    saida.append(A.lacuna(lugar, "socorro", "lacuna_conselho_local"))
+    for a in saida:
+        a["valores"] = {"lugar": lugar}
+    return saida
+
+
+TRABALHADORES = (
+    ("nível 1 · terreno", n1_terreno),
+    ("nível 1 · clima", n1_clima),
+    ("nível 1 · sismo", n1_sismo),
+    ("nível 1 · socorro", n1_socorro),
+    ("nível 2 e 3 · barragem", n23_barragem),
+)
+
+
+def gera(lugar, lon, lat, fala=True):
+    afs, falhas = [], []
+    for nome, fn in TRABALHADORES:
+        t0 = time.time()
+        try:
+            novas = fn(lugar, lon, lat)
+            afs.extend(novas)
+            if fala:
+                print(f"  {nome:26s} {len(novas):3d} afirmações "
+                      f"({time.time() - t0:.1f}s)", file=sys.stderr)
+        except Exception as e:                                 # noqa: BLE001
+            falhas.append({"trabalhador": nome,
+                           "erro": f"{type(e).__name__}: {e}"[:200]})
+            if fala:
+                print(f"  {nome:26s} FALHOU: {type(e).__name__}",
+                      file=sys.stderr)
+    afs.extend(lacunas(lugar, afs))
+    return {"lugar": lugar, "lon": lon, "lat": lat, "gerado_em": agora(),
+            "afirmacoes": afs, "resumo": A.resumo(afs), "falhas": falhas}
+
+
+def imprime(rel, idioma="pt"):
+    print(f"\n=== {rel['lugar']}  ({idioma})  "
+          f"{rel['lon']:.4f}, {rel['lat']:.4f} ===")
+    for niv in (2, 3, 1):
+        ditas = [a for a in rel["afirmacoes"]
+                 if a.get("nivel") == niv and A.publicavel(a)[0]]
+        if not ditas:
+            continue
+        print(f"\n-- nível {niv} · {A.NIVEIS[niv]}")
+        for a in ditas:
+            print("   •", M.texto(a, idioma))
+    barradas = [(a, A.publicavel(a)[1]) for a in rel["afirmacoes"]
+                if not a.get("lacuna") and not A.publicavel(a)[0]]
+    if barradas:
+        print("\n-- barrado (não publicável)")
+        for a, motivo in barradas:
+            print(f"   • [{a['molde']}] {motivo}")
+    lac = [a for a in rel["afirmacoes"] if a.get("lacuna")]
+    if lac:
+        print("\n-- o que não sabemos (e perguntamos)")
+        for a in lac:
+            print("   •", M.texto(a, idioma))
+    if rel["falhas"]:
+        print("\n-- falhas de coleta")
+        for f in rel["falhas"]:
+            print(f"   • {f['trabalhador']}: {f['erro']}")
+
+
+DEMO = [
+    ("Mariana (sede)", -43.4166, -20.3778),
+    ("Antônio Pereira", -43.4800, -20.2900),
+    ("Catas Altas (sede)", -43.4089, -20.0739),
+    ("Kyoto", 135.7681, 35.0116),
+    ("Cusco", -71.9675, -13.5319),
+]
+
+
+def principal():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lugar")
+    ap.add_argument("--lon", type=float)
+    ap.add_argument("--lat", type=float)
+    ap.add_argument("--idioma", default="pt", choices=M.IDIOMAS)
+    ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--saida")
+    a = ap.parse_args()
+
+    alvos = DEMO if a.demo else [(a.lugar, a.lon, a.lat)]
+    if not a.demo and (a.lugar is None or a.lon is None or a.lat is None):
+        ap.error("dê --lugar, --lon e --lat, ou use --demo")
+
+    todos = []
+    for nome, lon, lat in alvos:
+        print(f"\n{nome}:", file=sys.stderr)
+        rel = gera(nome, lon, lat)
+        todos.append(rel)
+        imprime(rel, a.idioma)
+
+    if a.saida:
+        os.makedirs(os.path.dirname(a.saida), exist_ok=True)
+        # Os MOLDES vão no arquivo. A tela não recebe frase pronta: recebe a
+        # mesma tabela de moldes que o Python usa e monta a frase no idioma
+        # escolhido. Se a frase viesse pronta, o JSON triplicaria e a regra
+        # "o texto não é guardado, o molde é" morreria na primeira tela.
+        with open(a.saida, "w", encoding="utf-8") as f:
+            json.dump({"gerado_em": agora(), "relatorios": todos,
+                       "moldes": M.MOLDES, "idiomas": list(M.IDIOMAS),
+                       "niveis": {str(k): v for k, v in A.NIVEIS.items()}},
+                      f, ensure_ascii=False, separators=(",", ":"))
+        print(f"\ngravado: {a.saida} "
+              f"({os.path.getsize(a.saida) / 1024:.0f} KB)", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    principal()

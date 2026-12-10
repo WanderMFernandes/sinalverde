@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+dados/moldes.py — as frases, nos três idiomas, uma vez.
+
+Cada molde é uma linha por idioma. A afirmação guarda o molde e os valores;
+a frase nasce aqui, na hora, no idioma pedido. É isto que faz pt-BR + en +
+es custar três linhas em vez de três revisores.
+
+AS REGRAS DE REDAÇÃO QUE ESTÃO CODIFICADAS AQUI
+-----------------------------------------------
+1. NUNCA a palavra "seguro" sobre um lugar. Nenhum molde a contém, em
+   nenhum idioma. A frase diz o número e a fonte; quem conclui é o leitor.
+   (docs/41, regra inegociável; vale também para "safe" e "seguro"/"a
+   salvo" em espanhol.)
+
+2. A margem nunca é "está acima da mancha". É "acima do terreno no ponto
+   mais próximo que a simulação oficial alcançou" -- porque a simulação não
+   declara teto de profundidade.
+
+3. A zona de autossalvamento é explicada dentro da própria frase, sempre.
+   O nome se lê ao contrário do que significa: em 09/12/2026 o próprio time
+   leu "zona de autossalvamento" como "zona segura". Se nós erramos, o
+   leitor erra. Então o molde carrega a explicação junto, sem exceção.
+
+4. Rota não validada nunca aparece sem a frase que diz que não foi
+   validada. É `exige_validacao` invertido: o molde JÁ contém a ressalva.
+
+5. NENHUM artigo ou adjetivo com gênero ao lado de um encaixe, em pt e es.
+   Medido no protótipo de 10/12/2026: "O {equipamento} mais próximo" com
+   {equipamento}="farmácia" imprimiu "O farmácia mais próximo". Português e
+   espanhol têm gênero; inglês não, então o erro só aparece em dois dos três
+   idiomas e passa desapercebido por quem revisa o inglês. A concordância
+   mora DENTRO do valor traduzível, que é a locução inteira ("a farmácia
+   mais próxima"). sem_genero_junto_do_encaixe() recusa o contrário.
+"""
+
+# `exige_numero`   : sem número, a afirmação não é publicável.
+# `exige_validacao`: sem validada_por, não é publicável (reservado para
+#                    moldes que afirmam algo como oficial).
+MOLDES = {
+    # ------------------------------------------------------------ barragem
+    "fora_da_mancha": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "{lugar} está a {numero} km fora da mancha de inundação "
+              "oficial de {barragem}.",
+        "en": "{lugar} is {numero} km outside the official flood zone of "
+              "{barragem}.",
+        "es": "{lugar} está a {numero} km fuera de la mancha de inundación "
+              "oficial de {barragem}.",
+    },
+    "dentro_da_mancha": {
+        "categoria": "barragem",
+        "pt": "{lugar} está DENTRO da mancha de inundação oficial de "
+              "{barragem}.",
+        "en": "{lugar} is INSIDE the official flood zone of {barragem}.",
+        "es": "{lugar} está DENTRO de la mancha de inundación oficial de "
+              "{barragem}.",
+    },
+    "dentro_da_zas": {
+        "categoria": "barragem",
+        "pt": "{lugar} está dentro da zona de autossalvamento de "
+              "{barragem} — o trecho do vale onde a onda chega em até 30 "
+              "minutos, antes de o socorro conseguir chegar.",
+        "en": "{lugar} is inside the self-rescue zone of {barragem} — the "
+              "stretch of valley the wave reaches within 30 minutes, "
+              "before rescue teams can arrive.",
+        "es": "{lugar} está dentro de la zona de autosalvamento de "
+              "{barragem} — el tramo del valle al que la onda llega en "
+              "hasta 30 minutos, antes de que pueda llegar el socorro.",
+    },
+    "margem_acima": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "O terreno em {lugar} está {numero} m acima do terreno no "
+              "ponto mais próximo que a simulação oficial de {barragem} "
+              "alcançou.",
+        "en": "The ground at {lugar} is {numero} m above the ground at the "
+              "nearest point the official {barragem} simulation reached.",
+        "es": "El terreno en {lugar} está {numero} m por encima del "
+              "terreno en el punto más cercano que alcanzó la simulación "
+              "oficial de {barragem}.",
+    },
+
+    # ------------------------------------------------------------- terreno
+    "altitude": {
+        "categoria": "terreno", "exige_numero": True,
+        "pt": "{lugar} está a {numero} m de altitude.",
+        "en": "{lugar} sits at {numero} m above sea level.",
+        "es": "{lugar} está a {numero} m de altitud.",
+    },
+    "acima_do_vale": {
+        "categoria": "terreno", "exige_numero": True,
+        "pt": "O terreno em {lugar} está {numero} m acima do fundo de vale "
+              "mais baixo num raio de 2 km.",
+        "en": "The ground at {lugar} is {numero} m above the lowest valley "
+              "floor within 2 km.",
+        "es": "El terreno en {lugar} está {numero} m por encima del fondo "
+              "de valle más bajo en un radio de 2 km.",
+    },
+    "inclinacao": {
+        "categoria": "terreno", "exige_numero": True,
+        "pt": "A inclinação média do terreno no entorno de {lugar} é de "
+              "{numero} graus.",
+        "en": "The average ground slope around {lugar} is {numero} degrees.",
+        "es": "La pendiente media del terreno alrededor de {lugar} es de "
+              "{numero} grados.",
+    },
+
+    # --------------------------------------------------------------- clima
+    "chuva_prevista": {
+        "categoria": "clima", "exige_numero": True,
+        "pt": "A previsão soma {numero} mm de chuva em {lugar} nos "
+              "próximos {dias} dias.",
+        "en": "The forecast adds up to {numero} mm of rain at {lugar} over "
+              "the next {dias} days.",
+        "es": "El pronóstico suma {numero} mm de lluvia en {lugar} en los "
+              "próximos {dias} días.",
+    },
+
+    # --------------------------------------------------------------- sismo
+    "sismos_proximos": {
+        "categoria": "sismo", "exige_numero": True,
+        "pt": "O catálogo do USGS registra {numero} sismos de magnitude "
+              "{magnitude} ou mais num raio de {raio} km de {lugar} desde "
+              "{desde}.",
+        "en": "The USGS catalogue records {numero} earthquakes of magnitude "
+              "{magnitude} or above within {raio} km of {lugar} since "
+              "{desde}.",
+        "es": "El catálogo del USGS registra {numero} sismos de magnitud "
+              "{magnitude} o más en un radio de {raio} km de {lugar} desde "
+              "{desde}.",
+    },
+    "sismo_maior": {
+        # `neutros`: encaixes que recebem número, e portanto não têm gênero.
+        # Sem essa declaração o teste da regra 5 acusa "a {distancia} km",
+        # onde o "a" é preposição e não artigo. A saída não é afrouxar a
+        # regex -- é o molde dizer o que é número.
+        "categoria": "sismo", "exige_numero": True,
+        "neutros": ("distancia",),
+        "pt": "O maior deles foi de magnitude {numero}, em {quando}, a "
+              "{distancia} km.",
+        "en": "The largest was magnitude {numero}, in {quando}, {distancia} "
+              "km away.",
+        "es": "El mayor fue de magnitud {numero}, en {quando}, a "
+              "{distancia} km.",
+    },
+
+    # ------------------------------------------------------------- socorro
+    # ATENÇÃO, regra 5: o molde não pode ter artigo nem adjetivo com gênero
+    # ao lado do encaixe. A primeira versão era "O {equipamento} mais
+    # próximo", e com {equipamento}="farmácia" saiu "O farmácia mais
+    # próximo". O artigo e a concordância moram DENTRO do valor traduzível,
+    # que por isso é a locução inteira. sem_genero_junto_do_encaixe() testa.
+    "equipamento_mais_proximo": {
+        "categoria": "socorro", "exige_numero": True,
+        "pt": "Distância até {equipamento} mapeado: {numero} km.",
+        "en": "Distance to {equipamento} on the map: {numero} km.",
+        "es": "Distancia hasta {equipamento} mapeado: {numero} km.",
+    },
+    # Ausência no mapa não é ausência no mundo, e o molde diz "mapeado" por
+    # isso. Mesmo assim é informação útil de verdade para quem viaja: num
+    # distrito pequeno a farmácia mais perto pode estar a uma hora de carro.
+    "sem_equipamento_mapeado": {
+        "categoria": "socorro",
+        "pt": "Não há hospital, farmácia nem posto de polícia mapeado num "
+              "raio de {raio} km de {lugar}.",
+        "en": "No hospital, pharmacy or police station is mapped within "
+              "{raio} km of {lugar}.",
+        "es": "No hay hospital, farmacia ni puesto de policía mapeado en un "
+              "radio de {raio} km de {lugar}.",
+        "neutros": ("raio",),
+    },
+    "sirene_mais_proxima_km": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "A sirene mais próxima está a {numero} km de {lugar}.",
+        "en": "The nearest siren is {numero} km from {lugar}.",
+        "es": "La sirena más cercana está a {numero} km de {lugar}.",
+    },
+    "sirene_mais_proxima": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "A sirene mais próxima está a {numero} m de {lugar}.",
+        "en": "The nearest siren is {numero} m from {lugar}.",
+        "es": "La sirena más cercana está a {numero} m de {lugar}.",
+    },
+    "ponto_de_encontro": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "O ponto de encontro do plano oficial mais próximo está a "
+              "{numero} km de {lugar}.",
+        "en": "The nearest meeting point in the official plan is {numero} "
+              "km from {lugar}.",
+        "es": "El punto de encuentro del plan oficial más cercano está a "
+              "{numero} km de {lugar}.",
+    },
+    "rotas_nao_validadas": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "Há {numero} rotas de fuga publicadas no plano oficial num "
+              "raio de {raio} km de {lugar}. Nenhuma foi validada em campo "
+              "por nós, então não as apresentamos como oficiais.",
+        "en": "There are {numero} escape routes published in the official "
+              "plan within {raio} km of {lugar}. None has been validated "
+              "on the ground by us, so we do not present them as official.",
+        "es": "Hay {numero} rutas de fuga publicadas en el plan oficial en "
+              "un radio de {raio} km de {lugar}. Ninguna fue validada en "
+              "campo por nosotros, así que no las presentamos como "
+              "oficiales.",
+    },
+
+    # -------------------------------------------------------------- lacunas
+    # Publicar a pergunta, nunca o boato. É daqui que sai a caixa de
+    # contribuição: o usuário ENVIA informação nova, não edita o que existe.
+    "lacuna_doenca": {
+        "categoria": "doenca", "lacuna": True,
+        "pt": "Não sabemos quais doenças de contato com água ou solo são "
+              "registradas em {lugar}. Se você souber, conte para nós.",
+        "en": "We do not know which water- or soil-contact diseases are "
+              "recorded at {lugar}. If you know, tell us.",
+        "es": "No sabemos qué enfermedades de contacto con agua o suelo se "
+              "registran en {lugar}. Si lo sabe, cuéntenos.",
+    },
+    "lacuna_transito": {
+        "categoria": "transito", "lacuna": True,
+        "pt": "Não temos dado de acidente de estrada no acesso a {lugar}. "
+              "Se você conhece o trecho, conte para nós.",
+        "en": "We have no road-accident data for the approach to {lugar}. "
+              "If you know the road, tell us.",
+        "es": "No tenemos datos de accidentes de carretera en el acceso a "
+              "{lugar}. Si conoce el tramo, cuéntenos.",
+    },
+    "lacuna_conselho_local": {
+        "categoria": "socorro", "lacuna": True,
+        "pt": "Não temos conselho de quem mora em {lugar} — o que um "
+              "visitante deveria saber e não está em nenhum documento "
+              "oficial. Se você é de lá, conte para nós.",
+        "en": "We have no advice from people who live at {lugar} — what a "
+              "visitor should know that is in no official document. If you "
+              "are from there, tell us.",
+        "es": "No tenemos consejos de quien vive en {lugar} — lo que un "
+              "visitante debería saber y no está en ningún documento "
+              "oficial. Si usted es de allí, cuéntenos.",
+    },
+    "lacuna_barragem": {
+        "categoria": "barragem", "lacuna": True,
+        "pt": "Não sabemos se há barragem com plano de emergência a "
+              "montante de {lugar}. Fora do Brasil ainda não lemos esse "
+              "dado. Se você souber, conte para nós.",
+        "en": "We do not know whether there is a dam with an emergency plan "
+              "upstream of {lugar}. Outside Brazil we have not read that "
+              "data yet. If you know, tell us.",
+        "es": "No sabemos si hay una represa con plan de emergencia aguas "
+              "arriba de {lugar}. Fuera de Brasil aún no leímos ese dato. "
+              "Si lo sabe, cuéntenos.",
+    },
+}
+
+IDIOMAS = ("pt", "en", "es")
+
+# pt e es escrevem decimal com vírgula; en com ponto. Milhar fica de fora de
+# propósito: nenhum número do relatório passa de mil, e separador de milhar
+# em três idiomas é três convenções a mais para errar.
+_VIRGULA = ("pt", "es")
+
+
+def fmt_numero(v, idioma, casas=None):
+    """Até duas casas, sem zero à direita. A precisão vem do VALOR, não de um
+    parâmetro: 9.85 sai "9,85", 2.3 sai "2,3" e 711 sai "711". Arredondar no
+    formatador escondia a segunda casa de uma distância que a gente mediu com
+    duas -- e a segunda casa é a diferença entre 9,8 km e 9,85 km numa frase
+    que alguém vai conferir."""
+    if v is None:
+        return None
+    if casas is not None:
+        s = f"{v:.{casas}f}"
+    elif isinstance(v, int) or float(v) == int(v):
+        s = str(int(v))
+    else:
+        s = f"{v:.2f}".rstrip("0").rstrip(".")
+    return s.replace(".", ",") if idioma in _VIRGULA else s
+
+
+def texto(a, idioma="pt", casas=None):
+    """A frase da afirmação, no idioma pedido. Erra alto se o molde não tem
+    o idioma: molde sem tradução é defeito nosso, não dado faltando."""
+    m = MOLDES.get(a["molde"])
+    if not m:
+        raise KeyError(f"molde inexistente: {a['molde']}")
+    if idioma not in m:
+        raise KeyError(f"molde {a['molde']} não tem o idioma {idioma}")
+    vals = dict(a.get("valores") or {})
+    if a.get("numero") is not None:
+        vals["numero"] = fmt_numero(a["numero"], idioma, casas)
+    for k, v in list(vals.items()):
+        # Um valor pode ser traduzível ele mesmo -- "hospital/farmácia" não é
+        # número nem nome próprio. Então um dicionário com as chaves dos três
+        # idiomas é resolvido aqui, e não vira dois moldes por equipamento.
+        if isinstance(v, dict) and all(i in v for i in IDIOMAS):
+            vals[k] = v[idioma]
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            vals[k] = fmt_numero(v, idioma)
+    return m[idioma].format(**vals)
+
+
+def sem_a_palavra_proibida():
+    """Autoteste da regra 1: nenhum molde pode conter a palavra que o
+    projeto proibiu, em nenhum dos três idiomas. Devolve a lista de
+    violações -- vazia é o certo."""
+    import re
+    proibidas = re.compile(
+        r"\b(seguro|segura|seguros|seguras|safe|safety|a salvo)\b", re.I)
+    ruins = []
+    for nome, m in MOLDES.items():
+        for idi in IDIOMAS:
+            if idi in m and proibidas.search(m[idi]):
+                ruins.append((nome, idi, m[idi]))
+    return ruins
+
+
+# Artigos e preposições com gênero que não podem encostar num encaixe.
+_GENERO = r"(?:o|a|os|as|do|da|dos|das|no|na|um|uma|ao|à|" \
+          r"el|la|los|las|del|al|un|una)"
+
+
+def sem_genero_junto_do_encaixe():
+    """Autoteste da regra 5. Devolve a lista de (molde, idioma, trecho) em que
+    um artigo com gênero aparece imediatamente antes de um encaixe, em pt ou
+    es. Vazia é o certo.
+
+    Não cobre concordância de adjetivo depois do encaixe -- para isso não há
+    regex, há leitura. Cobre o caso que de fato aconteceu."""
+    import re
+    padrao = re.compile(r"(?:^|[.!?:;]\s|\s)" + _GENERO + r"\s+\{(\w+)\}",
+                        re.I)
+    ruins = []
+    for nome, m in MOLDES.items():
+        for idi in ("pt", "es"):
+            if idi not in m:
+                continue
+            for achado in padrao.finditer(m[idi]):
+                # {numero} e {lugar} são sempre neutros: número não tem
+                # gênero e lugar entra como nome próprio. Os demais encaixes
+                # numéricos o molde declara em `neutros`.
+                if achado.group(1) in ("numero", "lugar") + \
+                        tuple(m.get("neutros") or ()):
+                    continue
+                ruins.append((nome, idi, achado.group(0).strip()))
+    return ruins
+
+
+if __name__ == "__main__":
+    ruins = sem_a_palavra_proibida()
+    print(f"moldes: {len(MOLDES)}  idiomas: {len(IDIOMAS)}")
+    print("palavra proibida em molde:",
+          "nenhuma" if not ruins else ruins)
+    g = sem_genero_junto_do_encaixe()
+    print("artigo com gênero junto do encaixe:",
+          "nenhum" if not g else g)

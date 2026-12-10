@@ -14,6 +14,7 @@ lugares é o que torna os números comparáveis.
 | `terreno` | ladrilhos terrarium `s3.amazonaws.com/elevation-tiles-prod` | altitude, inclinação, altura acima do fundo de vale | nada abaixo de ~18 m/px; não enxerga prédio nem muro |
 | `clima` | Open-Meteo (`api.open-meteo.com`, `archive-api.open-meteo.com`) | previsão e histórico por coordenada | aviso oficial — isso é o INMET, nível 2 |
 | `sismo` | catálogo USGS (`earthquake.usgs.gov/fdsnws/event/1/`) | contagem, magnitude, data e distância por raio | risco sísmico futuro; é histórico, não previsão |
+| `socorro` (telefone de emergência) | portal oficial do país: gov.br, gob.pe, JNTO… | o número por **serviço** — não existe um número por país | lista multinacional pronta; é país a país, e nenhum dos três lidos em 10/12/2026 concede licença (usa-se `FATO_PUBLICADO`) |
 | `socorro` | OpenStreetMap (`api.openstreetmap.org`; Overpass quando estiver de pé) | distância a hospital, farmácia, polícia, água potável | se o equipamento **existe** — dá se está **mapeado**, e a frase tem de dizer isso |
 | `vulcao` | Smithsonian Global Volcanism Program | vulcões ativos e distância | *(ainda não usado pelo projeto; confira licença na origem)* |
 | — | avisos consulares (Itamaraty, US State Dept, UK FCDO) | texto oficial por país | número; é texto. Cite entre aspas e atribua |

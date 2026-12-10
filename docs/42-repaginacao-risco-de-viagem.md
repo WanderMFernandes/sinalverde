@@ -937,11 +937,42 @@ O campo `licenca` hoje mistura duas perguntas diferentes:
    OpenStreetMap, onde copiaríamos a base;
 2. **podemos dizer um fato que aprendemos ali?** — isso não é pergunta de licença.
 
-Não sou advogado e não vou resolver isso sozinho. Mas se a regra continuar como está, **o
-banco mundial não publica quase nenhum fato de Nível 2**, porque página de governo quase
-nunca concede licença — foi 3 em 3 aqui. Proposta: um estado explícito `fato_publicado`,
-para número divulgado por órgão oficial justamente para ser sabido, com a citação sempre
-junto. Precisa do seu "sim", e talvez de alguém que entenda do assunto.
+Não sou advogado e não resolvi isso sozinho. Se a regra continuasse como estava, **o banco
+mundial não publicaria quase nenhum fato de Nível 2**, porque página de governo quase nunca
+concede licença — foi 3 em 3 aqui.
+
+### Decidido em 10/12/2026: existe o terceiro estado
+
+O Wander aprovou `afirmacao.FATO_PUBLICADO`. O campo `licenca` passa a ter três estados:
+
+1. **licença lida e escrita por extenso** — o caso normal;
+2. **nulo** — barra;
+3. **`FATO_PUBLICADO`** — o número que um órgão oficial divulga justamente para que as
+   pessoas saibam.
+
+**A linha que separa o 3 do 1 é compilação contra fato.** A base do OpenStreetMap continua
+sob ODbL, porque ali copiaríamos o banco deles e a PARTE I.1 não muda em nada. Um telefone
+não é um banco.
+
+E o estado 3 é **mais difícil de usar que os outros**, não mais fácil. `publicavel()` recusa
+se faltar qualquer uma destas:
+
+- `fonte.url` — alguém tem de poder conferir;
+- citação literal na `nota`;
+- **o número tem de aparecer dentro da citação.**
+
+A terceira é a que vale: citação que não contém o número não prova nada. É exatamente o erro
+que o passo 3 da skill descreve — *"se você não consegue citar, você não tem o número, tem
+uma lembrança"* — e agora a máquina recusa em vez de confiar. Testada por mutação: tirei a
+URL, tirei a citação, e troquei a citação por uma que não contém o 192; as três foram
+barradas.
+
+Resultado na tela: `confere.py` passou de *"0 publicáveis, 8 barradas"* para **"8
+publicáveis, 0 barradas, 0 com erro"**. Cusco abre com cinco números nacionais antes de
+qualquer dado calculado — que é a ordem certa para quem viaja.
+
+A skill foi alinhada junto (`SKILL.md` passo 5, `references/esquema.md`,
+`references/fontes.md`): ela ensinava dois estados e ensinaria a regra velha para sempre.
 
 ## L.5 Um defeito que a captação revelou de brinde
 

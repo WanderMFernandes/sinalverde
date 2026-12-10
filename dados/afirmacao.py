@@ -311,6 +311,57 @@ def lacuna(lugar, categoria, molde, nota=None):
     }
 
 
+# Terceiro estado do campo `licenca`, decidido pelo Wander em 10/12/2026
+# depois da captação do número de emergência (docs/42, PARTE L).
+#
+# O PROBLEMA QUE ELE RESOLVE: a regra "sem licença, não publica" barrou um
+# telefone de emergência. Três páginas oficiais, três países, zero licenças --
+# o gov.br chega a dizer as duas coisas na mesma página. Mantida ao pé da
+# letra, a regra impediria o banco mundial de publicar quase qualquer fato de
+# Nível 2.
+#
+# A DISTINÇÃO: direito autoral protege a EXPRESSÃO, não o FATO. "O número do
+# SAMU é 192" é fato. A frase que vai para a tela é nossa, montada do nosso
+# molde, em três idiomas que a fonte não escreveu.
+#
+# O QUE ISTO NÃO É: passe livre. Não vale para COMPILAÇÃO -- a base do
+# OpenStreetMap continua sob ODbL, porque ali copiaríamos o banco deles, não
+# diríamos um número. Vale para o número que um órgão oficial divulga
+# justamente para que as pessoas saibam.
+#
+# A GUARDA, abaixo, em publicavel(): fonte com URL, citação literal na nota, e
+# -- a mais importante -- O NÚMERO TEM DE APARECER DENTRO DA CITAÇÃO. Citação
+# que não contém o número não prova nada, e é exatamente o erro que o passo 3
+# da skill de captação descreve: "se você não consegue citar, você não tem o
+# número, tem uma lembrança".
+FATO_PUBLICADO = ("fato divulgado por órgão oficial para ser sabido; "
+                  "a frase é nossa, o número é deles")
+
+
+def _prova_do_fato(a):
+    """(ok, motivo) para uma afirmação marcada FATO_PUBLICADO."""
+    if not (a.get("fonte") or {}).get("url"):
+        return False, "fato publicado sem URL da fonte: ninguém pode conferir"
+    nota = a.get("nota") or ""
+    if len(nota.strip()) < 20:
+        return False, "fato publicado sem citação literal da fonte"
+    # O valor tem de estar DENTRO da citação.
+    alvos = []
+    if a.get("numero") is not None:
+        alvos.append(str(a["numero"]))
+    for chave, v in (a.get("valores") or {}).items():
+        # `lugar` nunca é o fato: é o assunto da frase. Deixá-lo na busca
+        # fazia a mensagem de erro apontar para o nome da cidade.
+        if chave == "lugar":
+            continue
+        if isinstance(v, str) and 0 < len(v) <= 24:
+            alvos.append(v)
+    if alvos and not any(alvo in nota for alvo in alvos):
+        return False, ("a citação não contém o número: "
+                       f"procurei {alvos[:3]} na nota")
+    return True, None
+
+
 def publicavel(a):
     """(pode, motivo). Um 'não' aqui não é bug: é o campo licenca fazendo o
     trabalho dele antes de a gente cobrar por algo que não pode revender."""
@@ -318,6 +369,10 @@ def publicavel(a):
         return True, None
     if not a.get("licenca"):
         return False, "licença não conferida na origem"
+    if a["licenca"] == FATO_PUBLICADO:
+        ok, motivo = _prova_do_fato(a)
+        if not ok:
+            return False, motivo
     import moldes as M
     m = M.MOLDES.get(a["molde"])
     if not m:

@@ -7,12 +7,18 @@ cinco lugares do protótipo. Nível 2 (nacional oficial) pela regra do
 CADA ENTRADA GUARDA A CITAÇÃO LITERAL. Sem ela não há número -- há lembrança.
 
 Sobre `licenca`: nenhuma das três páginas oficiais concede licença de reuso
-para banco derivado, e duas dizem o contrário disso. Por isso `licenca` é
-None aqui, e `publicavel()` barra todas. Isso NÃO é descuido: é o mecanismo
-funcionando, e o que ele revelou está no `docs/42`, PARTE L -- a regra de
-licença, aplicada ao pé da letra, barra um FATO (um telefone) que quase certo
-ninguém pode proibir ninguém de dizer. Enquanto o Wander não decidir, fica
-barrado: barrar demais é erro que não machuca ninguém.
+para banco derivado, e o gov.br chega a dizer as duas coisas na mesma página.
+Por isso tudo aqui ficou barrado até 10/12/2026, quando o Wander decidiu criar
+`afirmacao.FATO_PUBLICADO` -- o estado para o número que um órgão oficial
+divulga justamente para que as pessoas saibam. A frase que vai para a tela é
+nossa, montada do nosso molde; o número é deles.
+
+Não é passe livre, e a diferença está em COMPILAÇÃO contra FATO: a base do
+OpenStreetMap continua sob ODbL, porque ali copiaríamos o banco deles. Aqui
+dizemos um telefone. `publicavel()` ainda exige URL da fonte, citação literal
+na nota, e que O NÚMERO APAREÇA DENTRO DA CITAÇÃO.
+
+O raciocínio por fonte está em cada entrada abaixo, e não é o mesmo nas três.
 """
 
 # Locuções de serviço nos três idiomas. A concordância mora DENTRO do valor,
@@ -38,6 +44,14 @@ SERVICO = {
                            "es": "la policía de carreteras"},
 }
 
+import os
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)   # -I tira o diretório do script do sys.path
+
+from afirmacao import FATO_PUBLICADO as _FATO   # noqa: E402
+
 # país ISO-3166 alfa-2 -> lista de (serviço, telefone, fonte, citação literal)
 PAIS = {
     "br": {
@@ -50,11 +64,14 @@ PAIS = {
         },
         # A página traz DUAS declarações que se contradizem: um selo de
         # Creative Commons Atribuição-SemDerivações 3.0 e, no rodapé,
-        # "Todos os direitos reservados". Além disso SemDerivações (ND)
-        # morde exatamente o que fazemos: renderizar a frase por molde em
-        # três idiomas é obra derivada. Contradição na mesma página não se
-        # resolve por escolha nossa.
-        "licenca": None,
+        # "Todos os direitos reservados". SemDerivações (ND) morderia o que
+        # fazemos SE estivéssemos reusando o texto deles -- e não estamos: a
+        # frase é do nosso molde, em três idiomas que a página não tem. O que
+        # tomamos é o número, que o Ministério da Saúde publica para que as
+        # pessoas liguem. Por isso FATO_PUBLICADO, e não a licença da página:
+        # a contradição dela continua sem ser resolvida por nós, e deixou de
+        # ser a pergunta.
+        "licenca": _FATO,
         "numeros": [
             ("medico", "192",
              "O serviço é gratuito , acessado pelo número 192 , funciona 24 "
@@ -75,8 +92,11 @@ PAIS = {
             "data": "2026-12-10",
         },
         # Rodapé: "Copyright © Japan Tourism Agency. All Rights Reserved."
-        # Nenhuma concessão de reuso.
-        "licenca": None,
+        # Nenhuma concessão de reuso -- e nenhuma é necessária para dizer que
+        # o telefone dos bombeiros no Japão é 119. A agência oficial de
+        # turismo publica isso em inglês para o visitante estrangeiro: é o
+        # caso mais puro de fato divulgado para ser sabido.
+        "licenca": _FATO,
         "numeros": [
             ("bombeiros_medico", "119",
              "Fire Department — When there is a fire or traffic accident. "
@@ -95,8 +115,11 @@ PAIS = {
             "data": "2026-12-10",
         },
         # Não há página de termos: https://www.gob.pe/terminos-de-uso
-        # devolve 404. Sem termos lidos na origem, não se declara licença.
-        "licenca": None,
+        # devolve 404. Ausência de termos não é concessão, e continua não
+        # sendo: não declaramos licença da página. O que publicamos é o
+        # número do bloco "Números de emergencia" do portal do Estado,
+        # publicado para que a população ligue.
+        "licenca": _FATO,
         "numeros": [
             ("policia", "105", "Números de emergencia — Policía Nacional "
                                "del Perú: 105"),
@@ -117,7 +140,7 @@ PAIS_EXTRA = [
      {"nome": {"pt": "Ministerio de Salud del Perú (gob.pe)",
                "en": "Ministry of Health of Peru (gob.pe)",
                "es": "Ministerio de Salud del Perú (gob.pe)"},
-      "url": "https://www.gob.pe/minsa", "data": "2026-12-10"}, None),
+      "url": "https://www.gob.pe/minsa", "data": "2026-12-10"}, _FATO),
 ]
 
 

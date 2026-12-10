@@ -84,6 +84,11 @@ que "dado público" quer dizer "dado revendível".
 - Achou e entendeu → escreva a licença por extenso, com a URL.
 - Não achou, ou não é claro → **deixe `licenca` nulo**. A afirmação entra no banco e **não
   vai para a tela** — é o `publicavel()` fazendo o trabalho dele.
+- **É um número que o órgão divulga para que as pessoas saibam** — telefone de emergência é
+  o caso puro → use `afirmacao.FATO_PUBLICADO`. Direito autoral protege a expressão, não o
+  fato, e a frase é do nosso molde. **Não vale para compilação**: a base do OSM continua sob
+  ODbL, porque ali copiaríamos o banco deles. Veja `references/esquema.md` antes de usar —
+  há guarda, e ela recusa citação que não contenha o número.
 
 Já sabemos de uma armadilha: o OpenStreetMap é ODbL, que tem **compartilhamento pela mesma
 licença**. Banco derivado que a gente distribua pode ter de sair sob ODbL. Registre a

@@ -41,6 +41,25 @@ data de hoje, nunca uma data inventada de "atualização".
 inclua a ressalva quando houver (a ODbL do OSM tem compartilhamento pela mesma licença).
 "Dado público" não é licença: é adjetivo.
 
+**Três estados, não dois** (decidido em 10/12/2026; `docs/42`, PARTE L):
+
+1. **licença lida e escrita por extenso** — o caso normal.
+2. **nulo** — não achou os termos, ou eles não são claros. Barra.
+3. **`afirmacao.FATO_PUBLICADO`** — o número que um órgão oficial divulga *justamente para
+   que as pessoas saibam*: telefone de emergência, por exemplo. Direito autoral protege a
+   expressão, não o fato; a frase que vai para a tela é nossa, montada do molde.
+
+O estado 3 **não é passe livre**, e a linha que o separa do 1 é **compilação contra fato**:
+a base do OpenStreetMap continua sob ODbL, porque ali copiaríamos o banco deles. Um telefone
+não é um banco.
+
+E ele tem guarda própria em `publicavel()`, que recusa se faltar qualquer uma:
+
+- `fonte.url` — alguém tem de poder conferir;
+- citação literal na `nota`;
+- **o número tem de aparecer dentro da citação.** Citação que não contém o número não prova
+  nada — é o erro do passo 3 da skill, "se você não consegue citar, você tem uma lembrança".
+
 ## `validada_por`
 Quem **foi lá** e conferiu. Nenhuma skill, nenhum script e nenhum LLM preenche isto. As 606
 rotas de fuga do PAEBM estão com `null` desde o começo, e é por isso que o produto não as

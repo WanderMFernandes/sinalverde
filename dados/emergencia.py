@@ -1,0 +1,143 @@
+"""Números de emergência por país, lidos na fonte oficial.
+
+Captado em 10/12/2026 com a skill `captacao-de-afirmacao`, para os países dos
+cinco lugares do protótipo. Nível 2 (nacional oficial) pela regra do
+`docs/42`: existe porque aquele país publicou, e em outro país não existiria.
+
+CADA ENTRADA GUARDA A CITAÇÃO LITERAL. Sem ela não há número -- há lembrança.
+
+Sobre `licenca`: nenhuma das três páginas oficiais concede licença de reuso
+para banco derivado, e duas dizem o contrário disso. Por isso `licenca` é
+None aqui, e `publicavel()` barra todas. Isso NÃO é descuido: é o mecanismo
+funcionando, e o que ele revelou está no `docs/42`, PARTE L -- a regra de
+licença, aplicada ao pé da letra, barra um FATO (um telefone) que quase certo
+ninguém pode proibir ninguém de dizer. Enquanto o Wander não decidir, fica
+barrado: barrar demais é erro que não machuca ninguém.
+"""
+
+# Locuções de serviço nos três idiomas. A concordância mora DENTRO do valor,
+# que por isso é a locução inteira com artigo -- a regra 5 de `moldes.py`.
+SERVICO = {
+    "medico": {"pt": "o socorro médico",
+               "en": "medical emergencies",
+               "es": "la emergencia médica"},
+    "policia": {"pt": "a polícia",
+                "en": "the police",
+                "es": "la policía"},
+    "bombeiros": {"pt": "os bombeiros",
+                  "en": "the fire service",
+                  "es": "los bomberos"},
+    "bombeiros_medico": {"pt": "os bombeiros e o socorro médico",
+                         "en": "the fire and ambulance service",
+                         "es": "los bomberos y la emergencia médica"},
+    "defesa_civil": {"pt": "a defesa civil",
+                     "en": "civil defence",
+                     "es": "la defensa civil"},
+    "policia_rodoviaria": {"pt": "a polícia rodoviária",
+                           "en": "the highway police",
+                           "es": "la policía de carreteras"},
+}
+
+# país ISO-3166 alfa-2 -> lista de (serviço, telefone, fonte, citação literal)
+PAIS = {
+    "br": {
+        "fonte": {
+            "nome": {"pt": "Ministério da Saúde — SAMU 192",
+                     "en": "Ministry of Health (Brazil) — SAMU 192",
+                     "es": "Ministerio de Salud (Brasil) — SAMU 192"},
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192",
+            "data": "2026-12-10",
+        },
+        # A página traz DUAS declarações que se contradizem: um selo de
+        # Creative Commons Atribuição-SemDerivações 3.0 e, no rodapé,
+        # "Todos os direitos reservados". Além disso SemDerivações (ND)
+        # morde exatamente o que fazemos: renderizar a frase por molde em
+        # três idiomas é obra derivada. Contradição na mesma página não se
+        # resolve por escolha nossa.
+        "licenca": None,
+        "numeros": [
+            ("medico", "192",
+             "O serviço é gratuito , acessado pelo número 192 , funciona 24 "
+             "horas por dia e 07 dias por semana"),
+        ],
+        # 190 (polícia) e 193 (bombeiros) NÃO foram encontrados em página
+        # oficial no gov.br em 10/12/2026: a busca do portal não devolveu
+        # resultado útil e a página do Ministério da Justiça consultada não
+        # traz os números. Não entram de memória. Ficam para outra captação.
+        "nota_lacuna": "190 e 193 não achados em fonte oficial no gov.br",
+    },
+    "jp": {
+        "fonte": {
+            "nome": {"pt": "Japan National Tourism Organization (JNTO)",
+                     "en": "Japan National Tourism Organization (JNTO)",
+                     "es": "Japan National Tourism Organization (JNTO)"},
+            "url": "https://www.jnto.go.jp/emergency/eng/mi_guide.html",
+            "data": "2026-12-10",
+        },
+        # Rodapé: "Copyright © Japan Tourism Agency. All Rights Reserved."
+        # Nenhuma concessão de reuso.
+        "licenca": None,
+        "numeros": [
+            ("bombeiros_medico", "119",
+             "Fire Department — When there is a fire or traffic accident. "
+             "When someone is seriously sick or injured. 119"),
+            ("policia", "110",
+             "Police Department — When there is a traffic accident. When a "
+             "crime (robbery, assault, etc.) has been committed. 110"),
+        ],
+    },
+    "pe": {
+        "fonte": {
+            "nome": {"pt": "Policía Nacional del Perú (gob.pe)",
+                     "en": "National Police of Peru (gob.pe)",
+                     "es": "Policía Nacional del Perú (gob.pe)"},
+            "url": "https://www.gob.pe/pnp",
+            "data": "2026-12-10",
+        },
+        # Não há página de termos: https://www.gob.pe/terminos-de-uso
+        # devolve 404. Sem termos lidos na origem, não se declara licença.
+        "licenca": None,
+        "numeros": [
+            ("policia", "105", "Números de emergencia — Policía Nacional "
+                               "del Perú: 105"),
+            ("bombeiros", "116", "Números de emergencia — Bomberos: 116"),
+            ("policia_rodoviaria", "110",
+             "Números de emergencia — Emergencia Policía Carreteras: 110"),
+            ("defesa_civil", "115",
+             "Números de emergencia — Defensa Civil: 115"),
+        ],
+    },
+}
+
+# O SAMU peruano está noutra página oficial do mesmo portal, e por isso tem
+# fonte própria em vez de entrar na lista acima: misturar duas URLs numa
+# fonte só faria a citação não bater com o endereço.
+PAIS_EXTRA = [
+    ("pe", "medico", "106", "Números de emergencia — SAMU: 106",
+     {"nome": {"pt": "Ministerio de Salud del Perú (gob.pe)",
+               "en": "Ministry of Health of Peru (gob.pe)",
+               "es": "Ministerio de Salud del Perú (gob.pe)"},
+      "url": "https://www.gob.pe/minsa", "data": "2026-12-10"}, None),
+]
+
+
+def registros(pais):
+    """Devolve (servico, telefone, citacao, fonte, licenca) do país, ou []."""
+    saida = []
+    p = PAIS.get(pais)
+    if p:
+        for servico, tel, cit in p["numeros"]:
+            saida.append((servico, tel, cit, p["fonte"], p["licenca"]))
+    for cp, servico, tel, cit, fonte, lic in PAIS_EXTRA:
+        if cp == pais:
+            saida.append((servico, tel, cit, fonte, lic))
+    return saida
+
+
+if __name__ == "__main__":
+    for pais in sorted(set(PAIS) | {p[0] for p in PAIS_EXTRA}):
+        rs = registros(pais)
+        lic = sum(1 for r in rs if r[4])
+        print(f"{pais}: {len(rs)} números, {lic} com licença declarada")
+        for servico, tel, _, f, _ in rs:
+            print(f"   {servico:<20} {tel:<5} {f['url']}")

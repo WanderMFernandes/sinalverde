@@ -274,11 +274,17 @@ MOLDES = {
     # resposta, não risco -- é o lado de lá da conta, como diz NAO_E_RISCO.
     # Por isso RESPOSTA["deslizamento"] e RESPOSTA["clima"] apontam para ele
     # mesmo ele não sendo da categoria delas.
+    # A captação de 10/12/2026 derrubou a primeira versão deste molde, que
+    # era "O número de emergência em {lugar} é {telefone}". NÃO EXISTE um
+    # número por país: o Japão tem 119 e 110, o Peru tem cinco, o Brasil tem
+    # pelo menos quatro. Uma frase que tenta falar de dois números não é
+    # verificável. Então é uma afirmação POR SERVIÇO, e o serviço entra como
+    # locução traduzível com o próprio artigo.
     "telefone_emergencia": {
         "categoria": "socorro", "exige_numero": False,
-        "pt": "O número de emergência em {lugar} é {telefone}.",
-        "en": "The emergency number in {lugar} is {telefone}.",
-        "es": "El número de emergencia en {lugar} es {telefone}.",
+        "pt": "Em {lugar}, o número para {servico} é {telefone}.",
+        "en": "In {lugar}, the number for {servico} is {telefone}.",
+        "es": "En {lugar}, el número para {servico} es {telefone}.",
     },
     "lacuna_telefone_emergencia": {
         "categoria": "socorro", "exige_numero": False, "lacuna": True,

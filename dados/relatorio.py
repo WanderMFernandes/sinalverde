@@ -40,6 +40,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 
 import afirmacao as A                                          # noqa: E402
+import emergencia as E
 import moldes as M                                             # noqa: E402
 import relevo as R                                             # noqa: E402
 
@@ -372,6 +373,52 @@ def n1_socorro(lugar, lon, lat, raio_km=5.0):
     return saida
 
 
+# ===================================================== NÍVEL 2 · número de emergência
+_PAIS_CACHE = {}
+
+
+def _pais_de(lon, lat):
+    """Código do país pela geocodificação reversa do Nominatim.
+
+    Uma consulta por lugar, com o User-Agent do projeto e abaixo de 1 por
+    segundo -- dentro da política de uso lida em 10/12/2026 (docs/42, PARTE
+    I.2). O produto não pode usar esta API: a mesma política proíbe consulta
+    sistemática e revenda. Aqui é protótipo, um lugar de cada vez, e o
+    resultado fica em cache para não repetir a mesma pergunta."""
+    chave = (round(lon, 3), round(lat, 3))
+    if chave in _PAIS_CACHE:
+        return _PAIS_CACHE[chave]
+    url = ("https://nominatim.openstreetmap.org/reverse?format=jsonv2"
+           f"&lat={lat}&lon={lon}&zoom=3")
+    d = pega_json(url)
+    pais = ((d or {}).get("address") or {}).get("country_code")
+    _PAIS_CACHE[chave] = pais
+    time.sleep(1.1)
+    return pais
+
+
+def n2_emergencia(lugar, lon, lat):
+    """Número de emergência do país, por serviço.
+
+    Nível 2 e não 1: existe porque aquele país publicou. A mesma conta não
+    roda em outro continente -- é o teste do `docs/42`.
+
+    Hoje TODAS voltam com licença nula e por isso não vão para a tela.
+    Nenhuma das três páginas oficiais lidas concede reuso, e a do gov.br se
+    contradiz dentro dela mesma. Ver `dados/emergencia.py` e PARTE L."""
+    pais = _pais_de(lon, lat)
+    if not pais:
+        return []
+    saida = []
+    for servico, tel, citacao, fonte, lic in E.registros(pais):
+        saida.append(A.afirma(
+            lugar, "socorro", "telefone_emergencia", 2,
+            A.fonte(fonte["nome"], fonte["url"], fonte["data"]), lic,
+            {"lugar": lugar, "servico": E.SERVICO[servico], "telefone": tel},
+            nota=f"citação da fonte: {citacao}"))
+    return saida
+
+
 # ===================================================== NÍVEL 2 e 3 · o nosso
 _CACHE = {}
 
@@ -483,8 +530,18 @@ def n23_barragem(lugar, lon, lat):
 def lacunas(lugar, afirmacoes):
     """A lista do que não se sabe sai da estrutura: categoria sem nenhuma
     afirmação publicável é lacuna. Não precisa de curadoria."""
-    tem = {a["categoria"] for a in afirmacoes if A.publicavel(a)[0]}
-    moldes = {a["molde"] for a in afirmacoes if A.publicavel(a)[0]}
+    # A lacuna diz "NÃO SABEMOS". Então a conta é sobre CONHECIMENTO, não
+    # sobre publicação: uma afirmação barrada por licença é coisa que a gente
+    # sabe e não pode mostrar -- são estados diferentes, e a seção "o que
+    # ainda não podemos mostrar" existe exatamente para o segundo.
+    #
+    # Antes isto filtrava por publicavel(), e a captação do número de
+    # emergência expôs o defeito: o relatório mostraria, na mesma página,
+    # "não sabemos qual é o número de emergência" e, logo abaixo, o número
+    # barrado por licença. Uma das duas frases seria mentira.
+    reais = [a for a in afirmacoes if not a.get("lacuna")]
+    tem = {a["categoria"] for a in reais}
+    moldes = {a["molde"] for a in reais}
 
     # Ordem deliberada: lacuna de RESPOSTA antes de lacuna de RISCO. Não
     # saber o risco atrapalha a decisão de ir; não saber a resposta atrapalha
@@ -529,6 +586,7 @@ TRABALHADORES = (
     ("nível 1 · clima", n1_clima),
     ("nível 1 · sismo", n1_sismo),
     ("nível 1 · socorro", n1_socorro),
+    ("nível 2 · emergência", n2_emergencia),
     ("nível 2 e 3 · barragem", n23_barragem),
 )
 

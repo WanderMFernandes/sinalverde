@@ -862,6 +862,105 @@ cobertura). Esconder lacuna não é caminho — é o oposto do produto.
 
 ---
 
+# PARTE L · O número de emergência, e a parede que ele encontrou
+
+Captação de 10/12/2026, com a própria skill. Pedido: Brasil, Japão e Peru — os países dos
+cinco lugares do protótipo. Resultado: **8 números com citação literal, 0 publicáveis.**
+E a razão de não publicar é o achado mais importante do dia.
+
+## L.1 O que entrou no banco
+
+| país | serviço | número | fonte |
+|---|---|---|---|
+| Brasil | socorro médico | **192** | Ministério da Saúde, gov.br |
+| Japão | bombeiros e socorro médico | **119** | JNTO |
+| Japão | polícia | **110** | JNTO |
+| Peru | polícia | **105** | PNP, gob.pe |
+| Peru | bombeiros | **116** | PNP, gob.pe |
+| Peru | polícia rodoviária | **110** | PNP, gob.pe |
+| Peru | defesa civil | **115** | PNP, gob.pe |
+| Peru | socorro médico | **106** | MINSA, gob.pe |
+
+Cada um guarda a citação literal da página — a regra do passo 3 da skill. Exemplo, o 192:
+*"O serviço é gratuito , acessado pelo número 192 , funciona 24 horas por dia e 07 dias por
+semana"*.
+
+**Brasil 190 e 193 não entraram.** Não achei nenhum dos dois em página oficial do gov.br: a
+busca do portal não devolveu resultado útil e a página do Ministério da Justiça consultada
+não traz os números. De memória eu "sei" os dois. Memória não é fonte, então ficam de fora
+e viram nota.
+
+## L.2 O dado derrubou o meu molde
+
+A primeira versão era `"O número de emergência em {lugar} é {telefone}"`. **Não existe um
+número por país.** Japão tem 119 e 110; Peru tem cinco; Brasil tem pelo menos quatro. Uma
+frase que tenta falar de dois números não é verificável — e isso é exatamente o que a skill
+diz no passo 1 sobre afirmações que falam de duas coisas.
+
+Virou uma afirmação **por serviço**, com o serviço entrando como locução traduzível que
+carrega o próprio artigo: `{servico}` = *"a polícia"* / *"the police"* / *"la policía"*.
+Mesma mecânica da farmácia, pela mesma razão.
+
+## L.3 A parede: nenhuma das três fontes concede reuso
+
+Esta é a parte que precisa de decisão sua.
+
+| fonte | o que a página diz sobre direitos |
+|---|---|
+| **gov.br** (Ministério da Saúde) | **as duas coisas, na mesma página**: selo de *Creative Commons Atribuição-**SemDerivações** 3.0* e, no rodapé, *"©2025 - Ministério da Saúde \| Todos os direitos reservados."* |
+| **JNTO** (Japão) | *"Copyright © Japan Tourism Agency. All Rights Reserved."* |
+| **gob.pe** (Peru) | não há página de termos: `gob.pe/terminos-de-uso` devolve **404** |
+
+Note o detalhe do Brasil: **SemDerivações (ND)** morde precisamente o que o produto faz.
+Renderizar a frase por molde, em três idiomas, é obra derivada. E a mesma página se
+contradiz no rodapé. Contradição dentro de uma fonte só não se resolve por escolha nossa.
+
+Então as 8 afirmações entraram com `licenca: None` e **estão barradas**. O `confere.py`
+confirma: *"8 registros: 0 publicáveis, 0 lacunas, 8 barradas por licença, 0 com erro"*. Na
+tela de Cusco aparece "o que ainda não podemos mostrar — 5 ×".
+
+## L.4 A pergunta que isso abre, e que é sua
+
+Barrar foi a escolha certa **por enquanto**, porque barrar demais é erro que não machuca
+ninguém. Mas a regra, aplicada ao pé da letra, acabou de barrar **um telefone de
+emergência** — e isso aponta um defeito na própria regra.
+
+A distinção que importa: **direito autoral protege a expressão, não o fato.** "O número do
+SAMU é 192" é um fato. A frase que vai para a tela é nossa, montada do nosso molde, em três
+idiomas que a fonte não escreveu. Não estamos copiando a prosa do Ministério da Saúde nem a
+compilação do JNTO — estamos dizendo um número que eles publicaram para que as pessoas
+saibam.
+
+O campo `licenca` hoje mistura duas perguntas diferentes:
+
+1. **podemos redistribuir o material deles?** — pergunta de licença, e é a certa para o
+   OpenStreetMap, onde copiaríamos a base;
+2. **podemos dizer um fato que aprendemos ali?** — isso não é pergunta de licença.
+
+Não sou advogado e não vou resolver isso sozinho. Mas se a regra continuar como está, **o
+banco mundial não publica quase nenhum fato de Nível 2**, porque página de governo quase
+nunca concede licença — foi 3 em 3 aqui. Proposta: um estado explícito `fato_publicado`,
+para número divulgado por órgão oficial justamente para ser sabido, com a citação sempre
+junto. Precisa do seu "sim", e talvez de alguém que entenda do assunto.
+
+## L.5 Um defeito que a captação revelou de brinde
+
+A lacuna diz **"não sabemos"**. A conta dela filtrava por `publicavel()` — então o relatório
+de Cusco teria mostrado, na mesma página, *"não sabemos qual é o número de emergência"* e,
+logo abaixo, cinco números barrados por licença. **Uma das duas frases seria mentira.**
+
+Saber e não poder mostrar são estados diferentes, e a seção "o que ainda não podemos
+mostrar" existe para o segundo. A conta das lacunas passou a ser sobre **conhecimento**.
+
+## L.6 O que isto custa para escalar
+
+Três países deram 8 números, 3 fontes, 1 contradição e 1 portal sem termos. Multiplicar isso
+por ~190 países à mão não é plano. Duas saídas para avaliar: uma fonte multinacional única
+(a UIT mantém lista; não está liberada na rede desta sessão), ou **a caixa de contribuição**
+— o número de emergência é exatamente o tipo de coisa que quem mora no lugar sabe de cor.
+
+---
+
 ## ✅ Feito em 10/12/2026 — o protótipo, e as quatro coisas que ele ensinou
 
 Construído: `dados/afirmacao.py` (o esquema), `dados/moldes.py` (20 moldes × 3 idiomas),

@@ -447,8 +447,6 @@ def lacunas(lugar, afirmacoes):
     if "transito" not in tem:
         saida.append(A.lacuna(lugar, "transito", "lacuna_transito"))
     saida.append(A.lacuna(lugar, "socorro", "lacuna_conselho_local"))
-    for a in saida:
-        a["valores"] = {"lugar": lugar}
     return saida
 
 

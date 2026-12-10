@@ -167,7 +167,12 @@ def lacuna(lugar, categoria, molde, nota=None):
         "lugar": lugar,
         "categoria": categoria,
         "molde": molde,
-        "valores": {},
+        # Todo molde `lacuna_*` tem o encaixe {lugar}, então `valores` vazio
+        # fazia moldes.texto() levantar KeyError numa lacuna montada só por
+        # aqui. relatorio.py não sofria porque preenchia logo depois -- o
+        # que é pior, não melhor: o defeito ficava escondido atrás do único
+        # chamador que existia, esperando o segundo.
+        "valores": {"lugar": lugar},
         "numero": None,
         "unidade": None,
         "nivel": None,

@@ -223,6 +223,77 @@ MOLDES = {
     # -------------------------------------------------------------- lacunas
     # Publicar a pergunta, nunca o boato. É daqui que sai a caixa de
     # contribuição: o usuário ENVIA informação nova, não edita o que existe.
+    # ===== animal peçonhento, e a resposta que não é "o hospital mais perto"
+    "acidentes_peconhentos": {
+        "categoria": "animal_peconhento", "exige_numero": True,
+        "pt": "{lugar} notificou {numero} acidentes com animais peçonhentos "
+              "em {ano}.",
+        "en": "{lugar} reported {numero} venomous-animal accidents in {ano}.",
+        "es": "{lugar} notificó {numero} accidentes con animales ponzoñosos "
+              "en {ano}.",
+    },
+    # O molde de RESPOSTA. Ele nomeia a unidade porque é disso que o leitor
+    # precisa -- "o hospital mais próximo" é a pergunta errada quando a mais
+    # próxima pode não ter soro.
+    "unidade_com_soro": {
+        "categoria": "animal_peconhento", "exige_numero": True,
+        "pt": "A unidade de saúde com soro antiofídico mais perto de {lugar} "
+              "é {unidade}, a {numero} km.",
+        "en": "The nearest health unit stocking antivenom to {lugar} is "
+              "{unidade}, {numero} km away.",
+        "es": "La unidad de salud con suero antiofídico más cerca de {lugar} "
+              "es {unidade}, a {numero} km.",
+    },
+    "lacuna_animal_peconhento": {
+        "categoria": "animal_peconhento", "exige_numero": False,
+        "lacuna": True,
+        "pt": "Não sabemos quantos acidentes com animais peçonhentos são "
+              "notificados em {lugar}. Se você souber, conte para nós.",
+        "en": "We do not know how many venomous-animal accidents are "
+              "reported in {lugar}. If you know, tell us.",
+        "es": "No sabemos cuántos accidentes con animales ponzoñosos se "
+              "notifican en {lugar}. Si lo sabe, cuéntenos.",
+    },
+    # A lacuna da RESPOSTA, e ela diz em voz alta por que a pergunta óbvia
+    # está errada. Enquanto não soubermos, é isto que vai para a tela.
+    "lacuna_unidade_soro": {
+        "categoria": "animal_peconhento", "exige_numero": False,
+        "lacuna": True,
+        "pt": "Não sabemos qual unidade de saúde perto de {lugar} tem soro "
+              "antiofídico — e a mais próxima nem sempre tem. Se você "
+              "souber, conte para nós.",
+        "en": "We do not know which health unit near {lugar} stocks "
+              "antivenom — and the nearest one does not always. If you know, "
+              "tell us.",
+        "es": "No sabemos qué unidad de salud cerca de {lugar} tiene suero "
+              "antiofídico — y la más cercana no siempre lo tiene. Si lo "
+              "sabe, cuéntenos.",
+    },
+    # ===== silêncio explicado: categorias para as quais não temos resposta
+    "nao_respondemos_sismo": {
+        "categoria": "sismo", "exige_numero": False,
+        "pt": "Não temos resposta a oferecer para sismo: o catálogo diz o que "
+              "já aconteceu, não o que fazer. Quem orienta é a defesa civil "
+              "local.",
+        "en": "We have no response to offer for earthquakes: the catalogue "
+              "says what has happened, not what to do. Local civil defence "
+              "is who advises.",
+        "es": "No tenemos respuesta que ofrecer para sismos: el catálogo dice "
+              "lo que ya pasó, no qué hacer. Quien orienta es la defensa "
+              "civil local.",
+    },
+    "nao_respondemos_doenca": {
+        "categoria": "doenca", "exige_numero": False,
+        "pt": "Doença de contato com água ou solo não tem resposta de "
+              "emergência: tem prevenção, e quem orienta é a vigilância em "
+              "saúde do município.",
+        "en": "Water- or soil-contact disease has no emergency response: it "
+              "has prevention, and the municipal health surveillance service "
+              "is who advises.",
+        "es": "La enfermedad por contacto con agua o suelo no tiene "
+              "respuesta de emergencia: tiene prevención, y quien orienta es "
+              "la vigilancia en salud del municipio.",
+    },
     "lacuna_doenca": {
         "categoria": "doenca", "lacuna": True,
         "pt": "Não sabemos quais doenças de contato com água ou solo são "

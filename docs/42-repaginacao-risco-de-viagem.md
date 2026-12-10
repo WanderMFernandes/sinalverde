@@ -650,6 +650,117 @@ contava com isso.
 
 ---
 
+# PARTE J · Risco não anda sozinho: risco → resposta
+
+Nasceu de uma pergunta do Wander, em 10/12/2026:
+
+> *"temos que pensar em coisas tipo tal lugar tem cobra então onde é o hospital mais
+> próximo?"*
+
+A ideia está certa e faltava no produto: **risco sozinho não ajuda ninguém a decidir nada.**
+Até aqui o relatório agrupava por **nível de cobertura** — que é eixo nosso, epistemológico,
+útil para quem audita o banco e inútil para quem está com medo. Faltava o eixo do leitor:
+*isto é verdade aqui, e isto responde a isso.*
+
+## J.1 A armadilha que está dentro da pergunta
+
+E a pergunta, exatamente como foi feita, carrega um defeito que vale mais que a ideia:
+
+**para acidente com animal peçonhento, o hospital mais próximo não é a resposta.** A
+resposta é a unidade que **tem soro**, e ela pode não ser a mais perto. Mandar alguém para a
+unidade errada custa o tempo da transferência — e esse é justamente o tempo que importa.
+
+É o mesmo defeito que a skill de captação já nomeia no caso de Capitólio: **número com fonte
+certa e significado errado.** "Hospital mais próximo: 900 m" é verdadeiro, verificável,
+bem-atribuído — e, como resposta a uma picada, pode matar.
+
+Por isso o desenho tem uma lista branca, não uma regra genérica:
+
+```python
+RESPOSTA = {
+    "barragem":          ("ponto_de_encontro", "sirene_mais_proxima",
+                          "sirene_mais_proxima_km", "rotas_nao_validadas"),
+    "animal_peconhento": ("unidade_com_soro",),
+}
+```
+
+`equipamento_mais_proximo` **não aparece em lista nenhuma.** Ele é contexto do lugar, não
+resposta a risco. E como lista branca pode ser afrouxada por distração, há teste:
+`hospital_nao_responde_peconhento()`, em `dados/afirmacao.py`.
+
+## J.2 A resposta só aparece colada ao alerta
+
+Segunda regra, e ela é de produto, não de dado: **resposta sem risco é ruído, e ruído ao
+lado de alerta ensina a ignorar alerta.**
+
+Em Mariana, 9,85 km fora da mancha, o ponto de encontro é curiosidade. Em Antônio Pereira,
+dentro de duas ZAS, é a única coisa que importa na tela. Então existe `ALERTA` — a lista dos
+moldes que significam "este risco está vivo **aqui**", não "este risco existe no mundo":
+
+```python
+ALERTA = ("dentro_da_mancha", "dentro_da_zas", "sismo_maior",
+          "acidentes_peconhentos")
+```
+
+`sismos_proximos` ficou **de fora de propósito**: ele conta, e a contagem pode ser zero — em
+Mariana é. `sismo_maior` só existe quando houve sismo de verdade.
+
+Medido nos cinco relatórios do protótipo:
+
+| lugar | alerta em | bloco de resposta |
+|---|---|---|
+| Mariana (sede) | — | nenhum (certo) |
+| Antônio Pereira | barragem | sirene 293 m · ponto de encontro 0,2 km · 292 rotas, nenhuma validada |
+| Catas Altas (sede) | — | nenhum (certo) |
+| Kyoto | sismo | silêncio explicado |
+| Cusco | sismo | silêncio explicado |
+
+## J.3 Silêncio explicado vale mais que silêncio
+
+Para algumas categorias nós **não temos resposta**, e dizer isso é melhor que calar:
+
+- **sismo** — *"o catálogo diz o que já aconteceu, não o que fazer. Quem orienta é a defesa
+  civil local."*
+- **doenca** — *"não tem resposta de emergência: tem prevenção, e quem orienta é a
+  vigilância em saúde do município."*
+
+Detalhe de arquitetura que custou uma correção: **o silêncio explicado não é afirmação.**
+Não é dado sobre o lugar, é política nossa — não tem fonte, não tem número, não tem data.
+Então não vira registro no banco: vira texto montado do molde na hora de desenhar. Dar
+cartão de fonte a ele seria atribuir a alguém uma frase que é nossa.
+
+## J.4 A categoria nova, e por que ela não é "tem cobra"
+
+Entrou `animal_peconhento` em `CATEGORIAS`. E a categoria é **acidente notificado**, não
+presença de bicho:
+
+> "tem cobra na região" é verdade em quase todo o Brasil e não ajuda ninguém a decidir nada.
+
+Isso não é escrúpulo novo: é a mesma regra do `docs/33` que proíbe plotar ocorrência do GBIF
+como risco. **Presença de espécie não é risco; acidente notificado é.** A fonte certa é
+notificação (SINAN), não observação de fauna.
+
+Hoje a categoria entra com **duas lacunas, não uma**, e elas são coisas diferentes:
+
+1. o **risco** — quantos acidentes são notificados aqui;
+2. a **resposta** — qual unidade tem soro, *"e a mais próxima nem sempre tem"*.
+
+A segunda frase vai para a tela exatamente assim. Ela é, ao mesmo tempo, pergunta ao público
+e aviso de que a resposta óbvia pode estar errada.
+
+## J.5 O que falta para isto sair do papel
+
+- **A lista de unidades com soro antiofídico.** Tentei ler na origem em 10/12/2026 e não
+  consegui: `dados.gov.br` passou a exigir chave de API (HTTP 401) e
+  `apidadosabertos.saude.gov.br` derrubou a conexão. Pela regra da casa isso é **lacuna, não
+  afirmação** — e é a lacuna de maior valor do plano hoje, porque é resposta, não risco.
+- **Contagem de acidentes por município (SINAN).** Os hosts do DATASUS já estão liberados na
+  rede desta sessão; falta o trabalho de captação.
+- **Um molde de conteúdo para `doenca`.** Continua faltando: hoje dá para declarar a lacuna
+  de doença, não a doença.
+
+---
+
 ## ✅ Feito em 10/12/2026 — o protótipo, e as quatro coisas que ele ensinou
 
 Construído: `dados/afirmacao.py` (o esquema), `dados/moldes.py` (20 moldes × 3 idiomas),

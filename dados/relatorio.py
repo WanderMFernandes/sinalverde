@@ -388,7 +388,12 @@ def n23_barragem(lugar, lon, lat):
     comportamento certo: o relatório então declara a lacuna, em vez de
     inventar."""
     saida = []
-    f_paebm = A.fonte("PAEBM / Vale S.A., consolidado por nós",
+    # "PAEBM / Vale S.A." é nome próprio e não se traduz; "consolidado por
+    # nós" é frase nossa e saía em português no relatório em inglês. Nome de
+    # fonte aceita o mesmo dicionário de idioma que os valores dos moldes.
+    f_paebm = A.fonte({"pt": "PAEBM / Vale S.A., consolidado por nós",
+                       "en": "PAEBM / Vale S.A., consolidated by us",
+                       "es": "PAEBM / Vale S.A., consolidado por nosotros"},
                       None, "2026-12")
 
     man = geo("mancha-inundacao.geojson")["features"]
@@ -486,6 +491,19 @@ def lacunas(lugar, afirmacoes):
         saida.append(A.lacuna(lugar, "doenca", "lacuna_doenca"))
     if "transito" not in tem:
         saida.append(A.lacuna(lugar, "transito", "lacuna_transito"))
+    # Duas lacunas, não uma, e são coisas diferentes: uma é o RISCO (quantos
+    # acidentes são notificados aqui) e a outra é a RESPOSTA (qual unidade
+    # tem soro). Saber que tem cobra sem saber para onde ir não resolve nada,
+    # e a resposta óbvia -- o hospital mais próximo -- pode ser a errada.
+    # A lacuna da resposta sai enquanto o risco não estiver descartado, que
+    # hoje é sempre: não descartamos risco em lugar nenhum.
+    if "animal_peconhento" not in tem:
+        saida.append(A.lacuna(lugar, "animal_peconhento",
+                              "lacuna_animal_peconhento"))
+    if not any(a["molde"] == "unidade_com_soro" and A.publicavel(a)[0]
+               for a in afirmacoes):
+        saida.append(A.lacuna(lugar, "animal_peconhento",
+                              "lacuna_unidade_soro"))
     saida.append(A.lacuna(lugar, "socorro", "lacuna_conselho_local"))
     return saida
 
@@ -587,7 +605,13 @@ def principal():
         with open(a.saida, "w", encoding="utf-8") as f:
             json.dump({"gerado_em": agora(), "relatorios": todos,
                        "moldes": M.MOLDES, "idiomas": list(M.IDIOMAS),
-                       "niveis": {str(k): v for k, v in A.NIVEIS.items()}},
+                       "niveis": {str(k): v for k, v in A.NIVEIS.items()},
+                       # Mesma razão dos moldes: a tela não decide o que
+                       # responde a quê. Ela recebe a tabela e obedece.
+                       "resposta": {k: list(v)
+                                    for k, v in A.RESPOSTA.items()},
+                       "sem_resposta": A.SEM_RESPOSTA,
+                       "alerta": list(A.ALERTA)},
                       f, ensure_ascii=False, separators=(",", ":"))
         print(f"\ngravado: {a.saida} "
               f"({os.path.getsize(a.saida) / 1024:.0f} KB)", file=sys.stderr)

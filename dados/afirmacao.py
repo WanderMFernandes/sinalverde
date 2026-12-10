@@ -57,7 +57,60 @@ NIVEIS = {
 CATEGORIAS = (
     "barragem", "terreno", "clima", "sismo", "vulcao",
     "socorro", "doenca", "transito", "deslizamento",
+    # Acidente com animal peçonhento. A categoria é ACIDENTE NOTIFICADO, não
+    # presença de bicho: "tem cobra na região" é verdade em quase todo o
+    # Brasil e não ajuda ninguém a decidir nada. Por isso também é a regra do
+    # docs/33 sobre não plotar ocorrência do GBIF como risco -- presença de
+    # espécie não é risco, acidente notificado é.
+    "animal_peconhento",
 )
+
+
+# Que moldes RESPONDEM a cada categoria de risco. Lista branca: o que não
+# está aqui não é apresentado como resposta, por mais útil que pareça.
+#
+# A regra que deu origem a isto: perguntar "tem cobra, então onde é o hospital
+# mais próximo?" tem uma armadilha dentro. O hospital mais próximo não é a
+# resposta a acidente com peçonhento -- a resposta é a unidade que TEM SORO,
+# que pode não ser a mais perto. Mandar alguém para a unidade errada custa o
+# tempo da transferência. É o mesmo defeito que a skill de captação já nomeia:
+# número com fonte certa e significado errado.
+#
+# Por isso `equipamento_mais_proximo` não aparece em lista nenhuma aqui. Ele é
+# contexto do lugar, não resposta a risco. O teste
+# hospital_nao_responde_peconhento() impede que volte por distração.
+RESPOSTA = {
+    "barragem": ("ponto_de_encontro", "sirene_mais_proxima",
+                 "sirene_mais_proxima_km", "rotas_nao_validadas"),
+    "animal_peconhento": ("unidade_com_soro",),
+}
+
+# Categorias que não têm resposta nossa, e o motivo -- silêncio explicado vale
+# mais que silêncio. O texto vai para a tela.
+SEM_RESPOSTA = {
+    "sismo": "nao_respondemos_sismo",
+    "doenca": "nao_respondemos_doenca",
+}
+
+
+# Moldes que significam "este risco está vivo AQUI", e não só "este risco
+# existe no mundo". É o gatilho da resposta: resposta só aparece colada a um
+# alerta. Mostrar rota de fuga a quem está 9,85 km fora da mancha é ruído, e
+# ruído ao lado de alerta ensina a ignorar alerta.
+#
+# `sismos_proximos` não entra de propósito: ele conta, e a contagem pode ser
+# zero -- em Mariana é. `sismo_maior` só existe quando houve sismo de fato.
+ALERTA = ("dentro_da_mancha", "dentro_da_zas", "sismo_maior",
+          "acidentes_peconhentos")
+
+
+def hospital_nao_responde_peconhento():
+    """Autoteste: nenhum molde de equipamento genérico pode ser apresentado
+    como resposta a acidente com animal peçonhento. Vazia é o certo."""
+    proibidos = ("equipamento_mais_proximo", "equipamento_mais_proximo_m",
+                 "sem_equipamento_mapeado")
+    return [(c, m) for c, ms in RESPOSTA.items() if c == "animal_peconhento"
+            for m in ms if m in proibidos]
 
 # Categorias que NUNCA aceitam contribuição do público nem inferência.
 # docs/33 proíbe mapa de crime em grão fino; `dificuldade_locomocao` é dado

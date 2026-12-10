@@ -62,6 +62,13 @@ button[aria-pressed="true"]{background:var(--verde); border-color:var(--verde);
 ul.lista{list-style:none; margin:0; padding:0}
 ul.lista li{border-top:1px solid var(--rule); padding:var(--s3) 0}
 ul.lista li:first-child{border-top:0}
+.resposta{border-left:3px solid var(--acento); padding:var(--s2) 0
+  var(--s2) var(--s3); margin:var(--s3) 0}
+.resposta h3{font-family:var(--display); font-size:.82rem; font-weight:800;
+  text-transform:uppercase; letter-spacing:.06em; color:var(--acento);
+  margin:0 0 var(--s2)}
+.resposta .frase{margin:0 0 var(--s1)}
+.resposta .vazio{color:var(--ink-2)}
 .nivel{display:flex; gap:var(--s2); align-items:baseline;
   margin:var(--s5) 0 var(--s2)}
 .nivel .n{font-family:var(--display); font-weight:800; font-size:.8rem;
@@ -116,6 +123,8 @@ var UI = {
       contribuir:"Eu sei isso. Quero contar.",
       falhas:"Coleta que falhou nesta geração",
       metodo:"Método", fonte:"fonte", medido:"medido em",
+      responde:"O que responde a isso",
+      sem_resp:"E o que não tem resposta nossa",
       cred_sismo:"catálogo de sismos",
       cred_elev:"elevação SRTM e GMTED2010, ladrilhos pelo Tilezen",
       cred_mod:"Modificação nossa na elevação: recorte z=13 e amostra de 41×41 pontos numa caixa de 2 km",
@@ -130,6 +139,8 @@ var UI = {
       contribuir:"I know this. Let me tell you.",
       falhas:"Collection that failed in this run",
       metodo:"Method", fonte:"source", medido:"measured on",
+      responde:"What answers that",
+      sem_resp:"And what we have no answer for",
       cred_sismo:"earthquake catalogue",
       cred_elev:"SRTM and GMTED2010 elevation, tiles by Tilezen",
       cred_mod:"Our modification to the elevation: z=13 tiles and a 41×41 point sample in a 2 km box",
@@ -144,6 +155,8 @@ var UI = {
       contribuir:"Yo sé esto. Quiero contarlo.",
       falhas:"Recolección que falló en esta generación",
       metodo:"Método", fonte:"fuente", medido:"medido el",
+      responde:"Qué responde a eso",
+      sem_resp:"Y lo que no tiene respuesta nuestra",
       cred_sismo:"catálogo de sismos",
       cred_elev:"elevación SRTM y GMTED2010, teselas por Tilezen",
       cred_mod:"Modificación nuestra en la elevación: recorte z=13 y muestra de 41×41 puntos en una caja de 2 km",
@@ -204,9 +217,17 @@ function esc(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; });
 }
 
+/* Nome de fonte pode ser dicionário de idioma, como os valores dos moldes:
+   "PAEBM / Vale S.A." é nome próprio e não se traduz, "consolidado por nós" é
+   frase nossa e traduz. Três lugares liam esse campo; agora leem por aqui. */
+function nomeFonte(f){
+  var n = (f || {}).nome;
+  return (n && typeof n === "object") ? (n[IDI] || n.pt || "") : (n || "");
+}
+
 function cartaoFonte(a, t){
   var f = a.fonte || {}, p = [];
-  p.push(t.fonte + ": " + esc(f.nome || "—"));
+  p.push(t.fonte + ": " + esc(nomeFonte(f) || "—"));
   if(f.data) p.push(f.data);
   var s = p.join(" · ");
   if(f.url) s = '<a href="' + esc(f.url) + '" rel="noopener">' + s + "</a>";
@@ -254,7 +275,7 @@ function creditoUSGS(usos, t){
 function creditos(r, t){
   var usadas = {}, linhas = [];
   (r.afirmacoes || []).concat(r.barradas || []).forEach(function(a){
-    usadas[(a.fonte || {}).nome || ""] = 1; });
+    usadas[nomeFonte(a.fonte)] = 1; });
   var usgs = {};
   CREDITO.forEach(function(c){
     for(var nome in usadas){
@@ -294,8 +315,67 @@ function pinta(){
     });
   }
 
+  /* ===== risco -> resposta.
+     A pergunta que deu origem a isto foi "tal lugar tem cobra, então onde é
+     o hospital mais próximo?". A ideia está certa -- risco sozinho não ajuda
+     ninguém a decidir --, e a resposta óbvia está errada: para acidente com
+     peçonhento o que vale é a unidade que TEM SORO, que pode não ser a mais
+     perto. Por isso quem decide o que responde a quê é a tabela que veio do
+     banco (D.resposta), não esta tela, e `equipamento_mais_proximo` não está
+     em tabela nenhuma.
+
+     E a resposta só aparece colada a um ALERTA. Em Mariana, 9,85 km fora da
+     mancha, o ponto de encontro é informação de contexto; em Antônio
+     Pereira, dentro de duas ZAS, é a única coisa que importa na tela. */
+  var emAlerta = {};
+  pub.forEach(function(a){
+    if((D.alerta || []).indexOf(a.molde) >= 0) emAlerta[a.categoria] = 1; });
+
+  var usadosNaResposta = {}, blocos = [];
+  Object.keys(emAlerta).forEach(function(cat){
+    var moldes = (D.resposta || {})[cat] || [];
+    var achadas = pub.filter(function(a){
+      return !a.lacuna && moldes.indexOf(a.molde) >= 0; });
+    var falta = pub.filter(function(a){
+      return a.lacuna && moldes.indexOf(a.molde.replace(/^lacuna_/, "")) >= 0;
+    });
+    // a lacuna da resposta tem nome próprio, não derivado: busca direta
+    if(!achadas.length && !falta.length){
+      falta = pub.filter(function(a){
+        return a.lacuna && a.categoria === cat &&
+               a.molde.indexOf("lacuna_unidade") === 0; });
+    }
+    achadas.concat(falta).forEach(function(a){ usadosNaResposta[a.molde] = 1; });
+    /* O silêncio explicado NÃO é afirmação: não é dado sobre o lugar, é a
+       nossa política. Não tem fonte, não tem número e não tem data -- então
+       não vira registro no banco, vira texto montado do molde na hora. Dar
+       cartão de fonte a ele seria atribuir a alguém uma frase nossa. */
+    var mudo = (D.sem_resposta || {})[cat];
+    var silencio = mudo && D.moldes[mudo]
+      ? [texto({molde: mudo, valores: {lugar: r.lugar}}, IDI)] : [];
+    if(achadas.length || falta.length || silencio.length)
+      blocos.push({cat: cat, achadas: achadas, falta: falta,
+                   silencio: silencio});
+  });
+
+  blocos.forEach(function(b){
+    out.push('<div class="resposta"><h3>' +
+             (b.achadas.length ? t.responde : t.sem_resp) + "</h3>");
+    b.achadas.forEach(function(a){
+      out.push('<p class="frase">' + esc(texto(a, IDI)) + "</p>" +
+               cartaoFonte(a, t));
+    });
+    b.falta.forEach(function(a){
+      out.push('<p class="frase vazio">' + esc(texto(a, IDI)) + "</p>");
+    });
+    b.silencio.forEach(function(frase){
+      out.push('<p class="frase vazio">' + esc(frase) + "</p>");
+    });
+    out.push("</div>");
+  });
+
   var resto = pub.filter(function(a){
-    return !a.lacuna && !DESTAQUE[a.molde]; });
+    return !a.lacuna && !DESTAQUE[a.molde] && !usadosNaResposta[a.molde]; });
   if(resto.length){
     out.push("<h2>" + t.riscos + "</h2>");
     ["2", "3", "1"].forEach(function(n){
@@ -311,7 +391,8 @@ function pinta(){
     });
   }
 
-  var lac = pub.filter(function(a){ return a.lacuna; });
+  var lac = pub.filter(function(a){
+    return a.lacuna && !usadosNaResposta[a.molde]; });
   if(lac.length){
     out.push("<h2>" + t.lacunas + "</h2>");
     lac.forEach(function(a, i){
@@ -328,7 +409,7 @@ function pinta(){
     out.push("<h2>" + t.barrado + "</h2>");
     var nomes = {};
     barradas.forEach(function(a){
-      nomes[(a.fonte || {}).nome || "?"] = 1; });
+      nomes[nomeFonte(a.fonte) || "?"] = 1; });
     out.push('<div class="nota">' + barradas.length + " × — " +
              esc(Object.keys(nomes).join(", ")) +
              '<br><span style="color:var(--ink-3)">licença não conferida ' +

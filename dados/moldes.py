@@ -238,17 +238,23 @@ MOLDES = {
               "visitante debería saber y no está en ningún documento "
               "oficial. Si usted es de allí, cuéntenos.",
     },
+    # A primeira versão dizia "Fora do Brasil ainda não lemos esse dado",
+    # porque foi escrita olhando só para Kyoto. Em Capitólio ela imprimia
+    # DUAS frases falsas: o SNISB registra PAE para as estruturas de Furnas,
+    # e Capitólio fica no Brasil. A razão de não termos o dado é nossa e
+    # varia; o que o leitor precisa saber é o que falta, não por quê. O
+    # motivo vai na `nota` do registro, que não vai para a tela.
     "lacuna_barragem": {
         "categoria": "barragem", "lacuna": True,
         "pt": "Não sabemos se há barragem com plano de emergência a "
-              "montante de {lugar}. Fora do Brasil ainda não lemos esse "
-              "dado. Se você souber, conte para nós.",
+              "montante de {lugar}, nem até onde a água chegaria. Se você "
+              "souber, conte para nós.",
         "en": "We do not know whether there is a dam with an emergency plan "
-              "upstream of {lugar}. Outside Brazil we have not read that "
-              "data yet. If you know, tell us.",
+              "upstream of {lugar}, nor how far the water would reach. If "
+              "you know, tell us.",
         "es": "No sabemos si hay una represa con plan de emergencia aguas "
-              "arriba de {lugar}. Fuera de Brasil aún no leímos ese dato. "
-              "Si lo sabe, cuéntenos.",
+              "arriba de {lugar}, ni hasta dónde llegaría el agua. Si lo "
+              "sabe, cuéntenos.",
     },
 }
 

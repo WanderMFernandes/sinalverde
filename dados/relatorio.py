@@ -50,20 +50,61 @@ UA = {"User-Agent": "sinal-verde-mapa-de-risco/1.0"}
 # com a mesma redação. "a conferir na origem" é estado de primeira classe:
 # barra a publicação e aparece no relatório como pendência, que é
 # exatamente o trabalho da tarefa #39.
+# Lido na origem em 10/12/2026, página por página. A frase literal de cada
+# termo, a URL exata e o que cada um obriga estão no docs/42, PARTE I. Aqui
+# fica só o que vai para a tela, junto da afirmação.
+#
+# Um campo vazio (None) BARRA a publicação. Era o caso de "usgs" até hoje; a
+# página de copyrights do USGS foi lida e diz, literalmente, que o dado
+# produzido pelo USGS está em domínio público nos EUA, e isso cobre dado, não
+# só foto -- então o campo deixou de ser None e as afirmações de sismo saíram
+# da seção "o que ainda não podemos mostrar".
 LIC = {
-    "terrarium": "dado público; ver https://github.com/tilezen/joerd",
-    "open-meteo": "dado aberto; ver https://open-meteo.com/en/license",
-    # ODbL, declarada pelo próprio servidor na resposta ("The data is made
-    # available under ODbL"). ATENÇÃO, e isto é achado de negócio, não
-    # detalhe: a ODbL tem COMPARTILHAMENTO PELA MESMA LICENÇA. Banco derivado
-    # de OSM que a gente distribua pode ter de sair sob ODbL também -- o que
-    # colide com "super banco de dados proprietário". Entra como pergunta
-    # aberta no docs/42, não como impedimento resolvido aqui.
-    "osm": "ODbL — atribuição obrigatória e compartilhamento pela mesma "
-           "licença; ver https://www.openstreetmap.org/copyright",
-    "usgs": None,    # obra do governo dos EUA, mas não conferido na origem
+    # Base: SRTM e GMTED2010, do USGS, servidas pelo Tilezen. A página de
+    # atribuição do Joerd manda pesquisar a licença de cada fonte, e para a
+    # GMTED quem modifica o dado "is obligated to describe the types of
+    # modifications they perform" -- a nossa modificação (recorte z=13,
+    # amostra 41x41 em caixa de 2 km) está escrita no docs/42 e na nota da
+    # afirmação. Fica em aberto uma frase da especificação da SRTM sobre
+    # produtos distribuídos fora dos EUA; ver pergunta #8b do docs/42.
+    "terrarium": "SRTM e GMTED2010 (USGS), domínio público nos EUA, servidas "
+                 "pelo Tilezen; crédito ao U.S. Geological Survey e descrição "
+                 "da modificação; ver "
+                 "https://github.com/tilezen/joerd/blob/master/docs/"
+                 "attribution.md",
+    # CC BY 4.0 com uma exigência de forma: o link tem de ficar JUNTO do dado
+    # na tela, não numa página de créditos. E o plano grátis é só para uso NÃO
+    # comercial -- um relatório pago é uso comercial pelos próprios exemplos
+    # dos termos. Ver PARTE I do docs/42.
+    "open-meteo": "CC BY 4.0; exige link para open-meteo.com junto do dado. O "
+                  "plano grátis é só para uso não comercial; ver "
+                  "https://open-meteo.com/en/licence",
+    # ODbL. Lida na origem, incluindo o texto da licença: vender o RELATÓRIO é
+    # permitido (ele é "Produced Work", e a cláusula 4.5 b diz que criar um
+    # Produced Work não cria banco derivado). O que pega é a cláusula 4.6: se
+    # existir banco derivado por trás, é preciso OFERECER cópia dele em forma
+    # legível por máquina a quem recebe o relatório. Ver PARTE I e a resposta
+    # da pergunta #8 do docs/42.
+    "osm": "ODbL — atribuição obrigatória, link para a licença e "
+           "compartilhamento pela mesma licença do banco derivado; ver "
+           "https://www.openstreetmap.org/copyright",
+    "usgs": "domínio público nos EUA; crédito pedido ao U.S. Geological "
+            "Survey; ver https://www.usgs.gov/information-policies-and-"
+            "instructions/copyrights-and-credits",
     "paebm": "documento público do PAEBM; uso citado e atribuído",
 }
+
+
+def metro_ou_km(km):
+    """Devolve (numero, unidade): metro abaixo de 1 km, km acima.
+
+    "10951 m" é número certo e frase errada, e "0 km" também -- a farmácia a
+    30 m saía como "0 km", que lê como "aqui dentro". A regra morava só no
+    bloco da sirene; o do equipamento nasceu sem ela. Agora mora aqui, uma
+    vez, e quem escrever o terceiro bloco de distância a encontra."""
+    if km < 1.0:
+        return round(km * 1000), "m"
+    return round(km, 1), "km"
 
 
 def agora():
@@ -321,10 +362,13 @@ def n1_socorro(lugar, lon, lat, raio_km=5.0):
                          fonte, LIC["osm"],
                          {"lugar": lugar, "raio": round(raio_km, 1)})]
     for am, km in sorted(perto.items(), key=lambda kv: kv[1]):
+        n, u = metro_ou_km(km)
         saida.append(A.afirma(
-            lugar, "socorro", "equipamento_mais_proximo", 1, fonte,
+            lugar, "socorro",
+            "equipamento_mais_proximo" if u == "km"
+            else "equipamento_mais_proximo_m", 1, fonte,
             LIC["osm"], {"lugar": lugar, "equipamento": EQUIPAMENTO[am]},
-            numero=round(km, 1), unidade="km"))
+            numero=n, unidade=u))
     return saida
 
 
@@ -402,18 +446,14 @@ def n23_barragem(lugar, lon, lat):
 
     s = mais_perto("sirenes.geojson")
     if s is not None and s <= 25:
-        # metro abaixo de 1 km, km acima: "10951 m" é número certo e frase
-        # errada, e o mapa já resolve isso assim (rotuloDist, em mapa.html).
-        if s < 1.0:
-            saida.append(A.afirma(lugar, "barragem", "sirene_mais_proxima",
-                                  3, f_paebm, LIC["paebm"],
-                                  {"lugar": lugar},
-                                  numero=round(s * 1000), unidade="m"))
-        else:
-            saida.append(A.afirma(lugar, "barragem",
-                                  "sirene_mais_proxima_km", 3, f_paebm,
-                                  LIC["paebm"], {"lugar": lugar},
-                                  numero=round(s, 1), unidade="km"))
+        # metro abaixo de 1 km, km acima (metro_ou_km); o mapa já resolve
+        # assim, em rotuloDist, em mapa.html.
+        n, u = metro_ou_km(s)
+        saida.append(A.afirma(
+            lugar, "barragem",
+            "sirene_mais_proxima_km" if u == "km" else "sirene_mais_proxima",
+            3, f_paebm, LIC["paebm"], {"lugar": lugar},
+            numero=n, unidade=u))
     p = mais_perto("pontos-encontro.geojson")
     if p is not None and p <= 25:
         saida.append(A.afirma(lugar, "barragem", "ponto_de_encontro", 3,

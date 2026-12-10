@@ -116,6 +116,9 @@ var UI = {
       contribuir:"Eu sei isso. Quero contar.",
       falhas:"Coleta que falhou nesta geração",
       metodo:"Método", fonte:"fonte", medido:"medido em",
+      cred_sismo:"catálogo de sismos",
+      cred_elev:"elevação SRTM e GMTED2010, ladrilhos pelo Tilezen",
+      cred_mod:"Modificação nossa na elevação: recorte z=13 e amostra de 41×41 pontos numa caixa de 2 km",
       sub:"Cada frase carrega o número, a fonte e o nível de cobertura. " +
           "Nenhuma diz que o lugar é seguro — isso não é coisa que a gente " +
           "possa afirmar.",
@@ -127,6 +130,9 @@ var UI = {
       contribuir:"I know this. Let me tell you.",
       falhas:"Collection that failed in this run",
       metodo:"Method", fonte:"source", medido:"measured on",
+      cred_sismo:"earthquake catalogue",
+      cred_elev:"SRTM and GMTED2010 elevation, tiles by Tilezen",
+      cred_mod:"Our modification to the elevation: z=13 tiles and a 41×41 point sample in a 2 km box",
       sub:"Every sentence carries its number, its source and its coverage " +
           "level. None says the place is safe — that is not something we " +
           "can claim.",
@@ -138,6 +144,9 @@ var UI = {
       contribuir:"Yo sé esto. Quiero contarlo.",
       falhas:"Recolección que falló en esta generación",
       metodo:"Método", fonte:"fuente", medido:"medido el",
+      cred_sismo:"catálogo de sismos",
+      cred_elev:"elevación SRTM y GMTED2010, teselas por Tilezen",
+      cred_mod:"Modificación nuestra en la elevación: recorte z=13 y muestra de 41×41 puntos en una caja de 2 km",
       sub:"Cada frase lleva su número, su fuente y su nivel de cobertura. " +
           "Ninguna dice que el lugar es seguro — eso no es algo que " +
           "podamos afirmar.",
@@ -202,6 +211,61 @@ function cartaoFonte(a, t){
   var s = p.join(" · ");
   if(f.url) s = '<a href="' + esc(f.url) + '" rel="noopener">' + s + "</a>";
   return '<p class="meta">' + s + "</p>";
+}
+
+/* Atribuição na forma que cada termo pede, lida na origem em 10/12/2026
+   (docs/42, PARTE I). Não é decoração: a ODbL exige crédito ao OSM E deixar
+   claro que o dado está sob ela, com link direto para a licença; o USGS pede
+   o crédito na forma "Credit: U.S. Geological Survey"; o Open-Meteo exige o
+   link JUNTO do dado, o que o cartão de fonte já resolve, e aqui aparece
+   também na forma do exemplo deles. Só entra o crédito da fonte que este
+   relatório realmente usou -- creditar fonte que não entrou é ruído. */
+var CREDITO = [
+  ["OpenStreetMap",
+   '© <a href="https://www.openstreetmap.org/copyright" rel="noopener">' +
+   "OpenStreetMap</a> contributors — " +
+   '<a href="https://opendatacommons.org/licenses/odbl/1-0/" ' +
+   'rel="noopener">ODbL 1.0</a>'],
+  ["Open-Meteo",
+   '<a href="https://open-meteo.com/" rel="noopener">Weather data by ' +
+   "Open-Meteo.com</a> — CC BY 4.0"],
+  /* Sismo e elevação são a MESMA fonte -- o USGS -- em dois usos. Creditar
+     duas vezes seguidas não é mais correto, é só repetido: na tela saíam
+     duas linhas "Credit: U.S. Geological Survey" coladas. Um crédito só,
+     que nomeia os usos que entraram neste relatório. */
+  ["sismos do USGS", "usgs"],
+  ["terrarium", "usgs"]
+];
+
+/* A fórmula do crédito é fixa -- "Credit: U.S. Geological Survey" é o texto
+   que o próprio USGS pede, e fórmula exigida não se traduz. O que liga as
+   partes é texto nosso, e texto nosso segue o idioma escolhido: escrevê-lo
+   fixo em português fazia o relatório em inglês terminar em português, que é
+   exatamente a regra da casa sendo furada pelo rodapé. */
+function creditoUSGS(usos, t){
+  var p = [];
+  if(usos.sismo) p.push(t.cred_sismo);
+  if(usos.elevacao) p.push(t.cred_elev);
+  var s = "Credit: U.S. Geological Survey — " + p.join("; ");
+  if(usos.elevacao) s += ". " + t.cred_mod;
+  return s;
+}
+
+function creditos(r, t){
+  var usadas = {}, linhas = [];
+  (r.afirmacoes || []).concat(r.barradas || []).forEach(function(a){
+    usadas[(a.fonte || {}).nome || ""] = 1; });
+  var usgs = {};
+  CREDITO.forEach(function(c){
+    for(var nome in usadas){
+      if(nome.indexOf(c[0]) < 0) continue;
+      if(c[1] === "usgs") usgs[c[0] === "terrarium" ? "elevacao" : "sismo"] = 1;
+      else linhas.push(c[1]);
+      return;
+    }
+  });
+  if(usgs.sismo || usgs.elevacao) linhas.push(creditoUSGS(usgs, t));
+  return linhas.length ? "<br>" + linhas.join("<br>") : "";
 }
 
 /* A seção "verdade e boato": é o diferencial do produto, então vem primeira
@@ -299,7 +363,7 @@ function pinta(){
     "<br>Nenhuma frase deste relatório afirma que o lugar é seguro. " +
     "A simulação oficial de rompimento não declara teto de profundidade, " +
     "então a margem é sempre dita como altura acima do terreno que a " +
-    "simulação alcançou — nunca como garantia.";
+    "simulação alcançou — nunca como garantia." + creditos(r, t);
 }
 
 function monta(){

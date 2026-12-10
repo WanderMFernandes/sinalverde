@@ -153,9 +153,15 @@ MOLDES = {
     # que por isso é a locução inteira. sem_genero_junto_do_encaixe() testa.
     "equipamento_mais_proximo": {
         "categoria": "socorro", "exige_numero": True,
-        "pt": "Distância até {equipamento} mapeado: {numero} km.",
-        "en": "Distance to {equipamento} on the map: {numero} km.",
-        "es": "Distancia hasta {equipamento} mapeado: {numero} km.",
+        # "mapeado" estava DEPOIS do encaixe e não concordava com nada:
+        # com {equipamento}="a farmácia mais próxima" saía "a farmácia mais
+        # próxima mapeado". A regra 5 proibia gênero ANTES do encaixe; este
+        # era o outro lado. A ressalva do mapa continua -- ausência no mapa
+        # não é ausência no mundo --, mas agora como locução sobre o mapa, que
+        # não concorda com substantivo nenhum.
+        "pt": "Distância até {equipamento}, segundo o mapa: {numero} km.",
+        "en": "Distance to {equipamento}, according to the map: {numero} km.",
+        "es": "Distancia hasta {equipamento}, según el mapa: {numero} km.",
     },
     # Ausência no mapa não é ausência no mundo, e o molde diz "mapeado" por
     # isso. Mesmo assim é informação útil de verdade para quem viaja: num
@@ -169,6 +175,15 @@ MOLDES = {
         "es": "No hay hospital, farmacia ni puesto de policía mapeado en un "
               "radio de {raio} km de {lugar}.",
         "neutros": ("raio",),
+    },
+    # Gêmeo do equipamento em metro. Mesma razão da sirene: "0 km" é número
+    # certo e frase errada -- a farmácia a 30 m de distância aparecia como
+    # "0 km", que lê como "aqui dentro".
+    "equipamento_mais_proximo_m": {
+        "categoria": "socorro", "exige_numero": True,
+        "pt": "Distância até {equipamento}, segundo o mapa: {numero} m.",
+        "en": "Distance to {equipamento}, according to the map: {numero} m.",
+        "es": "Distancia hasta {equipamento}, según el mapa: {numero} m.",
     },
     "sirene_mais_proxima_km": {
         "categoria": "barragem", "exige_numero": True,
@@ -325,18 +340,40 @@ _GENERO = r"(?:o|a|os|as|do|da|dos|das|no|na|um|uma|ao|à|" \
           r"el|la|los|las|del|al|un|una)"
 
 
+# Palavras que variam com gênero e que, por isso, não podem ficar coladas a um
+# encaixe cujo valor traz o próprio artigo. Lista, não gramática: cresce quando
+# um molde novo usar uma palavra assim. Vale para pt e es.
+_CONCORDA = (
+    "mapeado", "mapeada", "mapeados", "mapeadas",
+    "próximo", "próxima", "proximo", "proxima",
+    "cercano", "cercana", "cercanos", "cercanas",
+    "localizado", "localizada", "situado", "situada",
+    "encontrado", "encontrada", "registrado", "registrada",
+    "registado", "registada", "previsto", "prevista",
+    "medido", "medida", "validado", "validada",
+    "aberto", "aberta", "fechado", "fechada",
+)
+
+
 def sem_genero_junto_do_encaixe():
     """Autoteste da regra 5. Devolve a lista de (molde, idioma, trecho) em que
     um artigo com gênero aparece imediatamente antes de um encaixe, em pt ou
     es. Vazia é o certo.
 
-    Não cobre concordância de adjetivo depois do encaixe -- para isso não há
-    regex, há leitura. Cobre o caso que de fato aconteceu."""
+    Cobre os dois lados do encaixe. A primeira versão só cobria o de antes, e
+    dizia na própria documentação que o de depois "não tem regex, tem
+    leitura" -- e foi exatamente ali que o defeito seguinte caiu, em
+    "{equipamento} mapeado". Então o de depois virou LISTA: não é analisador
+    gramatical, é o conjunto das palavras com gênero que os nossos moldes de
+    fato usam. Palavra nova com gênero entra aqui quando for escrita."""
     import re
     padrao = re.compile(r"(?:^|[.!?:;]\s|\s)" + _GENERO + r"\s+\{(\w+)\}",
                         re.I)
+    depois = re.compile(r"\{(\w+)\}\s+(" + "|".join(_CONCORDA) + r")\b",
+                        re.I)
     ruins = []
     for nome, m in MOLDES.items():
+        neutros = ("numero", "lugar") + tuple(m.get("neutros") or ())
         for idi in ("pt", "es"):
             if idi not in m:
                 continue
@@ -344,8 +381,11 @@ def sem_genero_junto_do_encaixe():
                 # {numero} e {lugar} são sempre neutros: número não tem
                 # gênero e lugar entra como nome próprio. Os demais encaixes
                 # numéricos o molde declara em `neutros`.
-                if achado.group(1) in ("numero", "lugar") + \
-                        tuple(m.get("neutros") or ()):
+                if achado.group(1) in neutros:
+                    continue
+                ruins.append((nome, idi, achado.group(0).strip()))
+            for achado in depois.finditer(m[idi]):
+                if achado.group(1) in neutros:
                     continue
                 ruins.append((nome, idi, achado.group(0).strip()))
     return ruins

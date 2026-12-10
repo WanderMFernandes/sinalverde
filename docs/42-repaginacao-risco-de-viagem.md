@@ -347,7 +347,7 @@ técnica deste plano:
 | 6 | **Relatório v0 na tela, um lugar, grátis** | para ter o que mostrar e o que medir |
 | 7 | **Licença conferida na origem, fonte por fonte** | porta de entrada obrigatória para cobrar |
 | 8 | **A skill de captação** | só agora: ela precisa do esquema do item 1 para preencher |
-| 9 | **Demanda: Planner + Trends + autocomplete em 3 idiomas** | define quais lugares entram primeiro |
+| 9 | **O trabalhador de escuta** (Parte H): autocomplete, Trends, Keyword Planner, Reddit, notícia local | descobre o medo que não está em documento oficial; define a fila de lugares e alimenta as lacunas. Escreve `nota` e `lacuna`, nunca `numero` |
 | 10 | **Lista de 20 lugares semente, com Nível 2 real** | "mundial" precisa de um começo concreto |
 | 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 |
 | 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria |
@@ -358,6 +358,295 @@ Os itens 1 a 6 são o MVP. Do 7 ao 11 é o que o transforma em receita. Do 12 ao
 empresa.
 
 ---
+
+---
+
+# PARTE H · A escuta — o que a rede social pode e o que não pode
+
+Escrita em 10/12/2026, depois da pergunta do Wander: *"a skill é capaz de abranger redes
+sociais?"* A resposta curta é não, e a longa é mais interessante que a curta.
+
+## H.1 Dois trabalhadores, não um
+
+A captação não serve para rede social, e forçá-la a servir estragaria as duas coisas. O
+desenho certo são dois trabalhadores com produtos diferentes:
+
+| | **captação** (feita) | **escuta** (a fazer) |
+|---|---|---|
+| Fonte | órgão oficial, documento, API | rede, fórum, review, autocomplete, notícia local |
+| Produz | **afirmação** com número e fonte | **pauta**: o que as pessoas perguntam e temem |
+| Vira | linha do relatório | lacuna publicada + peça de campanha + ordem da fila |
+| Pode virar afirmação? | é o trabalho dela | **nunca**, até uma fonte oficial confirmar |
+
+## H.2 Por que rede social nunca vira afirmação
+
+Não é pudor. `docs/33` proíbe mapa de crime em grão fino desde o começo, e **um feed sobre
+segurança de bairro é um mapa de crime construído por boato.** Publicar "a rua X é perigosa
+porque três pessoas postaram" é virar o problema que o projeto nasceu para resolver.
+
+A trava, em uma linha: a escuta escreve no campo `nota` e cria `lacuna`. Ela não tem
+permissão de escrever `numero` nem `nivel`.
+
+## H.3 Rede social não é fonte de resposta — é fonte de **pergunta**
+
+E é aqui que ela vale muito. O medo que o Fábio descreveu — *"deixei de ir a Mariana porque
+achei que a barragem destruiu a cidade"* — **não existe em documento oficial nenhum**. Ele
+só existe na conversa das pessoas. A rede social diz o que temem; o banco responde com o
+número oficial.
+
+Isso fecha o circuito do produto inteiro:
+
+```
+escuta descobre o medo  →  vira lacuna publicada ("não sabemos X; conte para nós")
+                        →  vira pauta de captação (ir buscar o número oficial)
+                        →  vira peça de campanha (o medo, respondido com o número)
+```
+
+A frase do Fábio sobre Mariana é exatamente a terceira etapa, e ela só pôde ser escrita com
+9,85 km dentro porque alguém mediu depois de alguém ouvir.
+
+## H.4 O que está fechado, e isso muda o plano
+
+Vale saber antes de orçar, porque metade do que se imagina por "varrer as redes" não é
+alcançável de forma legítima:
+
+| Canal | Situação |
+|---|---|
+| X / Twitter | API paga e cara |
+| Facebook e Instagram | sem API pública para conteúdo de grupo; raspar fere os termos — **"Mariana Acontece", sendo grupo de Facebook, não é alcançável** |
+| Reddit | API utilizável |
+| Comentários do YouTube | API utilizável |
+| Reviews (Google Places, TripAdvisor) | parcial, por API, com limite |
+| Notícia e blog local | alcançável |
+| **Autocomplete e "Outras perguntas" do Google** | **o mais valioso de todos: entrega a redação exata da dúvida** |
+
+Então a escuta realista **não é varredura de redes**. É autocomplete + Trends + Reddit +
+notícia local + reviews. E as redes fechadas entram por onde já estava desenhado: pela
+**caixa de contribuição**, onde o usuário envia o que sabe.
+
+Isso é bom, não ruim: o canal fechado vira motivo para a pessoa falar com a gente.
+
+---
+
+# PARTE I · As licenças, lidas na origem — marco 7
+
+Feito em 10/12/2026. Método: abrir a página de termos **no site da fonte**, copiar a frase
+literal em inglês, guardar a URL exata. Não vale lembrança, não vale resumo de terceiro, e
+**"dado público" não é licença** — é adjetivo.
+
+Quatro das cinco páginas não abriram na primeira tentativa, e isso virou um achado de
+método: o endereço `open-meteo.com/en/license` **redireciona por JavaScript** para
+`/en/licence`, grafia britânica. Um leitor que só segue redirecionamento de HTTP nunca
+chega lá e conclui "não abriu". Quem concluísse "não tem licença" estaria errado por causa
+de uma letra.
+
+## I.1 OpenStreetMap e a ODbL — a resposta da pergunta #8
+
+**Pode vender?** O **relatório**, sim. O **banco** é que tem condição.
+
+A cadeia, cláusula por cláusula, do texto da ODbL 1.0:
+
+1. O que conta como banco derivado — `"Derivative Database" – Means a database based upon
+   the Database, and includes any translation, adaptation, arrangement, modification, or any
+   other alteration of the Database or of a Substantial part of the Contents. This includes,
+   but is not limited to, Extracting or Re-utilising the whole or a Substantial part of the
+   Contents in a new Database.`
+2. O relatório **não** é banco derivado — `Using this Database, a Derivative Database, or
+   this Database as part of a Collective Database to create a Produced Work does not create
+   a Derivative Database for purposes of Section 4.4` (4.5 b). O relatório é "Produced Work":
+   `a work (such as an image, audiovisual material, text, or sounds) resulting from using the
+   whole or a Substantial part of the Contents (via a search or other query)`.
+3. Mas publicar o relatório **aciona** a obrigação sobre o banco que está atrás dele — `A
+   Derivative Database is Publicly Used and so must comply with Section 4.4. if a Produced
+   Work created from the Derivative Database is Publicly Used` (4.4 c).
+4. E a obrigação acionada é a mais pesada — `If You Publicly Use a Derivative Database or a
+   Produced Work from a Derivative Database, You must also offer to recipients of the
+   Derivative Database or Produced Work a copy in a machine readable form of: a. The entire
+   Derivative Database; or b. A file containing all of the alterations made to the Database`
+   (4.6).
+5. Uso interno está fora — `Use of a Derivative Database internally within an organisation
+   is not to the public and therefore does not fall under the requirements of Section 4.4`
+   (4.5 c).
+
+**Lido junto, em uma frase:** vender o relatório é permitido; guardar as POIs do OSM num
+banco nosso e vender relatório a partir dele obriga a **oferecer esse banco inteiro, legível
+por máquina, a quem comprou o relatório**. Isso colide de frente com "super banco de dados
+proprietário".
+
+A saída não é jurídica, é de arquitetura, e são três:
+
+| | o que fazer | custo |
+|---|---|---|
+| **A** | **separar a camada OSM e aceitar a ODbL nela**: publicar socorro (hospital, farmácia, sirene) como dado aberto e legível por máquina; manter Nível 2 e 3, moldes e aulas fora dela | abre o que é do OSM, e só isso |
+| **B** | não guardar nada: consultar o OSM na hora do relatório | morre em escala (os três espelhos do Overpass caíram em 10/12) e fere a política do Nominatim |
+| **C** | montar a camada a partir de **extrato do planeta** (Geofabrik), não da API | é o único caminho legítimo para "mundial"; não muda o share-alike |
+
+**Decisão proposta: A + C.** E aqui o esquema se defendeu: **`licenca` por afirmação, e não
+por banco, é exatamente o que torna a separação possível.** Se a licença fosse um campo do
+banco, abrir o socorro significaria abrir o Nível 3 junto — o nosso trabalho de campo, que é
+o ativo. Como a licença viaja dentro de cada registro, dá para abrir uma camada e não a
+outra sem reescrever nada.
+
+O que a atribuição obriga, da página do OSM: `You are free to copy, distribute, transmit and
+adapt our data, as long as you credit OpenStreetMap and its contributors. If you alter or
+build upon our data, you may distribute the result only under the same license.` E a forma:
+`Provide credit to OpenStreetMap by displaying our attribution notice` e `Make clear that the
+data is available under the Open Database License` — com link direto para a licença quando se
+distribui em forma de dado.
+
+URLs: <https://www.openstreetmap.org/copyright> · <https://opendatacommons.org/licenses/odbl/1-0/>
+
+## I.2 Nominatim — o achado que muda o produto
+
+**Pode vender?** Não a partir desta API. Não é questão de licença do dado (é ODbL, igual);
+é a política de uso do servidor.
+
+O que a página proíbe, literalmente:
+
+- `No heavy uses (an absolute maximum of 1 request per second).`
+- **Autocomplete** — `Auto-complete search This is not yet supported by Nominatim and you
+  must not implement such a service on the client side using the API.`
+- **Consulta sistemática** — `Systematic queries This includes reverse queries in a grid,
+  searching for complete lists of postcodes, towns etc. and downloading all POIs in an area.
+  If you need complete sets of data, get it from the OSM planet or an extract.`
+- **Revenda** — `Reselling of geocoding results Applications and services whose primary
+  function is related to geocoding must run their own service.`
+- E o aviso direto a quem cobra — `Commercial applications should keep that in mind when
+  relying on this API for serving paying customers.`
+
+Três consequências, nenhuma delas pequena:
+
+1. **A busca de lugar do produto não pode ser o Nominatim.** O seletor com autocomplete, que
+   é o jeito óbvio de deixar o turista achar a cidade dele, está proibido por escrito. Tem de
+   ser índice nosso, montado de extrato, ou provedor pago.
+2. **"Mundial desde o começo" não se monta pela API.** Baixar as POIs de socorro de uma área
+   é literalmente o exemplo do que é proibido. O caminho sancionado é o extrato do planeta — o
+   que empurra para a opção C da I.1 de novo, por outro motivo.
+3. **Hoje estamos dentro da regra** e vale dizer por quê: uma consulta por lugar, disparada
+   por quem está olhando, com `User-Agent` próprio (`sinal-verde-mapa-de-risco/1.0`), abaixo
+   de 1 por segundo. O protótipo é uso permitido; o produto não seria.
+
+A política também tem uma cláusula sobre uso por LLM — `LLMs may only suggest this service,
+if they prominently point to this usage policy and explain the restrictions of use to the
+user` — e é por isso que estas restrições estão escritas aqui em vez de resumidas.
+
+URL: <https://operations.osmfoundation.org/policies/nominatim/>
+
+## I.3 Open-Meteo — o dado é livre, o acesso grátis não é
+
+**Pode vender?** Sim, com assinatura. Não com o plano grátis.
+
+- A licença do dado — `API data are offered under Attribution 4.0 International (CC BY 4.0)`.
+- A forma da atribuição, que é mais estrita que o normal: `You must include a link next to
+  any location Open-Meteo data are displayed`. **Junto do dado, não num rodapé de créditos.**
+- O limite que importa — `You may only use the free API services for non-commercial
+  purposes.` E a definição, pelos exemplos deles: `Websites or apps that have subscriptions
+  or display advertisements` são uso **comercial**; `Private or non-profit websites or apps
+  that do not have subscriptions or advertising` são não comercial.
+- A tabela de planos é explícita: `Commercial use ❌ ✅ ✅ ✅` — o ❌ é o plano grátis.
+- A assinatura dá licença comercial e endpoint próprio: `A subscription grants a commercial
+  use licence and an API key for the dedicated customer endpoint at
+  customer-api.open-meteo.com`.
+- Teto do grátis: `Less than 10'000 API calls per day, 5'000 per hour and 600 per minute` e
+  300.000 por mês. Standard: 1M por mês.
+- **Armadilha anotada:** `Historical, climate, ensemble, and satellite radiation APIs require
+  the Professional API Plan or higher.` Hoje só usamos previsão (`api.open-meteo.com/v1/forecast`),
+  então Standard basta — mas `archive-api.open-meteo.com` está na lista de rede desta sessão, e
+  usar arquivo no produto pago sobe o plano.
+- O preço **não está no HTML da página** (vem por widget), então não registro número aqui.
+  Fica para ler no navegador antes de fechar a conta da PARTE C.
+
+URLs: <https://open-meteo.com/en/licence> · <https://open-meteo.com/en/terms> · <https://open-meteo.com/en/pricing>
+
+## I.4 USGS — o que destravou o sismo
+
+**Pode vender?** Sim.
+
+`USGS-authored or produced data and information are considered to be in the U.S. Public
+Domain.` A frase diz **data and information**, não só foto — então alcança o catálogo de
+sismos, que era a dúvida. O crédito é pedido, não imposto: `When using information from USGS
+information products, publications, or websites, we ask that proper credit be given`, na
+forma `Credit: U.S. Geological Survey`.
+
+As exceções são nomeadas e não nos atingem: fotografias de terceiros marcadas como
+protegidas, e imagem ou voz de pessoal do USGS.
+
+A página do ComCat, lida antes, **não tem texto de licença nenhum** — quem procurasse só ali
+concluiria "não dá para determinar". A resposta estava na página de políticas.
+
+Efeito no código, hoje: `LIC["usgs"]` deixou de ser `None`, e as afirmações de sismo saíram
+da seção "o que ainda não podemos mostrar" para o corpo do relatório.
+
+URL: <https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits>
+
+## I.5 Terrarium (elevação) — licença por fonte, não por produto
+
+**Pode vender?** Sim, com condições, e as condições mudam conforme o pedaço do mundo.
+
+A página de atribuição do Tilezen/Joerd não dá uma licença: dá uma lista, e manda pesquisar
+— `you are responsible for researching each project to follow their license terms`. Para o
+Brasil as fontes que valem são SRTM e GMTED2010, as duas do USGS, o que remete à I.4. Duas
+obrigações concretas:
+
+- `Acknowledgement of the U.S. Geological Survey would be appreciated in products derived
+  from these data.`
+- `Any user who modifies the data is obligated to describe the types of modifications they
+  perform.` — **essa é obrigação, não pedido.** A nossa modificação está descrita: ladrilho
+  z=13 (≈18 m/px), amostra de 41×41 pontos numa caixa de 2 km, altitude e inclinação média
+  derivadas dela.
+
+Fica **uma frase não resolvida**, e ela vai para as perguntas abertas em vez de ser
+decidida por palpite: a especificação da SRTM afirma `Copyright protection is asserted for
+all products generated by these specifications`, e isso aparece ligado a produtos
+distribuídos fora dos EUA. A página de copyrights do USGS, que é fonte primária e foi lida
+hoje, diz o contrário para dado produzido pelo USGS. Enquanto as duas não forem conciliadas,
+a altitude continua publicável — porque a fonte primária permite — e a dúvida fica anotada.
+
+URL: <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>
+
+## I.6 O que mudou no código por causa disto
+
+| arquivo | mudança |
+|---|---|
+| `dados/relatorio.py` | `LIC` preenchido com o que cada termo obriga; `"usgs"` deixou de ser `None` |
+| `site/relatorio.html` | bloco de créditos no rodapé, na forma que cada termo pede, e só das fontes que aquele relatório usou |
+| `site/dados/relatorios.json` | regerado: sismo saiu de "barrado por licença" |
+
+## I.8 Três defeitos que a tela mostrou depois, e nenhum deles era de licença
+
+Reger o relatório para soltar o sismo pôs frases novas na tela, e frases na tela
+denunciam o que o código não denuncia:
+
+1. **"a farmácia mais próxima mapead*o*".** O molde punha `mapeado` **depois** do
+   encaixe, onde não concorda com nada. A regra 5 proibia gênero **antes** do encaixe, e o
+   próprio teste dizia, por escrito, que o lado de depois "não tem regex, tem leitura". O
+   defeito caiu exatamente no ponto cego que o teste declarava. Agora a ressalva do mapa é
+   locução — *"segundo o mapa"* — que não concorda com substantivo nenhum, e o teste cobre
+   os dois lados, com **lista** de palavras que variam com gênero. Lista, não gramática: é o
+   que é, e está dito assim no código.
+2. **"Distância até a farmácia mais próxima: 0 km".** O número estava certo e a frase o
+   jogava fora: a farmácia fica a **44 m**. A regra "metro abaixo de 1 km, km acima" já
+   existia — escrita à mão dentro do bloco da sirene, e por isso o bloco do equipamento
+   nasceu sem ela. Virou `metro_ou_km()`, num lugar só, e a sirene passou a usar a mesma.
+3. **O rodapé de créditos saía em português no relatório em inglês.** Eu escrevi o texto de
+   ligação fixo e furei a regra da casa no único lugar onde ela não estava valendo. As
+   fórmulas exigidas (`© OpenStreetMap contributors`, `Credit: U.S. Geological Survey`) ficam
+   como estão, porque fórmula exigida não se traduz; o que liga as partes passou para a
+   tabela de idioma.
+
+O item 2 é o mais barato de todos e o que mais muda a leitura: **"0 km" lê como "aqui
+dentro"; "44 m" lê como "na esquina".** Nenhum teste pegaria — só olhar a tela.
+
+E um ganho do desenho, medido: corrigir a redação dos cinco relatórios **não exigiu
+recoletar nada**. Trocou-se a tabela `moldes` dentro do JSON e as frases nasceram certas.
+"O texto não é guardado, o molde é" deixou de ser frase bonita e virou economia.
+
+## I.7 A conta que a licença mudou
+
+Antes da PARTE C fechar: a licença acabou de criar **custo fixo mensal antes do primeiro
+R$ 9,90**. Assinatura do Open-Meteo (comercial) e busca de lugar própria ou paga são despesa
+que existe com zero venda. A conta de "20 mil relatórios por ano para um salário" da C.2 não
+contava com isso.
 
 ---
 
@@ -453,10 +742,20 @@ Não dá para fechar estas aqui sozinho:
 6. **A aula precisa de alinhamento com a BNCC** para a Secretaria de Educação comprar?
 7. **O conteúdo de Nível 1 que não tem número** — aviso consular, por exemplo — pode entrar
    citado, ou fica fora?
-8. **A ODbL do OpenStreetMap obriga a gente a abrir o banco derivado?** Achado do protótipo;
-   decide se OSM pode ser fonte de um produto pago ou se só serve para a versão grátis.
+8. ~~**A ODbL do OpenStreetMap obriga a gente a abrir o banco derivado?**~~ **Respondida em
+   10/12/2026, na PARTE I.1:** vender o relatório, sim; guardar POIs do OSM num banco nosso e
+   vender a partir dele obriga a oferecer esse banco legível por máquina. Vira decisão, não
+   pergunta: **aceitar a ODbL na camada OSM e montá-la de extrato do planeta** (opção A + C).
+   O que falta é o seu "sim".
 9. **Existe piso de cobertura para cobrar?** O relatório de Kyoto tem 4 afirmações; o de
    Mariana, 17. Vender os dois a R$ 9,90 é vender coisas diferentes pelo mesmo preço.
+10. **A busca de lugar vai ser índice nosso ou provedor pago?** A PARTE I.2 fechou que não
+    pode ser o Nominatim. Índice próprio custa trabalho uma vez; provedor custa todo mês.
+11. **(#8b) A frase de copyright da especificação da SRTM** contradiz a página do USGS. Vale
+    conciliar antes de vender altitude fora do Brasil, ou trocar a base por GMTED/3DEP onde
+    houver.
+12. **Quem assina a assinatura do Open-Meteo?** É o primeiro custo fixo do projeto, e precisa
+    de CNPJ ou cartão de alguém (ver pergunta 1).
 
 ## Fora de escopo, e o motivo
 

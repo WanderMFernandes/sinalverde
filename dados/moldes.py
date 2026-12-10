@@ -269,6 +269,49 @@ MOLDES = {
               "antiofídico — y la más cercana no siempre lo tiene. Si lo "
               "sabe, cuéntenos.",
     },
+    # ===== a resposta que atravessa quase todas as categorias
+    # Categoria `socorro` de propósito: o telefone é infraestrutura de
+    # resposta, não risco -- é o lado de lá da conta, como diz NAO_E_RISCO.
+    # Por isso RESPOSTA["deslizamento"] e RESPOSTA["clima"] apontam para ele
+    # mesmo ele não sendo da categoria delas.
+    "telefone_emergencia": {
+        "categoria": "socorro", "exige_numero": False,
+        "pt": "O número de emergência em {lugar} é {telefone}.",
+        "en": "The emergency number in {lugar} is {telefone}.",
+        "es": "El número de emergencia en {lugar} es {telefone}.",
+    },
+    "lacuna_telefone_emergencia": {
+        "categoria": "socorro", "exige_numero": False, "lacuna": True,
+        "pt": "Não sabemos qual é o número de emergência em {lugar}. Se "
+              "você souber, conte para nós.",
+        "en": "We do not know the emergency number in {lugar}. If you know, "
+              "tell us.",
+        "es": "No sabemos cuál es el número de emergencia en {lugar}. Si lo "
+              "sabe, cuéntenos.",
+    },
+    # ===== encosta
+    "lacuna_deslizamento": {
+        "categoria": "deslizamento", "exige_numero": False, "lacuna": True,
+        "pt": "Não sabemos se há setor de risco de deslizamento mapeado em "
+              "{lugar}. Se você souber, conte para nós.",
+        "en": "We do not know whether any mapped landslide risk sector "
+              "exists in {lugar}. If you know, tell us.",
+        "es": "No sabemos si hay sector de riesgo de deslizamiento mapeado "
+              "en {lugar}. Si lo sabe, cuéntenos.",
+    },
+    # ===== clima: a lacuna carrega a armadilha na própria frase
+    "lacuna_aviso_oficial": {
+        "categoria": "clima", "exige_numero": False, "lacuna": True,
+        "pt": "Não sabemos se há aviso meteorológico oficial vigente para "
+              "{lugar} — previsão em milímetros não é aviso. Se você "
+              "souber, conte para nós.",
+        "en": "We do not know whether an official weather warning is in "
+              "force for {lugar} — a forecast in millimetres is not a "
+              "warning. If you know, tell us.",
+        "es": "No sabemos si hay aviso meteorológico oficial vigente para "
+              "{lugar} — un pronóstico en milímetros no es un aviso. Si lo "
+              "sabe, cuéntenos.",
+    },
     # ===== silêncio explicado: categorias para as quais não temos resposta
     "nao_respondemos_sismo": {
         "categoria": "sismo", "exige_numero": False,
@@ -293,6 +336,17 @@ MOLDES = {
         "es": "La enfermedad por contacto con agua o suelo no tiene "
               "respuesta de emergencia: tiene prevención, y quien orienta es "
               "la vigilancia en salud del municipio.",
+    },
+    "nao_respondemos_transito": {
+        "categoria": "transito", "exige_numero": False,
+        "pt": "Não temos resposta a oferecer para risco de estrada: o que "
+              "responde é o trecho e a alternativa, e não temos nenhum dos "
+              "dois.",
+        "en": "We have no response to offer for road risk: what answers it "
+              "is the stretch and the alternative, and we have neither.",
+        "es": "No tenemos respuesta que ofrecer para el riesgo de carretera: "
+              "lo que responde es el tramo y la alternativa, y no tenemos "
+              "ninguno de los dos.",
     },
     "lacuna_doenca": {
         "categoria": "doenca", "lacuna": True,

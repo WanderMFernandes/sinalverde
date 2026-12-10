@@ -484,28 +484,44 @@ def lacunas(lugar, afirmacoes):
     """A lista do que não se sabe sai da estrutura: categoria sem nenhuma
     afirmação publicável é lacuna. Não precisa de curadoria."""
     tem = {a["categoria"] for a in afirmacoes if A.publicavel(a)[0]}
-    saida = []
+    moldes = {a["molde"] for a in afirmacoes if A.publicavel(a)[0]}
+
+    # Ordem deliberada: lacuna de RESPOSTA antes de lacuna de RISCO. Não
+    # saber o risco atrapalha a decisão de ir; não saber a resposta atrapalha
+    # o que fazer depois de já estar lá, e quem está lá não pode mais
+    # escolher. As duas são verdade, mas uma é mais urgente na tela.
+    resposta, risco = [], []
+
+    # --- resposta
+    if "telefone_emergencia" not in moldes:
+        resposta.append(A.lacuna(lugar, "socorro",
+                                 "lacuna_telefone_emergencia"))
+    # A resposta a peçonhento é a unidade que TEM SORO, não a mais perto. A
+    # lacuna sai enquanto o risco não estiver descartado, que hoje é sempre:
+    # não descartamos risco em lugar nenhum.
+    if "unidade_com_soro" not in moldes:
+        resposta.append(A.lacuna(lugar, "animal_peconhento",
+                                 "lacuna_unidade_soro"))
+    # Previsão em milímetro não é aviso. Só o aviso oficial é resposta.
+    if "aviso_oficial" not in moldes:
+        resposta.append(A.lacuna(lugar, "clima", "lacuna_aviso_oficial"))
+
+    # --- risco
     if "barragem" not in tem:
-        saida.append(A.lacuna(lugar, "barragem", "lacuna_barragem"))
-    if "doenca" not in tem:
-        saida.append(A.lacuna(lugar, "doenca", "lacuna_doenca"))
-    if "transito" not in tem:
-        saida.append(A.lacuna(lugar, "transito", "lacuna_transito"))
-    # Duas lacunas, não uma, e são coisas diferentes: uma é o RISCO (quantos
-    # acidentes são notificados aqui) e a outra é a RESPOSTA (qual unidade
-    # tem soro). Saber que tem cobra sem saber para onde ir não resolve nada,
-    # e a resposta óbvia -- o hospital mais próximo -- pode ser a errada.
-    # A lacuna da resposta sai enquanto o risco não estiver descartado, que
-    # hoje é sempre: não descartamos risco em lugar nenhum.
+        risco.append(A.lacuna(lugar, "barragem", "lacuna_barragem"))
+    if "deslizamento" not in tem:
+        risco.append(A.lacuna(lugar, "deslizamento", "lacuna_deslizamento"))
     if "animal_peconhento" not in tem:
-        saida.append(A.lacuna(lugar, "animal_peconhento",
+        risco.append(A.lacuna(lugar, "animal_peconhento",
                               "lacuna_animal_peconhento"))
-    if not any(a["molde"] == "unidade_com_soro" and A.publicavel(a)[0]
-               for a in afirmacoes):
-        saida.append(A.lacuna(lugar, "animal_peconhento",
-                              "lacuna_unidade_soro"))
-    saida.append(A.lacuna(lugar, "socorro", "lacuna_conselho_local"))
-    return saida
+    if "doenca" not in tem:
+        risco.append(A.lacuna(lugar, "doenca", "lacuna_doenca"))
+    if "transito" not in tem:
+        risco.append(A.lacuna(lugar, "transito", "lacuna_transito"))
+    # Último de propósito: é o convite mais aberto, e fecha a lista com um
+    # pedido em vez de mais uma ausência.
+    risco.append(A.lacuna(lugar, "socorro", "lacuna_conselho_local"))
+    return resposta + risco
 
 
 TRABALHADORES = (

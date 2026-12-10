@@ -83,14 +83,84 @@ RESPOSTA = {
     "barragem": ("ponto_de_encontro", "sirene_mais_proxima",
                  "sirene_mais_proxima_km", "rotas_nao_validadas"),
     "animal_peconhento": ("unidade_com_soro",),
+    # Encosta: o que responde é saber que há setor mapeado e quem orienta.
+    # A inclinação NÃO entra -- ver ARMADILHA.
+    "deslizamento": ("telefone_emergencia",),
+    # Clima: a resposta é o aviso OFICIAL repassado e atribuído, nunca uma
+    # leitura nossa do milímetro de chuva. Ver ARMADILHA.
+    "clima": ("telefone_emergencia",),
+    # Vulcão: a resposta é o nível do observatório e a zona que ele declarou.
+    # Fica mapeado sem molde ainda; ver docs/42, PARTE K.
+    "vulcao": (),
 }
 
-# Categorias que não têm resposta nossa, e o motivo -- silêncio explicado vale
-# mais que silêncio. O texto vai para a tela.
+# Categorias que SÃO risco e para as quais não temos resposta. O molde diz
+# isso em voz alta e aponta quem orienta -- silêncio explicado vale mais que
+# silêncio. O texto vai para a tela.
 SEM_RESPOSTA = {
     "sismo": "nao_respondemos_sismo",
     "doenca": "nao_respondemos_doenca",
+    "transito": "nao_respondemos_transito",
 }
+
+# Categorias que NÃO são risco. Terceiro estado, e não é detalhe: tratar
+# insumo como risco é como o produto começa a assustar sem motivo.
+#
+# `terreno` é insumo -- altitude e inclinação alimentam OUTROS riscos e não
+# são risco nenhum sozinhas. `socorro` é a infraestrutura que RESPONDE a
+# outras categorias; é o lado de lá da conta.
+NAO_E_RISCO = ("terreno", "socorro")
+
+# O que PARECE resposta e não é, por categoria, com o motivo. Esta tabela não
+# é lida por tela nenhuma: ela existe para o teste abaixo e para quem for
+# mexer em RESPOSTA daqui a um ano. Duas mecânicas fariam dois relógios; a
+# mecânica é a lista branca, e isto é a guarda dela.
+ARMADILHA = {
+    "animal_peconhento": {
+        "equipamento_mais_proximo":
+            "o hospital mais próximo pode não ter soro, e a transferência "
+            "custa o tempo que importa",
+        "equipamento_mais_proximo_m": "idem",
+    },
+    "deslizamento": {
+        "inclinacao":
+            "inclinação é insumo, não risco: deslizamento depende também de "
+            "chuva, solo, corte e vegetação. Promover inclinação a alerta é "
+            "risco inferido virando alerta, o que docs/33 proíbe",
+    },
+    "clima": {
+        "chuva_prevista":
+            "milímetro de chuva não é previsão de enchente. O aviso é do "
+            "INMET, repassado e atribuído; a leitura não é nossa",
+    },
+    "vulcao": {
+        "altitude":
+            "distância ou altura perto de um vulcão não diz risco: o que diz "
+            "é o nível de alerta do observatório. Vulcão a 20 km em nível 0 "
+            "é outra coisa que vulcão a 60 km em nível 3",
+    },
+    "transito": {
+        "equipamento_mais_proximo":
+            "trauma não vai para o hospital mais próximo, vai para o que tem "
+            "capacidade -- mesma armadilha do soro",
+        "equipamento_mais_proximo_m": "idem",
+    },
+}
+
+
+def toda_categoria_classificada():
+    """Autoteste estrutural: toda categoria tem de estar em exatamente um dos
+    três estados. Impede que uma categoria nova entre em CATEGORIAS sem que
+    alguém decida se ela é risco com resposta, risco sem resposta, ou nem
+    risco. Vazia é o certo."""
+    ruins = []
+    for c in CATEGORIAS:
+        onde = [n for n, t in (("RESPOSTA", RESPOSTA),
+                               ("SEM_RESPOSTA", SEM_RESPOSTA),
+                               ("NAO_E_RISCO", NAO_E_RISCO)) if c in t]
+        if len(onde) != 1:
+            ruins.append((c, onde or ["nenhum"]))
+    return ruins
 
 
 # Moldes que significam "este risco está vivo AQUI", e não só "este risco
@@ -104,13 +174,16 @@ ALERTA = ("dentro_da_mancha", "dentro_da_zas", "sismo_maior",
           "acidentes_peconhentos")
 
 
-def hospital_nao_responde_peconhento():
-    """Autoteste: nenhum molde de equipamento genérico pode ser apresentado
-    como resposta a acidente com animal peçonhento. Vazia é o certo."""
-    proibidos = ("equipamento_mais_proximo", "equipamento_mais_proximo_m",
-                 "sem_equipamento_mapeado")
-    return [(c, m) for c, ms in RESPOSTA.items() if c == "animal_peconhento"
-            for m in ms if m in proibidos]
+def armadilhas_fora_da_resposta():
+    """Autoteste: nada que ARMADILHA lista pode ter entrado em RESPOSTA.
+
+    A versão anterior cuidava só do caso do soro, porque era o único que
+    existia. O mapa das dez categorias mostrou que a mesma armadilha se repete
+    -- trauma não vai para o hospital mais perto, inclinação não é
+    deslizamento, milímetro não é enchente, distância não é vulcão --, então a
+    guarda passou a ser a tabela inteira. Vazia é o certo."""
+    return [(c, m) for c, ms in ARMADILHA.items()
+            for m in ms if m in RESPOSTA.get(c, ())]
 
 # Categorias que NUNCA aceitam contribuição do público nem inferência.
 # docs/33 proíbe mapa de crime em grão fino; `dificuldade_locomocao` é dado

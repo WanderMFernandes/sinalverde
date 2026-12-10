@@ -358,7 +358,15 @@ function pinta(){
                    silencio: silencio});
   });
 
-  blocos.forEach(function(b){
+  /* ONDE o bloco entra importa tanto quanto o que ele diz. Resposta a um
+     cartão vermelho vem colada nele, no alto. Mas em Kyoto não há cartão
+     vermelho -- o sismo aparece na lista de fatos --, e o bloco flutuava
+     para o topo da página: a primeira coisa que se lia sobre Kyoto era "não
+     temos resposta". Alerta sem fato antes é susto.
+     Então: categoria com cartão de perigo responde no alto; o resto responde
+     depois dos fatos. */
+  function desenhaBlocos(quais){
+    quais.forEach(function(b){
     out.push('<div class="resposta"><h3>' +
              (b.achadas.length ? t.responde : t.sem_resp) + "</h3>");
     b.achadas.forEach(function(a){
@@ -372,7 +380,14 @@ function pinta(){
       out.push('<p class="frase vazio">' + esc(frase) + "</p>");
     });
     out.push("</div>");
-  });
+    });
+  }
+
+  var temPerigo = {};
+  destaque.forEach(function(a){
+    if(a.molde === "dentro_da_mancha" || a.molde === "dentro_da_zas")
+      temPerigo[a.categoria] = 1; });
+  desenhaBlocos(blocos.filter(function(b){ return temPerigo[b.cat]; }));
 
   var resto = pub.filter(function(a){
     return !a.lacuna && !DESTAQUE[a.molde] && !usadosNaResposta[a.molde]; });
@@ -390,6 +405,9 @@ function pinta(){
       out.push("</ul>");
     });
   }
+
+  // os demais blocos, depois dos fatos que eles respondem
+  desenhaBlocos(blocos.filter(function(b){ return !temPerigo[b.cat]; }));
 
   var lac = pub.filter(function(a){
     return a.lacuna && !usadosNaResposta[a.molde]; });

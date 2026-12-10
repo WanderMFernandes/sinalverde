@@ -761,6 +761,107 @@ e aviso de que a resposta óbvia pode estar errada.
 
 ---
 
+# PARTE K · O mapa das dez categorias
+
+Feito em 10/12/2026, a pedido do Wander: *"continue mapeando risco → resposta categoria por
+categoria"*. O resultado tem **três estados**, não dois, e a descoberta do terceiro foi o que
+o mapa deu de melhor.
+
+## K.1 Os três estados
+
+| | significado | categorias |
+|---|---|---|
+| **RESPOSTA** | é risco, e temos (ou teremos) o que responde | barragem, animal_peconhento, deslizamento, clima, vulcao |
+| **SEM_RESPOSTA** | é risco, não temos resposta, e dizemos quem orienta | sismo, doenca, transito |
+| **NAO_E_RISCO** | **não é risco**: é insumo ou é a própria infraestrutura de resposta | terreno, socorro |
+
+O terceiro estado não é detalhe de organização. **Tratar insumo como risco é como um produto
+deste tipo começa a assustar sem motivo.** `terreno` — altitude, inclinação — alimenta outros
+riscos e não é risco nenhum sozinho. `socorro` é o lado de lá da conta: é o que responde,
+não o que ameaça.
+
+Há trava: `toda_categoria_classificada()` falha se qualquer categoria estiver em nenhum ou
+em mais de um estado. Testada por mutação — categoria nova sem classificação, e categoria em
+dois estados, as duas são pegas. Ninguém acrescenta categoria sem decidir o que ela é.
+
+## K.2 O mapa, categoria por categoria
+
+| categoria | o que responde | a armadilha — o que **parece** resposta e não é |
+|---|---|---|
+| **barragem** | ponto de encontro, sirene, rotas (sempre com a ressalva de não validadas) | hospital; e rota não validada apresentada como oficial |
+| **animal_peconhento** | a unidade que **tem soro** | o hospital mais próximo: pode não ter soro, e a transferência custa o tempo que importa |
+| **deslizamento** | saber que há setor mapeado, e quem orienta | **a inclinação do terreno** — é insumo, não risco: depende também de chuva, solo, corte e vegetação |
+| **clima** | o aviso **oficial**, repassado e atribuído | **o milímetro de chuva** — previsão não é aviso, e a leitura não pode ser nossa |
+| **vulcao** | o nível de alerta do observatório e a zona que ele declarou | **a distância até o vulcão** — vulcão a 20 km em nível 0 é outra coisa que vulcão a 60 km em nível 3 |
+| **sismo** | nada nosso; defesa civil local | a **contagem** de sismos como alerta: ela pode ser zero, e em Mariana é |
+| **doenca** | nada de emergência; prevenção, vigilância em saúde | hospital — não é caso de emergência |
+| **transito** | o trecho e a alternativa — não temos nenhum dos dois | o hospital mais próximo: **trauma vai para o que tem capacidade**, mesma armadilha do soro |
+| **terreno** | não é risco | promover altitude ou inclinação a alerta |
+| **socorro** | não é risco: é a resposta | tratá-lo como ameaça |
+
+**O padrão que apareceu sozinho:** em cinco das dez categorias a armadilha é a mesma —
+*um número com fonte certa e significado errado*, oferecido como resposta porque é o número
+que a gente tem. Hospital mais próximo para picada e para trauma; inclinação para
+deslizamento; milímetro para enchente; distância para vulcão. Todos verdadeiros. Todos
+errados como resposta.
+
+Por isso existe a tabela `ARMADILHA`, em `dados/afirmacao.py`. Ela **não é lida por tela
+nenhuma**: existe para o teste `armadilhas_fora_da_resposta()` e para quem for mexer em
+`RESPOSTA` daqui a um ano. A mecânica continua sendo uma só — a lista branca; isto é a
+guarda dela. (Duas mecânicas seriam dois relógios.)
+
+## K.3 A resposta que atravessa quase tudo, e que não temos
+
+Mapear as dez revelou uma ausência que não aparecia enquanto o banco era só barragem: **o
+número de emergência**. É a resposta mais universal que existe num produto de viagem — e é
+diferente em cada país, que é exatamente o caso de uso do Nível 2.
+
+Não está no banco. Afirmar de memória é proibido, então entrou como lacuna em todos os
+relatórios, **em primeiro lugar na lista**.
+
+## K.4 Lacuna de resposta vem antes de lacuna de risco
+
+Ordem deliberada na tela. Não saber o **risco** atrapalha a decisão de ir; não saber a
+**resposta** atrapalha o que fazer depois de já estar lá — e quem já está lá não pode mais
+escolher.
+
+## K.5 Onde o bloco entra importa tanto quanto o que ele diz
+
+Defeito encontrado na tela, não no código: em Kyoto não há cartão vermelho — o sismo aparece
+na lista de fatos —, e o bloco "e o que não tem resposta nossa" **flutuou para o topo da
+página**. A primeira coisa que se lia sobre Kyoto era "não temos resposta". Alerta sem fato
+antes é susto.
+
+Regra agora: categoria com cartão de perigo responde no alto, colada nele; o resto responde
+**depois** dos fatos que explica.
+
+| lugar | ordem na tela |
+|---|---|
+| Antônio Pereira | verdade (4 cartões vermelhos) → **o que responde a isso** → fatos → lacunas |
+| Kyoto | fatos → **e o que não tem resposta nossa** → lacunas |
+
+## K.6 O preço do mapa, medido
+
+O mapa criou lacunas novas, e isso tem custo que precisa estar escrito:
+
+| lugar | afirmações | lacunas | % do relatório que é "não sabemos" |
+|---|---|---|---|
+| Mariana (sede) | 12 | 8 | **40%** |
+| Antônio Pereira | 12 | 8 | **40%** |
+| Catas Altas (sede) | 10 | 8 | 44% |
+| Cusco | 7 | 9 | 56% |
+| **Kyoto** | 5 | 9 | **64%** |
+
+Nenhuma dessas lacunas é invenção: todas existiam antes e estavam **escondidas por falta de
+categoria**. O mapa não criou ignorância, revelou a que já havia.
+
+Mas um relatório que é dois terços "não sabemos" é difícil de vender a R$ 9,90, e isto é a
+pergunta aberta #9 (piso de cobertura) deixando de ser teórica. Dois caminhos, e eles não se
+excluem: **encher as lacunas** (captação) ou **cobrar pelo que há** (preço ou escopo por
+cobertura). Esconder lacuna não é caminho — é o oposto do produto.
+
+---
+
 ## ✅ Feito em 10/12/2026 — o protótipo, e as quatro coisas que ele ensinou
 
 Construído: `dados/afirmacao.py` (o esquema), `dados/moldes.py` (20 moldes × 3 idiomas),
@@ -858,8 +959,9 @@ Não dá para fechar estas aqui sozinho:
    vender a partir dele obriga a oferecer esse banco legível por máquina. Vira decisão, não
    pergunta: **aceitar a ODbL na camada OSM e montá-la de extrato do planeta** (opção A + C).
    O que falta é o seu "sim".
-9. **Existe piso de cobertura para cobrar?** O relatório de Kyoto tem 4 afirmações; o de
-   Mariana, 17. Vender os dois a R$ 9,90 é vender coisas diferentes pelo mesmo preço.
+9. **Existe piso de cobertura para cobrar?** Agora com número (PARTE K.6): o relatório de
+   Kyoto é **64% lacuna**; o de Mariana, 40%. Vender os dois a R$ 9,90 é vender coisas
+   diferentes pelo mesmo preço. Deixou de ser pergunta teórica.
 10. **A busca de lugar vai ser índice nosso ou provedor pago?** A PARTE I.2 fechou que não
     pode ser o Nominatim. Índice próprio custa trabalho uma vez; provedor custa todo mês.
 11. **(#8b) A frase de copyright da especificação da SRTM** contradiz a página do USGS. Vale

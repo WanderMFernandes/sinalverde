@@ -138,6 +138,37 @@ vulcão. E as notas saem de "800+ news sources", que é precisamente o material 
 `docs/42` PARTE H proíbe de virar número nosso. Detalhamento e leitura estratégica em
 `docs/42`, C.3.1.
 
+### Hogarfax — o concorrente mais próximo que existe · conferido em 11/12/2026
+
+**Espanha. Risco do imóvel que você vai comprar, não do lugar que você visita.** Relatório
+em PDF por **€ 29,90** avulso, € 79 por cinco, a partir de € 129/mês no B2B; add-on registral
++€ 24,90. Revisado à mão, entregue em horas (máx. 24 h). Desde **março de 2026**, com
+**5.094 análises** e **4,7 no Trustpilot** (ambos auto-declarados). Oito mapas temáticos
+grátis como isca de SEO — radônio, sismicidade, cheia fluvial, cheia marítima, aterros,
+usinas nucleares, incêndio, focos ativos — convertendo para o relatório do endereço
+específico. Extensão para o Idealista, app de iPhone em preparo, API sob contrato.
+
+**Por que importa mais que todos os outros juntos:** a metodologia deles é a nossa, escrita
+com outras palavras, e chegaram nela sozinhos. *"We don't fill gaps with guesses... the
+report says so instead of inventing a value"* é a nossa `lacuna`. *"Never green by default"*
+é a nossa proibição da palavra "seguro". *"Each hazard on your plot, not the town average"*
+é a nossa regra de `alcance`. *"Never presented as final legal boundaries"* é a regra da
+mancha do `docs/41`. E eles cobrem **barragem a montante**, que é a nossa categoria-mãe.
+
+**Onde ganhamos:** fonte nomeada com URL e **data da própria fonte** em cada item. No PDF
+deles a coluna SOURCE traz método ("Geospatial analysis with official cartography"), não
+fonte; o nome da instituição fica na legenda e no rodapé; e a única data é a de emissão do
+relatório, repetida em toda página.
+
+**Onde perdemos:** a classificação deles tem cinco cores, e duas nos faltam — **cinza =
+dados insuficientes** (que é a nossa lacuna, e aí empatamos) e **azul = a ser verificado
+pelo comprador**, que não existe no nosso banco. Ver `docs/42` PARTE M.4 e a tarefa #50.
+
+**Não é concorrente direto** — objeto diferente (imóvel vs. lugar), geografia diferente
+(Espanha), decisão diferente (€ 200 mil vs. uma viagem). Mas é a prova de que o nosso rigor
+se vende, e o espelho que mostra que **R$ 9,90 está errado em quase uma ordem de grandeza**.
+Análise completa em `docs/42`, PARTE M.
+
 ---
 
 ## 4. Concorrentes indiretos (Camada 2)

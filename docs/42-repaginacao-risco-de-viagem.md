@@ -1121,6 +1121,192 @@ nomeada**, que é o comportamento certo.
 
 ---
 
+# PARTE M · O concorrente que chegou às nossas regras sozinho
+
+Você me mandou `hogarfax.com/en/maps` em 11/12/2026. Li a home, a página de mapas, a de
+metodologia, a de API e **baixei o PDF de exemplo** (15 páginas, 3,4 MB, em
+`/en/examples/pdf`). Esta parte é o que achei, e ela vale mais que a C.3 inteira.
+
+## M.1 O que é a Hogarfax
+
+Plataforma espanhola de inteligência sobre **o imóvel que você vai comprar**. Não é turismo:
+o grito da home é *"Don't sign anything without seeing this first"*. Relatório em PDF,
+revisado à mão, entregue em horas (máx. 24 h).
+
+| | |
+|---|---|
+| Começou | **março de 2026** (nove meses) |
+| Volume | **5.094 análises**, contador ao vivo na home |
+| Reputação | **4,7 no Trustpilot**, auto-declarado |
+| Avulso | **€ 29,90** |
+| Pacote | **€ 79** por cinco, válidos 30 dias |
+| B2B | **a partir de € 129/mês**, 10 a 30 relatórios |
+| Add-on | análise registral **+€ 24,90** (o cliente sobe a nota simple) |
+| Canais | extensão para o Idealista, app de iPhone em preparo, API sob contrato |
+| Isca | **8 mapas temáticos grátis** → relatório pago do imóvel específico |
+
+Os oito mapas: radônio, sismicidade, cheia fluvial, cheia marítima, aterros de resíduos,
+usinas nucleares (com as zonas de 10 km e 30 km), risco de incêndio florestal, e focos
+ativos agora.
+
+## M.2 A metodologia deles é a nossa, e isso é a melhor notícia do mês
+
+Não é parecida. É a mesma, e duas equipes que não se conhecem chegaram lá sozinhas.
+
+| o que a Hogarfax escreve, literal | a nossa regra equivalente |
+|---|---|
+| *"We don't fill gaps with guesses: when a source doesn't cover an area, a period or a property type, the report says so instead of inventing a value."* | `lacuna` — a afirmação que diz NÃO SABEMOS |
+| *"And when something is missing, we say so: **never green by default**"* | "seguro" nunca entra em molde nenhum, em idioma nenhum |
+| *"We never mark a check as fine just because we could not look at it."* | `publicavel()` barra o que não tem prova |
+| *"Each hazard **on your plot, not the town average**"* | `alcance ∈ {municipio, regiao}` nunca vira desenho |
+| *"provisional post-DANA DPH surfaces are shown separately and **are never presented as final legal boundaries**"* | `docs/41`: a mancha é simulação; "+4 m" nunca vira "seguro" |
+| *"an informative first layer — it doesn't replace legal, technical, architectural or valuation advice"* | C.4: não substitui sirene, Defesa Civil Alerta nem PAEBM |
+| *"deterministic processes... **with no artificial intelligence**"* | C.3: "a IA é a embalagem" |
+| *"If it's our interpretation, we fix it. If it comes from an official source, we note the limitation"* | a wikipédia das lacunas (#45) |
+| **"Radon, earthquakes and dams upstream"** | **barragem a montante — a nossa categoria-mãe** |
+
+**Leia como validação, não como ameaça.** O maior risco deste projeto era a regra da lacuna
+ser preciosismo que atrasa o produto e ninguém paga. Alguém cobra € 29,90 por ela, há nove
+meses, com 4,7 no Trustpilot. A regra não é escrúpulo acadêmico: é o produto.
+
+## M.3 O PDF cumpre a promessa? Parcialmente — e perdemos num ponto, ganhamos noutro
+
+A home promete *"with the official source and date next to each result"*. Fui conferir no
+PDF. O relatório é organizado em tabelas com cinco colunas:
+
+```
+CHECK            CONCLUSION                      ANALYSIS                                  SOURCE   STATUS
+River flood      Area with flood risk            Geospatial analysis with official cart.             ISSUE DETECTED
+Radon            Area with possible radon        Official record (municipal level)                   ATTENTION RECOMMENDED
+Ground movement  Ground sinking ~2.0 mm/year     Geospatial analysis with official cart.             ATTENTION RECOMMENDED
+```
+
+**Fonte: existe a coluna, mas o conteúdo dela é método, não fonte.** "Geospatial analysis
+with official cartography" e "Official record (municipal level)" descrevem *como* olharam,
+não *quem* publicou. O nome da instituição aparece, sim, mas **na legenda do mapa e no
+rodapé da página**, não na linha do item: CSN (radônio), NCSE-02 (sismicidade), IGME
+1:1.000.000 e satélite EGMS (movimento de terreno), MITECO com período de retorno de 100
+anos (cheia), EFFIS (área queimada), FIRMS (focos ativos), PNOA / Instituto Geográfico
+Nacional (imagem aérea), OpenStreetMap ODbL (distâncias).
+
+**Data: não existe por item.** A string `10/12/2026` aparece 30 vezes — duas por página, nas
+15 páginas. É a **data de emissão do relatório**, não a data da fonte. O rodapé diz *"as of
+its issue date"*. Então não há como saber, lendo o PDF, se a cartografia de cheia é de 2019
+ou de ontem.
+
+**Nisto o nosso esquema é estritamente mais forte.** Cada `afirmacao` nossa carrega `fonte`
+com nome **e URL**, `data` da própria fonte, `nivel` de cobertura e `licenca`. A deles
+carrega um rótulo de método por linha e uma data de emissão por relatório. Essa é a primeira
+coisa que a gente tem e eles não.
+
+## M.4 O que eles têm e nós não: duas cores
+
+O rodapé declara a classificação completa, e ela tem **cinco estados**, não três:
+
+> *"Classification (green/amber/red/blue/grey); blue = to be verified by the buyer; purple =
+> checked with the Full Report + Land Registry (nota simple); **grey = not enough data**."*
+
+- **verde / âmbar / vermelho** — os nossos três níveis de gravidade. Empate.
+- **cinza = dados insuficientes** — a nossa `lacuna`, promovida a cor no mapa e a estado na
+  tabela. Empate, e bom ver confirmado.
+- **roxo** — marcador de upsell (só sai com o add-on registral). Não nos serve.
+- **azul = a ser verificado pelo comprador.** **Este nos falta, e é um erro nosso.**
+
+O azul é um estado que não existe no nosso banco: *"isto é sabível, mas não por banco de
+dados nenhum — só por você, no local."* Hoje a gente só tem dois lados: sabemos (afirmação)
+e não sabemos (lacuna). Falta o terceiro: **sabível apenas no local**.
+
+E isso bate exatamente no Nível 3. Nosso nível 3 é "campo **nosso**" — nós fomos lá. Não há
+estado para "campo **seu**". Para um turista isso é ouro: *"confirme na recepção onde é o
+ponto de encontro"*, *"pergunte se a trilha está aberta"*. É honesto, é acionável, e é a
+diferença entre uma lacuna que frustra e uma lacuna que **manda fazer algo**. Entra como
+tarefa (#50).
+
+Vale também copiar a prática do **"Scope of this block"**: cada bloco do PDF declara o que
+ele *não* responde — *"It does not tell you whether the house has already suffered... and it
+does not replace a technical inspection"*. É o nosso silêncio explicado da PARTE J, por
+bloco em vez de por categoria.
+
+## M.5 Dois consolos, e um achado de licença de brinde
+
+**O bug deles é o bug que eu consertei ontem.** O PDF em inglês tem espanhol vazado dentro:
+`PELIGROSIDAD FLUVIAL`, `PELIGROSIDAD MARÍTIMA`, *"Zona con riesgo de inundación"*, *"Zona
+cercana al mar"* — em plena página de riscos naturais. É exatamente o defeito da PARTE I,
+quando o crédito e o nome do PAEBM saíam em português dentro do relatório em inglês. Empresa
+com cliente pagante e 4,7 no Trustpilot entrega isso. Serve de régua: a barra não é
+perfeição, é honestidade.
+
+**E eles respondem a nossa pergunta aberta de ODbL na prática.** O rodapé do PDF pago, de um
+produto comercial vendido a € 29,90 na União Europeia, traz:
+
+> *"Images: PNOA courtesy of © Instituto Geográfico Nacional · © OpenStreetMap contributors
+> (ODbL)."*
+
+E na página de serviços: *"Source: OpenStreetMap, © OpenStreetMap contributors, ODbL
+licence."* Ou seja: tratam o PDF como **Produced Work**, atribuem, e vendem. É precisamente
+a leitura a que a PARTE I chegou. **Não resolve a cláusula 4.6** (oferecer a base derivada a
+quem recebe), que continua sendo a nossa pergunta de verdade — mas tira a opção A+C do campo
+da teoria: é o que o mercado faz.
+
+## M.6 As quatro conclusões que mudam decisão
+
+**1. R$ 9,90 está errado em quase uma ordem de grandeza — e não se conserta subindo o
+número.** Eles cobram 18× mais porque o relatório senta em cima de uma decisão de € 200 mil.
+O nosso senta em cima de uma viagem de fim de semana. O problema não é o preço, é **quem
+compra**. A C.2 já havia concluído que o relatório é validador de demanda e motor de
+tráfego, não receita; isso confirma com número de terceiro. 5.094 relatórios em nove meses
+dá cerca de **566 por mês** — para comparar com os ~1.667/mês que a C.2 calculou que R$ 9,90
+exigiria só para pagar um salário.
+
+**2. O funil deles é o nosso, invertido, e o deles é melhor.** Oito mapas grátis como isca de
+SEO; o relatório do endereço específico como produto. Nós temos o mapa como produto e o
+relatório como acessório barato. **Os mapas já existem no nosso site.** Falta a conversão:
+"este mapa mostra o município — quer o seu endereço?"
+
+**3. Existe um produto brasileiro vago e estamos a meio caminho dele.** "Comprar casa em Ouro
+Preto / Mariana" junta barragem a montante, deslizamento, mancha de inundação, tombamento do
+IPHAN e área de risco da Defesa Civil. A gente **já tem** a camada de barragem, a mancha, a
+declividade e as 606 rotas. Ninguém faz isso no Brasil, e quem compra casa de R$ 400 mil paga
+R$ 180 sem pestanejar. Não é o Sinal Verde turístico: é um vizinho que reusa a maior parte do
+banco. Decisão sua, anotada como #51.
+
+**4. A IA não é o eixo.** A GeoSure vende IA; a Hogarfax vende a **ausência** de IA como
+selo ("AI-Free Runtime", "Nothing is made up by an AI"). As duas têm cliente. Então o
+mercado não compra IA nem a falta dela: compra **confiança**. Isso fecha a C.3 com mais
+força do que ela tinha.
+
+## M.7 A comparação, nós três
+
+| | **Sinal Verde** | **Hogarfax** | **GeoSure** |
+|---|---|---|---|
+| Objeto | lugar que você **visita** | imóvel que você **compra** | lugar que você **visita** |
+| Eixo | risco físico do território | risco físico + jurídico do lote | ameaça humana |
+| Geografia | MG → global | **só Espanha** | global |
+| Preço | R$ 9,90 | **€ 29,90** avulso | US$ 4,99/mês |
+| Entrega | instantânea | **até 24 h, revisada à mão** | instantânea |
+| Lacuna declarada | **sim** | **sim** (cinza) | não |
+| "Verificar no local" | **não — falta** | **sim** (azul) | não |
+| Fonte nomeada por item | **sim, com URL** | não (só no rodapé e na legenda) | não |
+| Data da fonte por item | **sim** | **não** (só data de emissão) | não |
+| Barragem a montante | **sim** | **sim** | não |
+| Nível 3 (campo nosso) | **sim — 606 rotas, pontos de encontro** | não | não |
+| Educação / contribuição | planejado | não | não |
+| IA | em aberto | **anti-IA como bandeira** | **IA como bandeira** |
+
+## M.8 O que eu não verifiquei
+
+- **5.094 e 4,7 são auto-declarados** na página deles. Não abri o Trustpilot.
+- O PDF de exemplo avisa, em duas figuras, *"Real image from another property, shown for
+  illustration; not the sample property"*. Honesto, mas significa que parte do exemplo não é
+  de um imóvel real analisado.
+- **Preço de API e de parceria não é público** ("contact us"). O "a partir de € 129/mês" é o
+  plano Professional de checkout, não a API.
+- Não conferi se as fontes que eles citam (MITECO, CSN, IGME, EFFIS, FIRMS, EGMS) permitem
+  uso comercial. Se a gente for para o produto da #51, isso vira trabalho de marco 7 para o
+  Brasil, não para a Espanha.
+
+---
+
 ## As perguntas que continuam abertas
 
 Não dá para fechar estas aqui sozinho:
@@ -1150,6 +1336,17 @@ Não dá para fechar estas aqui sozinho:
     houver.
 12. **Quem assina a assinatura do Open-Meteo?** É o primeiro custo fixo do projeto, e precisa
     de CNPJ ou cartão de alguém (ver pergunta 1).
+
+**13. O estado azul: "verificar no local".** A Hogarfax tem uma cor que nós não temos (PARTE
+M.4). Hoje o nosso banco só sabe dizer "sabemos" e "não sabemos". Falta "isto é sabível, mas
+só por você, aí". Vale um quarto estado de `afirmacao`, ou é um campo `verificar_no_local` na
+lacuna? Minha inclinação é campo, não estado — o estado multiplica os testes. Tarefa #50.
+
+**14. O Hogarfax brasileiro: entra no roadmap ou fica anotado?** "Comprar casa em Ouro Preto"
+reusa barragem, mancha, declividade e rotas, e o comprador de uma casa de R$ 400 mil paga
+R$ 180 sem pestanejar (PARTE M.6). É o único caminho que eu vi, nesta pesquisa toda, em que
+o preço do relatório fecha a conta. Também é um produto diferente, com responsabilidade
+jurídica maior. Decisão sua. Tarefa #51.
 
 ## Fora de escopo, e o motivo
 

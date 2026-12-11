@@ -222,6 +222,57 @@ ter: **Nível 2 e Nível 3**. Ela não tem as 606 rotas, não tem os pontos de e
 sabe que Antônio Pereira está dentro de duas ZAS. A IA é a **embalagem**; o diferencial é o
 banco por baixo dela. Se a gente vender a embalagem, perde para quem tem mais dinheiro.
 
+### C.3.1 As seis categorias dela, e as que faltam · conferido em 11/12/2026
+
+Eu tinha escrito acima que a GeoSure "não tem Nível 2 e Nível 3" sem ter conferido **o que
+ela tem**. Conferido agora, pela descrição dos próprios apps na App Store: o eixo é
+**ameaça humana**, com nota de 1 a 100 em seis categorias.
+
+| categoria da GeoSure | o que é | existe no Sinal Verde? |
+|---|---|---|
+| Overall Safety | nota agregada | não |
+| Women's Safety | risco para mulheres | não |
+| LGBTQ+ Safety | risco para LGBTQ+ | não |
+| Physical Harm | violência e perda patrimonial | não |
+| Health & Medical | saúde e atendimento | **parcial** — `socorro` e `doenca` |
+| Political Freedoms | liberdades básicas | não |
+
+"Theft" **não aparece como categoria nomeada** em nenhuma das listagens; furto e roubo
+devem estar dentro de "Physical Harm". Então "foco assalto" acerta o espírito e erra o
+recorte: o produto deles responde *"este lugar é perigoso para uma pessoa como eu?"*.
+
+**O achado não é a lista. É o avesso dela.** Nenhuma das seis é risco físico do território:
+não há barragem, deslizamento, sismo, enchente nem vulcão. Uma pessoa pode abrir a GeoSure
+em Antônio Pereira, receber nota boa, e não ficar sabendo da mancha de inundação a 600 m.
+Das dez categorias da PARTE K, a GeoSure toca **uma e meia**. O terreno que escolhemos não
+está disputado — está vazio.
+
+**E o método deles é exatamente o que decidimos que não pode virar afirmação.** A descrição
+diz que as notas saem de **"800+ news sources"**. Isso é o trabalhador de escuta da PARTE
+H, e lá está escrito que a escuta produz **pauta**, não afirmação — que pode escrever `nota`
+e abrir `lacuna`, e **não tem permissão para escrever `numero` nem `nivel`**, porque *"um
+feed sobre segurança de bairro é um mapa de crime construído por boato"*. Eles pegam o mesmo
+material e **publicam como número**: um 73/100 sem fonte por registro, sem data, sem dizer
+qual notícia moveu a nota nem quando. É o oposto do nosso esquema, em que cada afirmação
+carrega `fonte`, `data`, `nivel` e `licenca`, e em que a publicação é barrada quando falta
+prova — comportamento medido na PARTE L, quando os oito telefones de emergência ficaram em
+"0 publicáveis" até existir o `FATO_PUBLICADO`.
+
+A parte "assalto" disso, além de tudo, é terreno que o `docs/33` descartou de propósito, e
+por razão que é do Brasil: nota de segurança pessoal por bairro em cidade brasileira é mapa
+de renda e de cor. Não é lacuna nossa a preencher.
+
+**Para a conversa com o Fábio:** a GeoSure não disputa banco de dados com a gente, disputa
+**atenção**. Ela responde "devo ter medo daqui?" com um número sem lastro. Nós respondemos
+"o que existe aqui, quem disse, quando, e o que fazer" — e, no que não sabemos, dizemos que
+não sabemos. O objetivo é TRANQUILIZAR, e nota de 1 a 100 sem fonte não tranquiliza: ou
+assusta, ou mente.
+
+> **Cuidado com esta fonte.** As categorias acima são texto de marketing da própria empresa,
+> auto-declarado, e as duas listagens (GeoSure e GeoSure AI) descrevem conjuntos diferentes
+> — a antiga fala de "sete categorias adicionais". Conferir de novo antes de apresentar.
+> Preço e categoria de app mudam sem aviso.
+
 ## C.4 Responsabilidade — o que a gente promete
 
 Agora existe alguém pagando, e isso muda o risco jurídico. As regras:

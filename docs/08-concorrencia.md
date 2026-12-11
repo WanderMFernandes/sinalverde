@@ -130,11 +130,13 @@ proteger funcionários em viagem.
 > seja: "pagar para conversar com uma IA que conhece o lugar" **já está na loja**. Ver
 > `docs/42`, PARTE C.3.
 
-Falta conferir, e está em aberto: **o eixo deles é segurança pessoal** (assalto, furto,
-risco a mulheres e a LGBTQ+), e não risco físico do território. Se for isso, eles estão
-exatamente no terreno que o `docs/33` descartou de propósito — e por razões que são do
-Brasil, não deles: aqui mapa de crime por bairro é mapa de renda e de cor. Não é atraso
-nosso; é outro produto.
+**Conferido no mesmo dia:** o eixo da GeoSure é **ameaça humana**, em seis categorias —
+Overall Safety, Women's Safety, LGBTQ+ Safety, Physical Harm, Health & Medical, Political
+Freedoms. "Theft" não é categoria nomeada; furto está dentro de "Physical Harm". **Nenhuma
+das seis é risco físico do território**: sem barragem, deslizamento, sismo, enchente ou
+vulcão. E as notas saem de "800+ news sources", que é precisamente o material que o
+`docs/42` PARTE H proíbe de virar número nosso. Detalhamento e leitura estratégica em
+`docs/42`, C.3.1.
 
 ---
 

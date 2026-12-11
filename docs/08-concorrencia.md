@@ -120,9 +120,21 @@ Endereçamento por 3 palavras, usado por serviços de emergência. **Não é con
 complemento interessante:** poderia nomear pontos de encontro em local sem endereço formal.
 
 ### Sitata, GeoSure, Safeture, Riskline, International SOS — travel risk
-Relevantes só para a Camada 2. Todos **B2B**: vendem a empresas que precisam proteger
-funcionários em viagem. Nenhum vende assinatura relevante a turista individual.
-Confirma a leitura de [05 · Inteligência de lugar](05-inteligencia-de-lugar.md).
+Relevantes só para a Camada 2. Majoritariamente **B2B**: vendem a empresas que precisam
+proteger funcionários em viagem.
+
+> **Corrigido em 11/12/2026.** A frase original dizia "nenhum vende assinatura relevante a
+> turista individual", e isso deixou de ser verdade — se é que já era. A **GeoSure** vende
+> direto ao consumidor: app principal a **US$ 4,99/mês** e um app separado, **GeoSure AI**,
+> com faixas de **US$ 0,99 / 9,99 / 79,99** (listagens da App Store, dezembro de 2026). Ou
+> seja: "pagar para conversar com uma IA que conhece o lugar" **já está na loja**. Ver
+> `docs/42`, PARTE C.3.
+
+Falta conferir, e está em aberto: **o eixo deles é segurança pessoal** (assalto, furto,
+risco a mulheres e a LGBTQ+), e não risco físico do território. Se for isso, eles estão
+exatamente no terreno que o `docs/33` descartou de propósito — e por razões que são do
+Brasil, não deles: aqui mapa de crime por bairro é mapa de renda e de cor. Não é atraso
+nosso; é outro produto.
 
 ---
 

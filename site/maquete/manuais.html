@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maquete · os manuais</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* O rodapé do manual. Duas coisas que NUNCA podem faltar, num bloco só para
+   caberem na tela: de onde o passo veio, e que isto não substitui médico. */
+.resp{margin-top:auto; background:#FFF8E6; border-top:1px solid #F0E0B8;
+  padding:9px 20px 10px; flex:0 0 auto}
+.resp .l1{display:flex; gap:8px; align-items:flex-start}
+.resp p{font-size:11.5px; line-height:1.36; color:#7A5E12}
+.resp b{color:#5C460B}
+.resp .src{font-size:10.5px; line-height:1.3; color:#9A8440; margin-top:6px;
+  padding-top:6px; border-top:1px solid #EFE2BE}
+.resp .src b{color:#7A5E12}
+/* a tira do telefone: grande, porque é para ser usada de verdade */
+.tira{display:flex; align-items:center; gap:13px; background:var(--verde-fundo);
+  border-radius:var(--r-sm); padding:12px 14px; margin-top:11px}
+/* A tira azul: o que NAO sabemos, dito na propria tela de emergencia.
+   E o lugar onde mais importa dizer -- confianca se ganha admitindo o limite. */
+.naosei{display:flex; gap:11px; align-items:flex-start; margin-top:9px;
+  background:#F7FBFF; border:1px dashed #B9D3F0; border-radius:var(--r-sm);
+  padding:11px 13px}
+.naosei .tx{font-size:12.5px; line-height:1.42; color:#2E5579}
+.naosei .tx b{color:#1B4E7E}
+.tira .num{font-family:var(--display); font-size:27px; color:var(--verde); line-height:1}
+.tira .qq{font-size:12.5px; color:#1E5B38; line-height:1.3}
+.topo h1.m{font-size:22.5px}
+.topo.curto{padding-bottom:11px}
+.passos{display:flex; flex-direction:column; gap:11px}
+.passo .tx span{font-size:13px}
+.nunca{padding:13px 15px; margin-top:10px}
+.nunca li{font-size:13px; line-height:1.45}
+.corpo.inteiro::after{display:none}
+.corpo.inteiro{padding-bottom:7px}
+</style>
+</head>
+<body class="galeria">
+<div class="fileira">
+
+<!-- ===================================================================== -->
+<!-- 13 · PICADA DE COBRA. O manual mais importante da maquete, e o que    -->
+<!-- mais contraria o senso comum. Todo passo sai literal do Ministério da -->
+<!-- Saúde: gov.br/saude -> animais peçonhentos -> primeiros socorros.     -->
+<!-- Nada aqui foi escrito de memória.                                     -->
+<!-- ===================================================================== -->
+<div class="par">
+  <div class="celular" id="m-cobra"><div class="tela">
+    <div class="status"><span>9:41</span><span class="dir">
+      <svg width="17" height="12" viewBox="0 0 17 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></g></svg><span class="bat"></span></span></div>
+
+    <div class="topo">
+      <div class="voltar"><svg width="7" height="12" viewBox="0 0 7 12" fill="none"><path d="M6 1 1 6l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Trilha do Itacolomi</div>
+      <h1 class="m">Se alguém for picado por cobra</h1>
+      <p class="sub" style="margin-top:3px">Funciona sem internet.</p>
+    </div>
+
+    <div class="corpo inteiro" style="overflow:visible">
+      <div class="passos">
+        <div class="passo"><span class="n">1</span><div class="tx">
+          <b>Repouso, e o membro elevado</b>
+          <span>Deite a pessoa. Se foi no braço ou na perna, mantenha essa parte <b>elevada</b>.</span></div></div>
+        <div class="passo"><span class="n">2</span><div class="tx">
+          <b>Tire anel, pulseira e calçado</b>
+          <span>Antes de inchar. Fita amarrada também.</span></div></div>
+        <div class="passo"><span class="n">3</span><div class="tx">
+          <b>Lave com água e sabão</b>
+          <span>Só se der para fazer <b>sem atrasar o atendimento</b>.</span></div></div>
+        <div class="passo"><span class="n">4</span><div class="tx">
+          <b>Fotografe o animal, de longe</b>
+          <span>Ajuda a equipe a escolher o soro. <b>Não precisa matar nem levar a cobra.</b></span></div></div>
+      </div>
+
+      <div class="nunca">
+        <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M4.4 15.6 15.6 4.4"/></svg>Nunca faça isto</h3>
+        <ul>
+          <li>Amarrar o local ou usar <b>torniquete</b></li>
+          <li><b>Cortar, queimar, espremer</b> ou sugar a peçonha</li>
+          <li>Pôr pó de café, álcool, terra, folha ou fezes</li>
+        </ul>
+      </div>
+
+      <div class="tira">
+        <span class="num">192</span>
+        <div class="qq"><b>SAMU.</b> Aqui o soro fica na <b>Santa Casa de Ouro Preto</b>, a 1,4 km.</div>
+      </div>
+      <div class="naosei">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <div class="tx"><b>O que não sabemos:</b> quantos acidentes acontecem nesta trilha — não há notificação por trilha. <b>Mas sabemos onde tem soro</b>, e é isso que decide.</div>
+      </div>
+    </div>
+
+    <div class="resp">
+      <div class="l1">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.6M10 13.6v.1" stroke-linecap="round"/></svg>
+        <p>Isto <b>não substitui atendimento médico</b>. Toda picada é emergência, mesmo sem dor no começo. Ligue <b>192</b>.</p>
+      </div>
+      <div class="src">Fonte: <b>Ministério da Saúde</b> · “Animais peçonhentos — primeiros socorros”, gov.br/saude. Cada passo acima foi conferido na origem.</div>
+    </div>
+  </div></div>
+  <p class="rot"><b>13 · Picada de cobra</b>Cada passo saiu literal do Ministério da Saúde. O bloco vermelho é o que mais importa: é tudo que a sabedoria popular manda fazer e que machuca.</p>
+</div>
+
+
+<!-- ===================================================================== -->
+<!-- 18 · SE A SIRENE TOCAR. A tela de maior responsabilidade da maquete.  -->
+<!-- Regra do docs/41: nenhum alerta de evacuação nosso, e nenhuma rota    -->
+<!-- apresentada como oficial sem validação em campo. Aqui a gente MOSTRA  -->
+<!-- a rota do plano oficial e DIZ que é dele, não nossa.                  -->
+<!-- ===================================================================== -->
+<div class="par">
+  <div class="celular" id="m-sirene"><div class="tela">
+    <div class="status"><span>9:41</span><span class="dir">
+      <svg width="17" height="12" viewBox="0 0 17 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></g></svg><span class="bat"></span></span></div>
+
+    <div class="topo">
+      <div class="voltar"><svg width="7" height="12" viewBox="0 0 7 12" fill="none"><path d="M6 1 1 6l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Antônio Pereira, Mariana</div>
+      <h1 class="m">Se a sirene tocar</h1>
+      <p class="sub">Você tem até 30 minutos. Dá tempo — se for a pé e agora.</p>
+    </div>
+
+    <div class="corpo inteiro" style="overflow:visible">
+      <div class="passos">
+        <div class="passo"><span class="n">1</span><div class="tx">
+          <b>Saia a pé, imediatamente</b>
+          <span>Não espere confirmação de ninguém. <b>A pé</b> — carro trava a rua para todo mundo.</span></div></div>
+        <div class="passo"><span class="n">2</span><div class="tx">
+          <b>Suba: o ponto de encontro fica a 0,2 km</b>
+          <span>Vá por rua que sobe. A onda desce pelo vale.</span></div></div>
+        <div class="passo"><span class="n">3</span><div class="tx">
+          <b>Leve só documento e remédio de uso</b>
+          <span>Nada mais.</span></div></div>
+        <div class="passo"><span class="n">4</span><div class="tx">
+          <b>Avise o vizinho de porta ao sair</b>
+          <span>Principalmente idoso e quem mora sozinho. Grite, bata, não entre.</span></div></div>
+      </div>
+
+      <div class="nunca">
+        <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M4.4 15.6 15.6 4.4"/></svg>Nunca faça isto</h3>
+        <ul>
+          <li><b>Voltar</b> para pegar alguma coisa</li>
+          <li>Descer ou atravessar o vale para “ver”</li>
+          <li>Esperar a água aparecer para decidir sair</li>
+        </ul>
+      </div>
+
+      <div class="tira">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">
+          <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>
+        </svg>
+        <div class="qq"><b>Ponto de encontro a 0,2 km.</b> A sirene mais próxima está a 293 m daqui.</div>
+      </div>
+      <div class="naosei">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <div class="tx"><b>O que não sabemos:</b> se esta rua está transitável hoje. O plano é de 2023 e nós não caminhamos o trajeto. <b>Confira a placa na esquina</b> — ela manda mais que esta tela.</div>
+      </div>
+    </div>
+
+    <div class="resp">
+      <div class="l1">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.6M10 13.6v.1" stroke-linecap="round"/></svg>
+        <p>Isto <b>não substitui a sirene, a Defesa Civil nem o PAEBM</b>. Quem manda evacuar é a autoridade.</p>
+      </div>
+      <div class="src">Fonte: <b>PAEBM / Vale S.A.</b>, consolidado por nós. A rota e o ponto são <b>do plano oficial</b> — não são nossos e não foram caminhados por nós.</div>
+    </div>
+  </div></div>
+  <p class="rot"><b>18 · Se a sirene tocar</b>A tela de maior responsabilidade. Mostra a rota do plano oficial e diz, na própria tela, que ela é do plano e não nossa.</p>
+</div>
+
+</div>
+</body>
+</html>

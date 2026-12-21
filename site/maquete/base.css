@@ -152,8 +152,12 @@
 .passo .n{flex:0 0 auto; width:27px; height:27px; border-radius:50%;
   background:var(--verde); color:#fff; font-family:var(--display); font-size:13.5px;
   display:grid; place-items:center; margin-top:1px}
-.passo .tx b{font-family:var(--display); font-size:14.5px; display:block;
+/* `> b` e nao `b`: so o titulo do passo vira bloco. Um <b> dentro da descricao
+   e grifo no meio da frase, e tem de continuar na linha. */
+.passo .tx > b{font-family:var(--display); font-size:14.5px; display:block;
   margin-bottom:2px; letter-spacing:-.005em}
+.passo .tx span{display:block}
+.passo .tx span b{font-weight:700; color:var(--ink)}
 .passo .tx span{font-size:13px; color:var(--ink-2); line-height:1.42}
 .nunca{background:#FDF0F0; border-radius:var(--r-sm); padding:14px 15px; margin-top:15px}
 .nunca h3{font-family:var(--display); font-size:14.5px; color:var(--vermelho);

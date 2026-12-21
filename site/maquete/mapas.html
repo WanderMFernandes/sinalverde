@@ -100,6 +100,54 @@
   display:flex; align-items:center; gap:6px; font-family:var(--display)}
 .escala i{display:block; height:5px; border:1.4px solid #5E7366;
   border-top:none; opacity:.85}
+
+/* ===========================================================================
+   A TRILHA (tela 12)
+
+   Hierarquia por INTENSIDADE, nao por arco-iris: a trilha de que a tela
+   trata e grossa e terracota; as outras nomeadas sao verdes e finas; os
+   101 caminhos sem nome do OSM ficam quase apagados, porque estao ali so
+   para a mata nao parecer vazia -- nao sao percurso recomendado e a tela
+   nao pode sugerir que sejam.
+
+   O terracota e o MESMO da faixa mais ingreme do mapa das ladeiras, de
+   proposito: nesta maquete essa cor quer dizer "puxado, leve calcado
+   certo", e nunca "perigo". Trilha de dificuldade media-alta merece
+   preparo, nao susto. */
+.trilha-fundo{fill:#E9F0E4}
+.parque{fill:#DCEAD6; fill-opacity:.55; stroke:#5E9169; stroke-width:1.6;
+        stroke-dasharray:7 4; stroke-linejoin:round}
+.tr-fundo{stroke:#C2D2BB; stroke-width:.9; fill:none; stroke-linecap:round}
+.tr-outra{stroke:#5E9169; stroke-width:1.9; fill:none; stroke-linecap:round;
+          stroke-linejoin:round}
+.tr-pico{stroke:#A85A22; stroke-width:3.1; fill:none; stroke-linecap:round;
+         stroke-linejoin:round}
+.tr-casca{stroke:#FFFFFF; stroke-width:6; fill:none; stroke-linecap:round;
+          stroke-linejoin:round; opacity:.9}
+/* rotulo do cume: o numero e do parque, nao nosso -- ver o rodape da tela */
+.cume{font-family:var(--display); font-size:11px; fill:#3B5B42}
+/* A ponta solta do tracado. AZUL, porque nesta maquete azul quer dizer
+   "isto nos nao sabemos" -- a mesma cor da tira de lacuna logo abaixo.
+   Circulo VAZADO e tracejado: contorno inacabado se le como inacabado. */
+.fimdado{fill:#F7FBFF; stroke:#5B8FC4; stroke-width:1.6; stroke-dasharray:3 2.4}
+.fimdado-tx{font-family:var(--display); font-size:10.5px; fill:#2E5579}
+
+/* A faixa de mapa da tela da trilha, e o conteudo que corre embaixo.
+   Nas outras tres telas o mapa e o quadro inteiro, porque mancha e malha
+   de rua tem forma de area. Trilha tem forma de linha, e linha deitada
+   num quadro em pe deixa 80% de mata vazia. O desenho segue o dado. */
+.faixa-mapa{position:relative; margin-bottom:15px; background:#E9F0E4;
+  border-bottom:1px solid #D4E0CD}
+.faixa-mapa svg{display:block; width:100%; height:auto}
+.sob{padding:0 20px 2px}
+.sob .selo-mapa{position:static; margin-bottom:13px}
+
+/* CURVAS DE NIVEL, a cada 20 m, pelo mesmo marching squares do site.
+   Nao sao fundo decorativo: onde elas se apertam, a perna cansa. E a
+   resposta visual da pergunta "da tempo de subir?", e sai da mesma
+   grade de elevacao que da o "+357 m" escrito ao lado. */
+.cv{fill:none; stroke:#BCCDB6; stroke-width:.55}
+.cv-m{fill:none; stroke:#A3B89C; stroke-width:.95}
 </style>
 </head>
 <body class="galeria">
@@ -208,6 +256,85 @@ function desenhaLadeiras(geo){
   return p.join("");
 }
 
+/* Desenha a cena das trilhas. Mesma regra das outras: nada aqui calcula
+   posicao nem distancia -- o tracado, a extensao, a subida e o ponto mais
+   alto chegam prontos do dados/maquete_geo.py. */
+function desenhaTrilhas(geo, opc){
+  opc = opc || {};
+  var W = geo.px[0], H = geo.px[1], t = geo.camadas.trilhas, p = [];
+  p.push('<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice">');
+  p.push('<rect class="trilha-fundo" width="'+W+'" height="'+H+'"/>');
+
+  // o relevo por baixo de tudo: finas a cada 20 m, mestras a cada 100 m
+  var cv = geo.camadas.curvas;
+  if(cv){
+    if(cv.finas.length)   p.push('<path class="cv" d="'+cv.finas.join("")+'"/>');
+    if(cv.mestras.length) p.push('<path class="cv-m" d="'+cv.mestras.join("")+'"/>');
+  }
+
+  if(t.limite.length)
+    p.push('<path class="parque" fill-rule="evenodd" d="'+t.limite.join("")+'"/>');
+
+  // os caminhos sem nome por baixo, apagados
+  if(t.sem_nome.length)
+    p.push('<path class="tr-fundo" d="'+t.sem_nome.map(function(d){return d.join("");}).join("")+'"/>');
+
+  // as nomeadas: a da tela por ultimo, para ficar por cima de tudo
+  var dela = null;
+  t.nomeadas.forEach(function(a){
+    if(a.nome === opc.destaque){ dela = a; return; }
+    p.push('<path class="tr-outra" d="'+a.d.join("")+'"/>');
+  });
+  if(dela){
+    p.push('<path class="tr-casca" d="'+dela.d.join("")+'"/>');
+    p.push('<path class="tr-pico" d="'+dela.d.join("")+'"/>');
+  }
+
+  // o cume. Triangulo, nao estrela nem bandeira: e um pico, e o desenho
+  // diz so isso. A altitude ao lado e a PUBLICADA pelo parque.
+  t.pontos.forEach(function(q){
+    if(q.tipo !== "peak" || !q.nome) return;
+    // ROTULO SO NO CUME DA TELA. Os dois picos ficam a 40 px um do outro:
+    // com nome nos dois, "Pico do Itacolomi 1.772 m" e "Pedra da Baleia
+    // 1.680 m" se sobrepunham e o segundo ainda saia pela borda. O outro
+    // pico continua desenhado, em tom mais claro -- esta no terreno, mas
+    // nao e do que a tela trata.
+    var destacado = q.nome === opc.cume;
+    p.push('<g transform="translate('+q.x+','+q.y+')">'
+      + (destacado ? '<circle r="17" fill="#3B5B42" opacity=".12"/>' : '')
+      + '<path d="M0 -7.5 L6.6 5 H-6.6 Z" fill="'+(destacado ? "#3B5B42" : "#8FA594")+'" '
+      + 'stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>'
+      + (destacado
+         ? '<text class="cume" x="0" y="21" text-anchor="middle" '
+           + 'stroke="#E9F0E4" stroke-width="3.4" paint-order="stroke">'
+           + q.nome + (q.ele ? "  " + q.ele.replace(/(\d)(\d{3})$/, "$1.$2") + " m" : "")
+           + '</text>'
+         : '')
+      + '</g>');
+  });
+
+  // Onde o tracado colaborativo ACABA -- que nao e onde a trilha acaba.
+  // Sem esta marca a linha para no meio da mata e mente de dois jeitos:
+  // parece defeito de desenho, ou parece inicio de trilha. Com ela, a
+  // lacuna declarada aparece NO MAPA, e nao so no texto ao lado.
+  if(dela && dela.fim_do_dado){
+    var f = dela.fim_do_dado;
+    p.push('<g transform="translate('+f[0]+','+f[1]+')">'
+      + '<circle class="fimdado" r="4.6"/>'
+      + '<text class="fimdado-tx" x="-9" y="3.6" text-anchor="end" '
+      + 'stroke="#E9F0E4" stroke-width="3" paint-order="stroke">o mapa acaba aqui</text>'
+      + '</g>');
+  }
+
+  if(opc.voce)
+    p.push('<g transform="translate('+opc.voce[0]+','+opc.voce[1]+')">'
+      + '<circle r="22" fill="#257de0" opacity=".13"/>'
+      + '<circle r="9" fill="#257de0" stroke="#fff" stroke-width="3"/></g>');
+
+  p.push('</svg>');
+  return p.join("");
+}
+
 function molda(id, titulo, volta, corpoHTML, rodape){
   return '<div class="par"><div class="celular" id="'+id+'"><div class="tela">'
    + '<div class="status"><span>9:41</span><span class="dir">'
@@ -227,10 +354,10 @@ function molda(id, titulo, volta, corpoHTML, rodape){
 <script>
 var FONTE_RUA = 'Ruas: OpenStreetMap (ODbL). Mancha, sirene e ponto: PAEBM / Vale S.A., consolidado por nós.';
 
-Promise.all(["ap-barragens","ap-ponto","op-ladeiras"].map(function(n){
+Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha"].map(function(n){
   return fetch("geo/"+n+".json").then(function(r){ return r.json(); });
 })).then(function(g){
-  var barr = g[0], ponto = g[1], lad = g[2];
+  var barr = g[0], ponto = g[1], lad = g[2], itc = g[3];
   var html = [];
 
   /* Os numeros abaixo NAO sao escritos a mao: saem do mesmo arquivo de
@@ -334,6 +461,71 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras"].map(function(n){
       + '<div class="fonte">Calculado por nós sobre os ladrilhos de elevação terrarium (SRTM), a cada 45 m, em ' + rl.trechos + ' trechos · ruas do OpenStreetMap (ODbL). <b>É a rampa média do terreno ao longo da rua</b> — não a inclinação da pedra onde o pé pisa, que num trecho curto é bem maior.</div>'
     + '</div>',
     '<b>7 · Como são as ladeiras</b>Nenhuma cor foi escolhida no olho: a rampa de cada uma das 614 ruas foi calculada sobre a grade de elevação. E o rodapé diz o que a conta não alcança.'));
+
+
+  /* -------------------------------------------------------------------
+     12 · DA TEMPO DE SUBIR?
+
+     O titulo e uma pergunta porque e a pergunta que a pessoa tem de
+     verdade quando chega na portaria as 9h40 de um carro baixo. As outras
+     telas respondem "onde" e "como"; esta responde "da tempo", que e o
+     que decide o dia.
+
+     A frase que governa a tela saiu da pagina oficial do IEF e nao foi
+     escrita por nos:
+
+        "permitido saida ate as 11hs, por questoes de seguranca"
+
+     Nao e sugestao nossa, nao e estimativa, nao e inferencia: e regra do
+     parque. Por isso vai no alto, em AMBAR -- "atencao na hora" -- e nao
+     em vermelho. Perder o horario nao e emergencia; e voltar outro dia.
+
+     O QUE E DE QUEM, nesta tela:
+       do IEF  -> 6 km, 4 horas ida e volta, 1.772 m, dificuldade media
+                  para alta, saida ate as 11h, parque 7h-17h,
+                  credenciamento ate 16h, 5 km de estrada de terra
+       do OSM  -> o tracado desenhado, e so ele
+       nosso   -> a subida acumulada e o quanto do caminho esta mapeado
+
+     E a subida acumulada e o motivo de a tela existir: nenhuma pagina de
+     turismo, a oficial inclusive, publica quantos metros se sobe. "Trilha
+     de 6 km" nao diz nada a quem tem joelho ruim. "+357 m" diz.
+     ------------------------------------------------------------------- */
+  var tr = itc.camadas.trilhas;
+  var pico = tr.nomeadas.filter(function(a){ return a.nome === "Trilha do Pico do Itacolomi"; })[0];
+  var vi = itc.voce;
+  function kmv(m){ return String(Math.round(m / 100) / 10).replace(".", ","); }
+
+  html.push(molda("t-trilha", "Dá tempo de subir?", "Parque Estadual do Itacolomi",
+    '<div class="faixa-mapa">'
+    + desenhaTrilhas(itc, {destaque:"Trilha do Pico do Itacolomi",
+                           cume:"Pico do Itacolomi", voce:[vi.x, vi.y]})
+    + '</div>'
+    + '<div class="sob">'
+    + '<div class="selo-mapa">'
+      + '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 5.4V10l3 1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      + '<div><b>Saída para o Pico só até as 11h.</b>'
+      + '<span>São 9:41. Regra do parque, <i>“por questões de segurança”</i> — e ainda há 5 km de terra até lá.</span></div>'
+    + '</div>'
+    + '<div class="flut resposta" style="position:static">'
+      + '<h2>Dá, com folga — se subir a estrada agora.</h2>'
+      + '<p><b>6 km</b> até o cume, <b>4 h</b> ida e volta. Saindo às 10h você volta pelas 14h — o parque fecha às 17h.</p>'
+      + '<div class="chaves">'
+        + '<div class="ln"><svg width="16" height="7" viewBox="0 0 16 7" style="flex:0 0 auto"><path d="M0 3.5h16" stroke="#A85A22" stroke-width="3" stroke-linecap="round"/></svg><span><b>Pico do Itacolomi</b> — 1.772 m, média para alta</span></div>'
+        + '<div class="ln"><svg width="16" height="7" viewBox="0 0 16 7" style="flex:0 0 auto"><path d="M0 3.5h16" stroke="#5E9169" stroke-width="1.9" stroke-linecap="round"/></svg><span><b>Forno</b> e <b>Capela</b> — 1 h cada, fácil</span></div>'
+        + '<div class="ln"><svg width="17" height="8" viewBox="0 0 17 8" style="flex:0 0 auto"><path d="M1 6.6h15" stroke="#A3B89C" stroke-width="1" fill="none"/><path d="M1 2.4h15" stroke="#BCCDB6" stroke-width=".7" fill="none"/></svg><span>Curvas de <b>20 m</b> — onde apertam, sobe</span></div>'
+        + '<div class="ln"><svg width="18" height="16" viewBox="-9 -8 18 16" style="flex:0 0 auto"><path d="M-7 5.2c4.4 0 4.4-4 0-4s-4.4-4.4 1.4-4.4c3.2 0 4 1.6 6 1.6" stroke="#1B7A43" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.2" cy="-1.6" r="1.9" fill="#1B7A43"/></svg><span><b>Cobra?</b> O manual está no app</span></div>'
+      + '</div>'
+      + '<div class="naosei">'
+        + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+        + '<div class="tx"><b>Medimos +' + pico.subida + ' m de subida</b> — mas só nos '
+        + kmv(pico.m) + ' km que o mapa colaborativo tem. O parque publica 6 km, então sobe mais. '
+        + '<b>Ninguém publica esse número.</b></div>'
+      + '</div>'
+      + '<div class="fonte"><b>Regra, horário, extensão e dificuldade:</b> IEF-MG, lido em 21/12/2026. <b>Traçado:</b> OpenStreetMap (ODbL). <b>Curvas e subida:</b> nossas — e não caminhamos a trilha.</div>'
+    + '</div></div>',
+    '<b>12 · Dá tempo de subir?</b>A regra das 11h é do parque, não nossa, e é o que decide o dia. As curvas de nível respondem a pergunta no olho; o “+357 m” é a mesma coisa em algarismo. Em azul, o quanto desse caminho o mapa colaborativo não tem.'));
+
 
   document.getElementById("palco").innerHTML = html.join("");
 });

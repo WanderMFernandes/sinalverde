@@ -1,0 +1,4658 @@
+{
+ "tipo": "unidades-de-referencia-animais-peconhentos",
+ "uf": "MG",
+ "fonte": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/animais-peconhentos/hospitais-de-referencia/minas-gerais",
+ "licenca": "FATO_PUBLICADO",
+ "publicado_em": "2026-07-03",
+ "atualizado_em": "2026-07-24",
+ "lido_em": "2026-12-21",
+ "aviso": "Lista oficial por município. NAO traz coordenada: quem desenhar no mapa geocodificou por fora, e isso é outra fonte. O soro disponível muda sem aviso — confirme pelo 192 antes de se deslocar.",
+ "conferido_contra_ibge": true,
+ "suspeitos": 20,
+ "unidades": [
+  {
+   "municipio": "Abaeté",
+   "unidade": "Policlínica 24 horas",
+   "endereco": "Rua Deusdedith Alves de Sousa, 710, Centro",
+   "telefone": "(37) 3541-5377",
+   "cnes": "2126826",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Abaeté",
+   "suspeito": null
+  },
+  {
+   "municipio": "Água Boa",
+   "unidade": "Hosp. Santana de Água Boa",
+   "endereco": "Rua Felix Couy, n 138, Centro.",
+   "telefone": "(33) 3515-1114",
+   "cnes": "9498796",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Água Boa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Águas Formosas",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Rua Josino Abrantes, s/n Saõ Vicente",
+   "telefone": "(33) 3508-0818",
+   "cnes": "2183803",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Águas Formosas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Águas Vermelhas",
+   "unidade": "Hospital Santa Lúcia",
+   "endereco": "Rua Uberlândia, nº 48, Panorama",
+   "telefone": "(33) 3755-1201",
+   "cnes": "2139106",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Águas Vermelhas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Aimorés",
+   "unidade": "Hosp. São José São Camilo",
+   "endereco": "Rua Pedro Nolasco, n 01, Centro",
+   "telefone": "(33) 3267-1573",
+   "cnes": "2102900",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Aimorés",
+   "suspeito": null
+  },
+  {
+   "municipio": "Além Paraíba",
+   "unidade": "Hospital São Salvador",
+   "endereco": "Rua Dr. Paulo Ladeira Fonseca, 1778",
+   "telefone": "(32) 3465-4366",
+   "cnes": "2122901",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Além Paraíba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Alfenas",
+   "unidade": "Hospital Universitário Alzira Velano",
+   "endereco": "Rua Geraldo Freitas Costa, 120 - Centro",
+   "telefone": "(35) 3299-3500",
+   "cnes": "2171988",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Alfenas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Almenara",
+   "unidade": "Hospital Deraldo Guimarães",
+   "endereco": "Rua Hermano Souza, 549",
+   "telefone": "(33) 3721-1222",
+   "cnes": "2108992",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Almenara",
+   "suspeito": null
+  },
+  {
+   "municipio": "Alvarenga",
+   "unidade": "UBS Dr. Paulo Cesar de Miranda",
+   "endereco": "Avenida do Contorno, n34, Centro",
+   "telefone": "(33) 3328-1564",
+   "cnes": "2103370",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Alvarenga",
+   "suspeito": null
+  },
+  {
+   "municipio": "Alvinópolis",
+   "unidade": "Hospital Nossa Senhora de Lourdes",
+   "endereco": "Av. Antônio Carlos, 60 - Centro",
+   "telefone": "(31) 3855-1223",
+   "cnes": "2100371",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Alvinópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Andradas",
+   "unidade": "Sta. Casa da Misericórdia de Andradas",
+   "endereco": "Rua Capitão Cirilo, 668 – Alto Alegre",
+   "telefone": "(35) 3731-1345",
+   "cnes": "2775956",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Andradas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Araçuaí",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Rua Amazonas, 255 - Nova Terra",
+   "telefone": "(33) 3731-1333",
+   "cnes": "2134276",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Araçuaí",
+   "suspeito": null
+  },
+  {
+   "municipio": "Araguari",
+   "unidade": "Pronto Socorro Municipal",
+   "endereco": "Praça da Constituição, 142 - Centro",
+   "telefone": "(34) 3690-3017",
+   "cnes": "2146126",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Araguari",
+   "suspeito": null
+  },
+  {
+   "municipio": "Araporã",
+   "unidade": "Hospital João Paulo II",
+   "endereco": "Praça Dona Valdomira Neves de Ferreira, nº 112 - Bairro Centro",
+   "telefone": "(34) 3284 - 9551",
+   "cnes": "2760916",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Araporã",
+   "suspeito": null
+  },
+  {
+   "municipio": "",
+   "unidade": "Unidade de Pronto Atendimento",
+   "endereco": "Av. João Paulo II, 1900 - Vila Jardim",
+   "telefone": "(34) 3664-5805",
+   "cnes": "9344330",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "sem município: duas linhas da tabela se fundiram"
+  },
+  {
+   "municipio": "Araxá",
+   "unidade": "Unimed",
+   "endereco": "Rua Domingos Di Mambro, 800 - Fertiza",
+   "telefone": "(34) 3601-2000",
+   "cnes": "9324003",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Araxá",
+   "suspeito": null
+  },
+  {
+   "municipio": "Arcos",
+   "unidade": "Sta. Casa de Arcos",
+   "endereco": "R. Getúlio Vargas, 118 - Centro",
+   "telefone": "(37) 3359-7230",
+   "cnes": "2168693",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Arcos",
+   "suspeito": null
+  },
+  {
+   "municipio": "Arinos",
+   "unidade": "Hospital Nossa Senhora Aparecida",
+   "endereco": "Rua José Gomes Viana, 1200",
+   "telefone": "(38) 3635-1582",
+   "cnes": "2118319",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Arinos",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ataléia",
+   "unidade": "Apromia - Hospital de Ataléia",
+   "endereco": "Rua Projetada, s/n",
+   "telefone": "(33)99836-9621",
+   "cnes": "2178850",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ataléia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Bambuí",
+   "unidade": "Hospital Nossa Senhora do Brasil",
+   "endereco": "Rua Dr. Mário Campos, 165 - Centro",
+   "telefone": "(37) 3431-5500",
+   "cnes": "2143852",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Bambuí",
+   "suspeito": null
+  },
+  {
+   "municipio": "Bandeira",
+   "unidade": "Unidade de Saúde de Bandeira",
+   "endereco": "Rua Professora Arlete Campanha, 01",
+   "telefone": "(33) 3728-1212",
+   "cnes": "2120399",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Bandeira",
+   "suspeito": null
+  },
+  {
+   "municipio": "Barão de Cocais",
+   "unidade": "Hosp. Mun. Waldemar das Dores",
+   "endereco": "R. Padre Cruz, 242 - Viúva",
+   "telefone": "(31) 3837-7672",
+   "cnes": "2168243",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Barão de Cocais",
+   "suspeito": null
+  },
+  {
+   "municipio": "",
+   "unidade": "Hospital Regional de Barbacena José Américo",
+   "endereco": "Av. 14 de Agosto s/n - Floresta",
+   "telefone": "(32)3620-2630",
+   "cnes": "3698548",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "sem município: duas linhas da tabela se fundiram"
+  },
+  {
+   "municipio": "Barbacena",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Rua Padre Toledo, s/ n - São Sebastião",
+   "telefone": "(32) 3339-2400",
+   "cnes": "2138875",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Barbacena",
+   "suspeito": null
+  },
+  {
+   "municipio": "Belo Horizonte",
+   "unidade": "Hospital João HJXXIII/FHEMIG",
+   "endereco": "Av. Alfredo Balena, 400 - Santa Efigênia",
+   "telefone": "(31)3224-4000, 3239-9308, 3239-9223 e 3239-9224",
+   "cnes": "2692101",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Laquético",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Belo Horizonte",
+   "suspeito": null
+  },
+  {
+   "municipio": "Belo Vale",
+   "unidade": "Hospital e Maternidade Henrique Penido",
+   "endereco": "Praça Henrique Penido, s/n - Carijó",
+   "telefone": "(31) 3734-1110/1394",
+   "cnes": "2182610",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Belo Vale",
+   "suspeito": null
+  },
+  {
+   "municipio": "Berilo",
+   "unidade": "Hospital Municipal Nossa Senhora dos Pobres Berilo",
+   "endereco": "R. Padre Pedro Heredes, s/n - São Francisco",
+   "telefone": "(33) 3737-1106/1175",
+   "cnes": "2134292",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Berilo",
+   "suspeito": null
+  },
+  {
+   "municipio": "Betim",
+   "unidade": "Hosp. Públ. Reg. Prefeito Osvaldo Franco",
+   "endereco": "Av. Edmeia Matos Lazarotti, 3800 - Brasilia",
+   "telefone": "(31) 3539-8100",
+   "cnes": "2126494",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Betim",
+   "suspeito": null
+  },
+  {
+   "municipio": "Boa Esperança",
+   "unidade": "Pronto Atendimento Municipal de Boa Esperança",
+   "endereco": "Avenida São Vicente de Paula, 707, Jardim Bela Vista",
+   "telefone": "(35) 3851-8102",
+   "cnes": "4039408",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Boa Esperança",
+   "suspeito": null
+  },
+  {
+   "municipio": "Bocaiúva",
+   "unidade": "Hospital Regional de Bocaiúva Dr. Gil Alves",
+   "endereco": "Praça Zico Caldeira, 50 - Centro",
+   "telefone": "(38) 3251-6500/6555",
+   "cnes": "2119471",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Bocaiúva",
+   "suspeito": null
+  },
+  {
+   "municipio": "Bom Despacho",
+   "unidade": "Pronto Atendimento Municipal",
+   "endereco": "Praça Irmã Albuquerque, 120 - Centro",
+   "telefone": "(37) 3522-7704",
+   "cnes": "9401946",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Bom Despacho",
+   "suspeito": null
+  },
+  {
+   "municipio": "Bom Sucesso Bom",
+   "unidade": "Asilo de Caridade Santa Casa de Sucesso",
+   "endereco": "R. Dr. Aurélio Guimarães, 118 - Centro",
+   "telefone": "(35) 3841-1222",
+   "cnes": "2179628",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "município 'Bom Sucesso Bom' não existe em MG nem por aproximação"
+  },
+  {
+   "municipio": "Brasilândia de Minas",
+   "unidade": "Centro de Saúde Sinval Farias de Sá",
+   "endereco": "Rua: Lindorifo Batista, 1999 - Contigente",
+   "telefone": "(38)99866-6548",
+   "cnes": "3873781",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Brasilândia de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Brasília de Minas",
+   "unidade": "Hospital Senhora Santana",
+   "endereco": "Av. Bias Fortes, s/n - Dona Joaquina",
+   "telefone": "(38) 3231-1111",
+   "cnes": "2119420",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Brasília de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Buritis",
+   "unidade": "Unidade Mista de Saúde",
+   "endereco": "Rua São Domingos, 190",
+   "telefone": "(38) 3662-3555",
+   "cnes": "2100525",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Buritis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Buritizeiro",
+   "unidade": "Hospital Municipal Prefeito Francisco Gameleira",
+   "endereco": "Rua Josias Carneiro, 531 - Centro",
+   "telefone": "(38) 3742-1024",
+   "cnes": "2205882",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Buritizeiro",
+   "suspeito": null
+  },
+  {
+   "municipio": "Cachoeira de Pajeú",
+   "unidade": "Hospital Dr. Otávio Gonçalves",
+   "endereco": "Pça Rui Barbosa, S/Nº",
+   "telefone": "(33) 9 8456-6431",
+   "cnes": "3102704",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Cachoeira de Pajeú",
+   "suspeito": null
+  },
+  {
+   "municipio": "Caeté",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Rua Barão Rio Branco, 315 - Centro",
+   "telefone": "(31) 3651-3777/7953/7961",
+   "cnes": "2117312",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Caeté",
+   "suspeito": null
+  },
+  {
+   "municipio": "Cambuí",
+   "unidade": "Hospital Ana Moreira Salles",
+   "endereco": "Rua Alcino Salomom, 289",
+   "telefone": "(35) 3431-1120",
+   "cnes": "2128012",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Cambuí",
+   "suspeito": null
+  },
+  {
+   "municipio": "Capitólio",
+   "unidade": "Sta. Casa da Caridade de Capitólio",
+   "endereco": "Rua Arcemino Rodrigues da Cunha, 244",
+   "telefone": "(37) 3373-1289",
+   "cnes": "2146398",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Capitólio",
+   "suspeito": null
+  },
+  {
+   "municipio": "Carmópolis de Minas",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Praça Nossa Sra. do Carmo, 135 - Centro",
+   "telefone": "(37) 3333-1589",
+   "cnes": "2143127",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Carmópolis de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Campina Verde",
+   "unidade": "Pronto Atendimento Campina Verde",
+   "endereco": "Av. Três, 537 - Centro",
+   "telefone": "(34) 3412-2655",
+   "cnes": "2121638",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Campina Verde",
+   "suspeito": null
+  },
+  {
+   "municipio": "Campo Belo Campos Altos",
+   "unidade": "Pronto-Socorro Municipal Santa Casa de Misericórdia",
+   "endereco": "Rua Polifeno Maia, s/n Rua Cornélia Alves Bicalho, 731,",
+   "telefone": "(37) 3831-7844 (37) 3426-2100 /2002",
+   "cnes": "2098156",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": "754313",
+   "municipio_ibge": null,
+   "suspeito": "município 'Campo Belo Campos Altos' não existe em MG nem por aproximação; sobrou '754313' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Capelinha",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Av. Juscelino kubitschek, 221 - São Geraldo",
+   "telefone": "(33) 3516-1366/2123",
+   "cnes": "2135124",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Capelinha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Capinópolis",
+   "unidade": "Faepu",
+   "endereco": "Av 107, 653, Campos Eliseos",
+   "telefone": "(34) 3218-2529",
+   "cnes": "7201109",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Capinópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Caraí",
+   "unidade": "Hospital São João Batista",
+   "endereco": "Rua D. B Freitas, s/n",
+   "telefone": "(33) 99960-9242",
+   "cnes": "2179172",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Caraí",
+   "suspeito": null
+  },
+  {
+   "municipio": "Carangola",
+   "unidade": "Casa de Caridade de Carangola",
+   "endereco": "Praça Coronel Joao Marcelino,26",
+   "telefone": "(32)3741-6950",
+   "cnes": "2764776",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Carangola",
+   "suspeito": null
+  },
+  {
+   "municipio": "Caratinga",
+   "unidade": "UPA",
+   "endereco": "Rua Lamartine, 2 - Centro",
+   "telefone": "(33) 3329-8016",
+   "cnes": "9333754",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Caratinga",
+   "suspeito": null
+  },
+  {
+   "municipio": "Carbonita",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Rua Diamantina, 48 - Liliane",
+   "telefone": "(38) 3526-1244/1577",
+   "cnes": "2135116",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Carbonita",
+   "suspeito": null
+  },
+  {
+   "municipio": "Carlos Chagas",
+   "unidade": "Hospital Lourenço Westin",
+   "endereco": "R. Frei Teodoro, 290 - Centro",
+   "telefone": "(33)3624-1317",
+   "cnes": "2178982",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Carlos Chagas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Carmo do Paranaíba",
+   "unidade": "UPA Adolpho Pereira Resende",
+   "endereco": "Rua Alvorada, 800",
+   "telefone": "(38)3851-1742",
+   "cnes": "7802951",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Carmo do Paranaíba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Cataguases",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Av. Cel. Antônio Augusto Souza Filho, 442 - Sant. Tereza",
+   "telefone": "(32) 3429-4900",
+   "cnes": "2098911",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Cataguases",
+   "suspeito": null
+  },
+  {
+   "municipio": "Caxambu",
+   "unidade": "Casa de Caridade São Vicente de Paulo",
+   "endereco": "R. Monsenhor João de Deus, 92 - Centro",
+   "telefone": "(35) 3341-7917",
+   "cnes": "2764830",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Caxambu",
+   "suspeito": null
+  },
+  {
+   "municipio": "Central de Minas",
+   "unidade": "Hospital Jesus Menino",
+   "endereco": "Rua Paulo Pereira Pinto Boechat, Nº 111, Centro",
+   "telefone": "(33) 99539 -5210 -98740 -7870",
+   "cnes": "2102854",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Central de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Centralina",
+   "unidade": "Hospital Municipal Dr. Darcy Jeronimo Zabiski",
+   "endereco": "Av. do Contorno, 903 - Centro",
+   "telefone": "(34) 32671300",
+   "cnes": "2170159",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Centralina",
+   "suspeito": null
+  },
+  {
+   "municipio": "Chapada Gaúcha",
+   "unidade": "Unidade Mista José Cardoso de Oliveira",
+   "endereco": "Avenida Tancredo Neves 480",
+   "telefone": "(38) 3634-1504",
+   "cnes": "6690726",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Chapada Gaúcha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Cláudio",
+   "unidade": "Sta. Casa de Misericórdia",
+   "endereco": "Av. Araguaia, 155 - Centro",
+   "telefone": "(37) 3381-1004",
+   "cnes": "2144204",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Cláudio",
+   "suspeito": null
+  },
+  {
+   "municipio": "Coluna",
+   "unidade": "Hospital Municipal Agostinha Alcantra Aguiar",
+   "endereco": "Rua São João Evangelista, 99 - Centro",
+   "telefone": "(33) 3526-1244/1617/1311",
+   "cnes": "2135884",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Coluna",
+   "suspeito": null
+  },
+  {
+   "municipio": "Comercinho",
+   "unidade": "Unidade Básica de Saúde Lauro Rocha",
+   "endereco": "Rua José Joaquim dos Reis, 329, Centro",
+   "telefone": "(11) 91593-6041",
+   "cnes": "6289770",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Comercinho",
+   "suspeito": null
+  },
+  {
+   "municipio": "Conceição das Alagoas",
+   "unidade": "Fundação Hospilar João Henrique",
+   "endereco": "Rua Pedro de Lima Chagas, 320 - Centro",
+   "telefone": "(34) 3321-3262",
+   "cnes": "5844843",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Conceição das Alagoas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Conceição do Mato Dentro",
+   "unidade": "Hospital Imaculada Conceição",
+   "endereco": "R. José Sena, 214 - Centro",
+   "telefone": "(31) 3868-1583",
+   "cnes": "2134071",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Conceição do Mato Dentro",
+   "suspeito": null
+  },
+  {
+   "municipio": "Congonhas",
+   "unidade": "UPA",
+   "endereco": "Praça Olímpica, 21",
+   "telefone": "(31) 3732-1070",
+   "cnes": "7951604",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Congonhas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Conquista",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "R. Juquinha Mendonça,319",
+   "telefone": "(34)3353-1360",
+   "cnes": "2164493",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Conquista",
+   "suspeito": null
+  },
+  {
+   "municipio": "Conselheiro Lafaiete",
+   "unidade": "Policlínica Pronto Atendimento -",
+   "endereco": "Av. Mario Rodrigues Pereira, 175 Centro",
+   "telefone": "(32) 3769-2654",
+   "cnes": "8000956",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Conselheiro Lafaiete",
+   "suspeito": null
+  },
+  {
+   "municipio": "Conselheiro Pena",
+   "unidade": "Hospital Dr. Helcio Valentim",
+   "endereco": "Rua Lajão, 39 - Centro",
+   "telefone": "(33) 3261-3115",
+   "cnes": "2200481",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Conselheiro Pena",
+   "suspeito": null
+  },
+  {
+   "municipio": "Contagem",
+   "unidade": "Hospital Municipal José Lucas Filho",
+   "endereco": "Av. João César Oliveira, 4495 - Cinco",
+   "telefone": "(31)3352-8827/8826/3390-5919",
+   "cnes": "2200473",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Contagem",
+   "suspeito": null
+  },
+  {
+   "municipio": "Coração de Jesus",
+   "unidade": "Hospital Municipal São Vicente de Paula",
+   "endereco": "Rua Gontijo Ribeiro, 899 - Centro",
+   "telefone": "(38) 8426-5359",
+   "cnes": "2205904",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Coração de Jesus",
+   "suspeito": null
+  },
+  {
+   "municipio": "Coroaci",
+   "unidade": "P. A. Gentil Ferreira Oliveira",
+   "endereco": "Praça Coronel Manoel Laje, 15, Centro",
+   "telefone": "(33) 98412-7864",
+   "cnes": "6640486",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Coroaci",
+   "suspeito": null
+  },
+  {
+   "municipio": "Coromandel",
+   "unidade": "Pronto Socorro Municipal",
+   "endereco": "Av. Dr. Humberto Machado, 216 - São Domingos",
+   "telefone": "(34) 3841-3743",
+   "cnes": "2151758",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Coromandel",
+   "suspeito": null
+  },
+  {
+   "municipio": "Coronel Fabriciano Cristais",
+   "unidade": "UPA Hosp. Mun. Santo Antônio",
+   "endereco": "Av: Manaim S/N, Silvio Pereira R. Geraldo Luiz de Oliveira, 35 Centro",
+   "telefone": "(31)34067585 -(35) 3835-2411",
+   "cnes": "2144255",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": "196347",
+   "municipio_ibge": null,
+   "suspeito": "município 'Coronel Fabriciano Cristais' não existe em MG nem por aproximação; sobrou '196347' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Cruzeiro da Fortaleza",
+   "unidade": "PSF Manoel Joaquim Pereira",
+   "endereco": "Rua 13 de Maio, 565",
+   "telefone": "(34) 3835-1480",
+   "cnes": "2100959",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Cruzeiro da Fortaleza",
+   "suspeito": null
+  },
+  {
+   "municipio": "Cruzília",
+   "unidade": "Hospital Dr. Cândido Junqueira",
+   "endereco": "Rua Coronel Cornélio Maciel, 101 - Centro",
+   "telefone": "(35) 3346-1212",
+   "cnes": "2761254",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Cruzília",
+   "suspeito": null
+  },
+  {
+   "municipio": "Curvelo",
+   "unidade": "Pronto Socorro Municipal Dr. Márcio Carvalho Lopes Filho",
+   "endereco": "Avenida Timbiras, 719",
+   "telefone": "(38) 3729-1217",
+   "cnes": "2204762",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Curvelo",
+   "suspeito": null
+  },
+  {
+   "municipio": "Delfinópolis",
+   "unidade": "Hospital Municipal Elpidio Rodrigues Pinto",
+   "endereco": "Av. Padre Ivo Soares de Matos, 193 - Centro",
+   "telefone": "(35) 3525-1122",
+   "cnes": "6569803",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Delfinópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Diamantina",
+   "unidade": "Santa Casa de Caridade de Diamantina",
+   "endereco": "Rua da Caridade, 106 - Centro",
+   "telefone": "(38) 3532-1303/1300",
+   "cnes": "2135132",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Diamantina",
+   "suspeito": null
+  },
+  {
+   "municipio": "Dionísio",
+   "unidade": "Hospital São Sebastiao de Dionísio",
+   "endereco": "Senador Milton Campos, 648, Centro",
+   "telefone": "(31) 3858-1266",
+   "cnes": "2144514",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Dionísio",
+   "suspeito": null
+  },
+  {
+   "municipio": "Divino das Laranjeiras",
+   "unidade": "Hosp. Mun. Divino Laranjeiras",
+   "endereco": "Rua São Geraldo, 256 - Centro",
+   "telefone": "(33) 99820-6029",
+   "cnes": "2103222",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Divino das Laranjeiras",
+   "suspeito": null
+  },
+  {
+   "municipio": "Divinópolis",
+   "unidade": "UPA Padre Roberto",
+   "endereco": "Rua Nilo Maciel, 241 - Ponte Funda",
+   "telefone": "(37)3221-3707",
+   "cnes": "7469144",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Divinópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Divisópolis",
+   "unidade": "Fundação Nossa Senhora d'Ajuda",
+   "endereco": "Avenida Fetaemg, s/n, Centro",
+   "telefone": "(33) 98848-2258",
+   "cnes": "2139081",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Divisópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Dom Joaquim",
+   "unidade": "Hospital Nossa Senhora das Graças",
+   "endereco": "Rua Doutor Cassemiro Souza, 85",
+   "telefone": "(31) 3866-1131",
+   "cnes": "2144654",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Dom Joaquim",
+   "suspeito": null
+  },
+  {
+   "municipio": "Dom Silvério",
+   "unidade": "Hospital Nossa Senhora da Saúde",
+   "endereco": "Rua Santos Tossige, 166 - Campestre",
+   "telefone": "(31) 3857-1350",
+   "cnes": "2100398",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Dom Silvério",
+   "suspeito": null
+  },
+  {
+   "municipio": "Dores do Indaiá",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Praça Alexandre Lacerda Filho, 289 - Centro",
+   "telefone": "(37) 3551-1200",
+   "cnes": "2796767",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Dores do Indaiá",
+   "suspeito": null
+  },
+  {
+   "municipio": "Entre Rios de Minas",
+   "unidade": "Hospital Cassiano Campolina",
+   "endereco": "Praça Cassiano Campolina, 821",
+   "telefone": "(31) 3751-1250",
+   "cnes": "2123487",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Entre Rios de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ervália",
+   "unidade": "Hospital Jorge Caetano de Matos",
+   "endereco": "Pc Jorge Caetano Matos, 13 - Centro",
+   "telefone": "(32) 3554-1919",
+   "cnes": "2161729",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ervália",
+   "suspeito": null
+  },
+  {
+   "municipio": "Espinosa",
+   "unidade": "Fundação Hospitalar do Município de Espinosa",
+   "endereco": "Av. JK, 725 - Santa Tereza",
+   "telefone": "(38) 3812-1995/3001",
+   "cnes": "2105365",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Espinosa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Estrela do Indaiá",
+   "unidade": "Hospital Municipal de Estrela do Indaiá",
+   "endereco": "Rua Joaquim Alves Belo, 86 - Centro",
+   "telefone": "(37)3553-1220",
+   "cnes": "2108933",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Estrela do Indaiá",
+   "suspeito": null
+  },
+  {
+   "municipio": "Estrela do Sul",
+   "unidade": "Hospital Sebastião Paes de Almeida",
+   "endereco": "Rua Antônio Dias Rosa, 12 - Santa Rita",
+   "telefone": "(34) 3843-1288",
+   "cnes": "2145774",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Estrela do Sul",
+   "suspeito": null
+  },
+  {
+   "municipio": "Extrema",
+   "unidade": "Hospital e Maternidade São Lucas de Extrema",
+   "endereco": "R. Mauri Bueno de Andrade, - Jardim São Cristóvão",
+   "telefone": "101 (35) 3435-1333",
+   "cnes": "2127881",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Extrema",
+   "suspeito": null
+  },
+  {
+   "municipio": "Felisburgo",
+   "unidade": "Associação de Proteção à Maternidade e Infância de Felisburgo",
+   "endereco": "Av. Brasil, 193, Centro",
+   "telefone": "(33) 3743-1160/(33) 9 9938-3271",
+   "cnes": "2139146",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Felisburgo",
+   "suspeito": null
+  },
+  {
+   "municipio": "Felixlândia",
+   "unidade": "Centro de Saúde Carlos Gualberto da Fonseca",
+   "endereco": "Rua Senador Lima Guimarães, 827.",
+   "telefone": "(38) 3753-1222",
+   "cnes": "2159155",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Felixlândia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ferros",
+   "unidade": "Hospital São Judas Tadeu",
+   "endereco": "R. Esdras Silveira Soares,",
+   "telefone": "387 (31) 3863-1287",
+   "cnes": "2144522",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ferros",
+   "suspeito": null
+  },
+  {
+   "municipio": "Formiga",
+   "unidade": "Sta. Casa de Misericórdia",
+   "endereco": "R. Dr. Teixeira Soares, 335 - Centro",
+   "telefone": "(37) 3329-1300",
+   "cnes": "2142376",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Formiga",
+   "suspeito": null
+  },
+  {
+   "municipio": "Francisco Badaró",
+   "unidade": "Unidade Materno Infantil",
+   "endereco": "Rua do Rosario, 400 - Rosario",
+   "telefone": "(33) 3738-1240",
+   "cnes": "2134535",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Francisco Badaró",
+   "suspeito": null
+  },
+  {
+   "municipio": "Francisco Sá",
+   "unidade": "Hospital Municipal de Francisco Sá",
+   "endereco": "Av. JK, 360 - João Gonçalves",
+   "telefone": "(38) 3233-2000/3223-",
+   "cnes": "2185520",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": "1267",
+   "municipio_ibge": "Francisco Sá",
+   "suspeito": "sobrou '1267' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Frei Inocêncio",
+   "unidade": "Hospital Municipal São Geraldo",
+   "endereco": "Rua Venâncio Soares Souza, 55, Pantanal,",
+   "telefone": "(33) 3284-1424",
+   "cnes": "5625882",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Frei Inocêncio",
+   "suspeito": null
+  },
+  {
+   "municipio": "Frutal",
+   "unidade": "Hospital Municipal Frei Gabriel",
+   "endereco": "Av. Brasilia Nº 333",
+   "telefone": "(34) 3421-1600 (34) 3421-3489",
+   "cnes": "2181134",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": "/",
+   "municipio_ibge": "Frutal",
+   "suspeito": "sobrou '/' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Galiléia",
+   "unidade": "Pronto Atendimento 24 horas",
+   "endereco": "Rua Berilo, 153, Centro",
+   "telefone": "(33) 3244-1826",
+   "cnes": "9007296",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Galiléia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Gouveia",
+   "unidade": "Hospital e Maternidade Aureliano Brandão",
+   "endereco": "Rua Luiz Ponciano, 172 - Centro",
+   "telefone": "(38) 3543-1233",
+   "cnes": "2202883",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Gouveia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Governador Valadares",
+   "unidade": "Hospital Municipal Governador Valadares",
+   "endereco": "Rua Teófilo Otoni, 361 - Centro",
+   "telefone": "(33) 3271-2578",
+   "cnes": "2222043",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Governador Valadares",
+   "suspeito": null
+  },
+  {
+   "municipio": "Grão Mogol",
+   "unidade": "Hospital Afrânio Augusto Figueiredo",
+   "endereco": "Praça São Sebastião, 147 - Centro",
+   "telefone": "(38) 3238-1222",
+   "cnes": "2205866",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Grão Mogol",
+   "suspeito": null
+  },
+  {
+   "municipio": "Guanhães",
+   "unidade": "Hospital Regional Imaculada Conceição",
+   "endereco": "Rua Capitão Bernardo, 257 - Centro",
+   "telefone": "(33) 3421-1747",
+   "cnes": "2144530",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Guanhães",
+   "suspeito": null
+  },
+  {
+   "municipio": "Guapé",
+   "unidade": "Sta. Casa de Misericórdia de Guapé",
+   "endereco": "Rua Dr. Joaquim Coelho Filho, 490",
+   "telefone": "(35) 3856-1100",
+   "cnes": "2146479",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Guapé",
+   "suspeito": null
+  },
+  {
+   "municipio": "Guarda-Mór",
+   "unidade": "Hospital Municipal de Guarda- Mór",
+   "endereco": "Rua Sete Lagoas, 486",
+   "telefone": "(38) 3673-1405",
+   "cnes": "2118076",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Guarda-Mor",
+   "suspeito": null
+  },
+  {
+   "municipio": "Guaxupé",
+   "unidade": "Santa Casa de Misericórdia de Guaxupé",
+   "endereco": "Praça Doutor Francisco Lessa, 162 - Centro",
+   "telefone": "(35) 3551-5300/3559 1515",
+   "cnes": "2796449",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Guaxupé",
+   "suspeito": null
+  },
+  {
+   "municipio": "Gurinhatã",
+   "unidade": "Hospital D. Amelia Maria de Souza",
+   "endereco": "R. José Florindo de Oliveira, 2-42",
+   "telefone": "(34) 3264-1012",
+   "cnes": "2179237",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Gurinhatã",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ibiá",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Pça. Padre Eustáquio S/ Nº",
+   "telefone": "(34) 3631 1575 / 3631 2223",
+   "cnes": "2181029",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": "(34)",
+   "municipio_ibge": "Ibiá",
+   "suspeito": "sobrou '(34)' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Ibiraci",
+   "unidade": "Hosp. Mun. de Ibiraci",
+   "endereco": "R. 6 de Abril, 905 - Centro",
+   "telefone": "(35) 3544-9740",
+   "cnes": "2146487",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ibiraci",
+   "suspeito": null
+  },
+  {
+   "municipio": "Iguatama",
+   "unidade": "Hospital Municipal São Francisco",
+   "endereco": "R. Dezenove, 155 - Pio XII",
+   "telefone": "(37) 3353-2400",
+   "cnes": "2160498",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Iguatama",
+   "suspeito": null
+  },
+  {
+   "municipio": "Inhapim",
+   "unidade": "Hospital São Sebastião de Inhapim",
+   "endereco": "Rua Teófilo J. Moreira, 120 - Centro",
+   "telefone": "(33) 3315-1377",
+   "cnes": "2103532",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Inhapim",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ipaiçu",
+   "unidade": "Unidade Básica de Saúde Irene Theodoro de Oliveira",
+   "endereco": "Rua Minas Gerais, 31 Centro",
+   "telefone": "(34) 3252-0556",
+   "cnes": "2121921",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "município 'Ipaiçu' não existe em MG nem por aproximação"
+  },
+  {
+   "municipio": "Ipanema",
+   "unidade": "Pronto Atendimento Municipal de Ipanema",
+   "endereco": "Rua Tiradentes, 230",
+   "telefone": "(33)3314-2164",
+   "cnes": "6408354",
+   "soros": [
+    "Botrópico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ipanema",
+   "suspeito": null
+  },
+  {
+   "municipio": "",
+   "unidade": "Hospital Márcio Cunha",
+   "endereco": "Av. Engº Kiyoshi Tsunawaki, s/n Das Águas",
+   "telefone": "-(31) 3829-9000",
+   "cnes": "2205440",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "sem município: duas linhas da tabela se fundiram"
+  },
+  {
+   "municipio": "Ipatinga",
+   "unidade": "UPA - Unidade de Pronto Atendimento",
+   "endereco": "Av.Gerasa, 820, Canaã",
+   "telefone": "(31) 3828-6850",
+   "cnes": "7417659",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ipatinga",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itabira",
+   "unidade": "Hospital Nossa Senhora das Dores",
+   "endereco": "Av. João Soares da Silva, 135 - Penha",
+   "telefone": "(31) 3831-7000",
+   "cnes": "2215586",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itabira",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itabirinha",
+   "unidade": "Hospital São Lucas de Itabirinha",
+   "endereco": "Rua da Manoela, 135 - Centro",
+   "telefone": "(33) 3247-1166",
+   "cnes": "2102579",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itabirinha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itabirito",
+   "unidade": "Hospital São Vicente de Paula",
+   "endereco": "Rua Emídio Quites, 100 - Saudade",
+   "telefone": "(31) 3562-4300/3561-7311",
+   "cnes": "2213982",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itabirito",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itacarambi",
+   "unidade": "Hospital Gerson Dias",
+   "endereco": "R. Carlucio Gonçalves, 284 - Centro",
+   "telefone": "(38) 3613-1444",
+   "cnes": "2119455",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itacarambi",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itaguara",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Rua Antônio P. Rezende, 1092 - Nogueira",
+   "telefone": "(31) 3184-1666",
+   "cnes": "2142627",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itaguara",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itaipé",
+   "unidade": "Hospital Nossa Senhora Do Patrocínio",
+   "endereco": "Rua João Batista 55",
+   "telefone": "(33)3532-1150/(33)999238769",
+   "cnes": "2760975",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itaipé",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itajubá",
+   "unidade": "Hospital de Clínicas de Itajubá",
+   "endereco": "R. Miguel Viana, 420 - Morro Chic",
+   "telefone": "(35) 3629-7600",
+   "cnes": "2208857",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itajubá",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itamarandiba",
+   "unidade": "Hospital Municipal Geraldo Ferreira Gandra",
+   "endereco": "Rua Capelinha, 652 - Fazendinha",
+   "telefone": "(38) 3521-1133",
+   "cnes": "2135930",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itamarandiba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itambacuri",
+   "unidade": "Hospital Nossa Senhora Dos Anjos",
+   "endereco": "Av Farmaceutico Joviano 1308. Várzea",
+   "telefone": "(33)3511-1366",
+   "cnes": "2185563",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itambacuri",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itamogi",
+   "unidade": "P. S. Mun. Antônio Leonel de Paula",
+   "endereco": "Av. Geraldo Meirelles Suzano, 45 - Centro",
+   "telefone": "(35) 3534-1560",
+   "cnes": "3683672",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itamogi",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itanhomi",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Rua JK, 574 - Centro",
+   "telefone": "(33) 3231-1281",
+   "cnes": "2102773",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itanhomi",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itaobim",
+   "unidade": "Hospital Vale do Jequitinhonha",
+   "endereco": "R. Minas Novas, 387 - São Jorge",
+   "telefone": "(33) 3734-1258",
+   "cnes": "2139073",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itaobim",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itapagipe",
+   "unidade": "UPA",
+   "endereco": "Rua 16, nº1063. Centro",
+   "telefone": "(34) 3424-2117",
+   "cnes": "9296379",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itapagipe",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itapecerica",
+   "unidade": "Sta. Casa de Misericórdia e Mater. Santana",
+   "endereco": "Praça Geraldo Corrêa, 40 - Centro",
+   "telefone": "(37) 3341-1100",
+   "cnes": "2143895",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itapecerica",
+   "suspeito": null
+  },
+  {
+   "municipio": "Itaúna",
+   "unidade": "Casa de Carid. Manoel G. de Souza Moreira",
+   "endereco": "Av. Dr. Miguel Augusto Gonçalves,1902-Centro",
+   "telefone": "(37) 3249-5389",
+   "cnes": "2105780",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Itaúna",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ituiutaba",
+   "unidade": "Unidade Pronto Atendimento Ituiutaba",
+   "endereco": "Rua Jorge Jacob Yunes, 75 - Setor Norte",
+   "telefone": "(34) 3271-8235",
+   "cnes": "2141213",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ituiutaba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Iturama",
+   "unidade": "Ambulatório Delfina Alves Barbosa",
+   "endereco": "R. Cidade do Prata Nº 415",
+   "telefone": "(34) 3415 8700 /8715 /8735",
+   "cnes": "2201542",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Iturama",
+   "suspeito": null
+  },
+  {
+   "municipio": "Jacinto",
+   "unidade": "Fundação Bom Pastor",
+   "endereco": "Av. Antônio Ferreira Lúcio, 389 - Centro",
+   "telefone": "(33)3723-1049",
+   "cnes": "2120402",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Jacinto",
+   "suspeito": null
+  },
+  {
+   "municipio": "Jacuí",
+   "unidade": "Hospital e Sta. Casa de Jacuí",
+   "endereco": "R. Carlos Augusto de Oliveira, 250",
+   "telefone": "(35) 3593-1200",
+   "cnes": "2146436",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Jacuí",
+   "suspeito": null
+  },
+  {
+   "municipio": "Jaíba",
+   "unidade": "Hospital Municipal de Jaíba",
+   "endereco": "Av. Joaquim Garcia Ladeia, s",
+   "telefone": "(38)3833-1480/1068",
+   "cnes": "2117479",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Jaíba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Janaúba",
+   "unidade": "Fundação Hospitalar de Janaúba",
+   "endereco": "Av. Pedro Alvares Cabral, 140 - Veredas",
+   "telefone": "(38) 3821-2406",
+   "cnes": "6920977",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Janaúba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Januária",
+   "unidade": "Hospital Municipal de Januária",
+   "endereco": "Rua Coronel Serrão, 105 - Centro",
+   "telefone": "(38) 3621-1660",
+   "cnes": "2204622",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Januária",
+   "suspeito": null
+  },
+  {
+   "municipio": "Jequitinhonha",
+   "unidade": "Hospital São Miguel",
+   "endereco": "R. Frei Emíliano Soede, 300 - Centro",
+   "telefone": "(33) 3741-1416",
+   "cnes": "2120410",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Jequitinhonha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Joaima",
+   "unidade": "Hospital Municipal Antônia Grapiúna",
+   "endereco": "Rua Getúlio Vargas, 140",
+   "telefone": "(33) 3745-1295",
+   "cnes": "2139057",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Joaíma",
+   "suspeito": null
+  },
+  {
+   "municipio": "João Molevade",
+   "unidade": "Hospital Margarida",
+   "endereco": "Rua Dr. Geraldo S. Sá , s/n - Tanque",
+   "telefone": "Vila (31) 3852-3144",
+   "cnes": "2709848",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "João Monlevade",
+   "grafia_da_fonte": "o Ministério escreve 'João Molevade'; o IBGE, 'João Monlevade'",
+   "suspeito": null
+  },
+  {
+   "municipio": "João Pinheiro",
+   "unidade": "Hospital Municipal Antônio Carneiro Valadares",
+   "endereco": "Rua Zico Dornelas, 124",
+   "telefone": "(38) 3561-5300",
+   "cnes": "2101777",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "João Pinheiro",
+   "suspeito": null
+  },
+  {
+   "municipio": "Jordânia",
+   "unidade": "Fundação Paulo VI",
+   "endereco": "Rua Lero Gomes, 483",
+   "telefone": "(33) 9 9840-4944",
+   "cnes": "2139065",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Jordânia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Juiz de Fora",
+   "unidade": "Hospital de Pronto Socorro",
+   "endereco": "Av. Rio Branco, 3408 - Centro",
+   "telefone": "(35) 3690-8125",
+   "cnes": "2115786",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Juiz de Fora",
+   "suspeito": "CNES repetido em mais de um município"
+  },
+  {
+   "municipio": "Ladainha",
+   "unidade": "Hospital Municipal Dr. Arthur Rausch",
+   "endereco": "Rua da Usina, 550, Usina",
+   "telefone": "(33) -99876-9038",
+   "cnes": "2797496",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ladainha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Lagamar",
+   "unidade": "Unidade Mista",
+   "endereco": "Rua Ituiutaba 267",
+   "telefone": "(34) 3812-1255",
+   "cnes": "2118041",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Lagamar",
+   "suspeito": null
+  },
+  {
+   "municipio": "Lagoa da Prata",
+   "unidade": "Pronto Socorro Municipal",
+   "endereco": "R. Alexandre Bernardes Primo, 900-1044",
+   "telefone": "(37) 3261-2788",
+   "cnes": "9323694",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Lagoa da Prata",
+   "suspeito": null
+  },
+  {
+   "municipio": "Lagoa Formosa",
+   "unidade": "Pronto Atentimento",
+   "endereco": "Rua Afra da Fonseca, 222",
+   "telefone": "(34)3824-2352",
+   "cnes": "2101084",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Lagoa Formosa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Lagoa Santa",
+   "unidade": "Sta. Casa de Lagoa Santa",
+   "endereco": "R. Caiçara, 500 - Vila Pinto Coelho",
+   "telefone": "(31) 3972-5400",
+   "cnes": "2120542",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Lagoa Santa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Lambari",
+   "unidade": "Hospital São Vicente",
+   "endereco": "Rua Maria Fábregas, 87, Sertãozinho",
+   "telefone": "(35) 3271-1984",
+   "cnes": "5279003",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Lambari",
+   "suspeito": null
+  },
+  {
+   "municipio": "Laranjal",
+   "unidade": "Hospital Comunitário de Laranjal",
+   "endereco": "Rua Sebastião Soares da Silveira, s/n",
+   "telefone": "(32) 3434-1392",
+   "cnes": "2122897",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Laranjal",
+   "suspeito": null
+  },
+  {
+   "municipio": "Lavras",
+   "unidade": "Unidade Regional de Pronto Atendimento",
+   "endereco": "Rua Ernesto Matioli, 885 - Santa Efigênia",
+   "telefone": "(35) 3821-8971/9887",
+   "cnes": "2115786",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Lavras",
+   "suspeito": "CNES repetido em mais de um município"
+  },
+  {
+   "municipio": "Leopoldina",
+   "unidade": "Casa de Caridade Leopoldinense",
+   "endereco": "Rua Padre Júlio, 138",
+   "telefone": "(32) 3401-4625",
+   "cnes": "2122650",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Leopoldina",
+   "suspeito": null
+  },
+  {
+   "municipio": "Luz",
+   "unidade": "Hospital Nossa Senhora Aparecida",
+   "endereco": "R. Guarim Caetano da Fonseca, 146 - Nações",
+   "telefone": "(37) 3421-3057",
+   "cnes": "2144166",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Luz",
+   "suspeito": null
+  },
+  {
+   "municipio": "Machacalis",
+   "unidade": "Hospital Cura D'Ars",
+   "endereco": "Rua JK, 118 Centro",
+   "telefone": "(33)3627-1655",
+   "cnes": "2208067",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Machacalis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Machado",
+   "unidade": "Sta. Casa de Caridade de Machado",
+   "endereco": "R. Barão do Rio Branco, 330 - Centro",
+   "telefone": "(35) 3295-1056",
+   "cnes": "2796392",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Machado",
+   "suspeito": null
+  },
+  {
+   "municipio": "Malacacheta",
+   "unidade": "Hospital Dr. Carlos Marx",
+   "endereco": "Avenida JK s/n",
+   "telefone": "(33) 99192-8827",
+   "cnes": "2208075",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Malacacheta",
+   "suspeito": null
+  },
+  {
+   "municipio": "Manga",
+   "unidade": "Hospital Fundação Amparo ao Homem do Campo",
+   "endereco": "Av. Tiradentes, 526 - Centro",
+   "telefone": "(38) 3615-1348",
+   "cnes": "2205998",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Manga",
+   "suspeito": null
+  },
+  {
+   "municipio": "Manhuaçu",
+   "unidade": "Unidade de Pronto Atendimento",
+   "endereco": "Praça Dr. Cesar Leite, s/n",
+   "telefone": "(33) 3332-3310",
+   "cnes": "2785722",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Manhuaçu",
+   "suspeito": null
+  },
+  {
+   "municipio": "Manhumirim",
+   "unidade": "Hospital Padre Julio Maria",
+   "endereco": "Rua Maria Olinda Centro",
+   "telefone": "(33) 3341 -",
+   "cnes": "2114763",
+   "soros": [
+    "Botrópico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": "1569",
+   "municipio_ibge": "Manhumirim",
+   "suspeito": "sobrou '1569' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Mantena",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Rua Cândido Ilhéus, 15 - Centro",
+   "telefone": "(33) 3241-1390",
+   "cnes": "2099209",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mantena",
+   "suspeito": null
+  },
+  {
+   "municipio": "Mar de Espanha",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Praça Getúlio Vargas, 80",
+   "telefone": "(32) 3276-1224",
+   "cnes": "2796775",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mar de Espanha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Mariana",
+   "unidade": "Hospital Monsenhor Horta",
+   "endereco": "Rua Colina de São Pedro, 01 - Centro",
+   "telefone": "(31) 3557-1224/1329",
+   "cnes": "2200945",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mariana",
+   "suspeito": null
+  },
+  {
+   "municipio": "Martinho Campo",
+   "unidade": "Hospital Dr. Odilon de Andrade",
+   "endereco": "Rua Padre Marinho, 954 - Centro",
+   "telefone": "(37) 3524-1271",
+   "cnes": "2144182",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Martinho Campos",
+   "grafia_da_fonte": "o Ministério escreve 'Martinho Campo'; o IBGE, 'Martinho Campos'",
+   "suspeito": null
+  },
+  {
+   "municipio": "Mata Verde",
+   "unidade": "UBS Mata Verde",
+   "endereco": "Rua Tiradentes, 07",
+   "telefone": "(33) 9 8867-8465",
+   "cnes": "2119862",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mata Verde",
+   "suspeito": null
+  },
+  {
+   "municipio": "Mato Verde",
+   "unidade": "Hospital Municipal de Mato Verde",
+   "endereco": "Rua Mário dos Reis Silveira, 345 São Bento",
+   "telefone": "-(38) 3813-1249",
+   "cnes": "2204630",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mato Verde",
+   "suspeito": null
+  },
+  {
+   "municipio": "Matutina",
+   "unidade": "Hospital Municipal de Matutina",
+   "endereco": "Rua Morato, 226",
+   "telefone": "(34) 3674-1200",
+   "cnes": "6466591",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Matutina",
+   "suspeito": null
+  },
+  {
+   "municipio": "Medina",
+   "unidade": "Hospital Santa Rita",
+   "endereco": "R. Dr. Geraldo Magela, 180 - Centro",
+   "telefone": "(33) 3753-1334",
+   "cnes": "2139030",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Medina",
+   "suspeito": null
+  },
+  {
+   "municipio": "Mendes Pimentel",
+   "unidade": "Fundação Hospitalar Mendes Pimentel",
+   "endereco": "Rua Astolfo Silva, 59 - Centro",
+   "telefone": "(33) 998232553",
+   "cnes": "2103230",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mendes Pimentel",
+   "suspeito": null
+  },
+  {
+   "municipio": "Mercês",
+   "unidade": "Hospital São Vicente de Palua Tv.",
+   "endereco": "Carangola, 134",
+   "telefone": "(32) 3337-1219",
+   "cnes": "2161575",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mercês",
+   "suspeito": null
+  },
+  {
+   "municipio": "Minas Novas",
+   "unidade": "Fundação Minas Novas Hospital Dr. Badaró Junior",
+   "endereco": "Av. Israel Pinheiro, 284 - Saudade",
+   "telefone": "(38) 3764-1103",
+   "cnes": "2134268",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": "/ 1202",
+   "municipio_ibge": "Minas Novas",
+   "suspeito": "sobrou '/ 1202' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Mirabela",
+   "unidade": "Hosp. Mun. São Sebastião",
+   "endereco": "Av. Waldemar Rabêlo da Silva, s/n",
+   "telefone": "(38) 3239-1291",
+   "cnes": "2140063",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Mirabela",
+   "suspeito": null
+  },
+  {
+   "municipio": "Moema",
+   "unidade": "Hospital Professor Basílio",
+   "endereco": "Rua Tamoios, 83 - Centro",
+   "telefone": "(37) 3525-0206",
+   "cnes": "2143674",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Moema",
+   "suspeito": null
+  },
+  {
+   "municipio": "Montalvânia",
+   "unidade": "Hospital Cristo Rei",
+   "endereco": "R Montaigne, 33 - Centro",
+   "telefone": "38) 3614-1252",
+   "cnes": "2119439",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Montalvânia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Monte Alegre de Minas",
+   "unidade": "Sta. Casa de Misericórdia",
+   "endereco": "R. Olávo Bilac, 20 - Centro",
+   "telefone": "(34) 3283-3131",
+   "cnes": "2776022",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Monte Alegre de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Monte Azul",
+   "unidade": "Hospital e Maternidade Nossa Rua Senhora das Graças",
+   "endereco": "Gov. Magalhães Pinto, 899 - São Geraldo",
+   "telefone": "(38) 3811-1244/1417",
+   "cnes": "2119404",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Monte Azul",
+   "suspeito": null
+  },
+  {
+   "municipio": "Monte Carmelo",
+   "unidade": "Pronto Socorro Municipal",
+   "endereco": "R. Odilon Rodrigues de Oliveira, 456-544 - Boa Vista",
+   "telefone": "(34) 3849-1215",
+   "cnes": "2206420",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Monte Carmelo",
+   "suspeito": null
+  },
+  {
+   "municipio": "Monte Santo de Minas",
+   "unidade": "P. A. de Monte Santo de Minas",
+   "endereco": "Av. Juvenal de Magalhães Ribeiro, 299 - Fundos",
+   "telefone": "(35) 3591-1000",
+   "cnes": "2146592",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Monte Santo de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Montes Claros",
+   "unidade": "Hospital Universitário Clemente de Faria",
+   "endereco": "Av. Cula Mangabeira, 562 - Santo Expedito",
+   "telefone": "(38) 3229-8200",
+   "cnes": "2219564",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Montes Claros",
+   "suspeito": null
+  },
+  {
+   "municipio": "Montezuma",
+   "unidade": "Centro de Saúde Santa Luzia",
+   "endereco": "Rua Augusto Sá, 459",
+   "telefone": "(38) 3825-1241",
+   "cnes": "2204460",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Montezuma",
+   "suspeito": null
+  },
+  {
+   "municipio": "Morada Nova de Minas",
+   "unidade": "Hospital e Casa de Caridade São Sebastião",
+   "endereco": "Rua Cel. Inácio Pereira, 376",
+   "telefone": "(31) 3755-1748",
+   "cnes": "2178648",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Morada Nova de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Morro do Pilar",
+   "unidade": "Hosp. Joaquim Bento de Aguiar",
+   "endereco": "Rua Intendente Camara, 279 - Centro",
+   "telefone": "(31) 3866-5188",
+   "cnes": "2144581",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Morro do Pilar",
+   "suspeito": null
+  },
+  {
+   "municipio": "",
+   "unidade": "Hospital São Paulo",
+   "endereco": "Izalino, 187",
+   "telefone": "Rua Cel. (32) 3722-2600",
+   "cnes": "4042085",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "sem município: duas linhas da tabela se fundiram"
+  },
+  {
+   "municipio": "Muriaé",
+   "unidade": "UPA Dr. Fernando Rodrigues Lauriano",
+   "endereco": "R. Itagibá de Oliveira, 407 -",
+   "telefone": "(32) 3721-1407 Barra",
+   "cnes": "5118549",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Muriaé",
+   "suspeito": null
+  },
+  {
+   "municipio": "Nanuque",
+   "unidade": "Pronto Socorro Municipal",
+   "endereco": "Rua Lambari, 369, Centro",
+   "telefone": "(33)3621-4242",
+   "cnes": "2211262",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Nanuque",
+   "suspeito": null
+  },
+  {
+   "municipio": "Nazareno",
+   "unidade": "Hosp. Mun. Santo Antônio",
+   "endereco": "Praça Nossa Senhora de Nazaré, s/ n - Centro",
+   "telefone": "(35) 3842-1212",
+   "cnes": "2179571",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Nazareno",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ninheira",
+   "unidade": "Centro de Saúde de Ninheira",
+   "endereco": "Av. Domingos José de Matos, 518",
+   "telefone": "(38) 3832-8113/8182",
+   "cnes": "2203391",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ninheira",
+   "suspeito": null
+  },
+  {
+   "municipio": "Nova Era",
+   "unidade": "Hospital São José",
+   "endereco": "R. Oscár de Araújo, 197 - Centenário",
+   "telefone": "(31) 3861-1263",
+   "cnes": "2144549",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Nova Era",
+   "suspeito": null
+  },
+  {
+   "municipio": "Nova Ponte",
+   "unidade": "Sta. Casa de Misericórdia",
+   "endereco": "R. Sebastião Eugênio de Andrade, 742 - Centro",
+   "telefone": "(34) 3356-8080",
+   "cnes": "2775964",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Nova Ponte",
+   "suspeito": null
+  },
+  {
+   "municipio": "Nova Serrana",
+   "unidade": "Unidade de Pronto Atendimento Municipal",
+   "endereco": "Rua Padre José Luís , 440 - São Marcos",
+   "telefone": "(37) 3226-6166",
+   "cnes": "2160137",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Nova Serrana",
+   "suspeito": null
+  },
+  {
+   "municipio": "Novo Cruzeiro",
+   "unidade": "Hospital São Bento",
+   "endereco": "Praça Frei Ubaldo,n 1",
+   "telefone": "(33) 3533-1934",
+   "cnes": "2183811",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Novo Cruzeiro",
+   "suspeito": null
+  },
+  {
+   "municipio": "Oliveira",
+   "unidade": "Santa Casa de Miseriórdia",
+   "endereco": "Praça Manoelita Chagas, 191 - Centro",
+   "telefone": "(37) 3332-9450",
+   "cnes": "2144298",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Oliveira",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ouro Fino",
+   "unidade": "Casa de Caridade de Ouro Fino",
+   "endereco": "Rua 13 de Maio, 2054",
+   "telefone": "(35)3441-9468",
+   "cnes": "2127911",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ouro Fino",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ouro Preto",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Rua José de Moringa, 620 - Vila Itacolomi",
+   "telefone": "(31) 3551-1133",
+   "cnes": "2163829",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ouro Preto",
+   "suspeito": null
+  },
+  {
+   "municipio": "Padre Paraíso",
+   "unidade": "Hospital Nossa Senhora Mãe da Igreja",
+   "endereco": "Rua Amazonas n 06",
+   "telefone": "(33) 3534-1210/(33)3534-1089",
+   "cnes": "2208083",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Padre Paraíso",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pains",
+   "unidade": "Hospital Municipal Regina Vilela",
+   "endereco": "R. Padre José Venâncio, 770 - Centro",
+   "telefone": "(37) 3323-1222",
+   "cnes": "2168626",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pains",
+   "suspeito": null
+  },
+  {
+   "municipio": "Palma",
+   "unidade": "Hospital e Maternidade Maria Eloy",
+   "endereco": "Ria Dr.Bias Fprtes 109- centro",
+   "telefone": "(32)3446-1119",
+   "cnes": "2122936",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Palma",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pará de Minas",
+   "unidade": "Hospital Nossa Senhora da Conceição",
+   "endereco": "R. do Cruzeiro, 68 - Nossa Sra. das Gracas",
+   "telefone": "(37) 3233-5400",
+   "cnes": "2206064",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pará de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Paracatu",
+   "unidade": "Hospital Municipal de Paracatu",
+   "endereco": "Av. Olegário Maciel, 714",
+   "telefone": "(38) 3671-1282",
+   "cnes": "2100754",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Paracatu",
+   "suspeito": null
+  },
+  {
+   "municipio": "Paraisópolis",
+   "unidade": "Hospital Frei Caetano",
+   "endereco": "Praça Monsenhor Dutra, 211",
+   "telefone": "(35) 3651-1121",
+   "cnes": "2127695",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Paraisópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Passabém",
+   "unidade": "Hospital São José",
+   "endereco": "R. João Antônio Ferreira, 118 - Centro",
+   "telefone": "(31) 3836-1120",
+   "cnes": "2168200",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Passabém",
+   "suspeito": null
+  },
+  {
+   "municipio": "Passos",
+   "unidade": "Unidade Pronto Atendimento",
+   "endereco": "Rua Santa Casa, 164",
+   "telefone": "(35) 3522-4214/9829-1967",
+   "cnes": "4042751",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Passos",
+   "suspeito": null
+  },
+  {
+   "municipio": "",
+   "unidade": "Santa Casa Misericórdia",
+   "endereco": "Rua Barão de Passos, s/n",
+   "telefone": "(35) 3529-1300",
+   "cnes": "2775999",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "sem município: duas linhas da tabela se fundiram"
+  },
+  {
+   "municipio": "Patos de Minas",
+   "unidade": "Hospital Regional Antônio Dias",
+   "endereco": "Rua Major Gote, 1231",
+   "telefone": "(34) 3818-6000",
+   "cnes": "2726726",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Patos de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Patrocínio",
+   "unidade": "Pronto Socorro Municipal",
+   "endereco": "R. Otávio de Brito, 21 - São Lucas",
+   "telefone": "(34) 3831-5111",
+   "cnes": "2209187",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Patrocínio",
+   "suspeito": null
+  },
+  {
+   "municipio": "Peçanha",
+   "unidade": "Hospital Santo Antônio",
+   "endereco": "Rua Horácio, 29, Centro",
+   "telefone": "(33) 3411-1244/3334111399",
+   "cnes": "2103257",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Peçanha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pedra Azul",
+   "unidade": "Hospital Estér Faria de Almeida",
+   "endereco": "Av. Dr. Álvaro Neves, 369 - Centro",
+   "telefone": "(33) 3751-1644",
+   "cnes": "2139049",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pedra Azul",
+   "suspeito": null
+  },
+  {
+   "municipio": "Perdões",
+   "unidade": "Santa Casa de Perdões",
+   "endereco": "Rua Floriano Peixoto, 176, Centro",
+   "telefone": "(35) 3864-7250",
+   "cnes": "2221985",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Perdões",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pimenta",
+   "unidade": "Santa Casa Municipal de Saúde de Pimenta",
+   "endereco": "R. Totonho Costa, 230",
+   "telefone": "(37) 3324-1519",
+   "cnes": "2786276",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pimenta",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pirapetinga",
+   "unidade": "Centro de Saúde",
+   "endereco": "Rua Martins Peixoto, s/n- centro",
+   "telefone": "(32) 3465-1227",
+   "cnes": "2179091",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pirapetinga",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pirapora",
+   "unidade": "Fundação Hospitalar Doutor Moises Magalhães Freire",
+   "endereco": "Rua Montes Claros, 1237",
+   "telefone": "(38) 3740-1079",
+   "cnes": "2119528",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pirapora",
+   "suspeito": null
+  },
+  {
+   "municipio": "Piraúba",
+   "unidade": "Assoc. de Amigos do Hospital de Piraúba",
+   "endereco": "Av. Pena, 175",
+   "telefone": "(32) 3573-1335",
+   "cnes": "2161362",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Piraúba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pitangui",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Praça Antônio dos Santos, 15 - São Francisco",
+   "telefone": "(37) 3271-4012",
+   "cnes": "2142406",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pitangui",
+   "suspeito": null
+  },
+  {
+   "municipio": "Piumhi",
+   "unidade": "Santa Casa de Misericórdia de Piumhi",
+   "endereco": "Praça Guia Lopes, 53",
+   "telefone": "(37) 3371-1765",
+   "cnes": "2776006",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Piumhi",
+   "suspeito": null
+  },
+  {
+   "municipio": "Poço Fundo",
+   "unidade": "Hospital do Gimirim",
+   "endereco": "Praça Tancredo Neves, 228 - Centro",
+   "telefone": "(35) 3283-1158",
+   "cnes": "2167727",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Poço Fundo",
+   "suspeito": null
+  },
+  {
+   "municipio": "Poços de Caldas",
+   "unidade": "Unidade de Pronto Atendimento",
+   "endereco": "Praça Bandeira do Sul, s/n – Bairro José Carlos",
+   "telefone": "(35) 3697-5361",
+   "cnes": "2115786",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Poços de Caldas",
+   "suspeito": "CNES repetido em mais de um município"
+  },
+  {
+   "municipio": "Pocrane",
+   "unidade": "Hospital Municipal José Victor de Paula",
+   "endereco": "Praça Leôncio de Oliveira, 60",
+   "telefone": "(33) 3316-1257",
+   "cnes": "2760959",
+   "soros": [
+    "Botrópico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pocrane",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pompéu",
+   "unidade": "Santa Casa de Misericórdia de Pompeu",
+   "endereco": "Rua João Machado, 161",
+   "telefone": "(37) 3523-1222",
+   "cnes": "2178591",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pompéu",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ponte Nova",
+   "unidade": "Hospital Arnaldo Gavazza",
+   "endereco": "Av. Dr. José Grossi, 16 - Guarapiranga",
+   "telefone": "(31) 3819-5000",
+   "cnes": "2206382",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ponte Nova",
+   "suspeito": null
+  },
+  {
+   "municipio": "Porteirinha",
+   "unidade": "Santa Casa de Misericórdia e Hospital São Vicente de Paula",
+   "endereco": "R. Belo Horizonte, 1000 - Outron Branco",
+   "telefone": "(38) 3220-8765",
+   "cnes": "2205971",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Porteirinha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Poté",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Rua Militão Maia, 237",
+   "telefone": "(33) 99874-4887",
+   "cnes": "2178990",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Poté",
+   "suspeito": null
+  },
+  {
+   "municipio": "Pouso Alegre",
+   "unidade": "Hospital Samuel Libânio",
+   "endereco": "Av. Comendador José Garcia, 777 - Centro",
+   "telefone": "(35) 3429-3200",
+   "cnes": "2127989",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Pouso Alegre",
+   "suspeito": null
+  },
+  {
+   "municipio": "Prata",
+   "unidade": "Pronto Atendimento Municipal Rua",
+   "endereco": "Santa Catarina, 400 - Edna",
+   "telefone": "(34) 3431-8723",
+   "cnes": "2145588",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Prata",
+   "suspeito": null
+  },
+  {
+   "municipio": "Presidente Bernardes",
+   "unidade": "Hospital Municipal Santo Antônio",
+   "endereco": "AV Juca quintão, 82, Bela Vista",
+   "telefone": "(32) 3538-1141",
+   "cnes": "2148471",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Presidente Bernardes",
+   "suspeito": null
+  },
+  {
+   "municipio": "Presidente Olegário",
+   "unidade": "Hospital Municipal Darci José Fernandes",
+   "endereco": "Praça José Batista Marra, s/n",
+   "telefone": "(34) 3811-1467",
+   "cnes": "2101432",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Presidente Olegário",
+   "suspeito": null
+  },
+  {
+   "municipio": "Raul Soares",
+   "unidade": "Hospital São Sebastião de Raul Soares",
+   "endereco": "R. Adélino Azevedo, s/n - Centro",
+   "telefone": "(33) 3351-1108",
+   "cnes": "2168553",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Raul Soares",
+   "suspeito": null
+  },
+  {
+   "municipio": "Recreio",
+   "unidade": "Pronto Socorro Municipal",
+   "endereco": "Rua Cel. José Maria Cardoso, s/n - centro",
+   "telefone": "(32) 3444-1144",
+   "cnes": "2122634",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Recreio",
+   "suspeito": null
+  },
+  {
+   "municipio": "Resende Costa",
+   "unidade": "Hospital Nossa Senhora do Rosário",
+   "endereco": "Praça Cônego Cardoso, 142 - Centro",
+   "telefone": "(32) 33541211",
+   "cnes": "2139626",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Resende Costa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Resplendor",
+   "unidade": "Hospital Nossa Sra. do Carmo",
+   "endereco": "Rua Moraes de Carvalho, 333 - Centro",
+   "telefone": "(33) 3263-1166 / 3263-1248",
+   "cnes": "2168731",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Resplendor",
+   "suspeito": null
+  },
+  {
+   "municipio": "Riachinho",
+   "unidade": "Hospital Municipal Santo Antônio",
+   "endereco": "Avenida Jk, 445 - Centro",
+   "telefone": "(38)3678-1386",
+   "cnes": "2119498",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Riachinho",
+   "suspeito": null
+  },
+  {
+   "municipio": "Rio Casca",
+   "unidade": "Hospital Nossa Senhora da Conceição",
+   "endereco": "R. Cel. José Viêira, 677",
+   "telefone": "(31) 3871-1117",
+   "cnes": "2419653",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Rio Casca",
+   "suspeito": null
+  },
+  {
+   "municipio": "Rio Paranaíba",
+   "unidade": "Hospital Municipal Dona Maria Conceição Frantino Valério",
+   "endereco": "Av. Trajano José Da Silva, 98",
+   "telefone": "(34) 3855-1228",
+   "cnes": "2184680",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Rio Paranaíba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Rio Pardo de Minas",
+   "unidade": "Hospital Tácito de Freitas Costa",
+   "endereco": "Praça Antônio Neves, 324",
+   "telefone": "(38) 3824-1288",
+   "cnes": "2119463",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Rio Pardo de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Rio Pomba",
+   "unidade": "Hospital São Vicente de Paula",
+   "endereco": "Rua Coronel Francisco Vieira, 251 - Rosário",
+   "telefone": "(32) 3571-1536",
+   "cnes": "2149419",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Rio Pomba",
+   "suspeito": null
+  },
+  {
+   "municipio": "Rio Vermelho",
+   "unidade": "Hospital João Cesar de Oliveira",
+   "endereco": "Travessa Francisco da Rocha, 34 - Centro",
+   "telefone": "(38) 3343-3612 / 98851-6461",
+   "cnes": "2135140",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Rio Vermelho",
+   "suspeito": null
+  },
+  {
+   "municipio": "Rubim",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Rua Borborema, 477",
+   "telefone": "(33) 3746-1222",
+   "cnes": "2139138",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Rubim",
+   "suspeito": null
+  },
+  {
+   "municipio": "S. Sebastião do Paraíso",
+   "unidade": "Sta. Casa de Misericórdia",
+   "endereco": "Praça Com. João Pio F. Westin 92 - Mocoquinha",
+   "telefone": "(35) 3539-1300",
+   "cnes": "2146525",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Sebastião do Paraíso",
+   "suspeito": null
+  },
+  {
+   "municipio": "Sabinópolis",
+   "unidade": "Hospital São Sebastião de Sabinópolis",
+   "endereco": "Rua Inácio Barroso, 331 - Centro",
+   "telefone": "(33) 3423-1311",
+   "cnes": "2135914",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Sabinópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Sacramento",
+   "unidade": "Santa Casa de Misericórdia",
+   "endereco": "Praça Conego Hermogenes, Nº 2",
+   "telefone": "(34) 3351-1216",
+   "cnes": "2109034",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Sacramento",
+   "suspeito": null
+  },
+  {
+   "municipio": "Salinas",
+   "unidade": "Hospital Municipal Dr. Osvaldo Prediliano Santana",
+   "endereco": "Av. Antônio Carlos, 1009 - São Geraldo",
+   "telefone": "(38) 3841-1014",
+   "cnes": "2204649",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Salinas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Salto da Divisa",
+   "unidade": "Hospital Senhor do Bonfim",
+   "endereco": "Praça Dr. José Messias da Cunha Peixoto, 34 - Centro",
+   "telefone": "(33) 3725-1311",
+   "cnes": "2139111",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Salto da Divisa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santa Fé de Minas",
+   "unidade": "Centro de Saúde José Rodrigues Barbosa",
+   "endereco": "Rua Guanabara, 12 centro",
+   "telefone": "(38) 99814-2619",
+   "cnes": "2172682",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santa Fé de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santa Maria de Itabira",
+   "unidade": "Hospital Padre Estevan",
+   "endereco": "R. Francisco Samuel, 150 - Centro",
+   "telefone": "(31) 3838-1234",
+   "cnes": "2144565",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santa Maria de Itabira",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santa Maria do Salto",
+   "unidade": "Unidade Prevenção e Saúde Santa Maria do Salto ESF 02",
+   "endereco": "Rua José Dias Gonçalves, 123, Planalto",
+   "telefone": "(33)3727-1448",
+   "cnes": "2119560",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santa Maria do Salto",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santa Maria do Suaçui",
+   "unidade": "Hospital Santa Maria Eterna",
+   "endereco": "Praça Batista Lopes, 40 - Centro",
+   "telefone": "(33) 3431-1259",
+   "cnes": "2103990",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santa Maria do Suaçuí",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santa Vitória",
+   "unidade": "Unidade Mista Jerônimo Teodoro",
+   "endereco": "Av. Joaquim Ribeiro de Gouveia, 1507 -Centro",
+   "telefone": "(34) 3251-8581",
+   "cnes": "2215268",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santa Vitória",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santo Antônio de Jacinto",
+   "unidade": "UBS de Santo Antônio do Jacinto",
+   "endereco": "Rua Beira Rio, 354",
+   "telefone": "(33) 3747-1256",
+   "cnes": "6516556",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santo Antônio do Jacinto",
+   "grafia_da_fonte": "o Ministério escreve 'Santo Antônio de Jacinto'; o IBGE, 'Santo Antônio do Jacinto'",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santo Antônio do Amparo",
+   "unidade": "Hospital Regional São Sebastião",
+   "endereco": "Rua Antero Aguiar , 96 - Centro",
+   "telefone": "(37) 3863-2710",
+   "cnes": "2192128",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santo Antônio do Amparo",
+   "suspeito": null
+  },
+  {
+   "municipio": "Santo Antônio do Monte",
+   "unidade": "Sta. Casa de Misericórdia",
+   "endereco": "Av. Pres. Tancredo Neves, 175",
+   "telefone": "(37) 3281-8900",
+   "cnes": "2144026",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Santo Antônio do Monte",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Domingos do Prata",
+   "unidade": "Hosp. Nossa Senhora das Dores",
+   "endereco": "Praça Prisco de Braga, 29 - Centro",
+   "telefone": "(31) 3856-1224",
+   "cnes": "2144573",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Domingos do Prata",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Francisco",
+   "unidade": "Hospital Brício Dourado",
+   "endereco": "Av. Dom Pedro de Alcantra, 626 - Centro",
+   "telefone": "(38) 3631-1607",
+   "cnes": "2140098",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Francisco",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Gonçalo do Sapucaí",
+   "unidade": "Sta. Casa de Misericórdia",
+   "endereco": "R. Dr. Dionísio Azevedo Réis, 348-422 - Centro",
+   "telefone": "(35) 3241-1022",
+   "cnes": "2775913",
+   "soros": [
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Gonçalo do Sapucaí",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Gotardo",
+   "unidade": "Pronto Antedimento",
+   "endereco": "Rua Virginia Resende de Jesus 212",
+   "telefone": "(34) 3671-8241",
+   "cnes": "9383921",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Gotardo",
+   "suspeito": null
+  },
+  {
+   "municipio": "São João Batista do Glória",
+   "unidade": "Hosp. Mun. Dona Chiquita",
+   "endereco": "R. Porto Alegre, 22 - Centro",
+   "telefone": "(35) 3524-1200",
+   "cnes": "2146517",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São João Batista do Glória",
+   "suspeito": null
+  },
+  {
+   "municipio": "São João da Ponte",
+   "unidade": "Hospital São Geraldo",
+   "endereco": "R Rufino Cardoso, 381, Centro",
+   "telefone": "(38) 3234-1100",
+   "cnes": "2119447",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São João da Ponte",
+   "suspeito": null
+  },
+  {
+   "municipio": "São João del Rei",
+   "unidade": "UPA São João del Rei",
+   "endereco": "R. Marechal Ciro Espírito Santo Cardoso, 74 - Jardim Central",
+   "telefone": "(32) 3379 1700",
+   "cnes": "6798128",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São João del Rei",
+   "suspeito": null
+  },
+  {
+   "municipio": "São João do Paraíso",
+   "unidade": "Fundação de Saúde São João do Paraíso",
+   "endereco": "Rua Sebastião da Costa Ferreira, s/n",
+   "telefone": "(38) 3832-1125",
+   "cnes": "2795299",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São João do Paraíso",
+   "suspeito": null
+  },
+  {
+   "municipio": "São João Evangelista",
+   "unidade": "Hospital Municipal de São João Evangelista",
+   "endereco": "Avenida Primeiro de Junho n: 1404, centro",
+   "telefone": "(33) 3412-1224",
+   "cnes": "2102765",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São João Evangelista",
+   "suspeito": null
+  },
+  {
+   "municipio": "São João Nepomuceno",
+   "unidade": "Pronto Atendimento Médico",
+   "endereco": "R. Dr. Gouvêia, s/n",
+   "telefone": "(32) 3261-2178",
+   "cnes": "2160927",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São João Nepomuceno",
+   "suspeito": null
+  },
+  {
+   "municipio": "São José de Safira",
+   "unidade": "PSF Maria Ribeiro Figueiredo",
+   "endereco": "Rua Senhora Aparecida, 43, Centro",
+   "telefone": "(33)99703-1458",
+   "cnes": "5509289",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São José da Safira",
+   "grafia_da_fonte": "o Ministério escreve 'São José de Safira'; o IBGE, 'São José da Safira'",
+   "suspeito": null
+  },
+  {
+   "municipio": "São José do Goiabal",
+   "unidade": "Unidade de Pronto Atendimento Jurandir Martins Guimarães",
+   "endereco": "Rua Mário Rolla, 109 - Centro",
+   "telefone": "(31) 3858-5559",
+   "cnes": "6582710",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São José do Goiabal",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Lourenço",
+   "unidade": "Hospital Fundação Casa de Caridade",
+   "endereco": "Rua Jaime Sotto Mayor, 329",
+   "telefone": "(35) 3339-3200",
+   "cnes": "5330807",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Lourenço",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Romão",
+   "unidade": "Fundaçao Assistencial Manoel Simões Caxito",
+   "endereco": "Av Milton Gonsalves Pereira, 351",
+   "telefone": "(38) 3624-1362",
+   "cnes": "2140179",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Romão",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Roque de Minas",
+   "unidade": "Hosp. Mun. Santa Marta",
+   "endereco": "Av. Pref. Nilzo de Faria, 490 - Barro Branco",
+   "telefone": "(37) 3433-1593",
+   "cnes": "2147823",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Roque de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Tiago",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "Avenida Governador Magalhaes Pinto, 85 - Centro",
+   "telefone": "(32) 3376-1232",
+   "cnes": "2123711",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Tiago",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Tomas de Aquino",
+   "unidade": "Hospital Nossa Senhora do Sagrado Coração",
+   "endereco": "R. Clemente Santana, 175 - Centro",
+   "telefone": "(35) 3535-1332",
+   "cnes": "6146791",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Tomás de Aquino",
+   "suspeito": null
+  },
+  {
+   "municipio": "São Vicente de Minas",
+   "unidade": "Hospital São Vicente de Paulo",
+   "endereco": "R. São Vicente de Paulo, 232 - Vila Vicentina",
+   "telefone": "(35) 3323-1295",
+   "cnes": "2123231",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "São Vicente de Minas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Senador Firmino",
+   "unidade": "Hospital São João de Deus",
+   "endereco": "Rua Pio XII, 15 - Centro",
+   "telefone": "(32) 3536-1234",
+   "cnes": "2760851",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Senador Firmino",
+   "suspeito": null
+  },
+  {
+   "municipio": "Serra do Salitre",
+   "unidade": "Hospital Municipal de Serra do Salitre",
+   "endereco": "R. Austrália, 419, Serra do Salitre",
+   "telefone": "(34) 3833-1165",
+   "cnes": "2797364",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Serra do Salitre",
+   "suspeito": null
+  },
+  {
+   "municipio": "Serro",
+   "unidade": "Casa de Caridade Santa Tereza",
+   "endereco": "Rua Irma Maria Carvalho, 68 - Matozinhos",
+   "telefone": "(38) 3541-1224",
+   "cnes": "2202891",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Serro",
+   "suspeito": null
+  },
+  {
+   "municipio": "Sete Lagoas",
+   "unidade": "Hospital Monsenhor Flávio D'Amato",
+   "endereco": "Av. Raquel Teixeira Viana, 716",
+   "telefone": "(31) 3773-2600",
+   "cnes": "2109867",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Sete Lagoas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Taiobeiras",
+   "unidade": "Hospital Santo Antônio",
+   "endereco": "Rua Grão Mogol, 194 - Centro",
+   "telefone": "(38) 3845-1311",
+   "cnes": "2098369",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Taiobeiras",
+   "suspeito": null
+  },
+  {
+   "municipio": "",
+   "unidade": "Central de Rede de Frio",
+   "endereco": "Rua Alberto Laender, n° 97, São Diogo",
+   "telefone": "(33) 3536-5970",
+   "cnes": "6875343",
+   "soros": [
+    "Botrópico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": null,
+   "suspeito": "sem município: duas linhas da tabela se fundiram; CNES repetido em mais de um município"
+  },
+  {
+   "municipio": "Teófilo Otoni",
+   "unidade": "Upa",
+   "endereco": "Avenida Getúlio Vargas, 1284 Centro",
+   "telefone": "(33) 3536-5912",
+   "cnes": "6875343",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Teófilo Otoni",
+   "suspeito": "CNES repetido em mais de um município"
+  },
+  {
+   "municipio": "Timóteo",
+   "unidade": "Hospital de Timóteo",
+   "endereco": "Rua José Júlio Lage, s/n - Timirim",
+   "telefone": "(31) 3849-9591",
+   "cnes": "2140217",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Timóteo",
+   "suspeito": null
+  },
+  {
+   "municipio": "Tiros",
+   "unidade": "Hospital Municipal Conceição Palhares",
+   "endereco": "Av. Antônio Carlos, 372",
+   "telefone": "(34) 3853-1000",
+   "cnes": "2102021",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Tiros",
+   "suspeito": null
+  },
+  {
+   "municipio": "Três Corações",
+   "unidade": "Hospital São Sebastião",
+   "endereco": "Rua Pedro Bonésio, 236 - Centro",
+   "telefone": "(35) 3239-3950/3961",
+   "cnes": "2760657",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Três Corações",
+   "suspeito": null
+  },
+  {
+   "municipio": "Três Marias",
+   "unidade": "Hospital São Francisco",
+   "endereco": "BR - 040 - Km 438",
+   "telefone": "(38) 3764-5911",
+   "cnes": "2796112",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Três Marias",
+   "suspeito": null
+  },
+  {
+   "municipio": "Três Pontas",
+   "unidade": "Pronto Atendimento Municipal -",
+   "endereco": "Rua Barão da Boa Esperança, 484 Catumbi",
+   "telefone": "(35) 3266-5831",
+   "cnes": "2139227",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Três Pontas",
+   "suspeito": null
+  },
+  {
+   "municipio": "Tumiritinga",
+   "unidade": "Centro Municipal de Saude",
+   "endereco": "Praça Tiradentes. nº 58, centro",
+   "telefone": "(33) 99819-4370",
+   "cnes": "6650961",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Tumiritinga",
+   "suspeito": null
+  },
+  {
+   "municipio": "Tupaciguara",
+   "unidade": "Policlínica Municipal",
+   "endereco": "Av. Jucelino Kubitscheck, 126 - Das Paineiras",
+   "telefone": "(34) 3281-5424",
+   "cnes": "2797542",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Tupaciguara",
+   "suspeito": null
+  },
+  {
+   "municipio": "Turmalina",
+   "unidade": "Hospital São Vicente",
+   "endereco": "Rua do Rosário, 440",
+   "telefone": "(38) 3527-1234",
+   "cnes": "2135108",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Turmalina",
+   "suspeito": null
+  },
+  {
+   "municipio": "Ubá",
+   "unidade": "Hospital Santa Isabel",
+   "endereco": "R. Frei Cornélio, 200 - Laurindo De Castro",
+   "telefone": "(32) 3539-1188",
+   "cnes": "2195437",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Ubá",
+   "suspeito": null
+  },
+  {
+   "municipio": "Uberaba",
+   "unidade": "Hospital das Clínicas da Unidade Federal do Triângulo Mineiro",
+   "endereco": "Av. Getulio Guaritá S/Nº",
+   "telefone": "(34) 3318-5181",
+   "cnes": "2206595",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": "-",
+   "municipio_ibge": "Uberaba",
+   "suspeito": "sobrou '-' na coluna dos soros: o telefone pode estar cortado"
+  },
+  {
+   "municipio": "Uberlândia",
+   "unidade": "Pronto Socorro da Universidade Federal de Uberlândia",
+   "endereco": "Av. Pará, 1888 - Umuarama",
+   "telefone": "(34) 3218-2290",
+   "cnes": "2146355",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Laquético",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Uberlândia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Unaí",
+   "unidade": "Hospital Municipal Dr. Joaquim Brochado",
+   "endereco": "Av. Castelo Branco, 140",
+   "telefone": "(38) 3677-5066",
+   "cnes": "2760924",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Unaí",
+   "suspeito": null
+  },
+  {
+   "municipio": "Urucuia",
+   "unidade": "Hospital Municipal Gricia Lisboa de Rezende",
+   "endereco": "Av. Américo Martins, 45 - Rutilante",
+   "telefone": "(38) 3634-9166",
+   "cnes": "2119501",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Urucuia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Varginha",
+   "unidade": "Hospital Bom Pastor",
+   "endereco": "R. Pres. Tancredo Neves, 500 - Bom Pastor",
+   "telefone": "(35) 3690-1031",
+   "cnes": "2761092",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Varginha",
+   "suspeito": null
+  },
+  {
+   "municipio": "Várzea da Palma",
+   "unidade": "UPA 24 horas",
+   "endereco": "Rua Esmeraldas ,885, Planalto",
+   "telefone": "(38)3731-2642",
+   "cnes": "3410587",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Várzea da Palma",
+   "suspeito": null
+  },
+  {
+   "municipio": "Varzelândia",
+   "unidade": "Fundação Hospitalar Nossa Senhora Aparecida",
+   "endereco": "Rua Feliciano de carvalho, 91 - Centro",
+   "telefone": "(38)991766206",
+   "cnes": "2104741",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Varzelândia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Vazante",
+   "unidade": "Hospital Municipal Nossa Senhora da Lapa",
+   "endereco": "Rua Done Isaura, 350",
+   "telefone": "(34) 3813-7300",
+   "cnes": "2118092",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Vazante",
+   "suspeito": null
+  },
+  {
+   "municipio": "Viçosa",
+   "unidade": "Hospital São Sebastião",
+   "endereco": "R. José da Cruz Reis - Bela Vista",
+   "telefone": "(31) 3899-5023",
+   "cnes": "2099454",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Viçosa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Virgem da Lapa",
+   "unidade": "Hospital São Domingos",
+   "endereco": "Praça Minas Gerais, 85 - Novo Horizonte",
+   "telefone": "(33) 3736-1225",
+   "cnes": "2134306",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Virgem da Lapa",
+   "suspeito": null
+  },
+  {
+   "municipio": "Virginópolis",
+   "unidade": "Hospital São José",
+   "endereco": "R. Padre Félix, 46 - Centro",
+   "telefone": "(33) 3416-1244",
+   "cnes": "2144557",
+   "soros": [
+    "Escorpiônico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Virginópolis",
+   "suspeito": null
+  },
+  {
+   "municipio": "Virgolândia",
+   "unidade": "Centro de Saúde Edson Lopes",
+   "endereco": "R. Sálvio Clementino, 60 - Virgolandia",
+   "telefone": "(33) 9-98295620",
+   "cnes": "2103303",
+   "soros": [
+    "Botrópico",
+    "Crotálico",
+    "Elapídico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico",
+    "Lonômico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Virgolândia",
+   "suspeito": null
+  },
+  {
+   "municipio": "Visconde do Rio Branco",
+   "unidade": "Hospital São João Batista",
+   "endereco": "Praça Jorge Carone Filho, 806 - Centro",
+   "telefone": "(32) 3551-8300",
+   "cnes": "2760843",
+   "soros": [
+    "Botrópico",
+    "Escorpiônico",
+    "Loxoscélico",
+    "Fonêutrico"
+   ],
+   "nao_reconhecido": null,
+   "municipio_ibge": "Visconde do Rio Branco",
+   "suspeito": null
+  }
+ ]
+}

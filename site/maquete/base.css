@@ -159,6 +159,19 @@
 .passo .tx span{display:block}
 .passo .tx span b{font-weight:700; color:var(--ink)}
 .passo .tx span{font-size:13px; color:var(--ink-2); line-height:1.42}
+/* A TIRA AZUL DA LACUNA.
+   Azul, e so azul, porque na regra desta maquete azul quer dizer "isto nos
+   nao sabemos". Tracejada, porque borda tracejada se le como contorno
+   inacabado -- que e exatamente o que a frase diz.
+   Nao e um rodape de isencao de responsabilidade: e informacao de primeira
+   classe, do mesmo tamanho do resto, porque saber o que o app NAO sabe muda
+   a decisao de quem vai subir uma trilha ou entrar no mar. */
+.naosei{display:flex; gap:11px; align-items:flex-start; margin-top:8px;
+  background:#F7FBFF; border:1px dashed #B9D3F0; border-radius:var(--r-sm);
+  padding:11px 13px}
+.naosei .tx{font-size:12.5px; line-height:1.38; color:#2E5579}
+.naosei .tx b{color:#1B4E7E}
+
 .nunca{background:#FDF0F0; border-radius:var(--r-sm); padding:14px 15px; margin-top:15px}
 .nunca h3{font-family:var(--display); font-size:14.5px; color:var(--vermelho);
   margin-bottom:9px; display:flex; align-items:center; gap:7px}

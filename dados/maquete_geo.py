@@ -42,6 +42,10 @@ from geocodec import decodifica_geometria, _dec_valores  # noqa: E402
 # nao mudam nada no mundo, e mudam tudo na confianca de quem confere.
 from afirmacao import distancia_km  # noqa: E402
 import relatorio as REL  # noqa: E402
+# O MESMO marching squares das curvas de nivel do site, e nao outro: duas
+# implementacoes da mesma conta divergem em algum ponto, e a que diverge
+# sempre e a que ninguem testou.
+import relevo as RLV  # noqa: E402
 
 RAIZ = os.path.dirname(AQUI)
 DADOS_SITE = os.path.join(RAIZ, "site", "dados")
@@ -202,6 +206,10 @@ AP_PRACA = (-43.47729, -20.28955)
 # Praca Tiradentes, o centro do conjunto tombado de Ouro Preto.
 OP_CENTRO = (-43.5035, -20.3856)
 
+# Portaria do Parque Estadual do Itacolomi, pelo ponto do OSM que o
+# dados/pontos_cidade.py ja guarda como "itacolomi".
+ITACOLOMI = (-43.46682, -20.44061)
+
 CENAS = {
     # tela 16 -- onde estao as barragens, e voce
     "ap-barragens": {
@@ -222,7 +230,213 @@ CENAS = {
         "camadas": ["ruas", "ladeiras"],
         "voce": OP_CENTRO,
     },
+    # tela 12 -- o mapa da trilha
+    # A unica cena em FAIXA, e nao em quadro cheio de celular, porque o
+    # dado tem essa forma: as trilhas do Itacolomi ocupam uma banda de
+    # 4,3 km de largura por 1,4 km de altura. Enfiada num quadro 390x642,
+    # essa banda ficaria numa tira de 18% da tela e o resto seria mata
+    # vazia. O desenho segue a forma do dado, e nao o contrario.
+    #
+    # A largura de 5200 m e o minimo que ainda traz a portaria da BR-356
+    # para dentro do quadro -- sem ela a pessoa nao se localiza, porque e
+    # exatamente de la que ela esta olhando.
+    "itacolomi-trilha": {
+        "centro": (-43.48750, -20.43337), "largura_m": 5600, "px": (390, 230),
+        "camadas": ["trilhas", "curvas"],
+        "voce": ITACOLOMI,
+    },
 }
+
+
+def _trilhas(cena, tela):
+    """As trilhas do Itacolomi, com a subida de cada uma CALCULADA.
+
+    Tracado: OpenStreetMap, pelo dados/trilhas_osm.py. Altura: os mesmos
+    ladrilhos terrarium do relatorio. Para cada trilha nomeada a tela
+    precisa de tres numeros que ninguem publica junto -- extensao, subida
+    acumulada e ponto mais alto -- e todos saem daqui.
+
+    A subida acumulada so soma as diferencas POSITIVAS, reamostradas a
+    cada 60 m: e isso que cansa a perna, e e o numero que falta em toda
+    pagina de turismo que diz so "trilha de 3 km".
+    """
+    caminho = os.path.join(AQUI, "mapa", "trilhas-itacolomi.geojson")
+    if not os.path.exists(caminho):
+        raise SystemExit("falta " + caminho
+                         + " -- rode antes: python3 -I dados/trilhas_osm.py")
+    g = json.load(io.open(caminho, encoding="utf-8"))
+    # o raio cobre a DIAGONAL do quadro, nao a largura: com 3 km a Trilha
+    # Cachoeira dos Namorados caia fora da grade e voltava sem altura
+    # nenhuma -- um "None" silencioso onde devia haver o ponto mais alto.
+    larg_px, alt_px = cena["px"]
+    alt_m = cena["largura_m"] * alt_px / larg_px
+    meia = (cena["largura_m"] ** 2 + alt_m ** 2) ** 0.5 / 2
+    altura, _, _ = REL.grade_local(cena["centro"][0], cena["centro"][1],
+                                   raio_km=meia / 1000.0 + 0.3, z=13)
+
+    trilhas, pontos, limite = [], [], []
+    for f in g["features"]:
+        pr = f["properties"]
+        geom = f["geometry"]
+        if geom["type"] == "Point":
+            if pr.get("natural") == "peak" or pr.get("tourism") or pr.get("amenity"):
+                px = tela(*geom["coordinates"])
+                if tela.dentro(px, 6):
+                    h = altura(*geom["coordinates"])
+                    pontos.append({"x": round(px[0], 1), "y": round(px[1], 1),
+                                   "nome": pr.get("nome"),
+                                   "tipo": (pr.get("natural") or pr.get("tourism")
+                                            or pr.get("amenity")),
+                                   "ele": pr.get("ele"),
+                                   "h": None if h is None else round(h)})
+            continue
+        if pr.get("leisure") == "nature_reserve":
+            limite += _caminhos(geom, tela)
+            continue
+        if not pr.get("highway"):
+            continue
+        d = _caminhos(geom, tela)
+        if not d:
+            continue
+        # trilha em circuito vira Polygon no geojson: os pontos estao um
+        # nivel mais fundo, e sem isso a conta de altura recebe uma lista
+        pts = (geom["coordinates"][0] if geom["type"] == "Polygon"
+               else geom["coordinates"])
+        if len(pts) < 2:
+            continue
+        # extensao e subida, reamostradas a cada 60 m
+        passo, acum, amostra = 60.0, 0.0, [pts[0]]
+        extensao = 0.0
+        for i in range(1, len(pts)):
+            m = distancia_km(pts[i - 1][0], pts[i - 1][1],
+                             pts[i][0], pts[i][1]) * 1000.0
+            extensao += m
+            acum += m
+            if acum >= passo:
+                amostra.append(pts[i])
+                acum = 0.0
+        if amostra[-1] != pts[-1]:
+            amostra.append(pts[-1])
+        alturas = [altura(c[0], c[1]) for c in amostra]
+        alturas = [h for h in alturas if h is not None]
+        subida = sum(max(0.0, alturas[i] - alturas[i - 1])
+                     for i in range(1, len(alturas))) if len(alturas) > 1 else 0.0
+        trilhas.append({
+            "d": d, "nome": pr.get("nome"), "highway": pr.get("highway"),
+            # as duas pontas do trecho, em pixel: uma delas e o fim do
+            # DADO, nao o fim do caminho, e a tela precisa poder marcar isso
+            "pontas": [[round(v, 1) for v in tela(*pts[0])],
+                       [round(v, 1) for v in tela(*pts[-1])]],
+            "m": round(extensao), "subida": round(subida),
+            "alto": round(max(alturas)) if alturas else None,
+            "baixo": round(min(alturas)) if alturas else None,
+            "sac": pr.get("sac_scale"), "visib": pr.get("trail_visibility"),
+        })
+
+    # junta os trechos que compartilham nome: no OSM uma trilha vem
+    # partida em varios `way`, e "3 trechos de 900 m" nao e um numero util
+    por_nome = {}
+    for t in trilhas:
+        if not t["nome"]:
+            continue
+        a = por_nome.setdefault(t["nome"], {"nome": t["nome"], "d": [], "m": 0,
+                                            "subida": 0, "alto": None, "baixo": None,
+                                            "pontas": []})
+        a["pontas"] += t["pontas"]
+        a["d"] += t["d"]
+        a["m"] += t["m"]
+        a["subida"] += t["subida"]
+        for k, f in (("alto", max), ("baixo", min)):
+            if t[k] is not None:
+                a[k] = t[k] if a[k] is None else f(a[k], t[k])
+    nomeadas = sorted(por_nome.values(), key=lambda a: -a["m"])
+
+    # ONDE O DADO ACABA, e nao onde o caminho acaba.
+    #
+    # O tracado colaborativo da Trilha do Pico cobre 3,8 km; o parque
+    # publica 6 km a partir do Centro de Visitantes. Os 2,2 km que faltam
+    # nao existem no OSM, e a linha simplesmente para no meio da mata.
+    #
+    # Desenhada sem aviso, essa ponta solta mente duas vezes: parece
+    # defeito de desenho para quem olha rapido, e parece "a trilha comeca
+    # aqui" para quem olha devagar. Entao a tela MARCA a ponta: e a lacuna
+    # declarada aparecendo no mapa, e nao so no texto ao lado.
+    #
+    # Qual das duas pontas: a mais longe de um cume. A outra chega no topo.
+    cumes = [(q["x"], q["y"]) for q in pontos if q["tipo"] == "peak"]
+    for a in nomeadas:
+        if not a["pontas"] or not cumes:
+            a["fim_do_dado"] = None
+            continue
+        def longe(q):
+            return min((q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 for c in cumes)
+        a["fim_do_dado"] = max(a["pontas"], key=longe)
+        del a["pontas"]
+
+    return {"limite": limite,
+            "sem_nome": [t["d"] for t in trilhas if not t["nome"]],
+            "nomeadas": nomeadas,
+            "pontos": pontos,
+            "fonte": g.get("fonte"), "licenca": g.get("licenca"),
+            "aviso": g.get("aviso")}
+
+
+
+def _curvas(cena, tela):
+    """Curvas de nivel do quadro, pelo MESMO marching squares do relevo.py.
+
+    Por que a tela da trilha precisa disto:
+
+    Sem relevo, o mapa de uma trilha e uma linha sobre um fundo liso --
+    bonito e mudo. A pergunta da tela e "da tempo de subir?", e e o
+    adensamento das curvas que RESPONDE essa pergunta no olho: onde elas
+    se apertam, a perna cansa. O numero "+357 m de subida" e a mesma
+    informacao em algarismo; a curva e a mesma informacao em desenho, e
+    as duas saem da mesma grade de elevacao.
+
+    Nao e enfeite de fundo: e o unico jeito de a subida ser VISIVEL.
+
+    Reaproveita relevo.curvas_de em vez de escrever outro contorno: o do
+    projeto ja tem simplificacao, costura de segmento e descarte de
+    cotoco, e ja passa nos testes. Duas implementacoes da mesma conta
+    divergem em algum ponto, e a que diverge sempre e a que ninguem
+    testou.
+    """
+    larg_px, alt_px = cena["px"]
+    lon0, lat0 = cena["centro"]
+    # margem: curva cortada na borda do quadro fecha feio, entao a grade e
+    # um pouco maior que a tela e o excesso sai no recorte do SVG
+    m = 1.08
+    meia_lon = math.degrees(cena["largura_m"] / 2.0 * m / (R_TERRA * tela.cos))
+    meia_lat = math.degrees(tela.alt_m / 2.0 * m / R_TERRA)
+    caixa = (lon0 - meia_lon, lat0 - meia_lat,
+             lon0 + meia_lon, lat0 + meia_lat)
+
+    raio_km = max(cena["largura_m"], tela.alt_m) / 2000.0 * m + 0.3
+    altura, _, _ = REL.grade_local(lon0, lat0, raio_km=raio_km, z=13)
+    # ~20 m por celula: o passo do proprio ladrilho em z=13 nesta latitude.
+    # Grade mais fina nao traz detalhe nenhum, so inventa degrau.
+    gl = max(40, int(cena["largura_m"] * m / 20))
+    ga = max(40, int(tela.alt_m * m / 20))
+    campo = []
+    for j in range(ga):
+        la = caixa[3] - (caixa[3] - caixa[1]) * j / (ga - 1)
+        for i in range(gl):
+            lo = caixa[0] + (caixa[2] - caixa[0]) * i / (gl - 1)
+            h = altura(lo, la)
+            campo.append(0.0 if h is None else h)
+
+    # 20 m, e nao os 50 m do mapa do site: aqui o quadro tem 5 km de
+    # largura, nao 50. Com 50 m sairiam quatro linhas no quadro inteiro.
+    linhas = RLV.curvas_de(campo, gl, ga, caixa, caixa, intervalo=20)
+
+    mestras, finas = [], []
+    for cota, pts in linhas:
+        d = _d(pts, tela, False)
+        if not d:
+            continue
+        (mestras if cota % 100 == 0 else finas).append(d)
+    return {"mestras": mestras, "finas": finas, "intervalo": 20}
 
 
 def _ladeiras(cena, tela):
@@ -363,6 +577,11 @@ def _monta(nome, cena):
                                   for k in ("codigo", "populacao", "referencia")}}
         saida["voce"] = {"x": round(px[0], 1), "y": round(px[1], 1),
                          "perto": perto}
+
+    if "trilhas" in quer:
+        saida["camadas"]["trilhas"] = _trilhas(cena, tela)
+    if "curvas" in quer:
+        saida["camadas"]["curvas"] = _curvas(cena, tela)
 
     if "ladeiras" in quer:
         saida["camadas"]["ladeiras"] = _ladeiras(cena, tela)

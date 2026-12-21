@@ -1,8 +1,10 @@
-# 43 · Balanço de dezembro e a entrega de janeiro
+# 43 · Balanço de dezembro e o plano de 2027
 
 > Escrito em 19/12/2026, depois de oito dias sem tocar no código, a pedido do Wander.
-> Objetivo: olhar de fora, dizer onde estamos de verdade, e definir o que levar para o
-> Fábio em janeiro, pré-MVP.
+> Ampliado em 21/12 com o plano de 2027, que faltava: a primeira versão parava na reunião
+> de janeiro e não dizia para onde o projeto vai depois dela.
+> Objetivo: olhar de fora, dizer onde estamos de verdade, definir o que levar para o Fábio
+> em janeiro, e traçar o ano.
 
 ---
 
@@ -245,10 +247,152 @@ Escrito para ser lido quando der vontade de fazer:
 
 ---
 
-## 8 · O balanço, em três frases
+## 8 · O plano de 2027
+
+### A régua: o projeto se mede em cobertura, não em funcionalidade
+
+O ativo é **o banco de afirmações**. Site, app, relatório, aula e mapa são superfícies sobre
+ele. Toda vez que o projeto foi medido em funcionalidade, ele produziu documento; toda vez
+que foi medido em cobertura, produziu dado. Portanto o plano inteiro abaixo tem **uma
+unidade de medida só: lugar com Nível 2 real.**
+
+E tem **um número que ninguém mediu ainda, e que é o eixo do ano**:
+
+> **Quanto custa, em horas, captar um lugar no Nível 2?**
+
+Japão e Peru custaram cerca de um dia cada, quase todo em leitura de licença na origem. O
+Brasil já teve esse custo pago — as fontes brasileiras foram lidas no marco 7. Então os dez
+lugares brasileiros de janeiro medem o custo marginal real. **É o número que permite
+precificar um edital** ("N municípios por R$ X") e o número que diz se o projeto escala com
+três pessoas de fim de semana ou não escala de jeito nenhum. Sem ele, todo o resto é palpite.
+
+---
+
+### Fase A · Provar — janeiro a março
+
+**Pergunta da fase:** o rigor escala, e alguém de fora acha que vale?
+
+| entrega | tarefa |
+|---|---|
+| Decisão de preço revertida por escrito | — |
+| Estado "verificar no local" | **#50** |
+| Dez lugares brasileiros com Nível 2 | recorte da **#42** |
+| Um nome escolhido, os dois antigos aposentados | **#46** |
+| Reunião com o Fábio, com demo de três minutos | — |
+
+**Métricas de saída:** 15 lugares no banco · % de lacuna estabilizada ou não · **horas por
+lugar, medidas** · uma porta institucional aberta (conversa EMBRAPII iniciada **ou** um
+edital de COMTUR protocolado).
+
+**O que mata a fase:** chegar em março com 15 lugares e nenhuma conversa externa. Dado sem
+interlocutor é diário, não projeto.
+
+---
+
+### Fase B · Financiar — março a junho
+
+**Pergunta da fase:** existe dinheiro e existe braço?
+
+Esta é a fase que decide o ano, e ela tem **duas entregas que não são software**:
+
+1. **Um integrante técnico com bolsa.** É a "tarefa nº 1" do `docs/23`, aberta desde
+   novembro. A via realista é iniciação científica ou extensão na UFOP — o Fábio é o pedido
+   nº 3 exatamente por isso. Três pessoas de fim de semana não constroem o Nível 2 de um
+   estado.
+2. **Um edital protocolado, e de preferência ganho.** Centelha 3 (FAPEMIG), FINEP/Tecnova,
+   COMTUR municipal. O `docs/13` já mapeou prazos; a janela de 2026 passou e a de 2027
+   precisa ser vigiada.
+
+| entrega | tarefa |
+|---|---|
+| Nível 2 de um recorte inteiro — um circuito turístico ou um município com todos os distritos, não lugares espalhados | **#42** continuada |
+| A lista de unidades com soro antiofídico | **#48** |
+| Marca de verdade, a partir do nome da Fase A | **#46** |
+
+**Métricas de saída:** primeiro dinheiro entrando **ou** primeira carta de apoio assinada ·
+um integrante técnico com bolsa · um recorte geográfico coberto por inteiro.
+
+**O que mata a fase:** chegar em junho sem braço e sem dinheiro. Ver "o critério de parada".
+
+---
+
+### Fase C · Cobrir — junho a dezembro
+
+**Pergunta da fase:** o financiador renova?
+
+Só agora entram as frentes grandes, porque só agora existe time e tráfego para sustentá-las:
+
+| entrega | tarefa | por que só agora |
+|---|---|---|
+| Trabalhador de escuta | **#41** | precisa de gente para curar pauta; sem curadoria vira boato com número |
+| Uma aula, uma categoria | **#44** | o produto de educação é o que a prefeitura compra, e precisa de marca pronta |
+| A wikipédia das lacunas | **#45** | depende de público, que não existe antes da Fase B |
+| Busca de lugar decidida | **#47** | só importa com tráfego |
+
+**A métrica que importa mais que todas:** **a primeira renovação.** Um financiador que paga
+a segunda vez é a única prova de que o modelo funciona. Edital inaugural qualquer projeto
+bonito ganha uma vez.
+
+---
+
+### Fase D · A bifurcação — 2028, decidida e não derivada
+
+Três avenidas, e a escolha **não se faz por preferência, e sim por qual delas tracionou nas
+fases A a C**:
+
+| avenida | o que é | quando escolher |
+|---|---|---|
+| **Profundidade — ZAS e PLANCON** | evidência de preparo sob a Res. ANM 95/2022, PLANCON gerado a partir do PAEBM | se a porta EMBRAPII/mineradora abriu |
+| **Largura — turismo mundial** | o banco global, grátis, financiado por turismo e Defesa Civil | se COMTUR e turismo responderam |
+| **O Hogarfax brasileiro** | risco do imóvel que se vai comprar | **#51** · se nenhuma das duas acima pagou, e a conta de R$ 180 por relatório ainda for a única que fecha |
+
+A regra: **uma, não três.** O projeto já provou que consegue abrir frentes mais rápido do
+que consegue cobri-las.
+
+Fica explicitamente fora até lá: pagamento e checkout (**#43**), que só existe se a avenida
+escolhida for a terceira.
+
+---
+
+### O estado final, dito em voz alta
+
+Para saber se o plano acertou, é preciso saber onde ele tenta chegar:
+
+> **O banco de risco territorial de referência dos lugares brasileiros: grátis para quem
+> consulta, pago por quem tem obrigação legal de informar, e o único que diz o que não
+> sabe.**
+
+As três partes importam igualmente. Grátis, porque o objetivo é tranquilizar e informação
+de segurança atrás de paywall não tranquiliza ninguém. Pago por quem é obrigado a informar,
+porque é o único pagador cujo incentivo aponta para a verdade. E a lacuna declarada, porque
+é a única coisa que nenhum dos três concorrentes conhecidos faz — e, pelo que a Hogarfax
+mostrou, é o que o cliente pagante valoriza.
+
+---
+
+### O critério de parada
+
+Um plano sem isto é um desejo.
+
+**Se em junho de 2027 não houver integrante técnico com bolsa nem um real de edital**, a
+decisão honesta não é insistir nos fins de semana até 2028. É **converter em entrega
+acadêmica** — TCC, extensão, iniciação científica — e manter o banco vivo e citável em vez
+de fingir que é empresa. O trabalho não se perde: 15 lugares com fonte, data, nível e
+licença é dado publicável, e `docs/45` (a wikipédia das lacunas) é um artigo possível.
+
+O pior desfecho não é o projeto parar. É o projeto continuar com dado velho no ar, prometendo
+atualidade que não tem, em cima de um assunto onde desatualização machuca gente.
+
+---
+
+## 9 · O balanço, em três frases
 
 O projeto tem **arquitetura certa, validada por um concorrente pagante, e cinco lugares no
 banco**. Dezembro provou que o rigor se vende e que o turista não é quem compra — e a resposta
 de quem compra já estava escrita no `docs/23` desde novembro. **Janeiro não precisa de mais
 pesquisa: precisa de uma decisão revertida, dez lugares captados, um nome, e trinta minutos
 de conversa com a primeira pessoa de fora a ver isso em quatro meses.**
+
+E o ano tem uma forma simples: **janeiro mede quanto custa um lugar; o resto de 2027 é
+multiplicar esse número com dinheiro de outra pessoa.** Se até junho não houver braço nem
+edital, o desfecho honesto é acadêmico — e isso também é um bom desfecho.

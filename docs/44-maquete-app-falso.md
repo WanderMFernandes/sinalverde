@@ -178,6 +178,72 @@ maré que decide.
 Os outros manuais previstos: **se a sirene tocar** (feito), **frio e hipotermia em cidade
 serrana**.
 
+### 4.2 · O que a fonte mudou nos mapas
+
+A etapa 2 repetiu o mesmo efeito da etapa 1, agora em desenho: **em três das seis telas,
+ir à fonte mudou o que o mapa mostra.**
+
+**Tela 12 — a regra das 11h não era nossa, e é ela que decide o dia.** A tela ia ser
+“quanto falta subir”. O IEF publica, na página do Parque Estadual do Itacolomi, que para
+a Trilha do Pico é **“permitido saída até as 11hs, por questões de segurança”** — e que o
+parque abre das 7h às 17h, com credenciamento até as 16h. Essa frase é mais útil do que
+qualquer número nosso, e virou o título do cartão. Os números que o projeto acrescenta
+ficam embaixo: **+357 m de subida acumulada**, de 1.470 a 1.761 m, calculados sobre a
+grade de elevação.
+
+E aqui apareceu uma **lacuna que a tela declara em vez de esconder**: o IEF diz que a
+trilha tem **6 km** a partir do Centro de Visitantes; o mapa colaborativo tem **3.846 m**
+traçados. A diferença não é erro de medida — é o mapa que **acaba antes do cume**. A tela
+marca o ponto onde o traçado termina, com a frase *“o mapa acaba aqui”*, e diz quanto
+falta. Um app que desenhasse a linha até o pico estaria inventando o traçado.
+
+**Tela 15 — a pergunta mudou de “onde é o hospital” para “esse hospital tem o soro”.**
+O Ministério da Saúde publica, estado por estado, a lista de **hospitais de referência
+para acidentes por animais peçonhentos**, com o soro que cada um tem. Lemos o PDF de
+Minas (publicado 03/07/2026, atualizado 24/07/2026) e gravamos em
+`dados/mapa/soro-mg.json`: **293 unidades em 288 municípios**, cada uma com CNES,
+endereço, telefone e a lista de soros.
+
+Cruzado com a malha do IBGE, o dado diz o seguinte sobre Minas Gerais:
+
+| | |
+|---|---|
+| municípios do estado | **853** |
+| com unidade de referência | **283** |
+| **sem nenhuma** | **570 (67%)** |
+| que tratam jararaca (têm botrópico) | **172** |
+| unidades que **não** tratam jararaca | **112 de 293** |
+| unidades que só têm escorpiônico | **94** |
+
+Para os nossos cinco lugares: **Ouro Preto** tem a Santa Casa, com seis soros, a **5,82 km
+da portaria do Itacolomi**; **Mariana** tem o Monsenhor Horta, com os mesmos seis;
+**Capitólio** tem a Santa Casa da Caridade, mas **só com escorpiônico**; e **Catas Altas
+não tem nenhuma unidade**. Nenhum desses quatro fatos aparece num mapa de hospitais
+comum — todos aparecem nesta tela.
+
+**Erro na fonte, registrado e não corrigido em silêncio.** O PDF do Ministério escreve
+“João Molevade”, “Martinho Campo”, “Ipaiçu”, “São José de Safira”, entre outros. O
+registro guarda **as duas grafias** (`municipio`, como está na fonte, e `municipio_ibge`,
+como o IBGE escreve) e marca `suspeito` o que não bateu — **20 dos 293**. Publicar um
+registro “limpo” que a fonte não tem seria inventar conferência.
+
+**Tela 21 — a lacuna virou o motivo de não desenhar.** Em Capitólio não existe **distância
+mínima publicada entre a lancha e o paredão**. A tela podia desenhar uma faixa de
+aproximação “de segurança” e ficaria bonita; desenhá-la daria a um palpite nosso cara de
+norma. **Não há zona nenhuma desenhada ali**, e a tira azul diz por quê. É a mesma decisão
+da tela 22, agora em geometria.
+
+E o desenho também declara de onde vem: **a margem do lago é nossa**, traçada a 763 m na
+grade de elevação, e o rodapé diz isso — não é o contorno oficial do reservatório. (A
+primeira tentativa, a 761 m, saiu um rabisco retilíneo no braço leste: a curva passava no
+meio da lâmina, porque a grade lê de 759 a 762 m ali. 763 m é a primeira cota acima de
+toda a faixa de ruído. Está anotado em `NIVEL_FURNAS`, em `dados/maquete_geo.py`.)
+
+**O que não mudou, e é bom que não tenha mudado.** As telas 16, 19 e 7 saíram do banco que
+já existia — mancha do PAEBM por barragem, ponto de encontro **público** a 0,6 km, e as
+614 ladeiras de Ouro Preto com mediana de 9,7% de inclinação. A etapa 2 não precisou
+captar nada novo para elas.
+
 ---
 
 ## 5 · Como as imagens são feitas
@@ -203,7 +269,7 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 |---|---|---|
 | **0 · Referência** | 3, 8 | ✅ feitas e aprovadas |
 | **1 · Os manuais** | 13, 18, 9, 22 | ✅ feitas — 22 redesenhada, ver §4.1 |
-| **2 · Os mapas** | 12, 16, 19, 21, 7, 15 | o maior trabalho de desenho |
+| **2 · Os mapas** | 12, 16, 19, 21, 7, 15 | ✅ feitas — três mudaram na fonte, ver §4.2 |
 | **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | listas e gráficos, mais rápidas |
 | **4 · Entrada e saída** | 1, 2, 11, 24, 25, 26 | fecham o fluxo |
 | **5 · Galeria** | — | a página que amarra tudo para apresentar |

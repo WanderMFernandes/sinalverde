@@ -143,6 +143,8 @@ Fontes consultadas na compilação desta documentação. **Data de acesso: 04/12
 | MS — boletins de animais peçonhentos (índice) | 🟢 | [gov.br/saude](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/animais-peconhentos/boletins-epidemiologicos/boletim-epidemiologico-volume-55-no-15) |
 | Tendência temporal de acidentes por animais peçonhentos (2007–2019) | 🟢 | [scielo.br](https://www.scielo.br/j/ress/a/3DKmsxRVTXY9JCynCFtstmy/) |
 | Incidência de acidentes ofídicos por biomas | 🟢 | [scielo.br](https://www.scielo.br/j/csc/a/5vmd4rwxqHZbGbjb67J7QVL/?lang=pt) |
+| **MS — hospitais de referência para acidentes por animais peçonhentos (índice por estado)** | 🟢 | [gov.br/saude](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/animais-peconhentos/hospitais-de-referencia) · *lido 21/12/2026; PDF de MG publicado 03/07/2026, atualizado 24/07/2026 — gravado em `dados/mapa/soro-mg.json`* |
+| **IEF-MG — Parque Estadual do Itacolomi (horários, trilhas, regra de saída às 11h)** | 🟢 | [ief.mg.gov.br](https://www.ief.mg.gov.br/193-parque-estadual-do-itacolomi) · *lido 21/12/2026* |
 | Secult-MG — turismo internacional em MG | 🟢 | [agenciaminas.mg.gov.br](https://www.agenciaminas.mg.gov.br/multimidia/galeria/turismo-em-minas-gerais-alcanca-o-melhor-momento-internacional-da-serie-historica-4237) |
 
 ## 10. Turismo — regulação, mercado e compras públicas

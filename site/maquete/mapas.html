@@ -415,8 +415,9 @@ function desenhaSoro(geo, opc){
 }
 
 /* O mapa do cânion. A margem do lago não é o contorno oficial do
-   reservatório: é a curva de nível de 761 m na grade de elevação, que é
-   onde ESTE dado põe a água. A tela diz isso, no rodapé. */
+   reservatório: é a curva de nível de 763 m na grade de elevação, que é
+   onde ESTE dado põe a água. A tela diz isso, no rodapé. O porquê de
+   763 e não 761 está no comentário de NIVEL_FURNAS, em maquete_geo.py. */
 function desenhaCanion(geo){
   var W = geo.px[0], H = geo.px[1], c = geo.camadas, p = [];
   p.push('<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice">');

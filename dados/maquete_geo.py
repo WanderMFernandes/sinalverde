@@ -210,6 +210,30 @@ OP_CENTRO = (-43.5035, -20.3856)
 # dados/pontos_cidade.py ja guarda como "itacolomi".
 ITACOLOMI = (-43.46682, -20.44061)
 
+# Os canions de Furnas, no encontro dos tres municipios da Rede
+# Integrada de Protecao ao Turismo -- Capitolio, Sao Jose da Barra e
+# Sao Joao Batista do Gloria.
+CANIONS = (-46.3000, -20.6350)
+
+# A margem do reservatorio de Furnas, pela GRADE DE ELEVACAO -- nao pela
+# cota de operacao publicada pelo operador.
+#
+# A lamina nao e uma cota so nesta grade: a agua le entre 759 e 762 m,
+# oscilando de celula em celula. Isso e ruido de quantizacao da fonte, e
+# nao ondulacao do lago.
+#
+# A primeira tentativa foi tracar em 761 m, o valor mais comum. Deu
+# errado de um jeito que so apareceu na tela: a curva de 761 passa NO
+# MEIO da agua, contornando cada celula que leu 760 e cada uma que leu
+# 762, e o resultado foi um rabisco retilineo denso no braco leste --
+# que le como defeito de desenho, nao como lago.
+#
+# 763 m e a primeira cota ACIMA de toda a faixa de ruido (759-762) e
+# abaixo da margem de verdade (a terra sobe para 764+ nas celulas
+# seguintes). Dai a curva so fecha onde o terreno realmente sobe, e e a
+# margem.
+NIVEL_FURNAS = 763.0
+
 CENAS = {
     # tela 16 -- onde estao as barragens, e voce
     "ap-barragens": {
@@ -255,6 +279,11 @@ CENAS = {
         "centro": (-45.45, -18.58), "largura_m": 1250000, "px": (390, 352),
         "camadas": ["soro"],
         "voce": ITACOLOMI,
+    },
+    "capitolio-canion": {
+        "centro": CANIONS, "largura_m": 34000, "px": (390, 352),
+        "camadas": ["agua", "curvas-largas", "municipios-rede"],
+        "voce": CANIONS,
     },
     "itacolomi-trilha": {
         "centro": (-43.48750, -20.43337), "largura_m": 5600, "px": (390, 230),
@@ -398,7 +427,41 @@ def _trilhas(cena, tela):
 
 
 
-def _curvas(cena, tela):
+def _grade(cena, tela, metros_por_celula=20.0, z=13):
+    """Grade de elevacao do quadro, em lon/lat, pronta para o marching
+    squares do relevo.py. Serve as curvas de nivel e a lamina d'agua.
+
+    A grade e um pouco MAIOR que a tela (8%): curva cortada rente a borda
+    fecha com um traco reto que nao existe no terreno, e esse traco some
+    no recorte do SVG.
+
+    `metros_por_celula` defaults a 20 m, que e o passo do proprio ladrilho
+    em z=13 nesta latitude. Grade mais fina que a fonte nao traz detalhe:
+    inventa degrau.
+    """
+    larg_px, alt_px = cena["px"]
+    lon0, lat0 = cena["centro"]
+    m = 1.08
+    meia_lon = math.degrees(cena["largura_m"] / 2.0 * m / (R_TERRA * tela.cos))
+    meia_lat = math.degrees(tela.alt_m / 2.0 * m / R_TERRA)
+    caixa = (lon0 - meia_lon, lat0 - meia_lat,
+             lon0 + meia_lon, lat0 + meia_lat)
+
+    raio_km = max(cena["largura_m"], tela.alt_m) / 2000.0 * m + 0.3
+    altura, _, _ = REL.grade_local(lon0, lat0, raio_km=raio_km, z=z)
+    gl = max(40, int(cena["largura_m"] * m / metros_por_celula))
+    ga = max(40, int(tela.alt_m * m / metros_por_celula))
+    campo = []
+    for j in range(ga):
+        la = caixa[3] - (caixa[3] - caixa[1]) * j / (ga - 1)
+        for i in range(gl):
+            lo = caixa[0] + (caixa[2] - caixa[0]) * i / (gl - 1)
+            h = altura(lo, la)
+            campo.append(0.0 if h is None else h)
+    return campo, gl, ga, caixa
+
+
+def _curvas(cena, tela, intervalo=20):
     """Curvas de nivel do quadro, pelo MESMO marching squares do relevo.py.
 
     Por que a tela da trilha precisa disto:
@@ -418,41 +481,19 @@ def _curvas(cena, tela):
     divergem em algum ponto, e a que diverge sempre e a que ninguem
     testou.
     """
-    larg_px, alt_px = cena["px"]
-    lon0, lat0 = cena["centro"]
-    # margem: curva cortada na borda do quadro fecha feio, entao a grade e
-    # um pouco maior que a tela e o excesso sai no recorte do SVG
-    m = 1.08
-    meia_lon = math.degrees(cena["largura_m"] / 2.0 * m / (R_TERRA * tela.cos))
-    meia_lat = math.degrees(tela.alt_m / 2.0 * m / R_TERRA)
-    caixa = (lon0 - meia_lon, lat0 - meia_lat,
-             lon0 + meia_lon, lat0 + meia_lat)
-
-    raio_km = max(cena["largura_m"], tela.alt_m) / 2000.0 * m + 0.3
-    altura, _, _ = REL.grade_local(lon0, lat0, raio_km=raio_km, z=13)
-    # ~20 m por celula: o passo do proprio ladrilho em z=13 nesta latitude.
-    # Grade mais fina nao traz detalhe nenhum, so inventa degrau.
-    gl = max(40, int(cena["largura_m"] * m / 20))
-    ga = max(40, int(tela.alt_m * m / 20))
-    campo = []
-    for j in range(ga):
-        la = caixa[3] - (caixa[3] - caixa[1]) * j / (ga - 1)
-        for i in range(gl):
-            lo = caixa[0] + (caixa[2] - caixa[0]) * i / (gl - 1)
-            h = altura(lo, la)
-            campo.append(0.0 if h is None else h)
+    campo, gl, ga, caixa = _grade(cena, tela)
 
     # 20 m, e nao os 50 m do mapa do site: aqui o quadro tem 5 km de
     # largura, nao 50. Com 50 m sairiam quatro linhas no quadro inteiro.
-    linhas = RLV.curvas_de(campo, gl, ga, caixa, caixa, intervalo=20)
+    linhas = RLV.curvas_de(campo, gl, ga, caixa, caixa, intervalo=intervalo)
 
     mestras, finas = [], []
     for cota, pts in linhas:
         d = _d(pts, tela, False)
         if not d:
             continue
-        (mestras if cota % 100 == 0 else finas).append(d)
-    return {"mestras": mestras, "finas": finas, "intervalo": 20}
+        (mestras if cota % (intervalo * 5) == 0 else finas).append(d)
+    return {"mestras": mestras, "finas": finas, "intervalo": intervalo}
 
 
 def _soro(cena, tela):
@@ -562,6 +603,71 @@ def _soro(cena, tela):
         "atualizado_em": lista["atualizado_em"],
         "aviso": lista["aviso"],
     }
+
+
+def _agua(cena, tela, nivel=NIVEL_FURNAS):
+    """A margem do reservatorio, tracada na grade de elevacao.
+
+    POR QUE ASSIM, E O QUE ISSO NAO E
+
+    Nao e o contorno oficial do reservatorio. E a curva de nivel de
+    %g m na mesma grade de elevacao que o resto do projeto usa -- ou
+    seja, a linha onde ESTE dado poe a agua. Esta escrito na tela.
+
+    Por que ainda assim serve: a forma do lago de Furnas nos canions e a
+    informacao da tela. Os bracos estreitos entre paredoes sao o lugar de
+    que a tela fala, e eles so existem no desenho se a margem estiver la.
+    Um mapa de Capitolio sem o lago e um retangulo verde mudo.
+
+    O nivel vem do histograma da propria area (o planalto de agua cai em
+    760-761 m), e nao da cota de operacao publicada: misturar as duas
+    daria uma margem deslocada do desenho que a acompanha.
+
+    Um reservatorio sobe e desce. Esta margem e de uma leitura, nao de
+    hoje, e a tela diz isso tambem.
+    """
+    # GRADE GROSSA DE PROPOSITO, 60 m. Com 30 m a margem saia com um
+    # rabisco denso a leste: onde o terreno e quase plano exatamente na
+    # cota da agua, a curva fica indecisa e serpenteia celula a celula.
+    # Na tela isso le como defeito de desenho, nao como vargem alagada.
+    # O ladrilho da fonte tem ~18 m, entao 60 m ainda e tres vezes o
+    # passo do dado -- grosso o bastante para firmar a linha, fino o
+    # bastante para os bracos estreitos entre paredoes continuarem la,
+    # que e o que a tela trata.
+    campo, gl, ga, caixa = _grade(cena, tela, metros_por_celula=60.0)
+    # UM NIVEL SO, e o relevo.curvas_de so sabe trabalhar por intervalo
+    # inteiro a partir do minimo do campo. O jeito de pedir uma curva
+    # unica, sem tocar nele: abaixar o campo inteiro em `nivel` e pedir a
+    # curva de zero, com intervalo largo o bastante para que nenhum outro
+    # nivel caiba na faixa. Sai exatamente uma cota.
+    rebaixado = [h - nivel for h in campo]
+    linhas = RLV.curvas_de(rebaixado, gl, ga, caixa, caixa, intervalo=100000)
+    paths = []
+    for _, pts in linhas:
+        d = _d(pts, tela, True)
+        if d:
+            paths.append(d)
+    return {"d": paths, "nivel_m": nivel,
+            "como": ("curva de nível de %g m na grade de elevação (terrarium, "
+                     "z=13), calculada por nós — a lâmina lê entre 759 e "
+                     "762 m nessa grade, e %g m é a primeira cota acima do "
+                     "ruído. Não é o contorno oficial do reservatório, e o "
+                     "nível de um reservatório sobe e desce"
+                     % (nivel, nivel))}
+
+
+def _municipios_rede(cena, tela, nomes):
+    """Contorno dos municipios pedidos, pela malha do IBGE."""
+    caminho = os.path.join(AQUI, "mapa", "base", "mg-municipios.geojson")
+    g = json.load(io.open(caminho, encoding="utf-8"))
+    saida = []
+    for f in g["features"]:
+        if f["properties"]["nome"] not in nomes:
+            continue
+        d = _caminhos(f["geometry"], tela)
+        if d:
+            saida.append({"nome": f["properties"]["nome"], "d": d})
+    return saida
 
 
 def _ladeiras(cena, tela):
@@ -709,6 +815,14 @@ def _monta(nome, cena):
         saida["camadas"]["curvas"] = _curvas(cena, tela)
     if "soro" in quer:
         saida["camadas"]["soro"] = _soro(cena, tela)
+    if "agua" in quer:
+        saida["camadas"]["agua"] = _agua(cena, tela)
+    if "curvas-largas" in quer:
+        saida["camadas"]["curvas"] = _curvas(cena, tela, intervalo=100)
+    if "municipios-rede" in quer:
+        saida["camadas"]["municipios"] = _municipios_rede(
+            cena, tela, ("Capitólio", "São José da Barra",
+                         "São João Batista do Glória"))
 
     if "ladeiras" in quer:
         saida["camadas"]["ladeiras"] = _ladeiras(cena, tela)

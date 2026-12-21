@@ -172,6 +172,28 @@
 .sr-parcial{fill:#F3DFAE; stroke:#FFFFFF; stroke-width:.7; stroke-linejoin:round}
 .sr-nenhuma{fill:#E7E7E4; stroke:#FFFFFF; stroke-width:.7; stroke-linejoin:round}
 .sr-fundo{fill:#F4F6F3}
+
+/* ===========================================================================
+   O CÂNION (tela 21)
+
+   Esta tela NAO TEM BLOCO VERMELHO, e isso e uma decisao, nao um
+   esquecimento -- a mesma da tela 22. Em Capitolio morreram dez pessoas
+   em 8 de janeiro de 2022, e a tentacao de abrir a tela com isso e
+   grande. Mas a pessoa que esta olhando essa tela vai entrar numa
+   lancha hoje, e o que muda o dia dela nao e a lembranca da tragedia: e
+   saber que desde entao um geologo percorre os canions todo dia, que ha
+   uma rede de orgaos operando ali, e que o capacete a bordo tem motivo.
+
+   Informar para acalmar. A tragedia esta no rodape, atribuida, porque e
+   de onde vem tudo isso -- e nao no alto, em caixa vermelha, onde so
+   serviria para assustar quem ja decidiu ir.
+   =========================================================================== */
+.lago{fill:#BBD8E8; stroke:#7FAEC8; stroke-width:.6; stroke-linejoin:round}
+.cn-fundo{fill:#EEEDE6}
+.cn-mun{fill:none; stroke:#9C8F77; stroke-width:1.5; stroke-dasharray:6 3.5;
+        stroke-linejoin:round}
+.cv-cn{fill:none; stroke:#D6CFBC; stroke-width:.5}
+.cv-cn-m{fill:none; stroke:#BFB49A; stroke-width:.85}
 </style>
 </head>
 <body class="galeria">
@@ -392,6 +414,27 @@ function desenhaSoro(geo, opc){
   return p.join("");
 }
 
+/* O mapa do cânion. A margem do lago não é o contorno oficial do
+   reservatório: é a curva de nível de 761 m na grade de elevação, que é
+   onde ESTE dado põe a água. A tela diz isso, no rodapé. */
+function desenhaCanion(geo){
+  var W = geo.px[0], H = geo.px[1], c = geo.camadas, p = [];
+  p.push('<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice">');
+  p.push('<rect class="cn-fundo" width="'+W+'" height="'+H+'"/>');
+  if(c.curvas){
+    if(c.curvas.finas.length)   p.push('<path class="cv-cn" d="'+c.curvas.finas.join("")+'"/>');
+    if(c.curvas.mestras.length) p.push('<path class="cv-cn-m" d="'+c.curvas.mestras.join("")+'"/>');
+  }
+  if(c.agua && c.agua.d.length)
+    p.push('<path class="lago" fill-rule="evenodd" d="'+c.agua.d.join("")+'"/>');
+  if(c.municipios)
+    c.municipios.forEach(function(m){
+      p.push('<path class="cn-mun" d="'+m.d.join("")+'"/>');
+    });
+  p.push('</svg>');
+  return p.join("");
+}
+
 function molda(id, titulo, volta, corpoHTML, rodape){
   return '<div class="par"><div class="celular" id="'+id+'"><div class="tela">'
    + '<div class="status"><span>9:41</span><span class="dir">'
@@ -411,10 +454,10 @@ function molda(id, titulo, volta, corpoHTML, rodape){
 <script>
 var FONTE_RUA = 'Ruas: OpenStreetMap (ODbL). Mancha, sirene e ponto: PAEBM / Vale S.A., consolidado por nós.';
 
-Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-minas"].map(function(n){
+Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-minas","capitolio-canion"].map(function(n){
   return fetch("geo/"+n+".json").then(function(r){ return r.json(); });
 })).then(function(g){
-  var barr = g[0], ponto = g[1], lad = g[2], itc = g[3], sor = g[4];
+  var barr = g[0], ponto = g[1], lad = g[2], itc = g[3], sor = g[4], cap = g[5];
   var html = [];
 
   /* Os numeros abaixo NAO sao escritos a mao: saem do mesmo arquivo de
@@ -630,6 +673,50 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
       + '<div class="fonte"><b>Quem tem qual soro:</b> Ministério da Saúde — Hospitais de Referência. <b>Os municípios:</b> malha do IBGE. <b>O ponto do hospital</b> é geocodificado por nós, não é oficial.</div>'
     + '</div></div>',
     '<b>15 · Onde tem soro</b>A lacuna que estava aberta desde a primeira ficha. “Tem hospital” e “trata picada de cobra” não são a mesma coisa — e só a lista oficial diz qual é qual, num PDF de 21 páginas por estado.'));
+
+
+  /* -------------------------------------------------------------------
+     21 · O MAPA DO CÂNION
+
+     A tela que mais precisou de contenção. Em Capitólio morreram dez
+     pessoas em 8 de janeiro de 2022, e abrir com isso seria fácil e
+     seria errado: quem olha esta tela vai entrar numa lancha hoje.
+
+     O que achamos ao conferir na fonte, e que decidiu o desenho:
+
+       EXISTE  um geólogo percorrendo os cânions todo dia, um convênio
+               de contenção, capacete a bordo orientado aos
+               profissionais náuticos, restrição a sons mecânicos para
+               não provocar trincas, e a Rede Integrada de Proteção ao
+               Turismo nos três municípios.
+
+       NÃO EXISTE  regra publicada de distância mínima entre a
+                   embarcação e o paredão.
+
+     A segunda é o motivo de esta tela NÃO desenhar nenhuma zona de
+     aproximação. Pintar um anel em volta do paredão daria a um palpite
+     nosso a aparência de norma — e numa tela sobre onde é seguro parar
+     a lancha, isso é exatamente o tipo de desenho que mata. Então a
+     lacuna fica escrita, em azul, e o desenho fica sem ela.
+     ------------------------------------------------------------------- */
+  html.push(molda("t-canion", "Os cânions", "Capitólio, Minas Gerais",
+    '<div class="faixa-mapa">' + desenhaCanion(cap) + '</div>'
+    + '<div class="sob">'
+    + '<div class="flut resposta" style="position:static">'
+      + '<h2>Um geólogo percorre os cânions todos os dias.</h2>'
+      + '<p>Parte do plano do Estado depois de 2022, com o convênio de contenção dos paredões.</p>'
+      + '<div class="chaves">'
+        + '<div class="ln"><span class="sw" style="background:#BBD8E8;border:1px solid #7FAEC8"></span><span>O lago e os braços entre os <b>paredões</b></span></div>'
+        + '<div class="ln"><svg width="16" height="7" viewBox="0 0 16 7" style="flex:0 0 auto"><path d="M0 3.5h16" stroke="#9C8F77" stroke-width="1.5" stroke-dasharray="6 3.5"/></svg><span>Os <b>três municípios</b> da Rede Integrada</span></div>'
+        + '<div class="ln"><svg width="18" height="16" viewBox="-9 -8 18 16" style="flex:0 0 auto"><path d="M-5.5 2.5a5.5 5.5 0 0 1 11 0z" fill="#44604F"/><path d="M-6.8 2.5h13.6" stroke="#44604F" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>Capacete a bordo</b> nas lanchas</span></div>'
+      + '</div>'
+      + '<div class="naosei">'
+        + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+        + '<div class="tx"><b>Não existe distância mínima publicada</b> entre a lancha e o paredão — por isso não há zona nenhuma desenhada aqui.</div>'
+      + '</div>'
+      + '<div class="fonte"><b>Geólogo diário, convênio, capacete e Rede Integrada:</b> Agência Minas / Secult-MG, plano “Reviva Capitólio”, depois do desabamento de 8 de janeiro de 2022. <b>A margem do lago</b> é nossa, traçada a ' + cap.camadas.agua.nivel_m.toString().replace(".0","") + ' m na grade de elevação — não é o contorno oficial do reservatório.</div>'
+    + '</div></div>',
+    '<b>21 · Os cânions</b>A tela que mais precisou de contenção: sem bloco vermelho, de propósito. Existe geólogo diário, convênio de contenção e rede de órgãos — e <i>não</i> existe distância mínima publicada entre lancha e paredão. Por isso não há zona desenhada.'));
 
   document.getElementById("palco").innerHTML = html.join("");
 });

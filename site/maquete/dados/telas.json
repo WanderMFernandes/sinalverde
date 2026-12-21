@@ -170,9 +170,9 @@
   "maior": 59.1,
   "sobe_por_10m": 0.97,
   "sobe_por_10m_maior": 5.9,
-  "aviso": "Rampa média do terreno ao longo da rua — não é a inclinação da calçada onde o pé pisa, e trecho curto é mais íngreme que a média.",
+  "aviso": "É a rampa da rua, não a da calçada — e trecho curto é mais íngreme que a média.",
   "procedencia": "Medido por nós a cada 45 m na grade de elevação, sobre as ruas do OpenStreetMap (ODbL).",
-  "lacuna": "Não existe recomendação oficial publicada de calçado para o calçamento de pedra de Ouro Preto. Não achamos, e não vamos inventar uma."
+  "lacuna": "Ninguém publica qual calçado usar no calçamento de pedra daqui. Não vamos inventar."
  },
  "tubarao": {
   "praia": "Boa Viagem",
@@ -356,6 +356,11 @@
    2024,
    2025
   ],
+  "maior_sequencia_sem": {
+   "de": 2014,
+   "ate": 2025,
+   "anos": 12
+  },
   "anos_na_serie": 35,
   "ultimo_incidente": {
    "dia": 1,
@@ -388,7 +393,7 @@
   "atualizado_em": "2026-06-01",
   "lido_em": "2026-12-21",
   "aviso": "Registro oficial, incidente a incidente. O nome da vítima e a descrição da lesão existem na planilha do Cemit e NÃO são guardados aqui: o produto não pergunta quem, e lesão descrita não ajuda ninguém a decidir. Incidente registrado não é risco medido — a série diz o que aconteceu, não o que vai acontecer.",
-  "lacuna": "O registro diz quando e onde. Não diz quantas pessoas estavam na água naquele dia — e sem isso ninguém, nem o Estado, publica risco por banhista. Contagem não é taxa."
+  "lacuna": "O registro diz quando e onde. Não diz quantos estavam na água — sem isso, contagem não é taxa."
  },
  "trilha": {
   "trilha": "Trilha do Pico do Itacolomi",
@@ -457,7 +462,7 @@
    "estrada_de_terra_km": 5
   },
   "licenca_tracado": "ODbL — © colaboradores do OpenStreetMap",
-  "lacuna": "O IEF publica 6 km; o mapa colaborativo tem 3,8 km traçados. A subida que medimos é só desse pedaço — sobe mais, e ninguém publica quanto."
+  "lacuna": "O IEF publica 6 km; o mapa tem 3,8 traçados. A subida medida é só desse pedaço."
  },
  "barragem": {
   "lugar": "Antônio Pereira",
@@ -640,7 +645,27 @@
      "São João Batista do Glória",
      "São José da Barra"
     ],
-    "fonte": "INMET"
+    "fonte": "INMET",
+    "medidas": [
+     {
+      "o_que": "chuva",
+      "valor": "30–60",
+      "unidade": "mm/h",
+      "icone": "chuva"
+     },
+     {
+      "o_que": "vento",
+      "valor": "60–100",
+      "unidade": "km/h",
+      "icone": "vento"
+     },
+     {
+      "o_que": "granizo",
+      "valor": "granizo",
+      "unidade": "queda prevista",
+      "icone": "granizo"
+     }
+    ]
    }
   ],
   "avisos_futuros": [
@@ -691,11 +716,31 @@
     "São João Batista do Glória",
     "São José da Barra"
    ],
-   "fonte": "INMET"
+   "fonte": "INMET",
+   "medidas": [
+    {
+     "o_que": "chuva",
+     "valor": "30–60",
+     "unidade": "mm/h",
+     "icone": "chuva"
+    },
+    {
+     "o_que": "vento",
+     "valor": "60–100",
+     "unidade": "km/h",
+     "icone": "vento"
+    },
+    {
+     "o_que": "granizo",
+     "valor": "granizo",
+     "unidade": "queda prevista",
+     "icone": "granizo"
+    }
+   ]
   },
   "obtido_em": "2026-12-21T17:10:38+00:00",
   "validade_h": 36,
   "fonte": "INMET — Instituto Nacional de Meteorologia",
-  "lacuna": "Não existe boletim oficial publicado de “cânions abertos ou fechados”. Quem decide é o condutor da embarcação, na hora. Esta tela não dá esse veredito — dá o aviso que existe, e diz de quem ele é."
+  "lacuna": "Ninguém publica “cânion aberto ou fechado”. Quem decide é o condutor, na hora."
  }
 }

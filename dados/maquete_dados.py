@@ -48,6 +48,7 @@ casaco e quem le.
 import io
 import json
 import os
+import re
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -240,18 +241,32 @@ def ladeiras(geo):
     # Duas pecas separadas: a RESSALVA, que o leitor precisa ler, e a
     # PROCEDENCIA, que vai no rodape. Juntas viravam um paragrafo cinza de
     # quatro linhas no pe da tela, onde ninguem le a ressalva.
-    r["aviso"] = ("Rampa média do terreno ao longo da rua — não é a "
-                  "inclinação da calçada onde o pé pisa, e trecho curto é "
+    r["aviso"] = ("É a rampa da rua, não a da calçada — e trecho curto é "
                   "mais íngreme que a média.")
     r["procedencia"] = ("Medido por nós a cada 45 m na grade de elevação, "
                         "sobre as ruas do OpenStreetMap (ODbL).")
-    r["lacuna"] = ("Não existe recomendação oficial publicada de calçado "
-                   "para o calçamento de pedra de Ouro Preto. Não achamos, "
-                   "e não vamos inventar uma.")
+    r["lacuna"] = ("Ninguém publica qual calçado usar no calçamento de "
+                   "pedra daqui. Não vamos inventar.")
     return r
 
 
 # ---------------------------------------------------------------------- 10
+
+def maior_sequencia(anos):
+    """O trecho mais longo de anos consecutivos da lista. Devolve inicio e fim."""
+    if not anos:
+        return None
+    anos = sorted(anos)
+    melhor = atual = [anos[0], anos[0]]
+    for a in anos[1:]:
+        if a == atual[1] + 1:
+            atual[1] = a
+        else:
+            atual = [a, a]
+        if atual[1] - atual[0] > melhor[1] - melhor[0]:
+            melhor = list(atual)
+    return {"de": melhor[0], "ate": melhor[1], "anos": melhor[1] - melhor[0] + 1}
+
 
 def tubarao(t, praia="Boa Viagem"):
     """A serie de uma praia, e as duas metades da frase.
@@ -279,6 +294,11 @@ def tubarao(t, praia="Boa Viagem"):
         "total": p["total"], "mortes": p["mortes"],
         "por_decada": p["por_decada"],
         "anos_sem_incidente": p["anos_sem_incidente"],
+        # A maior SEQUENCIA de anos vazios, para o grafico poder rotular o
+        # vao em vez de deixar o leitor contar barra por barra. "Vinte dos
+        # trinta e cinco" e verdade; "treze seguidos" e a mesma verdade de
+        # um jeito que o olho entende sem contar.
+        "maior_sequencia_sem": maior_sequencia(p["anos_sem_incidente"]),
         "anos_na_serie": ultimo - primeiro + 1,
         "ultimo_incidente": p["ultimo_incidente"],
         "por_atividade": p["por_atividade"],
@@ -292,9 +312,8 @@ def tubarao(t, praia="Boa Viagem"):
         "fonte": t["fonte"], "fonte_url": t["fonte_url"],
         "atualizado_em": t["atualizado_em"], "lido_em": t["lido_em"],
         "aviso": t["aviso"],
-        "lacuna": ("O registro diz quando e onde. Não diz quantas pessoas "
-                   "estavam na água naquele dia — e sem isso ninguém, nem o "
-                   "Estado, publica risco por banhista. Contagem não é taxa."),
+        "lacuna": ("O registro diz quando e onde. Não diz quantos estavam "
+                   "na água — sem isso, contagem não é taxa."),
     }
 
 
@@ -348,9 +367,8 @@ def trilha(geo, soro):
                        if n != pico["nome"] and t["m"] > 200],
             "fatos": f,
             "licenca_tracado": geo["camadas"]["trilhas"]["licenca"],
-            "lacuna": ("O IEF publica %d km; o mapa colaborativo tem %s km "
-                       "traçados. A subida que medimos é só desse pedaço — "
-                       "sobe mais, e ninguém publica quanto."
+            "lacuna": ("O IEF publica %d km; o mapa tem %s traçados. A "
+                       "subida medida é só desse pedaço."
                        % (f["pico_extensao_km"],
                           ("%.1f" % (pico["m"] / 1000.0)).replace(".", ","))),
             }
@@ -441,6 +459,28 @@ def barragem(fichas, sirenes, geo_ap):
 
 # ---------------------------------------------------------------------- 23
 
+def medidas_do_aviso(texto):
+    """Pesca os numeros do texto oficial do INMET para a tela mostrar em ficha.
+
+    NAO reescreve o aviso e nao infere nada: so acha o que ja esta escrito.
+    O que nao casar simplesmente nao vira ficha -- fica so no texto, que a
+    tela continua mostrando por extenso.
+    """
+    achados = []
+    chuva = re.search(r"[Cc]huva entre ([\d]+) e ([\d]+) mm/h", texto)
+    if chuva:
+        achados.append({"o_que": "chuva", "valor": "%s–%s" % chuva.groups(),
+                        "unidade": "mm/h", "icone": "chuva"})
+    vento = re.search(r"\(([\d]+)[-–]([\d]+) km/h\)", texto)
+    if vento:
+        achados.append({"o_que": "vento", "valor": "%s–%s" % vento.groups(),
+                        "unidade": "km/h", "icone": "vento"})
+    if re.search(r"granizo", texto, re.I):
+        achados.append({"o_que": "granizo", "valor": "granizo",
+                        "unidade": "queda prevista", "icone": "granizo"})
+    return achados
+
+
 def capitolio(prev, municipio="Capitólio"):
     """O que existe hoje para Capitolio: previsao e aviso do INMET.
 
@@ -461,6 +501,12 @@ def capitolio(prev, municipio="Capitólio"):
     de_hoje = [a for a in avisos if a["quando"] == "hoje"]
     pior = max(de_hoje, key=lambda a: piores.get(a["severidade"], 0)) \
         if de_hoje else None
+    if pior:
+        # O texto do INMET traz os numeros DENTRO da frase. Uma tela que quer
+        # ser lida num segundo precisa deles soltos, em ficha. A extracao e
+        # explicita e conferivel, e o texto original continua inteiro no
+        # campo `riscos` -- o resumo nunca substitui a fonte.
+        pior["medidas"] = medidas_do_aviso(pior["riscos"])
     return {
         "municipio": municipio,
         "dia": hoje,
@@ -471,10 +517,10 @@ def capitolio(prev, municipio="Capitólio"):
         "obtido_em": prev["obtido_em"],
         "validade_h": prev["validade_h"],
         "fonte": prev["fonte"],
-        "lacuna": ("Não existe boletim oficial publicado de “cânions "
-                   "abertos ou fechados”. Quem decide é o condutor da "
-                   "embarcação, na hora. Esta tela não dá esse veredito — "
-                   "dá o aviso que existe, e diz de quem ele é."),
+        # Curta de proposito: uma lacuna que ocupa quatro linhas nao e
+        # lida, e lacuna nao lida e lacuna escondida.
+        "lacuna": ("Ninguém publica “cânion aberto ou fechado”. Quem decide "
+                   "é o condutor, na hora."),
     }
 
 

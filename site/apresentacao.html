@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A ideia, em uma página</title>
+<meta name="description" content="Fazer a informação de risco dos lugares chegar a quem está decidindo para onde ir. Com fonte, com data, e dizendo o que não se sabe.">
+<style>
+/* ---------------------------------------------------------------------------
+   Apresentação do projeto. Reusa os mesmos tokens da ficha e do mapa, de
+   propósito: quem vê esta página e depois abre o produto tem que reconhecer
+   que é a mesma coisa.
+
+   Decisões registradas em conversa de 21/12/2026:
+   - genérica, com um bloco por comprador no fim (não uma página por cliente);
+   - página longa de rolar, para servir como link mandado E como apresentação;
+   - endereço novo, a home segue sendo a ficha de Ouro Preto;
+   - SEM nome no topo -- a tarefa #46 está aberta. No lugar do logo, a tese.
+   --------------------------------------------------------------------------- */
+:root{
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
+  --rule:#D6E4DA; --rule-strong:#B4CDBA;
+  --frio1:#84b9f3; --frio2:#257de0; --frio3:#0f4a96;
+  --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold","Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px; --s7:56px;
+  --r:16px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(20,61,43,.05),0 10px 30px -16px rgba(20,61,43,.18);
+  --max:860px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B120E; --surface:#111A14; --surface-2:#19241B;
+    --ink:#EAF2EC; --ink-2:#AEC2B5; --ink-3:#7E9486;
+    --rule:#24342B; --rule-strong:#364A3D;
+    --verde:#46B472; --verde-claro:#6FD398;
+    --frio1:#0f4a96; --frio2:#257de0; --frio3:#84b9f3;
+    --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 30px -16px rgba(0,0,0,.7);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--body); font-size:17px; line-height:1.6;
+  -webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0; font-family:var(--display); text-wrap:balance; line-height:1.2}
+p{margin:0 0 var(--s4)}
+a{color:var(--verde); text-underline-offset:2px}
+strong{color:var(--ink)}
+.wrap{max-width:var(--max); margin:0 auto; padding:0 var(--s5)}
+section{padding:var(--s7) 0; border-top:1px solid var(--rule)}
+section:first-of-type{border-top:0}
+.kicker{font-family:var(--display); font-size:.74rem; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--verde); margin:0 0 var(--s3)}
+h2{font-size:clamp(1.5rem,4vw,2rem); margin-bottom:var(--s4)}
+h3{font-size:1.06rem; margin-bottom:var(--s2)}
+.lead{font-size:1.12rem; color:var(--ink-2)}
+
+/* --- abertura: a tese ocupa o lugar do logotipo --- */
+.hero{padding:var(--s7) 0 var(--s6); border:0}
+.hero .tese{font-family:var(--display); font-size:clamp(1.7rem,5.4vw,2.9rem);
+  line-height:1.14; letter-spacing:-.015em; margin:0 0 var(--s5)}
+.hero .tese em{font-style:normal; color:var(--verde)}
+.hero .sub{font-size:1.14rem; color:var(--ink-2); max-width:62ch; margin-bottom:var(--s5)}
+.selo{display:inline-flex; gap:var(--s2); align-items:baseline; flex-wrap:wrap;
+  font-size:.82rem; color:var(--ink-3); border:1px solid var(--rule);
+  border-radius:999px; padding:var(--s2) var(--s4); background:var(--surface)}
+
+/* --- blocos --- */
+.cartao{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r); padding:var(--s5); box-shadow:var(--shadow)}
+.grade{display:grid; gap:var(--s4)}
+@media (min-width:700px){ .grade.d2{grid-template-columns:1fr 1fr} .grade.d3{grid-template-columns:repeat(3,1fr)} }
+.citacao{border-left:3px solid var(--verde); padding:var(--s2) 0 var(--s2) var(--s5);
+  margin:var(--s5) 0; color:var(--ink-2); font-size:1.06rem}
+.citacao b{color:var(--ink)}
+.nota{font-size:.84rem; color:var(--ink-3)}
+
+/* --- numerais grandes --- */
+.numerao{font-family:var(--display); font-size:clamp(2rem,6vw,3rem);
+  line-height:1; letter-spacing:-.02em; color:var(--verde); display:block}
+.numerao + .rot{font-size:.88rem; color:var(--ink-2); margin-top:var(--s2)}
+
+/* --- a lista das quatro respostas --- */
+ol.quatro{list-style:none; counter-reset:q; margin:0; padding:0}
+ol.quatro li{counter-increment:q; position:relative; padding-left:var(--s7);
+  margin-bottom:var(--s5)}
+ol.quatro li::before{content:counter(q); position:absolute; left:0; top:-2px;
+  width:34px; height:34px; border-radius:50%; background:var(--verde); color:#fff;
+  font-family:var(--display); font-size:.95rem; display:grid; place-items:center}
+
+/* --- exemplo real do banco --- */
+.exemplo{font-size:.95rem}
+.linha{display:flex; gap:var(--s3); padding:var(--s3) 0; border-top:1px solid var(--rule);
+  align-items:flex-start}
+.linha:first-child{border-top:0}
+.tag{flex:0 0 auto; font-family:var(--display); font-size:.66rem; letter-spacing:.08em;
+  text-transform:uppercase; padding:3px var(--s2); border-radius:var(--r-sm);
+  background:var(--surface-2); color:var(--ink-2); white-space:nowrap; margin-top:2px}
+.tag.n2{background:color-mix(in srgb,var(--verde) 16%,transparent); color:var(--verde)}
+.tag.n3{background:color-mix(in srgb,var(--verde) 30%,transparent); color:var(--verde)}
+.tag.lac{background:color-mix(in srgb,var(--frio2) 18%,transparent); color:var(--frio2)}
+@media (prefers-color-scheme: dark){ .tag.lac{color:var(--frio3)} }
+.linha .txt{flex:1 1 auto}
+.linha .fonte{display:block; font-size:.78rem; color:var(--ink-3); margin-top:2px}
+
+/* --- barras de lacuna --- */
+.barra{margin-bottom:var(--s4)}
+.barra .topo{display:flex; justify-content:space-between; font-size:.9rem;
+  margin-bottom:var(--s1)}
+.barra .trilho{height:14px; border-radius:7px; overflow:hidden; display:flex;
+  background:var(--surface-2)}
+.barra .sabe{background:var(--verde)}
+.barra .nao{background:var(--frio2)}
+.legenda{display:flex; gap:var(--s5); flex-wrap:wrap; font-size:.84rem;
+  color:var(--ink-2); margin-top:var(--s4)}
+.legenda i{display:inline-block; width:12px; height:12px; border-radius:3px;
+  margin-right:6px; vertical-align:-1px}
+
+/* --- tabela --- */
+.tabela{width:100%; border-collapse:collapse; font-size:.92rem}
+.tabela th,.tabela td{text-align:left; padding:var(--s3); border-top:1px solid var(--rule);
+  vertical-align:top}
+.tabela th{font-family:var(--display); font-size:.78rem; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink-3)}
+.tabela tbody tr.nos{background:color-mix(in srgb,var(--verde) 9%,transparent)}
+.sim{color:var(--verde); font-weight:700}
+.nao-t{color:var(--ink-3)}
+.rolar{overflow-x:auto; -webkit-overflow-scrolling:touch}
+
+/* --- os três níveis: faixas empilhadas, do mais raso ao mais fundo --- */
+.niveis{display:grid; gap:var(--s3)}
+.nivel{border-radius:var(--r); padding:var(--s4) var(--s5); border:1px solid var(--rule)}
+.nivel .cab{display:flex; justify-content:space-between; align-items:baseline;
+  gap:var(--s3); flex-wrap:wrap; margin-bottom:var(--s2)}
+.nivel h3{margin:0}
+.nivel p{margin:0; font-size:.95rem; color:var(--ink-2)}
+.nivel .cob{font-size:.8rem; color:var(--ink-3); white-space:nowrap}
+.nivel .cob.forte{color:var(--verde); font-weight:700}
+.nivel.n1{background:var(--surface-2)}
+.nivel.n2{background:color-mix(in srgb,var(--verde) 12%,transparent);
+  border-color:color-mix(in srgb,var(--verde) 45%,transparent)}
+.nivel.n3{background:color-mix(in srgb,var(--verde) 24%,transparent);
+  border-color:var(--verde)}
+
+/* --- comprador --- */
+.comprador{border-top:3px solid var(--verde)}
+.comprador .lei{font-size:.84rem; color:var(--ink-3); margin-top:var(--s3);
+  padding-top:var(--s3); border-top:1px dashed var(--rule)}
+
+/* --- fechamento --- */
+.fecho{background:var(--verde-escuro); color:#EAF2EC; border-radius:var(--r);
+  padding:var(--s6); margin-top:var(--s5)}
+.fecho p{color:#CFE3D6}
+.fecho strong,.fecho b{color:#fff}
+.botoes{display:flex; gap:var(--s3); flex-wrap:wrap; margin-top:var(--s5)}
+.botao{display:inline-block; padding:var(--s3) var(--s5); border-radius:999px;
+  background:var(--verde); color:#fff; text-decoration:none; font-family:var(--display);
+  font-size:.95rem}
+.botao.vazado{background:transparent; color:var(--verde);
+  border:1px solid var(--rule-strong)}
+footer{padding:var(--s6) 0 var(--s7); color:var(--ink-3); font-size:.86rem;
+  border-top:1px solid var(--rule)}
+svg{display:block; max-width:100%; height:auto}
+</style>
+</head>
+<body>
+
+<!-- ======================= ABERTURA ======================= -->
+<header class="wrap hero">
+  <p class="kicker">Apresentação do projeto · dezembro de 2026</p>
+  <h1 class="tese">Hoje o aviso de risco está no ponto&nbsp;de&nbsp;exposição.<br>
+    Ele precisa estar <em>no ponto de decisão</em>.</h1>
+  <p class="sub">A gente reúne o que já é oficial e público sobre o risco de cada lugar,
+    diz <strong>quem publicou e quando</strong>, diz <strong>o que fazer a respeito</strong>
+    — e escreve na tela <strong>o que ainda não sabe</strong>. Grátis para quem consulta.</p>
+  <span class="selo">
+    <b>Protótipo no ar</b> · 5 lugares, 3 continentes · números medidos no banco em 21/12/2026
+  </span>
+</header>
+
+<!-- ======================= A PLACA NA AREIA ======================= -->
+<section class="wrap">
+  <p class="kicker">O problema</p>
+  <h2>A informação existe. Está na areia.</h2>
+  <p class="lead">Em Boa Viagem, no Recife, há placa de aviso de tubarão ao longo de toda a
+    praia. São 25 incidentes registrados desde 1992. A informação é oficial, é pública, está
+    publicada — <strong>e quem lê já viajou mil quilômetros e já está de roupa de banho.</strong></p>
+
+  <svg viewBox="0 0 800 170" role="img" aria-label="Linha do tempo: a decisão acontece semanas antes da chegada; o aviso só aparece na chegada.">
+    <line x1="40" y1="112" x2="760" y2="112" stroke="var(--rule-strong)" stroke-width="2"/>
+    <g font-family="var(--body)" font-size="13">
+      <circle cx="110" cy="112" r="7" fill="var(--verde)"/>
+      <text x="110" y="142" text-anchor="middle" fill="var(--ink-2)">escolhe o destino</text>
+      <text x="110" y="92" text-anchor="middle" fill="var(--verde)" font-size="12" font-weight="700">3 SEMANAS ANTES</text>
+      <circle cx="330" cy="112" r="7" fill="var(--verde)"/>
+      <text x="330" y="142" text-anchor="middle" fill="var(--ink-2)">reserva e planeja</text>
+      <circle cx="550" cy="112" r="7" fill="var(--ink-3)"/>
+      <text x="550" y="142" text-anchor="middle" fill="var(--ink-2)">viaja</text>
+      <circle cx="730" cy="112" r="11" fill="var(--vermelho)"/>
+      <text x="730" y="142" text-anchor="middle" fill="var(--ink-2)">chega na praia</text>
+      <text x="730" y="88" text-anchor="middle" fill="var(--vermelho)" font-size="12" font-weight="700">A PLACA</text>
+    </g>
+    <g font-family="var(--display)" font-size="14">
+      <text x="110" y="34" text-anchor="middle" fill="var(--verde)">↓ aqui a informação muda algo</text>
+      <text x="730" y="34" text-anchor="middle" fill="var(--vermelho)">↓ aqui já não muda</text>
+    </g>
+  </svg>
+
+  <p style="margin-top:var(--s5)">A mesma frase, três semanas antes, muda a praia que a
+    família escolhe. É só isso que a gente faz: a pessoa pesquisa <em>“trilha tal”</em>,
+    recebe o percurso e a duração — <strong>e junto vem</strong>
+    <em>“nesta trilha aparece cobra venenosa; vá de calça e bota”</em>.
+    Ela não procurou risco. Procurou outra coisa do lugar. E o risco chegou junto.</p>
+
+  <div class="citacao">
+    <b>Alertar é um problema resolvido. Instruir não é.</b><br>
+    O sistema Defesa Civil Alerta já disparou <b>7,1 bilhões de mensagens</b> por celular.
+    Nenhuma delas diz para onde ir.
+  </div>
+</section>
+
+<!-- ======================= O QUE É ======================= -->
+<section class="wrap">
+  <p class="kicker">O que é</p>
+  <h2>Um site. Uma página por lugar.</h2>
+  <p class="lead">Sem baixar nada, sem cadastro, sem login. Antônio Pereira tem a dela,
+    Capitólio tem a dela, Kyoto tem a dela.</p>
+  <p>Por que site e não aplicativo de loja: o concorrente mais parecido conosco é um app,
+    está no ar há sete anos, tem Vale, Samarco, Cemig e IBRAM por trás — e tem
+    <strong>10 mil downloads</strong>. Só a zona de autossalvamento de um conjunto de
+    barragens de Minas tem mais gente que isso. Aplicativo exige que a pessoa já saiba que
+    precisa. <strong>Ninguém baixa app de risco antes de viajar.</strong></p>
+</section>
+
+<!-- ======================= AS QUATRO RESPOSTAS ======================= -->
+<section class="wrap">
+  <p class="kicker">O que a pessoa recebe</p>
+  <h2>Quatro respostas, nessa ordem</h2>
+  <ol class="quatro">
+    <li><h3>O que existe de risco aqui</h3>
+      <p>Barragem, deslizamento, enchente, sismo, animal peçonhento, frio, trânsito, doença,
+        vulcão, socorro. Dez categorias, e a página só fala das que se aplicam ao lugar.</p></li>
+    <li><h3>Quem disse, e quando</h3>
+      <p>Fonte com nome, link e data em <strong>cada</strong> afirmação — sem exceção. Se a
+        licença da fonte não permite republicar, a afirmação não vai para a tela.</p></li>
+    <li><h3>O que fazer a respeito</h3>
+      <p>Não adianta dizer “tem cobra”. <strong>Risco sem resposta é susto.</strong> A página
+        diz onde fica a unidade de saúde com soro, onde é o ponto de encontro, qual é o número
+        do socorro naquele país.</p></li>
+    <li><h3>O que a gente não sabe</h3>
+      <p>Escrito na tela, com todas as letras: <em>“Não sabemos se há setor de risco de
+        deslizamento mapeado aqui.”</em> Nunca verde por omissão.</p></li>
+  </ol>
+</section>
+
+<!-- ======================= EXEMPLO REAL ======================= -->
+<section class="wrap">
+  <p class="kicker">Exemplo real, não maquete</p>
+  <h2>Antônio Pereira, distrito de Mariana</h2>
+  <p class="lead">Tudo abaixo está no banco agora e sai da tela do protótipo. Nada foi
+    escrito à mão para esta apresentação.</p>
+
+  <div class="cartao exemplo">
+    <div class="linha"><span class="tag n2">Nível 2</span><span class="txt">Antônio Pereira está <b>DENTRO</b> da mancha de inundação oficial de Doutor.<span class="fonte">PAEBM / Vale S.A., consolidado por nós</span></span></div>
+    <div class="linha"><span class="tag n2">Nível 2</span><span class="txt">Está dentro da <b>zona de autossalvamento</b> de Doutor — o trecho do vale onde a onda chega em até 30 minutos, antes de o socorro conseguir chegar.<span class="fonte">PAEBM / Vale S.A., consolidado por nós</span></span></div>
+    <div class="linha"><span class="tag n2">Nível 2</span><span class="txt">Está <b>DENTRO</b> da mancha de inundação oficial de Timbopeba — a segunda.<span class="fonte">PAEBM / Vale S.A., consolidado por nós</span></span></div>
+    <div class="linha"><span class="tag n3">Nível 3</span><span class="txt">A sirene mais próxima está a <b>293 m</b>.<span class="fonte">PAEBM / Vale S.A., consolidado por nós</span></span></div>
+    <div class="linha"><span class="tag n3">Nível 3</span><span class="txt">O ponto de encontro do plano oficial mais próximo está a <b>0,2 km</b>.<span class="fonte">PAEBM / Vale S.A., consolidado por nós</span></span></div>
+    <div class="linha"><span class="tag n3">Nível 3</span><span class="txt">Há <b>292 rotas de fuga</b> publicadas no plano oficial num raio de 5 km. <b>Nenhuma foi validada em campo por nós, então não as apresentamos como oficiais.</b><span class="fonte">PAEBM / Vale S.A., consolidado por nós</span></span></div>
+    <div class="linha"><span class="tag">Nível 1</span><span class="txt">Não há hospital, farmácia nem posto de polícia mapeado num raio de 5 km.<span class="fonte">OpenStreetMap</span></span></div>
+    <div class="linha"><span class="tag n2">Nível 2</span><span class="txt">O número para o socorro médico é <b>192</b>.<span class="fonte">Ministério da Saúde — SAMU 192</span></span></div>
+    <div class="linha"><span class="tag lac">Lacuna</span><span class="txt">Não sabemos qual unidade de saúde perto de Antônio Pereira tem <b>soro antiofídico</b> — e a mais próxima nem sempre tem. Se você souber, conte para nós.</span></div>
+    <div class="linha"><span class="tag lac">Lacuna</span><span class="txt">Não sabemos se há <b>setor de risco de deslizamento</b> mapeado aqui. Se você souber, conte para nós.</span></div>
+    <div class="linha"><span class="tag lac">Lacuna</span><span class="txt">Não temos <b>conselho de quem mora</b> em Antônio Pereira — o que um visitante deveria saber e não está em nenhum documento oficial. Se você é de lá, conte para nós.</span></div>
+  </div>
+
+  <p class="nota" style="margin-top:var(--s4)">Repare na terceira linha de baixo para cima:
+    temos 292 rotas e <strong>mesmo assim dizemos que não as apresentamos como oficiais</strong>,
+    porque ninguém nosso as caminhou. É mais fácil vender omitindo isso. A gente não omite.</p>
+</section>
+
+<!-- ======================= OS TRÊS NÍVEIS ======================= -->
+<section class="wrap">
+  <p class="kicker">Como funciona</p>
+  <h2>Três níveis de cobertura — e é isso que vende</h2>
+  <p class="lead">O mesmo motor atende o turista que nunca ouviu falar do lugar e o morador
+    que mora embaixo da barragem. A diferença entre eles não é tecnologia:
+    <strong>é profundidade de cobertura. E cobertura é exatamente o que se financia.</strong></p>
+
+  <!-- Em HTML e não em SVG: texto de SVG não quebra linha, e estas descrições
+       passavam da borda direita no desktop e sumiam no celular. -->
+  <div class="niveis">
+    <div class="nivel n1">
+      <div class="cab"><h3>Nível 1 · mundial, calculado</h3><span class="cob">5 de 5 lugares</span></div>
+      <p>Altitude, declividade, altura acima do fundo de vale, sismos, clima, serviços
+        próximos. <b>Funciona em qualquer lugar do planeta, sozinho</b> — é o que permite
+        abrir uma página de Kyoto sem nunca ter ido ao Japão.</p>
+    </div>
+    <div class="nivel n2">
+      <div class="cab"><h3>Nível 2 · nacional, oficial</h3><span class="cob">5 de 5 lugares</span></div>
+      <p>Mancha de inundação, zona de autossalvamento, telefone de emergência, setor de risco
+        mapeado. <b>Exige ler a fonte oficial de cada país</b>, uma por uma, e conferir a
+        licença dela na origem.</p>
+    </div>
+    <div class="nivel n3">
+      <div class="cab"><h3>Nível 3 · campo, nosso</h3><span class="cob forte">3 de 5 lugares</span></div>
+      <p>Sirene, ponto de encontro, rota caminhada e validada, conselho de quem mora.
+        <b>Só existe onde alguém foi lá</b> — e é o que nenhum concorrente tem.</p>
+    </div>
+  </div>
+
+  <div class="grade d2" style="margin-top:var(--s5)">
+    <div class="cartao"><h3>Kyoto tem só o Nível 1 e 2</h3>
+      <p class="nota" style="margin:0">Altitude, 217 sismos de magnitude 4+ desde 1975, o maior de 6,9 em janeiro de 1995 — e os números 119 e 110. <b>53% da página é lacuna declarada.</b></p></div>
+    <div class="cartao"><h3>Antônio Pereira tem os três</h3>
+      <p class="nota" style="margin:0">Duas manchas, duas zonas de autossalvamento, sirene a 293 m, ponto de encontro a 0,2 km, 292 rotas. <b>35% é lacuna.</b></p></div>
+  </div>
+</section>
+
+<!-- ======================= A LACUNA ======================= -->
+<section class="wrap">
+  <p class="kicker">O diferencial</p>
+  <h2>40% do que mostramos é “não sabemos”</h2>
+  <p class="lead">E isso é a funcionalidade, não o defeito. Nenhum dos nossos três
+    concorrentes diz o que não sabe — os três preferem parecer completos.</p>
+
+  <div class="cartao">
+    <div class="barra"><div class="topo"><span>Mariana (sede)</span><span class="nota">35% lacuna</span></div>
+      <div class="trilho"><span class="sabe" style="width:65%"></span><span class="nao" style="width:35%"></span></div></div>
+    <div class="barra"><div class="topo"><span>Antônio Pereira</span><span class="nota">35% lacuna</span></div>
+      <div class="trilho"><span class="sabe" style="width:65%"></span><span class="nao" style="width:35%"></span></div></div>
+    <div class="barra"><div class="topo"><span>Catas Altas (sede)</span><span class="nota">39% lacuna</span></div>
+      <div class="trilho"><span class="sabe" style="width:61%"></span><span class="nao" style="width:39%"></span></div></div>
+    <div class="barra"><div class="topo"><span>Cusco, Peru</span><span class="nota">40% lacuna</span></div>
+      <div class="trilho"><span class="sabe" style="width:60%"></span><span class="nao" style="width:40%"></span></div></div>
+    <div class="barra" style="margin-bottom:0"><div class="topo"><span>Kyoto, Japão</span><span class="nota">53% lacuna</span></div>
+      <div class="trilho"><span class="sabe" style="width:47%"></span><span class="nao" style="width:53%"></span></div></div>
+    <div class="legenda">
+      <span><i style="background:var(--verde)"></i>afirmação com fonte, data e licença</span>
+      <span><i style="background:var(--frio2)"></i>lacuna declarada na tela</span>
+    </div>
+  </div>
+
+  <p style="margin-top:var(--s5)">Em 11 de dezembro a gente captou dez telefones de
+    emergência de três países. <strong>A lacuna de Kyoto caiu de 64% para 53%, e a de Mariana
+    de 40% para 35%.</strong> É a conta que mostra o produto funcionando: cada captação
+    derruba a ignorância em um número que dá para medir — e é exatamente esse número que uma
+    instituição financia.</p>
+
+  <div class="citacao">
+    Uma informação de risco que mente por omissão é pior que nenhuma. Dizer <b>“não sabemos”</b>
+    é o que permite confiar no resto da página.
+  </div>
+</section>
+
+<!-- ======================= RISCO → RESPOSTA ======================= -->
+<section class="wrap">
+  <p class="kicker">A regra que nos separa de um painel de dados</p>
+  <h2>Todo risco na tela carrega a resposta dele</h2>
+  <p class="lead">E aqui mora a armadilha que a gente levou meses para enxergar.</p>
+
+  <div class="grade d2">
+    <div class="cartao" style="border-color:var(--vermelho)">
+      <h3 style="color:var(--vermelho)">O jeito errado</h3>
+      <p style="margin:0"><em>“Há registro de acidente com animal peçonhento na região. O
+        hospital mais próximo fica a 8 km.”</em></p>
+      <p class="nota" style="margin-top:var(--s3)">Parece resposta. Não é. <b>O hospital mais
+        próximo frequentemente não tem soro antiofídico</b> — soro é estocado em unidades
+        designadas. Mandar a pessoa para o hospital errado com uma picada de cobra é pior do
+        que não dizer nada.</p>
+    </div>
+    <div class="cartao" style="border-color:var(--verde)">
+      <h3 style="color:var(--verde)">O jeito certo</h3>
+      <p style="margin:0"><em>“Não sabemos qual unidade de saúde perto daqui tem soro
+        antiofídico — e a mais próxima nem sempre tem. Se você souber, conte para nós.”</em></p>
+      <p class="nota" style="margin-top:var(--s3)">Menos impressionante, e verdadeiro. A
+        lacuna fica registrada, e virar afirmação é trabalho pago — é <b>exatamente isso</b>
+        que um financiador compra.</p>
+    </div>
+  </div>
+
+  <p style="margin-top:var(--s5)">Esse mesmo erro — <strong>um número com fonte certa e
+    significado errado, oferecido como resposta só porque é o número que a gente tem</strong> —
+    é a armadilha em <strong>cinco das dez categorias</strong>. Cada uma delas tem a sua
+    anotada no código, para ninguém reintroduzir daqui a um ano.</p>
+</section>
+
+<!-- ======================= O QUE JÁ EXISTE ======================= -->
+<section class="wrap">
+  <p class="kicker">O que já está construído</p>
+  <h2>Não é ideia. Está no ar.</h2>
+  <div class="grade d3">
+    <div class="cartao"><span class="numerao">56</span><p class="rot">afirmações com fonte, data, nível e licença</p></div>
+    <div class="cartao"><span class="numerao">37</span><p class="rot">lacunas declaradas na tela</p></div>
+    <div class="cartao"><span class="numerao">3</span><p class="rot">continentes — Brasil, Japão, Peru</p></div>
+    <div class="cartao"><span class="numerao">32</span><p class="rot">moldes de frase, em português, inglês e espanhol</p></div>
+    <div class="cartao"><span class="numerao">606</span><p class="rot">rotas de fuga mapeadas do plano oficial</p></div>
+    <div class="cartao"><span class="numerao">5</span><p class="rot">licenças de fonte lidas na origem, com citação literal</p></div>
+  </div>
+
+  <p style="margin-top:var(--s5)"><strong>E um número que é só nosso:</strong> Ouro Preto tem
+    <strong>168 noites por ano abaixo de 15 °C</strong>. Mariana, a 12 km, tem
+    <strong>101</strong>. Nenhum aplicativo de previsão responde isso, porque eles dizem o que
+    vai acontecer amanhã — não o que esperar do lugar. O turista chega de bermuda em julho.</p>
+
+  <div class="botoes">
+    <a class="botao" href="index.html">Ver a ficha de Ouro Preto</a>
+    <a class="botao vazado" href="mapa.html">Ver o mapa de risco</a>
+    <a class="botao vazado" href="relatorio.html">Ver o relatório de lugar</a>
+  </div>
+  <p class="nota" style="margin-top:var(--s4)">Custo de operação hoje: praticamente zero.
+    Site estático, sem servidor, sem banco de dados rodando.</p>
+</section>
+
+<!-- ======================= CONCORRÊNCIA ======================= -->
+<section class="wrap">
+  <p class="kicker">Quem mais faz isso</p>
+  <h2>Três concorrentes, e uma coluna vazia em todos</h2>
+  <div class="rolar">
+  <table class="tabela">
+    <thead><tr><th></th><th>O que faz bem</th><th>Risco do território</th><th>Fonte e data por item</th><th>Diz o que não sabe</th></tr></thead>
+    <tbody>
+      <tr><td><strong>PROX</strong><br><span class="nota">Cemig, IBRAM, Vale, Samarco · 7 anos</span></td>
+        <td>536 barragens, Defesa Civil de MG junto, rota e ponto de encontro</td>
+        <td class="sim">sim, só barragem</td><td class="nao-t">—</td><td class="nao-t">não</td></tr>
+      <tr><td><strong>GeoSure</strong><br><span class="nota">EUA · US$ 4,99/mês</span></td>
+        <td>Nota de 1 a 100 no mundo todo, seis categorias</td>
+        <td class="nao-t">não — só ameaça humana</td><td class="nao-t">não</td><td class="nao-t">não</td></tr>
+      <tr><td><strong>Hogarfax</strong><br><span class="nota">Espanha · € 29,90 · 4,7 no Trustpilot</span></td>
+        <td>Rigor metodológico igual ao nosso, no imóvel que se vai comprar</td>
+        <td class="sim">sim</td><td class="nao-t">parcial — só no rodapé</td><td class="sim">sim</td></tr>
+      <tr class="nos"><td><strong>Nós</strong></td>
+        <td>Risco do lugar, com a resposta junto, em três idiomas</td>
+        <td class="sim">sim</td><td class="sim">sim, com URL</td><td class="sim">sim</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="nota" style="margin-top:var(--s4)">A Hogarfax é a boa notícia desta tabela: ela
+    cobra € 29,90 há nove meses, com 4,7 no Trustpilot, aplicando as mesmas regras que a gente
+    escreveu sozinho. <strong>Prova que rigor se vende.</strong> E ela só cobre Espanha, só
+    imóvel, e só para quem paga.</p>
+</section>
+
+<!-- ======================= OS TRÊS COMPRADORES ======================= -->
+<section class="wrap">
+  <p class="kicker">O modelo</p>
+  <h2>Grátis para quem lê. Pago por quem é obrigado a informar.</h2>
+  <p class="lead">Informação de segurança atrás de paywall não tranquiliza ninguém — e
+    tranquilizar é o objetivo. Então o leitor nunca paga. Pagam três instituições que
+    <strong>já têm a obrigação legal</strong> de fazer isso e hoje não conseguem.</p>
+
+  <div class="grade d3" style="margin-top:var(--s5)">
+    <div class="cartao comprador">
+      <h3>Prefeitura e Defesa Civil</h3>
+      <p style="margin:0"><strong>Compram cobertura:</strong> “seu município coberto e
+        mantido”, com todos os distritos, atualizado.</p>
+      <p class="lei">A <b>Lei 12.608/2012</b> atribui ao município o dever de identificar
+        áreas de risco e <b>orientar a população</b>. Na prática, <b>3 em cada 10 municípios
+        brasileiros não têm nem plano de contingência</b>.</p>
+    </div>
+    <div class="cartao comprador">
+      <h3>Mineradora</h3>
+      <p style="margin:0"><strong>Compram evidência de preparo:</strong> dado auditável de que
+        a população da zona de autossalvamento conhece a rota.</p>
+      <p class="lei">A <b>Resolução ANM 95/2022</b> exige comprovar esse preparo. Hoje a
+        comprovação é <b>lista de presença de reunião</b>. A gente entrega número.</p>
+    </div>
+    <div class="cartao comprador">
+      <h3>Escola e Secretaria</h3>
+      <p style="margin:0"><strong>Compram a aula:</strong> uma categoria de risco por vez,
+        com o mapa do próprio município dentro.</p>
+      <p class="lei">Conteúdo pronto sobre o risco que existe na porta da escola — que hoje
+        não existe em lugar nenhum, e que nenhum material didático nacional cobre.</p>
+    </div>
+  </div>
+
+  <div class="cartao" style="margin-top:var(--s5); border-left:4px solid var(--verde)">
+    <h3>A regra que faz o modelo não morrer</h3>
+    <p style="margin:0">O financiador paga pela <strong>expansão do banco</strong>, nunca pela
+      operação do site. Um lugar captado — com fonte, data, nível e licença — fica captado
+      para sempre, e se vencer, ele mesmo diz que venceu. Um servidor pago por edital morre
+      no mês seguinte ao edital. <strong>Por isso o contrato compra “N municípios cobertos”,
+      entregues e auditáveis, e não “um ano de aplicativo no ar”.</strong></p>
+  </div>
+</section>
+
+<!-- ======================= FECHAMENTO ======================= -->
+<section class="wrap">
+  <p class="kicker">Em uma frase</p>
+  <h2>O que a gente está construindo</h2>
+  <div class="fecho">
+    <p style="font-size:1.16rem; line-height:1.5; margin-bottom:var(--s5)">A informação de
+      risco dos lugares <strong>já existe, é oficial e é pública</strong>. Só que está no
+      lugar errado e na hora errada — numa planilha da ANM, num PDF de 300 páginas, numa placa
+      na areia. A gente pega essa informação, <strong>diz quem publicou e quando</strong>,
+      <strong>diz o que fazer a respeito</strong>, e coloca na frente de quem está decidindo
+      para onde ir.</p>
+    <p style="margin:0"><strong>Grátis para quem lê. Pago por quem tem obrigação legal de
+      informar e hoje não consegue. E o único que diz o que não sabe.</strong></p>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p style="margin:0 0 var(--s2)"><strong>Hackathon de Mineração · II SIMPEI · EMBRAPII UFOP.</strong>
+    Wander Marcos Fernandes, Leyene Sherly Araujo Silva, Wiliam Pereira Papa.</p>
+  <p style="margin:0">Números medidos no banco em 21/12/2026. Fontes de dado creditadas em
+    cada página do produto. Este material não substitui sirene, Defesa Civil Alerta nem o
+    PAEBM — e nenhuma rota é apresentada como oficial sem validação em campo.</p>
+</footer>
+
+</body>
+</html>

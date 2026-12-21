@@ -1,0 +1,187 @@
+/* ===========================================================================
+   MAQUETE · a linguagem visual do app falso
+   ---------------------------------------------------------------------------
+   Regra número um, que manda em todas as outras:
+   INFORMAR PARA ACALMAR. Nunca para assustar.
+
+   Disso decorre o uso de cor, e ele é rígido:
+     verde   = sabido e endereçado. É a cor dominante da interface.
+     azul    = não sabemos (a lacuna). Calmo de propósito -- lacuna não é perigo.
+     âmbar   = merece atenção na hora, não medo antes.
+     vermelho= SÓ para o genuinamente urgente (dentro da zona de autossalvamento).
+               Se o vermelho aparecer em toda tela, ele deixa de significar algo.
+
+   Proibido no desenho: caveira, triângulo de perigo como elemento principal,
+   sirene piscando, tipografia de pânico. O risco se comunica pela informação,
+   não pelo susto.
+   =========================================================================== */
+
+:root{
+  /* herdados do produto, para a maquete ser reconhecivelmente a mesma coisa */
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  --verde-fundo:#E6F2EA;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --azul:#257de0; --azul-fundo:#E4EFFB;
+  --areia:#F2E3C6; --areia-escura:#E0CDA6;
+  --agua:#BFE0F2; --agua-funda:#7FC0E3; --agua-profunda:#4A9ECD;
+  --pedra:#C9BCA8; --mata:#CFE3C8; --mata-escura:#9CC492;
+
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
+  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+
+  --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+
+  --r:18px; --r-sm:12px; --r-xs:8px;
+  --sombra:0 1px 2px rgba(20,61,43,.06), 0 12px 28px -18px rgba(20,61,43,.30);
+}
+
+*{box-sizing:border-box; margin:0; padding:0}
+
+/* --- a moldura do celular ------------------------------------------------ */
+.celular{
+  width:390px; height:844px; position:relative; flex:0 0 auto;
+  background:var(--bg); border-radius:44px;
+  border:11px solid #1A2420;
+  box-shadow:0 2px 6px rgba(0,0,0,.18), 0 34px 70px -34px rgba(20,61,43,.55);
+  overflow:hidden; font-family:var(--body); color:var(--ink);
+}
+.celular::after{ /* ilha da câmera, discreta */
+  content:""; position:absolute; top:11px; left:50%; transform:translateX(-50%);
+  width:86px; height:24px; background:#1A2420; border-radius:14px; z-index:40;
+}
+.tela{position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden}
+
+/* --- barra de status ----------------------------------------------------- */
+.status{height:44px; flex:0 0 auto; display:flex; align-items:center;
+  justify-content:space-between; padding:0 24px 0 28px; font-size:13.5px;
+  font-weight:700; letter-spacing:.01em; color:var(--ink); font-family:var(--display)}
+.status .dir{display:flex; gap:5px; align-items:center}
+.status .bat{width:23px; height:11px; border:1.4px solid var(--ink); border-radius:3px;
+  position:relative; opacity:.9}
+.status .bat::before{content:""; position:absolute; inset:1.6px; right:6px;
+  background:var(--ink); border-radius:1px}
+.status .bat::after{content:""; position:absolute; right:-3.4px; top:3px;
+  width:2px; height:5px; background:var(--ink); border-radius:0 2px 2px 0; opacity:.6}
+
+/* --- cabeçalho do app ---------------------------------------------------- */
+.topo{padding:6px 22px 14px; flex:0 0 auto}
+.topo .voltar{display:flex; align-items:center; gap:7px; font-size:14px;
+  color:var(--verde); font-family:var(--display); margin-bottom:12px}
+.topo h1{font-family:var(--display); font-size:27px; line-height:1.12;
+  letter-spacing:-.022em}
+.topo .sub{font-size:14px; color:var(--ink-2); margin-top:5px}
+
+/* --- corpo rolável ------------------------------------------------------- */
+.corpo{flex:1 1 auto; overflow:hidden; padding:0 22px 20px}
+.corpo.sempad{padding:0}
+
+/* --- o selo que tranquiliza (o elemento mais importante da maquete) ------- */
+.calma{background:var(--verde-fundo); border-radius:var(--r); padding:15px 16px;
+  display:flex; gap:13px; align-items:flex-start; margin-bottom:14px}
+.calma .ic{flex:0 0 auto; width:38px; height:38px; border-radius:50%;
+  background:var(--verde); display:grid; place-items:center}
+.calma h2{font-family:var(--display); font-size:16.5px; line-height:1.25;
+  margin-bottom:4px; letter-spacing:-.01em}
+.calma p{font-size:13.5px; line-height:1.45; color:var(--ink-2)}
+
+/* --- cartões de risco ---------------------------------------------------- */
+.lista{display:flex; flex-direction:column; gap:9px}
+.item{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r-sm);
+  padding:12px 14px; display:flex; gap:13px; align-items:flex-start;
+  box-shadow:0 1px 2px rgba(20,61,43,.04)}
+.item .ic{flex:0 0 auto; width:40px; height:40px; border-radius:11px;
+  display:grid; place-items:center; background:var(--surface-2)}
+.item .tx{flex:1 1 auto; min-width:0}
+.item .tt{font-family:var(--display); font-size:15px; line-height:1.25;
+  display:flex; align-items:center; gap:7px; margin-bottom:3px}
+.item .ds{font-size:13px; line-height:1.42; color:var(--ink-2)}
+.item .mais{font-size:12.5px; color:var(--verde); font-family:var(--display);
+  margin-top:6px; display:inline-block}
+.item.ok .ic{background:var(--verde-fundo)}
+.item.atencao .ic{background:#FDF2D9}
+.item.lacuna{border-style:dashed; border-color:#B9D3F0; background:#F7FBFF}
+.item.lacuna .ic{background:var(--azul-fundo)}
+.item.urgente{border-color:var(--vermelho); background:#FDF0F0}
+.item.urgente .ic{background:#F8DCDC}
+
+/* etiqueta pequena */
+.et{font-family:var(--display); font-size:9.5px; letter-spacing:.09em;
+  text-transform:uppercase; padding:3px 7px; border-radius:5px;
+  background:var(--surface-2); color:var(--ink-3); white-space:nowrap}
+.et.ok{background:var(--verde-fundo); color:var(--verde)}
+.et.at{background:#FDF2D9; color:#9A6B06}
+.et.lac{background:var(--azul-fundo); color:var(--azul)}
+.et.urg{background:#F8DCDC; color:var(--vermelho)}
+
+/* A esmaecida no pé do corpo. Sem ela o último cartão parece CORTADO -- que
+   lê como defeito. Com ela, lê como "tem mais, é só rolar". */
+.corpo{position:relative}
+.corpo::after{content:""; position:absolute; left:0; right:0; bottom:0; height:46px;
+  background:linear-gradient(to bottom, rgba(242,247,242,0), var(--bg) 78%);
+  pointer-events:none}
+.corpo.sempad::after{display:none}
+
+/* --- a fonte, sempre visível -------------------------------------------- */
+.fonte{font-size:11px; color:var(--ink-3); margin-top:7px; display:flex;
+  align-items:center; gap:5px; line-height:1.3}
+
+/* --- barra de navegação de baixo ---------------------------------------- */
+.nav{flex:0 0 auto; height:76px; border-top:1px solid var(--rule);
+  background:var(--surface); display:flex; align-items:flex-start;
+  padding:9px 10px 0; gap:2px}
+.nav a{flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:4px;
+  font-size:10.5px; color:var(--ink-3); font-family:var(--display);
+  text-decoration:none; letter-spacing:.01em}
+.nav a.on{color:var(--verde)}
+
+/* --- blocos de mapa ------------------------------------------------------ */
+.mapa{position:relative; width:100%; background:var(--agua); overflow:hidden}
+.legenda-mapa{position:absolute; left:14px; bottom:14px; right:14px;
+  background:rgba(255,255,255,.95); border-radius:var(--r-sm); padding:11px 13px;
+  box-shadow:var(--sombra); backdrop-filter:blur(6px)}
+.legenda-mapa .ln{display:flex; align-items:center; gap:9px; font-size:12.5px;
+  line-height:1.3; color:var(--ink-2)}
+.legenda-mapa .ln + .ln{margin-top:7px}
+.legenda-mapa .sw{width:17px; height:11px; border-radius:3px; flex:0 0 auto}
+
+/* --- manual (passo a passo) --------------------------------------------- */
+.passos{display:flex; flex-direction:column; gap:10px}
+.passo{display:flex; gap:12px; align-items:flex-start}
+.passo .n{flex:0 0 auto; width:27px; height:27px; border-radius:50%;
+  background:var(--verde); color:#fff; font-family:var(--display); font-size:13.5px;
+  display:grid; place-items:center; margin-top:1px}
+.passo .tx b{font-family:var(--display); font-size:14.5px; display:block;
+  margin-bottom:2px; letter-spacing:-.005em}
+.passo .tx span{font-size:13px; color:var(--ink-2); line-height:1.42}
+.nunca{background:#FDF0F0; border-radius:var(--r-sm); padding:14px 15px; margin-top:15px}
+.nunca h3{font-family:var(--display); font-size:14.5px; color:var(--vermelho);
+  margin-bottom:9px; display:flex; align-items:center; gap:7px}
+.nunca li{list-style:none; font-size:13px; color:#8A2626; line-height:1.5;
+  padding-left:19px; position:relative}
+.nunca li + li{margin-top:5px}
+.nunca li::before{content:"✕"; position:absolute; left:0; top:0;
+  color:var(--vermelho); font-size:11px; font-weight:700}
+
+/* --- folha de contato ---------------------------------------------------- */
+.grande{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:15px; display:flex; align-items:center;
+  gap:14px}
+.grande .num{font-family:var(--display); font-size:30px; letter-spacing:-.02em;
+  color:var(--verde); line-height:1}
+.grande .qq{font-size:13px; color:var(--ink-2); line-height:1.35}
+
+/* --- a folha de contato / galeria --------------------------------------- */
+body.galeria{background:#DDE8DF; font-family:var(--body); padding:40px}
+.fileira{display:flex; gap:40px; flex-wrap:wrap; justify-content:center}
+.par{display:flex; flex-direction:column; align-items:center; gap:14px}
+.par .rot{font-family:var(--display); font-size:14px; color:#2C4435;
+  text-align:center; max-width:390px}
+.par .rot b{display:block; font-size:16px; margin-bottom:3px}
+
+/* --- a caixa de contribuição: o público também alimenta o banco ---------- */
+.contrib{margin-top:14px; background:var(--surface-2); border-radius:var(--r-sm);
+  padding:14px 15px; display:flex; gap:12px; align-items:flex-start}
+.contrib b{font-family:var(--display); font-size:14px; display:block; margin-bottom:3px}
+.contrib span{font-size:12.5px; color:var(--ink-2); line-height:1.42}

@@ -1,0 +1,182 @@
+# 44 · A maquete — o app falso, tela por tela
+
+> Planejamento da peça de venda pedida em 21/12/2026: **não uma apresentação que
+> explica o projeto, e sim o produto pronto**, desenhado, como se já existisse.
+> A pessoa olha e decide se quer, sem ler nada sobre arquitetura.
+
+**Decisões tomadas:** 26 telas · celular com moldura · vetor plano e limpo · cinco
+lugares, um risco dominante cada · entrega em PNG de alta resolução mais uma galeria.
+
+---
+
+## 1 · A regra que manda em tudo
+
+> **Informar para acalmar. Nunca para assustar.**
+
+Isso não é tom de voz, é regra de desenho, e decide cada tela:
+
+| | |
+|---|---|
+| **Verde** | sabido e endereçado. **É a cor dominante da interface** |
+| **Azul** | não sabemos (a lacuna). Calmo de propósito — lacuna não é perigo |
+| **Âmbar** | merece atenção na hora, não medo antes |
+| **Vermelho** | **só** para o genuinamente urgente. Se aparecer em toda tela, deixa de significar algo |
+
+**Proibido no desenho:** caveira, triângulo de perigo como elemento principal, sirene
+piscando, tipografia de pânico, sangue, dentes de tubarão. O risco se comunica pela
+informação, não pelo susto.
+
+**Três testes que toda tela precisa passar:**
+
+1. **O teste do herói.** O olho bate primeiro no que acalma, não no que assusta. Na tela
+   da praia, o olho vai em *“pode entrar aqui”* — não na barbatana.
+2. **O teste da resposta.** Nenhum risco aparece sozinho. Se a tela mostra cobra, mostra
+   também onde tem soro. *Risco sem resposta é susto.*
+3. **O teste da fonte.** Toda afirmação carrega de onde veio, em letra pequena mas legível.
+   É o que separa a gente de um aplicativo que chuta.
+
+---
+
+## 2 · Os cinco lugares e por que cada um
+
+| lugar | risco dominante | o que ele prova |
+|---|---|---|
+| **Ouro Preto, MG** | frio e cidade tombada | que risco não é só catástrofe — é o casaco que faltou |
+| **Boa Viagem, Recife** | tubarão | a história que originou o projeto: a placa na areia |
+| **Pico do Itacolomi, OP** | cobra e trilha | risco → resposta no caso mais claro que existe |
+| **Antônio Pereira, Mariana** | barragem | o caso grave, tratado com calma e com dado real nosso |
+| **Capitólio, MG** | cânon e tempo virando | risco que muda por hora, não por estação |
+
+---
+
+## 3 · As 26 telas
+
+### Abertura (3)
+
+| # | tela | o que tem desenhado |
+|---|---|---|
+| 1 | **Busca** | “Pra onde você vai?”, campo, e três lugares sugeridos com miniatura |
+| 2 | **Datas** | calendário curto; ao escolher julho, já aparece o aviso do frio |
+| 3 | **Cartão do lugar** ✅ | o selo verde que acalma, e 5 cartões de risco com resposta |
+
+### Ouro Preto — frio e cidade tombada (4)
+
+| # | tela | o que tem desenhado |
+|---|---|---|
+| 4 | **O que levar na mala** | lista com ícones: casaco, calçado fechado, capa de chuva, lanterna |
+| 5 | **O frio, mês a mês** | barras dos 12 meses com noites abaixo de 15 °C — julho destacado |
+| 6 | **Calçado para ladeira** | corte da pedra pé-de-moleque, sola certa × sola errada |
+| 7 | **Mapa das ladeiras** | planta do centro com as ruas mais íngremes em gradiente |
+
+### Boa Viagem — tubarão (4)
+
+| # | tela | o que tem desenhado |
+|---|---|---|
+| 8 | **Mapa da praia** ✅ | faixa verde protegida, linha dos recifes, barbatanas além |
+| 9 | **Manual: entrar no mar** | 4 passos — maré, recife, horário, criança |
+| 10 | **O histórico, sem pânico** | linha do tempo 1992→hoje, incidentes por década |
+| 11 | **Postos e atendimento** | salva-vidas, UPA, hospital, com distância a pé |
+
+### Pico do Itacolomi — cobra e trilha (4)
+
+| # | tela | o que tem desenhado |
+|---|---|---|
+| 12 | **Mapa da trilha** | o percurso, o trecho de mata fechada marcado, símbolo de cobra, horários |
+| 13 | **Manual: picada de cobra** | o que fazer em 5 passos **e o bloco vermelho do que NUNCA fazer** |
+| 14 | **O que levar na trilha** | bota, calça, água, lanterna, carregador — com o porquê de cada |
+| 15 | **Onde tem soro** | mapa com a unidade designada, distância e tempo — não o hospital mais perto |
+
+### Antônio Pereira — barragem (5)
+
+| # | tela | o que tem desenhado |
+|---|---|---|
+| 16 | **Onde estão as barragens** | as três no mapa, a mancha de cada uma em cor própria, e você |
+| 17 | **O cartão que acalma** | a distância, a altura acima da mancha, o número com fonte |
+| 18 | **Se a sirene tocar** | 4 passos, rota ao ponto de encontro, o que levar, o que deixar |
+| 19 | **O ponto de encontro** | mapa com o ponto oficial, a 0,2 km, e o caminho a pé |
+| 20 | **A sirene** | onde está (293 m), como soa, quando é teste |
+
+### Capitólio — cânon e água (3)
+
+| # | tela | o que tem desenhado |
+|---|---|---|
+| 21 | **Mapa do cânon** | paredões, zona de aproximação de barco, trecho de desprendimento |
+| 22 | **Se o tempo virar** | o que fazer no lago — e o aviso do INMET repassado e atribuído |
+| 23 | **Condição de hoje** | aberto/fechado, vento, última atualização |
+
+### Transversais (3)
+
+| # | tela | o que tem desenhado |
+|---|---|---|
+| 24 | **Emergência** | números gigantes, por país, **funciona sem internet** |
+| 25 | **O que não sabemos** | as lacunas do lugar, em azul calmo, cada uma com “conte pra nós” |
+| 26 | **A aula** | o produto de escola: uma categoria de risco, com o mapa da cidade dentro |
+
+✅ = já desenhada e aprovada.
+
+---
+
+## 4 · Os mini-manuais, que são o coração
+
+Cada manual é **uma tela, sem rolagem**, com no máximo 5 passos e um bloco do que **nunca**
+fazer. São o que a pessoa salva no celular antes de viajar.
+
+**Manual de picada de cobra** — o mais importante, e o que mais contraria senso comum:
+
+> **Faça:** lave com água e sabão · mantenha a pessoa deitada e calma · mantenha o membro
+> picado **mais alto que o coração** · tire anel, relógio e pulseira antes de inchar ·
+> leve **à unidade que tem soro**, não ao hospital mais perto.
+>
+> **NUNCA:** cortar o local · chupar o veneno · fazer torniquete · dar bebida alcoólica ·
+> passar folha, pó de café ou fezes · matar a cobra para levar (fotografe de longe).
+
+Os outros quatro: **se a sirene tocar**, **entrar no mar em praia com recife**, **se o tempo
+virar no lago**, **frio e hipotermia em cidade serrana**.
+
+> **Regra de responsabilidade:** todo manual com conteúdo de saúde leva, em rodapé fixo,
+> a frase *“isto não substitui atendimento médico — ligue 192”*. Nenhum manual inventa
+> procedimento: cada passo tem de sair de fonte oficial citada (Ministério da Saúde,
+> Butantan, Defesa Civil), e os que não saírem **não entram**.
+
+---
+
+## 5 · Como as imagens são feitas
+
+Cada tela é desenhada em vetor, renderizada num navegador de verdade e exportada em PNG a
+**2× (780 × 1688 px)**. A saída é imagem — o desenho preciso é só o jeito de conseguir
+qualidade e consistência em 26 peças.
+
+- `site/maquete/base.css` — a linguagem visual: moldura, cores, tipos, componentes
+- `site/maquete/*.html` — as telas
+- `site/maquete/telas/*.png` — a entrega
+- `site/maquete/index.html` — a galeria para apresentar
+
+**Dado nas telas:** sempre que existir no banco, é real (altitude, mancha, sirene a 293 m,
+ponto de encontro a 0,2 km, telefones). O que ainda não captamos entra como **ilustrativo
+e marcado como tal no documento** — nunca apresentado ao cliente como medido.
+
+---
+
+## 6 · Ordem de produção
+
+| etapa | telas | estado |
+|---|---|---|
+| **0 · Referência** | 3, 8 | ✅ feitas e aprovadas |
+| **1 · Os manuais** | 13, 18, 9, 22 | o coração, e o que mais convence |
+| **2 · Os mapas** | 12, 16, 19, 21, 7, 15 | o maior trabalho de desenho |
+| **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | listas e gráficos, mais rápidas |
+| **4 · Entrada e saída** | 1, 2, 11, 24, 25, 26 | fecham o fluxo |
+| **5 · Galeria** | — | a página que amarra tudo para apresentar |
+
+---
+
+## 7 · O que esta maquete não é
+
+- **Não é protótipo clicável.** É imagem. Ninguém aperta nada.
+- **Não promete prazo de produto.** São 26 telas de venda, não 26 telas construídas.
+- **Não substitui o banco.** O que a maquete desenha, a captação ainda tem que ir buscar —
+  e a conta de quanto custa cada lugar continua sendo a pergunta de janeiro (`docs/43`).
+
+> O risco desta peça é exatamente o que ela cura: ela faz o produto parecer pronto.
+> Ao mostrar, dizer a frase: **“isto é o que vamos entregar; hoje temos cinco lugares e o
+> motor que gera isso.”**

@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Tira do banco a geometria real e devolve caminho SVG para a maquete.
+
+A maquete e um app falso: as telas sao imagem, nao produto. Mas o DESENHO
+nao precisa ser inventado -- e nao deve ser. Tudo que ja esta no banco
+(mancha de barragem por barragem, rua do OpenStreetMap, ponto de encontro e
+sirene do PAEBM) entra nas telas como geometria de verdade, na posicao de
+verdade. O que a maquete acrescenta e so a linguagem visual.
+
+Isso importa por dois motivos. Primeiro, honestidade: um mapa desenhado a
+mao que "parece" Antonio Pereira seria exatamente o tipo de coisa que este
+projeto acusa os outros de fazer. Segundo, e o argumento de venda mais forte
+que temos -- quando alguem perguntar "isso e so um desenho?", a resposta e
+que a mancha ali e a do PAEBM, ponto por ponto.
+
+Saida: site/maquete/geo/<cena>.json, com caminho SVG ja projetado no
+tamanho da tela. Nenhuma coordenada geografica chega ao HTML da maquete.
+
+Projecao: equirretangular local, com a correcao do cosseno da latitude do
+centro. Em alguns quilometros a distorcao e menor que a espessura do traco,
+e nao vale carregar Mercator para isso.
+
+Uso:
+    python3 -I dados/maquete_geo.py            # gera todas as cenas
+    python3 -I dados/maquete_geo.py <cena>     # gera uma
+"""
+
+import io
+import json
+import math
+import os
+import re
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+
+from geocodec import decodifica_geometria, _dec_valores  # noqa: E402
+# A MESMA conta de distancia do relatorio, de proposito. Com formula propria
+# a maquete escrevia "295 m" onde a ficha publica "293 m" -- dois metros que
+# nao mudam nada no mundo, e mudam tudo na confianca de quem confere.
+from afirmacao import distancia_km  # noqa: E402
+import relatorio as REL  # noqa: E402
+
+RAIZ = os.path.dirname(AQUI)
+DADOS_SITE = os.path.join(RAIZ, "site", "dados")
+SAIDA = os.path.join(RAIZ, "site", "maquete", "geo")
+
+R_TERRA = 6378137.0
+
+
+# --------------------------------------------------------------------------
+# leitura das camadas empacotadas
+# --------------------------------------------------------------------------
+
+def _le_camadas(arquivo):
+    """Le site/dados/<arquivo>.js e devolve {nome_da_camada: objeto}.
+
+    O arquivo e JavaScript, nao JSON: cada camada vem como
+    `SV.camadas["x"]={...};`. Em vez de puxar um interpretador, acha o
+    objeto equilibrando chaves, pulando o conteudo de string -- que e onde
+    moram as chaves falsas, porque a geometria codificada usa { e }.
+    """
+    caminho = os.path.join(DADOS_SITE, arquivo + ".js")
+    texto = io.open(caminho, encoding="utf-8").read()
+    saida = {}
+    for m in re.finditer(r'SV\.camadas\["([^"]+)"\]=', texto):
+        nome = m.group(1)
+        i = texto.index("=", m.end() - 1) + 1
+        nivel = 0
+        j = i
+        while True:
+            c = texto[j]
+            if c == '"':
+                j += 1
+                while texto[j] != '"':
+                    j += 2 if texto[j] == "\\" else 1
+            elif c == "{":
+                nivel += 1
+            elif c == "}":
+                nivel -= 1
+                if nivel == 0:
+                    break
+            j += 1
+        saida[nome] = json.loads(texto[i:j + 1])
+    return saida
+
+
+def _polilinha(s, casas):
+    """Uma linha simples: a mesma codificacao, sem estrutura de aninhamento.
+
+    As vias de `ruas.js` nao guardam `t` nem `e` -- sao sempre linha, e o
+    site as decodifica assim. Chamar decodifica_geometria com estrutura 1
+    devolveria so o primeiro ponto.
+    """
+    f = 10 ** casas
+    vals = list(_dec_valores(s))
+    pontos = []
+    ax = ay = 0
+    for i in range(0, len(vals) - 1, 2):
+        ax += vals[i]
+        ay += vals[i + 1]
+        pontos.append((ax / f, ay / f))
+    return pontos
+
+
+def _feicoes(camada):
+    """Decodifica a camada inteira: devolve [(geometria, atributos), ...]."""
+    casas = camada.get("p", 5)
+    for f in camada.get("f", []):
+        g = decodifica_geometria(f["t"], f.get("s", 1), f["c"], casas)
+        yield g, f.get("d") or {}
+
+
+# --------------------------------------------------------------------------
+# projecao
+# --------------------------------------------------------------------------
+
+class Tela:
+    """Converte (lon, lat) em (x, y) de SVG, centrado e recortado."""
+
+    def __init__(self, lon0, lat0, largura_m, larg_px, alt_px):
+        self.lon0, self.lat0 = lon0, lat0
+        self.larg_px, self.alt_px = larg_px, alt_px
+        self.escala = larg_px / largura_m          # px por metro
+        self.alt_m = alt_px / self.escala
+        self.cos = math.cos(math.radians(lat0))
+
+    def __call__(self, lon, lat):
+        x = math.radians(lon - self.lon0) * R_TERRA * self.cos
+        y = math.radians(lat - self.lat0) * R_TERRA
+        return (self.larg_px / 2 + x * self.escala,
+                self.alt_px / 2 - y * self.escala)
+
+    def dentro(self, p, folga=40):
+        return (-folga <= p[0] <= self.larg_px + folga
+                and -folga <= p[1] <= self.alt_px + folga)
+
+    def metros(self, px):
+        return px / self.escala
+
+    def distancia_m(self, a, b):
+        """Distancia em metros, pela mesma funcao que o relatorio usa."""
+        return distancia_km(a[0], a[1], b[0], b[1]) * 1000.0
+
+
+def _d(pontos, tela, fechar, casas=1):
+    """Lista de (lon, lat) -> um 'd' de <path>, ou '' se nada aparece."""
+    pts = [tela(c[0], c[1]) for c in pontos]
+    if not any(tela.dentro(p, 200) for p in pts):
+        return ""
+    # ralo: ponto que nao move mais que meio pixel nao muda o desenho
+    saida = [pts[0]]
+    for p in pts[1:]:
+        if abs(p[0] - saida[-1][0]) + abs(p[1] - saida[-1][1]) > 0.5:
+            saida.append(p)
+    if len(saida) < 2:
+        return ""
+    f = "{:." + str(casas) + "f}"
+    partes = ["M" + f.format(saida[0][0]) + " " + f.format(saida[0][1])]
+    for p in saida[1:]:
+        partes.append("L" + f.format(p[0]) + " " + f.format(p[1]))
+    if fechar:
+        partes.append("Z")
+    return "".join(partes)
+
+
+def _caminhos(geom, tela):
+    """Qualquer geometria -> lista de 'd'. Poligono vira caminho fechado."""
+    t = geom["type"]
+    c = geom["coordinates"]
+    fechar = "Polygon" in t
+    if t == "Point":
+        return []
+    if t in ("LineString",):
+        aneis = [c]
+    elif t in ("MultiLineString", "Polygon"):
+        aneis = c
+    elif t == "MultiPolygon":
+        aneis = [anel for poli in c for anel in poli]
+    else:
+        return []
+    return [d for d in (_d(a, tela, fechar) for a in aneis) if d]
+
+
+# --------------------------------------------------------------------------
+# as cenas
+# --------------------------------------------------------------------------
+
+# Antonio Pereira, Ouro Preto. ESTE ponto, e nao outro: e exatamente o que
+# dados/relatorio.py usa em DEMO para o distrito. Todo numero que a maquete
+# escreve (sirene a 293 m, ponto publico a 0,6 km) foi medido dali. Centrar
+# a cena em outro lugar faria o desenho brigar com o texto.
+AP = (-43.4800, -20.2900)
+
+# Para a tela do ponto de encontro: meio do caminho entre a casa e o
+# OUPPE003, a praca -- que e o ponto PUBLICO mais proximo. Os pontos a
+# menos de 0,6 km sao internos da mina, e o morador nao entra la.
+AP_PRACA = (-43.47729, -20.28955)
+
+# Praca Tiradentes, o centro do conjunto tombado de Ouro Preto.
+OP_CENTRO = (-43.5035, -20.3856)
+
+CENAS = {
+    # tela 16 -- onde estao as barragens, e voce
+    "ap-barragens": {
+        "centro": AP, "largura_m": 5200, "px": (390, 642),
+        "camadas": ["mancha", "ruas", "sirenes", "pontos_encontro"],
+        "voce": AP,
+    },
+    # tela 19 -- o ponto de encontro, de perto
+    "ap-ponto": {
+        "centro": AP_PRACA, "largura_m": 1300, "px": (390, 642),
+        "camadas": ["mancha", "ruas", "sirenes", "pontos_encontro", "rotas"],
+        "voce": AP,
+    },
+    # tela 7 -- o mapa das ladeiras. A inclinacao de cada rua e CALCULADA,
+    # nao estimada no olho: ver _ladeiras.
+    "op-ladeiras": {
+        "centro": OP_CENTRO, "largura_m": 1250, "px": (390, 642),
+        "camadas": ["ruas", "ladeiras"],
+        "voce": OP_CENTRO,
+    },
+}
+
+
+def _ladeiras(cena, tela):
+    """Inclinacao de cada trecho de rua, pela grade de elevacao.
+
+    COMO E FEITO, e por que assim:
+
+    A altura vem dos mesmos ladrilhos terrarium que o relatorio usa, em
+    z=13 -- cerca de 18 m por pixel nesta latitude. Medir desnivel entre
+    dois pontos a 2 m de distancia (que e a simplificacao da malha do OSM)
+    daria ruido puro: os dois cairiam no MESMO pixel e a conta seria
+    0 ou um degrau inteiro. Por isso o trecho e reamostrado a cada 45 m,
+    que e mais que o dobro do pixel, e a inclinacao sai da media do modulo
+    da rampa dos trechos reamostrados.
+
+    O que isso NAO e: a inclinacao da calcada onde a pessoa pisa. E a
+    rampa media do terreno ao longo da rua, e a tela diz isso. Ladeira de
+    pedra tem trecho curto muito mais ingreme que a media -- e a maquete
+    nao pode sugerir que mediu o que nao mediu.
+    """
+    passo = 45.0
+    altura, _, _ = REL.grade_local(cena["centro"][0], cena["centro"][1],
+                                   raio_km=1.4, z=13)
+    r = _le_camadas("ruas")["ruas"]
+    casas = r.get("p", 5)
+    saida = []
+    for via in r["vias"]:
+        pts = _polilinha(via["c"], casas)
+        if len(pts) < 2:
+            continue
+        d = _d(pts, tela, False)
+        if not d:
+            continue
+        # reamostra o tracado a cada `passo` metros
+        amostra, acumulado = [pts[0]], 0.0
+        for i in range(1, len(pts)):
+            m = distancia_km(pts[i - 1][0], pts[i - 1][1],
+                             pts[i][0], pts[i][1]) * 1000.0
+            acumulado += m
+            if acumulado >= passo:
+                amostra.append(pts[i])
+                acumulado = 0.0
+        if len(amostra) < 2:
+            amostra = [pts[0], pts[-1]]
+        rampas = []
+        for i in range(1, len(amostra)):
+            a, c = amostra[i - 1], amostra[i]
+            ha, hc = altura(a[0], a[1]), altura(c[0], c[1])
+            if ha is None or hc is None:
+                continue
+            m = distancia_km(a[0], a[1], c[0], c[1]) * 1000.0
+            if m < 15:
+                continue
+            rampas.append(abs(hc - ha) / m * 100.0)
+        if not rampas:
+            continue
+        saida.append({"d": d, "n": via.get("n", 3),
+                      "i": round(sum(rampas) / len(rampas), 1)})
+    return saida
+
+
+def _monta(nome, cena):
+    larg, alt = cena["px"]
+    tela = Tela(cena["centro"][0], cena["centro"][1], cena["largura_m"], larg, alt)
+    quer = set(cena["camadas"])
+    saida = {
+        "cena": nome,
+        "px": [larg, alt],
+        "metros_por_px": round(1 / tela.escala, 3),
+        "camadas": {},
+    }
+
+    if "ruas" in quer:
+        r = _le_camadas("ruas")["ruas"]
+        casas = r.get("p", 5)
+        por_nivel = {}
+        for via in r["vias"]:
+            d = _d(_polilinha(via["c"], casas), tela, False)
+            if d:
+                por_nivel.setdefault(str(via.get("n", 3)), []).append(d)
+        saida["camadas"]["ruas"] = {
+            "niveis": por_nivel,
+            "fonte": r.get("fonte"),
+            "licenca": r.get("licenca"),
+        }
+
+    b = _le_camadas("barragens")
+
+    if "mancha" in quer:
+        manchas = []
+        for g, d in _feicoes(b["mancha"]):
+            caminhos = _caminhos(g, tela)
+            if caminhos:
+                manchas.append({"barragem": d.get("barragem"),
+                                "chave": d.get("chave"),
+                                "d": caminhos})
+        saida["camadas"]["mancha"] = manchas
+
+    for ponto in ("sirenes", "pontos_encontro"):
+        if ponto in quer:
+            itens = []
+            for g, d in _feicoes(b[ponto]):
+                if g["type"] != "Point":
+                    continue
+                p = tela(g["coordinates"][0], g["coordinates"][1])
+                if tela.dentro(p, 10):
+                    itens.append({"x": round(p[0], 1), "y": round(p[1], 1), **d})
+            saida["camadas"][ponto] = itens
+
+    # O ponto de onde os numeros da tela sao medidos, ja em pixel, e a
+    # distancia ate o que interessa. A maquete NAO escreve numero a mao:
+    # o 293 m da sirene e o 0,6 km da praca saem daqui, da mesma conta que
+    # o relatorio faz. Se a cena mudar de centro, o texto muda junto.
+    if cena.get("voce"):
+        v = cena["voce"]
+        px = tela(v[0], v[1])
+        perto = {}
+        usa_paebm = bool(quer & {"sirenes", "pontos_encontro"})
+        for nome, filtro in (("sirene", None),
+                             ("ponto_publico", lambda d: d.get("publico") is True),
+                             ("ponto_interno", lambda d: d.get("publico") is False)):
+            if not usa_paebm:
+                break
+            fonte = b["sirenes"] if nome == "sirene" else b["pontos_encontro"]
+            melhor = None
+            for g, d in _feicoes(fonte):
+                if g["type"] != "Point":
+                    continue
+                if filtro is not None and not filtro(d):
+                    continue
+                m = tela.distancia_m(v, g["coordinates"])
+                if melhor is None or m < melhor[0]:
+                    melhor = (m, d)
+            if melhor:
+                perto[nome] = {"m": round(melhor[0]),
+                               "km": round(melhor[0] / 1000, 1),
+                               **{k: melhor[1].get(k)
+                                  for k in ("codigo", "populacao", "referencia")}}
+        saida["voce"] = {"x": round(px[0], 1), "y": round(px[1], 1),
+                         "perto": perto}
+
+    if "ladeiras" in quer:
+        saida["camadas"]["ladeiras"] = _ladeiras(cena, tela)
+
+    lad = saida["camadas"].get("ladeiras")
+    if lad:
+        inc = sorted(x["i"] for x in lad)
+        n = len(inc)
+        saida["ladeiras_resumo"] = {
+            "trechos": n,
+            "mediana": inc[n // 2],
+            "acima_de_10": round(100.0 * sum(1 for x in inc if x >= 10) / n),
+            "acima_de_20": round(100.0 * sum(1 for x in inc if x >= 20) / n),
+            "maior": inc[-1],
+        }
+
+    if "rotas" in quer:
+        rotas = []
+        for g, d in _feicoes(b["rotas"]):
+            caminhos = _caminhos(g, tela)
+            if caminhos:
+                rotas.append({"d": caminhos, **d})
+        saida["camadas"]["rotas"] = rotas
+
+    return saida
+
+
+def main(argv):
+    os.makedirs(SAIDA, exist_ok=True)
+    nomes = argv[1:] or sorted(CENAS)
+    for nome in nomes:
+        if nome not in CENAS:
+            raise SystemExit("cena desconhecida: " + nome
+                             + " (tenho: " + ", ".join(sorted(CENAS)) + ")")
+        dados = _monta(nome, CENAS[nome])
+        destino = os.path.join(SAIDA, nome + ".json")
+        io.open(destino, "w", encoding="utf-8").write(
+            json.dumps(dados, ensure_ascii=False, separators=(",", ":")))
+        resumo = []
+        for k, v in dados["camadas"].items():
+            if k == "ruas":
+                n = sum(len(x) for x in v["niveis"].values())
+            else:
+                n = len(v)
+            resumo.append(k + "=" + str(n))
+        print(nome + ": " + ", ".join(resumo)
+              + "  (" + str(os.path.getsize(destino) // 1024) + " KB)")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

@@ -93,7 +93,7 @@ informação, não pelo susto.
 | 16 | **Onde estão as barragens** | as três no mapa, a mancha de cada uma em cor própria, e você |
 | 17 | **O cartão que acalma** | a distância, a altura acima da mancha, o número com fonte |
 | 18 | **Se a sirene tocar** | 4 passos, rota ao ponto de encontro, o que levar, o que deixar |
-| 19 | **O ponto de encontro** | mapa com o ponto oficial, a 0,2 km, e o caminho a pé |
+| 19 | **O ponto de encontro** | mapa com o ponto público oficial, a 0,6 km, e o caminho a pé |
 | 20 | **A sirene** | onde está (293 m), como soa, quando é teste |
 
 ### Capitólio — cânon e água (3)
@@ -192,7 +192,7 @@ qualidade e consistência em 26 peças.
 - `site/maquete/index.html` — a galeria para apresentar
 
 **Dado nas telas:** sempre que existir no banco, é real (altitude, mancha, sirene a 293 m,
-ponto de encontro a 0,2 km, telefones). O que ainda não captamos entra como **ilustrativo
+ponto de encontro a 0,6 km, telefones). O que ainda não captamos entra como **ilustrativo
 e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 
 ---

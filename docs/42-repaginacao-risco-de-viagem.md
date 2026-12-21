@@ -761,7 +761,7 @@ Medido nos cinco relatórios do protótipo:
 | lugar | alerta em | bloco de resposta |
 |---|---|---|
 | Mariana (sede) | — | nenhum (certo) |
-| Antônio Pereira | barragem | sirene 293 m · ponto de encontro 0,2 km · 292 rotas, nenhuma validada |
+| Antônio Pereira | barragem | sirene 293 m · ponto de encontro público 0,6 km · 292 rotas, nenhuma validada |
 | Catas Altas (sede) | — | nenhum (certo) |
 | Kyoto | sismo | silêncio explicado |
 | Cusco | sismo | silêncio explicado |

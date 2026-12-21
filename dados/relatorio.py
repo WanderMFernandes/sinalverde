@@ -487,9 +487,11 @@ def n23_barragem(lugar, lon, lat):
                                   f_paebm, LIC["paebm"], vals))
 
     # campo nosso: sirene, ponto de encontro, rotas
-    def mais_perto(arq):
+    def mais_perto(arq, filtro=None):
         melhor = None
         for f in geo(arq)["features"]:
+            if filtro is not None and not filtro(f["properties"]):
+                continue
             c = f["geometry"]["coordinates"]
             km = A.distancia_km(lon, lat, c[0], c[1])
             if melhor is None or km < melhor:
@@ -506,7 +508,24 @@ def n23_barragem(lugar, lon, lat):
             "sirene_mais_proxima_km" if u == "km" else "sirene_mais_proxima",
             3, f_paebm, LIC["paebm"], {"lugar": lugar},
             numero=n, unidade=u))
-    p = mais_perto("pontos-encontro.geojson")
+    # SO PONTO PUBLICO. Isto nao e preciosismo de dado: e seguranca.
+    #
+    # Dos 95 pontos de encontro do PAEBM que consolidamos, 71 tem
+    # `publico: false` e `zoneamento: "Interno"` -- sao pontos de reuniao
+    # DENTRO da mina, para o trabalhador da empresa. O morador nao entra la,
+    # e nao tem como entrar correndo com a sirene tocando.
+    #
+    # Sem este filtro, Antonio Pereira publicava "ponto de encontro a
+    # 0,2 km", medido ate o OUPPEI017, que fica entre o canteiro de
+    # descaracterizacao do macico e o Dique 1 da Barragem Doutor, dentro da
+    # Mina Timbopeba. O ponto publico mais proximo e o OUPPE003, a 0,6 km,
+    # na parte superior da Praca principal. Tres vezes mais longe, e a
+    # diferenca entre um numero bonito e um numero que serve.
+    #
+    # Achado ao desenhar a tela 19 da maquete, que ia pintar esse 0,2 km
+    # como "da tempo".
+    p = mais_perto("pontos-encontro.geojson",
+                   lambda d: d.get("publico") is True)
     if p is not None and p <= 25:
         saida.append(A.afirma(lugar, "barragem", "ponto_de_encontro", 3,
                               f_paebm, LIC["paebm"], {"lugar": lugar},

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maquete · os mapas</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* ===========================================================================
+   OS MAPAS DA MAQUETE
+
+   Regra que vale para todos: a GEOMETRIA NAO E DESENHADA A MAO. Tudo que
+   aparece aqui -- mancha de inundacao por barragem, rua, sirene, ponto de
+   encontro -- sai do banco pelo dados/maquete_geo.py, na posicao de verdade.
+   A maquete poe a linguagem visual por cima; nao inventa o terreno.
+
+   Um mapa desenhado "parecendo" Antonio Pereira seria exatamente o que este
+   projeto acusa os outros de fazer.
+   =========================================================================== */
+.mapa-cheio{position:absolute; inset:0; background:#EDF2EC}
+.mapa-cheio svg{display:block; width:100%; height:100%}
+
+/* ruas: so orientacao. Quanto mais fina, menos importante -- e nenhuma
+   delas e rota: o aviso da propria camada diz que nao carrega sentido. */
+.r1{stroke:#FFFFFF; stroke-width:3.4; fill:none; stroke-linecap:round}
+.r2{stroke:#FFFFFF; stroke-width:2.2; fill:none; stroke-linecap:round}
+.r3{stroke:#FFFFFF; stroke-width:1.3; fill:none; stroke-linecap:round}
+.r4{stroke:#FFFFFF; stroke-width:.9;  fill:none; stroke-linecap:round;
+    stroke-dasharray:2.5 2.5}
+.rb{stroke:#D7E2D6; fill:none; stroke-linecap:round}  /* contorno das vias */
+
+/* a mancha: cor por barragem, translucida, com borda marcada.
+   Nao e vermelho-panico: e a area que a simulacao oficial alcancou, e
+   precisa ser LEGIVEL, nao assustadora. */
+/* As duas manchas se cobrem quase inteiras em Antonio Pereira. Com
+   preenchimento forte vira uma lama roxa so e ninguem distingue nada.
+   Preenchimento FRACO e contorno FORTE: a sobreposicao fica legivel,
+   porque o que diferencia as duas e a borda, nao o miolo. */
+.mancha-a{fill:#D4722E; fill-opacity:.13; stroke:#B4571B; stroke-width:1.8;
+          stroke-linejoin:round}
+.mancha-b{fill:#8A4FBF; fill-opacity:.11; stroke:#6E35A3; stroke-width:1.8;
+          stroke-linejoin:round; stroke-dasharray:5 3}
+
+.rota{stroke:#9AA8B8; stroke-width:1.2; fill:none; stroke-dasharray:3 3;
+      opacity:.75}
+
+/* A rampa das ladeiras. Escala de UMA cor so, do claro ao escuro: mapa
+   de gradiente se le pela intensidade, nao pelo arco-iris. E termina em
+   terracota, nao em vermelho -- ladeira ingreme merece calcado adequado,
+   nao medo. O vermelho fica reservado ao que e urgente de verdade. */
+.g0{stroke:#EDE4D2}   /* ate  5% -- plano */
+.g1{stroke:#E3CFA4}   /*  5-10% */
+.g2{stroke:#D9AE6E}   /* 10-15% */
+.g3{stroke:#CB8640}   /* 15-20% */
+.g4{stroke:#A85A22}   /* acima de 20% -- bem ingreme */
+.lad{fill:none; stroke-linecap:round; stroke-linejoin:round}
+
+/* cartao que flutua sobre o mapa */
+.flut{position:absolute; left:13px; right:13px; bottom:13px;
+  background:rgba(255,255,255,.96); border-radius:var(--r); padding:14px 15px;
+  box-shadow:var(--sombra); backdrop-filter:blur(8px)}
+/* a faixa verde a esquerda: AQUI mora a resposta, e so aqui */
+.flut.resposta{border-left:4px solid var(--verde); padding-left:14px}
+.flut.resposta h2{color:var(--verde-escuro)}
+.flut h2{font-family:var(--display); font-size:16px; line-height:1.25;
+  letter-spacing:-.012em; margin-bottom:5px}
+.flut p{font-size:13px; line-height:1.42; color:var(--ink-2)}
+/* display:block, e nao o flex que a .fonte herda da base.css: dentro do
+   cartao a fonte tem <b>, e no flex cada <b> virava uma coluna. */
+.flut .fonte{display:block; margin-top:9px; padding-top:8px;
+  border-top:1px solid var(--rule)}
+.chaves{display:flex; flex-direction:column; gap:5px; margin:9px 0 0}
+.chaves .ln{display:flex; align-items:center; gap:9px; font-size:12.5px;
+  color:var(--ink-2); line-height:1.3}
+.chaves .sw{width:16px; height:11px; border-radius:3px; flex:0 0 auto}
+.chaves b{color:var(--ink)}
+
+/* etiqueta sobre o mapa */
+/* AMBAR, nao verde. Verde na base.css quer dizer "sabido e enderecado";
+   uma tarja verde escrita "voce esta dentro da mancha" leria como "esta
+   tudo bem", e nao esta. Ambar e exatamente o que a regra manda: merece
+   atencao na hora, nao medo antes. O verde fica no cartao de baixo, que
+   e onde mora a resposta. */
+.selo-mapa{position:absolute; top:12px; left:13px; right:13px;
+  background:rgba(255,252,243,.97); color:#6B5209; border:1px solid #EBD79F;
+  border-radius:var(--r-sm);
+  padding:11px 13px; display:flex; gap:10px; align-items:flex-start;
+  box-shadow:0 6px 18px -10px rgba(20,61,43,.4)}
+.selo-mapa b{color:#4A3806}
+.selo-mapa b{font-family:var(--display); font-size:14px; display:block;
+  margin-bottom:2px}
+.selo-mapa span{font-size:12.5px; line-height:1.38; opacity:.94; display:block}
+
+/* Um unico rotulo no mapa das ladeiras: sem ele a malha nao se ancora em
+   lugar nenhum, e quem conhece Ouro Preto nao reconhece a propria cidade. */
+.aqui{position:absolute; transform:translate(-50%,-50%); font-family:var(--display);
+  font-size:11.5px; color:#5B4420; background:rgba(255,255,255,.92);
+  border:1px solid #E0D2B6; border-radius:20px; padding:3px 9px; white-space:nowrap;
+  box-shadow:0 2px 6px -2px rgba(90,70,30,.35)}
+.escala{position:absolute; right:13px; font-size:10px; color:#5E7366;
+  display:flex; align-items:center; gap:6px; font-family:var(--display)}
+.escala i{display:block; height:5px; border:1.4px solid #5E7366;
+  border-top:none; opacity:.85}
+</style>
+</head>
+<body class="galeria">
+<div class="fileira" id="palco"></div>
+
+<script>
+/* Desenha uma cena do dados/maquete_geo.py dentro de um <svg>.
+   Nada aqui calcula posicao: as coordenadas ja vem em pixel da tela. */
+function desenha(geo, opc){
+  opc = opc || {};
+  var W = geo.px[0], H = geo.px[1], c = geo.camadas, p = [];
+  p.push('<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice">');
+  p.push('<rect width="'+W+'" height="'+H+'" fill="#EDF2EC"/>');
+
+  // ruas por baixo de tudo: duas passadas, contorno e preenchimento, para
+  // a malha ler como mapa e nao como teia de aranha
+  if(c.ruas && !opc.semRuas){
+    var ordem = ["3","4","2","1"], larg = {1:4.8, 2:3.4, 3:2.3, 4:1.7};
+    ordem.forEach(function(n){
+      var ds = c.ruas.niveis[n]; if(!ds) return;
+      p.push('<g class="rb" stroke-width="'+larg[n]+'"><path d="'+ds.join("")+'"/></g>');
+    });
+    ordem.forEach(function(n){
+      var ds = c.ruas.niveis[n]; if(!ds) return;
+      p.push('<g class="r'+n+'"><path d="'+ds.join("")+'"/></g>');
+    });
+  }
+
+  if(c.rotas && opc.rotas)
+    p.push('<g class="rota"><path d="'+c.rotas.map(function(r){return r.d.join("");}).join("")+'"/></g>');
+
+  // a mancha por cima das ruas: e a informacao da tela
+  if(c.mancha && !opc.semMancha){
+    var cores = opc.cores || {};
+    c.mancha.forEach(function(m, i){
+      var cl = cores[m.chave] || (i === 0 ? "mancha-a" : "mancha-b");
+      p.push('<g class="'+cl+'"><path fill-rule="evenodd" d="'+m.d.join("")+'"/></g>');
+    });
+  }
+
+  if(c.sirenes && opc.sirenes)
+    c.sirenes.forEach(function(s){
+      p.push('<g transform="translate('+s.x+','+s.y+')">'
+        + '<circle r="7.5" fill="#fff" stroke="#44604F" stroke-width="1.1"/>'
+        + '<path d="M-3.4 1.6v-2a3.4 3.4 0 0 1 6.8 0v2z" fill="#44604F"/>'
+        + '<path d="M-4.4 1.6h8.8" stroke="#44604F" stroke-width="1.3" stroke-linecap="round"/>'
+        + '</g>');
+    });
+
+  /* Ponto PUBLICO e ponto INTERNO nao podem ter o mesmo desenho. O interno
+     e o ponto de reuniao da mineradora, dentro da mina: o morador nao entra
+     la. Desenhar os dois iguais seria mandar gente para um portao fechado
+     com a sirene tocando -- que e, em miniatura, o defeito que esta tela
+     encontrou no nosso proprio dado. Publico: circulo verde com visto.
+     Interno: cinza, com capacete, e sem chamar atencao. */
+  if(c.pontos_encontro && opc.pontos)
+    c.pontos_encontro.forEach(function(e){
+      if(e.publico === false){
+        p.push('<g transform="translate('+e.x+','+e.y+')" opacity=".85">'
+          + '<circle r="7.5" fill="#E7E3DB" stroke="#9A9287" stroke-width="1.3"/>'
+          + '<path d="M-3.6 1.4v-1.4a3.6 3.6 0 0 1 7.2 0v1.4z" fill="#79736A"/>'
+          + '<path d="M-4.6 1.4h9.2" stroke="#79736A" stroke-width="1.4" stroke-linecap="round"/>'
+          + '</g>');
+        return;
+      }
+      var destaque = opc.destaque && e.codigo === opc.destaque;
+      var r = destaque ? 11 : 7;
+      p.push('<g transform="translate('+e.x+','+e.y+')">'
+        + (destaque ? '<circle r="21" fill="#1B7A43" opacity=".15"/>' : '')
+        + '<circle r="'+r+'" fill="#1B7A43" stroke="#fff" stroke-width="'+(destaque?2.4:1.8)+'"/>'
+        + '<path d="M'+(-r*.42)+' 0 l'+(r*.3)+' '+(r*.32)+' l'+(r*.6)+' -'+(r*.6)+'" '
+        + 'stroke="#fff" stroke-width="'+(destaque?2.2:1.6)+'" fill="none" '
+        + 'stroke-linecap="round" stroke-linejoin="round"/></g>');
+    });
+
+  if(opc.voce)
+    p.push('<g transform="translate('+opc.voce[0]+','+opc.voce[1]+')">'
+      + '<circle r="22" fill="#257de0" opacity=".13"/>'
+      + '<circle r="9" fill="#257de0" stroke="#fff" stroke-width="3"/></g>');
+
+  p.push('</svg>');
+  return p.join("");
+}
+
+/* Desenha as ruas coloridas pela rampa calculada. Cinco faixas, e nao um
+   degrade continuo: a pessoa precisa decidir que calcado levar, nao ler
+   um numero por quarteirao. */
+function desenhaLadeiras(geo){
+  var W = geo.px[0], H = geo.px[1], L = geo.camadas.ladeiras || [], p = [];
+  p.push('<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice">');
+  p.push('<rect width="'+W+'" height="'+H+'" fill="#F6F2E9"/>');
+  var faixa = function(i){ return i < 5 ? 0 : i < 10 ? 1 : i < 15 ? 2 : i < 20 ? 3 : 4; };
+  var largura = {1:5.2, 2:4.0, 3:2.8, 4:2.0};
+  // contorno claro por baixo, para as ruas nao se colarem umas nas outras
+  p.push('<g class="lad" stroke="#FFFFFF"><path stroke-width="6" d="'
+    + L.map(function(x){ return x.d; }).join("") + '"/></g>');
+  [0,1,2,3,4].forEach(function(f){
+    [1,2,3,4].forEach(function(n){
+      var ds = L.filter(function(x){ return faixa(x.i) === f && x.n === n; });
+      if(!ds.length) return;
+      p.push('<g class="lad g'+f+'" stroke-width="'+largura[n]+'"><path d="'
+        + ds.map(function(x){ return x.d; }).join("") + '"/></g>');
+    });
+  });
+  p.push('</svg>');
+  return p.join("");
+}
+
+function molda(id, titulo, volta, corpoHTML, rodape){
+  return '<div class="par"><div class="celular" id="'+id+'"><div class="tela">'
+   + '<div class="status"><span>9:41</span><span class="dir">'
+   + '<svg width="17" height="12" viewBox="0 0 17 12"><g fill="currentColor">'
+   + '<rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>'
+   + '<rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/>'
+   + '</g></svg><span class="bat"></span></span></div>'
+   + '<div class="topo" style="padding-bottom:10px">'
+   + '<div class="voltar"><svg width="7" height="12" viewBox="0 0 7 12" fill="none">'
+   + '<path d="M6 1 1 6l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+   + '</svg>'+volta+'</div><h1 style="font-size:24px">'+titulo+'</h1></div>'
+   + '<div class="corpo sempad" style="position:relative">'+corpoHTML+'</div>'
+   + '</div></div><p class="rot">'+rodape+'</p></div>';
+}
+</script>
+
+<script>
+var FONTE_RUA = 'Ruas: OpenStreetMap (ODbL). Mancha, sirene e ponto: PAEBM / Vale S.A., consolidado por nós.';
+
+Promise.all(["ap-barragens","ap-ponto","op-ladeiras"].map(function(n){
+  return fetch("geo/"+n+".json").then(function(r){ return r.json(); });
+})).then(function(g){
+  var barr = g[0], ponto = g[1], lad = g[2];
+  var html = [];
+
+  /* Os numeros abaixo NAO sao escritos a mao: saem do mesmo arquivo de
+     geometria, calculados pelo dados/maquete_geo.py a partir do mesmo
+     ponto que o dados/relatorio.py usa. Mudou a cena, muda o texto. */
+  function km(n){ return String(n).replace(".", ","); }
+
+  /* -------------------------------------------------------------------
+     16 · ONDE ESTAO AS BARRAGENS
+     A tela mais dificil da maquete. Antonio Pereira esta DENTRO da mancha
+     oficial de duas barragens, e o banco diz isso com todas as letras.
+     Acalmar aqui nao pode ser negar o fato, entao a tela nao nega: mostra
+     a mancha inteira, diz que o lugar esta dentro -- em AMBAR, nao em
+     verde -- e so depois da a resposta, no cartao verde de baixo. A calma
+     vem de a saida existir e ser alcancavel, nao de o perigo nao existir.
+     ------------------------------------------------------------------- */
+  var vb = barr.voce;
+  html.push(molda("t-barragens", "Onde estão as barragens", "Antônio Pereira, Mariana",
+    '<div class="mapa-cheio">'
+    + desenha(barr, {sirenes:true, pontos:false, voce:[vb.x, vb.y]})
+    + '</div>'
+    + '<div class="selo-mapa">'
+      + '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 6.2v4.4M10 13.4v.1" stroke-linecap="round"/></svg>'
+      + '<div><b>Você está dentro da mancha de duas barragens.</b>'
+      + '<span>Doutor e Timbopeba. Não adianta dourar — o que importa é o que vem logo abaixo.</span></div>'
+    + '</div>'
+    + '<div class="flut resposta">'
+      + '<h2>A sirene está a ' + vb.perto.sirene.m + ' metros. Você tem até 30 minutos.</h2>'
+      + '<p>Tempo de sobra para subir a pé até a praça, que é o ponto de encontro público, a <b>' + km(vb.perto.ponto_publico.km) + ' km</b>.</p>'
+      + '<div class="chaves">'
+        + '<div class="ln"><span class="sw" style="background:#D4722E;opacity:.5;border:1.5px solid #B4571B"></span><span>Mancha da <b>Doutor</b></span></div>'
+        + '<div class="ln"><span class="sw" style="background:#8A4FBF;opacity:.45;border:1.5px dashed #6E35A3"></span><span>Mancha da <b>Timbopeba</b></span></div>'
+        + '<div class="ln"><svg width="16" height="16" viewBox="-9 -9 18 18" style="flex:0 0 auto"><circle r="7" fill="#fff" stroke="#44604F" stroke-width="1.1"/><path d="M-3.2 1.4v-1.9a3.2 3.2 0 0 1 6.4 0v1.9z" fill="#44604F"/><path d="M-4.2 1.4h8.4" stroke="#44604F" stroke-width="1.3" stroke-linecap="round"/></svg><span>As <b>' + barr.camadas.sirenes.length + ' sirenes</b> do plano, neste quadro</span></div>'
+      + '</div>'
+      + '<div class="fonte">' + FONTE_RUA + '</div>'
+    + '</div>',
+    '<b>16 · Onde estão as barragens</b>A tela mais difícil da maquete. O lugar <i>está</i> dentro da mancha de duas barragens, e o banco diz isso. A tarja de cima é âmbar, não verde: o verde fica embaixo, onde mora a resposta.'));
+
+  /* -------------------------------------------------------------------
+     19 · O PONTO DE ENCONTRO
+     Esta tela achou um defeito no nosso proprio dado, e por isso ela
+     existe assim. Ver docs/44 §4.2.
+
+     O ponto destacado e o OUPPE003, a praca -- o PUBLICO mais proximo.
+     Ha um ponto do plano a 189 m daqui, mas ele e interno da mina e o
+     morador nao entra. A tela desenha os dois, e diz qual e qual.
+
+     As rotas do plano aparecem em TRACEJADO CINZA de proposito: nao sao
+     nossas e nao foram caminhadas por nos. Pinta-las de verde seria
+     apresenta-las como validadas, que e o que o docs/41 proibe.
+     ------------------------------------------------------------------- */
+  var vp = ponto.voce;
+  html.push(molda("t-ponto", "O ponto de encontro", "Antônio Pereira, Mariana",
+    '<div class="mapa-cheio">'
+    + desenha(ponto, {sirenes:true, pontos:true, rotas:true,
+                      destaque:vp.perto.ponto_publico.codigo, voce:[vp.x, vp.y]})
+    + '</div>'
+    + '<div class="selo-mapa">'
+      + '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 6.2v4.4M10 13.4v.1" stroke-linecap="round"/></svg>'
+      + '<div><b>O ponto mais perto não serve para você.</b>'
+      + '<span>Há um a ' + vp.perto.ponto_interno.m + ' m, mas é interno da Mina Timbopeba — para o trabalhador. Morador não entra.</span></div>'
+    + '</div>'
+    + '<div class="flut resposta">'
+      + '<h2>O seu é a praça principal, a ' + km(vp.perto.ponto_publico.km) + ' km.</h2>'
+      + '<p>Ponto <b>' + vp.perto.ponto_publico.codigo + '</b> do plano oficial, previsto para <b>' + vp.perto.ponto_publico.populacao + ' pessoas</b>. Subindo, a pé, dá para chegar dentro dos 30 minutos.</p>'
+      + '<div class="chaves">'
+        + '<div class="ln"><svg width="16" height="16" viewBox="-9 -9 18 18" style="flex:0 0 auto"><circle r="7.5" fill="#1B7A43"/><path d="M-3 0l2 2 4-4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ponto de encontro <b>público</b></span></div>'
+        + '<div class="ln"><svg width="16" height="16" viewBox="-9 -9 18 18" style="flex:0 0 auto"><circle r="7" fill="#E7E3DB" stroke="#9A9287" stroke-width="1.3"/><path d="M-3.4 1.3v-1.3a3.4 3.4 0 0 1 6.8 0v1.3z" fill="#79736A"/><path d="M-4.4 1.3h8.8" stroke="#79736A" stroke-width="1.4" stroke-linecap="round"/></svg><span>Ponto <b>interno da mina</b> — não é seu</span></div>'
+        + '<div class="ln"><svg width="16" height="7" viewBox="0 0 16 7" style="flex:0 0 auto"><path d="M0 3.5h16" stroke="#9AA8B8" stroke-width="1.6" stroke-dasharray="3 3"/></svg><span>Rotas do plano — <b>nós não caminhamos</b></span></div>'
+      + '</div>'
+      + '<div class="fonte">PAEBM / Vale S.A. · ruas do OpenStreetMap (ODbL). <b>292 rotas neste raio não foram validadas por nós</b> — por isso estão tracejadas, e não em verde.</div>'
+    + '</div>',
+    '<b>19 · O ponto de encontro</b>Esta tela achou um defeito no nosso próprio dado: o relatório media até um ponto <i>interno da mina</i>, onde o morador não entra. Consertado, 0,2 km virou 0,6 km.'));
+
+
+  /* -------------------------------------------------------------------
+     7 · MAPA DAS LADEIRAS
+     Toda rua desta tela tem a rampa CALCULADA a partir da grade de
+     elevacao, reamostrada a cada 45 m -- ver _ladeiras no
+     dados/maquete_geo.py. Nenhuma cor foi escolhida no olho.
+
+     E a tela diz, no rodape, o que a conta NAO alcanca: a rampa media do
+     terreno ao longo da rua nao e a inclinacao da pedra onde o pe pisa.
+     Trecho curto de ladeira de pedra e bem mais ingreme que a media.
+     ------------------------------------------------------------------- */
+  var rl = lad.ladeiras_resumo;
+  function vir(n){ return String(n).replace(".", ","); }
+  html.push(molda("t-ladeiras", "Como são as ladeiras", "Ouro Preto, centro histórico",
+    '<div class="mapa-cheio">' + desenhaLadeiras(lad)
+      + '<div class="aqui" style="left:' + lad.voce.x + 'px; top:' + lad.voce.y + 'px">Praça Tiradentes</div></div>'
+    + '<div class="flut resposta">'
+      + '<h2>Dá para andar o centro a pé — de calçado certo.</h2>'
+      + '<p><b>' + rl.acima_de_10 + '% das ruas</b> passam de 10% de inclinação, <b>' + rl.acima_de_20 + '%</b> passam de 20%, e a mais íngreme chega a <b>' + vir(rl.maior) + '%</b>.</p>'
+      + '<div class="chaves">'
+        + '<div class="ln"><span class="sw" style="background:#EDE4D2"></span><span>até 5% — <b>plano</b></span></div>'
+        + '<div class="ln"><span class="sw" style="background:#E3CFA4"></span><span>5 a 10% — rampa suave</span></div>'
+        + '<div class="ln"><span class="sw" style="background:#D9AE6E"></span><span>10 a 15% — <b>sobe</b></span></div>'
+        + '<div class="ln"><span class="sw" style="background:#CB8640"></span><span>15 a 20% — puxado</span></div>'
+        + '<div class="ln"><span class="sw" style="background:#A85A22"></span><span>acima de 20% — <b>bem íngreme</b></span></div>'
+      + '</div>'
+      + '<div class="fonte">Calculado por nós sobre os ladrilhos de elevação terrarium (SRTM), a cada 45 m, em ' + rl.trechos + ' trechos · ruas do OpenStreetMap (ODbL). <b>É a rampa média do terreno ao longo da rua</b> — não a inclinação da pedra onde o pé pisa, que num trecho curto é bem maior.</div>'
+    + '</div>',
+    '<b>7 · Como são as ladeiras</b>Nenhuma cor foi escolhida no olho: a rampa de cada uma das 614 ruas foi calculada sobre a grade de elevação. E o rodapé diz o que a conta não alcança.'));
+
+  document.getElementById("palco").innerHTML = html.join("");
+});
+</script>
+</body>
+</html>

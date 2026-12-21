@@ -20,10 +20,10 @@
   border-radius:var(--r-sm); padding:12px 14px; margin-top:11px}
 /* A tira azul: o que NAO sabemos, dito na propria tela de emergencia.
    E o lugar onde mais importa dizer -- confianca se ganha admitindo o limite. */
-.naosei{display:flex; gap:11px; align-items:flex-start; margin-top:9px;
+.naosei{display:flex; gap:11px; align-items:flex-start; margin-top:8px;
   background:#F7FBFF; border:1px dashed #B9D3F0; border-radius:var(--r-sm);
   padding:11px 13px}
-.naosei .tx{font-size:12.5px; line-height:1.42; color:#2E5579}
+.naosei .tx{font-size:12.5px; line-height:1.38; color:#2E5579}
 .naosei .tx b{color:#1B4E7E}
 .tira .num{font-family:var(--display); font-size:27px; color:var(--verde); line-height:1}
 .tira .qq{font-size:12.5px; color:#1E5B38; line-height:1.3}
@@ -34,7 +34,28 @@
 .nunca{padding:13px 15px; margin-top:10px}
 .nunca li{font-size:13px; line-height:1.45}
 .corpo.inteiro::after{display:none}
-.corpo.inteiro{padding-bottom:7px}
+.corpo.inteiro{padding-bottom:4px}
+/* A tira ambar do aviso oficial. REPASSE, nao alerta nosso: por isso ela diz
+   de quem e o aviso na propria tira, e nao usa vermelho. */
+.aviso{display:flex; gap:12px; align-items:flex-start; background:#FDF8EC;
+  border:1px solid #F0E0B8; border-radius:var(--r-sm); padding:11px 14px;
+  margin-top:11px}
+.aviso .ic{flex:0 0 auto; width:34px; height:34px; border-radius:10px;
+  background:#FBEFD2; display:grid; place-items:center}
+.aviso b{font-family:var(--display); font-size:14px; display:block; margin-bottom:2px}
+.aviso span{font-size:12.5px; color:var(--ink-2); line-height:1.4; display:block}
+.aviso .de{font-size:10.5px; color:#9A7A22; margin-top:4px; letter-spacing:.01em}
+/* A tira de maré. Em Boa Viagem a maré é o que decide: na maré baixa os
+   recifes aparecem e a piscina natural existe; na cheia, não existe. */
+.mare{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:12px 13px 9px; margin-top:12px}
+.mare .cab{display:flex; justify-content:space-between; align-items:baseline;
+  margin-bottom:6px}
+.mare .cab b{font-family:var(--display); font-size:13.5px}
+.mare .cab span{font-size:11.5px; color:var(--ink-3)}
+.mare .pes{display:flex; justify-content:space-between; margin-top:3px;
+  font-size:10.5px; color:var(--ink-3)}
+.mare .pes b{font-family:var(--display); color:var(--verde); font-size:11px}
 </style>
 </head>
 <body class="galeria">
@@ -167,6 +188,145 @@
     </div>
   </div></div>
   <p class="rot"><b>18 · Se a sirene tocar</b>A tela de maior responsabilidade. Mostra a rota do plano oficial e diz, na própria tela, que ela é do plano e não nossa.</p>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 9 · ANTES DE ENTRAR NO MAR. Boa Viagem. A lista do "nunca" saiu        -->
+<!-- literal do comunicado do Cemit publicado pela Semas-PE: nenhum item    -->
+<!-- foi escrito de memória, e os que não estavam lá não entraram.          -->
+<!-- ===================================================================== -->
+<div class="par">
+  <div class="celular" id="m-mar"><div class="tela">
+    <div class="status"><span>9:41</span><span class="dir">
+      <svg width="17" height="12" viewBox="0 0 17 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></g></svg><span class="bat"></span></span></div>
+
+    <div class="topo">
+      <div class="voltar"><svg width="7" height="12" viewBox="0 0 7 12" fill="none"><path d="M6 1 1 6l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Boa Viagem, Recife</div>
+      <h1 class="m">Antes de entrar no mar</h1>
+    </div>
+
+    <div class="corpo inteiro" style="overflow:visible">
+      <div class="calma">
+        <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 14c2.2 0 2.2 2 4.4 2s2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2M2 8.5c2.2 0 2.2 2 4.4 2s2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2"/></svg></div>
+        <div>
+          <h2>Dá para tomar banho aqui — dentro dos recifes.</h2>
+          <p>Os recifes formam piscinas naturais — é nelas que o Cemit manda entrar. Fora deles, mar aberto.</p>
+        </div>
+      </div>
+
+      <div class="mare">
+        <div class="cab"><b>A maré decide</b><span>15 de novembro</span></div>
+        <svg width="100%" viewBox="0 0 346 62" fill="none" style="display:block">
+          <rect x="128" y="6" width="62" height="52" rx="6" fill="#E6F2EA"/>
+          <line x1="0" y1="58" x2="346" y2="58" stroke="#DCE9DF" stroke-width="1"/>
+          <path d="M0 31 C 25 22, 45 16, 69 16 C 95 16, 130 51, 157 51 C 185 51, 220 16, 245 16 C 272 16, 310 52, 335 52 L346 50"
+                stroke="#7FC0E3" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="69"  cy="16" r="3.6" fill="#4A9ECD"/>
+          <circle cx="157" cy="51" r="4.6" fill="#1B7A43"/>
+          <circle cx="245" cy="16" r="3.6" fill="#4A9ECD"/>
+          <text x="157" y="40" font-size="11" font-weight="700" fill="#1B7A43" text-anchor="middle" font-family="sans-serif">0,4 m</text>
+        </svg>
+        <div class="pes"><span>04h47 · 2,3 m</span><b>10h53 · hora de entrar</b><span>17h00 · 2,3 m</span></div>
+      </div>
+
+      <div class="nunca">
+        <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M4.4 15.6 15.6 4.4"/></svg>Não entre na água</h3>
+        <ul>
+          <li><b>Fora dos recifes</b>, em qualquer maré</li>
+          <li>No <b>começo da manhã</b> ou no <b>fim da tarde</b></li>
+          <li>Com <b>ferida</b>, sangramento ou bebida</li>
+          <li>Com a <b>água turva</b>, ou perto de foz de rio</li>
+          <li>Na <b>maré alta</b>, em lua cheia ou nova</li>
+          <li><b>Sozinho</b>, ou com objeto brilhando</li>
+        </ul>
+      </div>
+
+      <div class="naosei">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <div class="tx"><b>O que não sabemos:</b> onde exatamente a piscina natural se forma hoje — muda com a maré. <b>Olhe na maré baixa:</b> onde o recife aparece, a proteção existe.</div>
+      </div>
+    </div>
+
+    <div class="resp">
+      <div class="l1">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.6M10 13.6v.1" stroke-linecap="round"/></svg>
+        <p>A <b>placa na areia e a bandeira do salva-vidas</b> mandam mais que esta tela. Emergência: <b>193</b>.</p>
+      </div>
+      <div class="src">Fonte: <b>Cemit</b> — Comitê Estadual de Monitoramento dos Incidentes com Tubarões, comunicado publicado pela <b>Semas-PE</b>. A lista acima é a dele, item por item.</div>
+    </div>
+  </div></div>
+  <p class="rot"><b>9 · Antes de entrar no mar</b>O herói é a faixa verde: dá para entrar. A maré diz quando. A lista vermelha é do Cemit, item por item — nada foi escrito de memória.</p>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 22 · ANTES DO PASSEIO DE LANCHA. Capitólio.                           -->
+<!-- Esta tela MUDOU de desenho durante a producao. Ela ia ser um manual    -->
+<!-- de "o que fazer se o tempo virar no lago" -- e nao existe orientacao   -->
+<!-- oficial publicada disso. Entao ou eu inventava procedimento, o que a   -->
+<!-- regra proibe, ou mudava a tela. Mudei: ela mostra o que o Estado       -->
+<!-- efetivamente colocou em pe, que e o que de fato tranquiliza, e declara -->
+<!-- a lacuna no lugar de preenche-la com chute.                            -->
+<!-- Nao tem bloco vermelho de proposito: ali nao ha nada urgente.          -->
+<!-- ===================================================================== -->
+<div class="par">
+  <div class="celular" id="m-lago"><div class="tela">
+    <div class="status"><span>9:41</span><span class="dir">
+      <svg width="17" height="12" viewBox="0 0 17 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></g></svg><span class="bat"></span></span></div>
+
+    <div class="topo">
+      <div class="voltar"><svg width="7" height="12" viewBox="0 0 7 12" fill="none"><path d="M6 1 1 6l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Capitólio · Lago de Furnas</div>
+      <h1 class="m">Antes do passeio de lancha</h1>
+    </div>
+
+    <div class="corpo inteiro" style="overflow:visible">
+      <div class="calma">
+        <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M3 20 9 6l4 8 2-3 6 9"/><path d="M9 6l2.2 4.6"/></svg></div>
+        <div>
+          <h2>Um geólogo percorre os cânions todo dia.</h2>
+          <p>Depois de 2022 o Estado mapeou os paredões, pôs análise diária, obra de contenção e fiscalização da Marinha.</p>
+        </div>
+      </div>
+
+      <div class="aviso">
+        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#C08A10" stroke-width="2" stroke-linecap="round"><path d="M4 15a4 4 0 0 1 .6-7.9 5.5 5.5 0 0 1 10.6-1A4.5 4.5 0 0 1 19 15H4Z"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/></svg></div>
+        <div>
+          <b>Chuva forte hoje, das 14h às 23h</b>
+          <span>Com aviso em vigor, a entrada no cânion pode ser suspensa. Quem decide é o condutor e a Marinha — pergunte antes de pagar.</span>
+          <span class="de">Aviso do INMET, repassado. Não é alerta nosso.</span>
+        </div>
+      </div>
+
+      <div class="passos" style="margin-top:13px">
+        <div class="passo"><span class="n">1</span><div class="tx">
+          <b>Pergunte se o barco tem capacete</b>
+          <span>O uso de capacete a bordo passou a ser orientado aos profissionais náuticos. Se não tem, não é esse barco.</span></div></div>
+        <div class="passo"><span class="n">2</span><div class="tx">
+          <b>Som alto, não</b>
+          <span>A restrição de som mecânico é regra: vibração pode abrir trinca na rocha.</span></div></div>
+      </div>
+
+      <div class="naosei">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <div class="tx"><b>O que não sabemos:</b> não há regra publicada de distância mínima entre o barco e o paredão. <b>Não encontramos esse número</b> — e preferimos dizer isso a inventar um.</div>
+      </div>
+
+      <div class="tira">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">
+          <path d="M12 2.6 4 6v6.2c0 4.6 3.4 8 8 9.2 4.6-1.2 8-4.6 8-9.2V6l-8-3.4Z"/><path d="m9 12 2.2 2.2L15.4 10"/>
+        </svg>
+        <div class="qq"><b>Rede Integrada de Proteção ao Turismo:</b> PM, Bombeiros, Marinha e Defesa Civil, nos três municípios do lago.</div>
+      </div>
+    </div>
+
+    <div class="resp">
+      <div class="l1">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 6v4.6M10 13.6v.1" stroke-linecap="round"/></svg>
+        <p>Quem suspende o passeio é a <b>Marinha, a Defesa Civil e o condutor</b> — não esta tela. Emergência: <b>193</b>.</p>
+      </div>
+      <div class="src">Fontes: <b>Agência Minas / Secult-MG</b>, plano “Reviva Capitólio — Viva o Mar de Minas” · aviso meteorológico do <b>INMET</b>.</div>
+    </div>
+  </div></div>
+  <p class="rot"><b>22 · Antes do passeio de lancha</b>Era para ser “se o tempo virar no lago”. Não existe orientação oficial publicada disso — então a tela mostra o que o Estado pôs em pé e declara a lacuna, em vez de inventar passo.</p>
 </div>
 
 </div>

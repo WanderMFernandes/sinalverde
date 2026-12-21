@@ -121,22 +121,62 @@ informação, não pelo susto.
 Cada manual é **uma tela, sem rolagem**, com no máximo 5 passos e um bloco do que **nunca**
 fazer. São o que a pessoa salva no celular antes de viajar.
 
-**Manual de picada de cobra** — o mais importante, e o que mais contraria senso comum:
+**Manual de picada de cobra** — o mais importante, e o que mais contraria senso comum.
+O conteúdo abaixo é o do **Ministério da Saúde**, conferido na origem
+(`gov.br/saude` → animais peçonhentos → primeiros socorros):
 
-> **Faça:** lave com água e sabão · mantenha a pessoa deitada e calma · mantenha o membro
-> picado **mais alto que o coração** · tire anel, relógio e pulseira antes de inchar ·
-> leve **à unidade que tem soro**, não ao hospital mais perto.
+> **Faça:** repouso até chegar ao pronto-socorro · se foi braço ou perna, mantenha essa
+> parte **elevada** · tire anéis, pulseiras, fitas amarradas e calçados apertados · lave
+> com água e sabão **se isso puder ser feito sem atrasar o atendimento** · se tiver foto
+> do animal, mostre à equipe; ou descreva-o.
 >
-> **NUNCA:** cortar o local · chupar o veneno · fazer torniquete · dar bebida alcoólica ·
-> passar folha, pó de café ou fezes · matar a cobra para levar (fotografe de longe).
-
-Os outros quatro: **se a sirene tocar**, **entrar no mar em praia com recife**, **se o tempo
-virar no lago**, **frio e hipotermia em cidade serrana**.
+> **NUNCA:** amarrar nem usar torniquete · cortar, queimar, espremer ou tentar sugar a
+> peçonha · aplicar pó de café, álcool, terra, folhas ou fezes no local.
 
 > **Regra de responsabilidade:** todo manual com conteúdo de saúde leva, em rodapé fixo,
 > a frase *“isto não substitui atendimento médico — ligue 192”*. Nenhum manual inventa
-> procedimento: cada passo tem de sair de fonte oficial citada (Ministério da Saúde,
-> Butantan, Defesa Civil), e os que não saírem **não entram**.
+> procedimento: cada passo tem de sair de fonte oficial citada, e os que não saírem
+> **não entram**.
+
+### 4.1 · O que conferir na fonte mudou
+
+A regra acima não é enfeite. Aplicada, ela corrigiu três coisas — duas no texto de um
+manual e uma no **desenho de uma tela inteira**.
+
+**No manual de cobra, duas correções.** A primeira: eu ia escrever *“não dê bebida
+alcoólica”*, que é folclore de primeiros socorros. O texto oficial fala em **não aplicar
+álcool no local da picada**, que é outra coisa. A segunda: eu ia escrever *“não mate a
+cobra para levar”* como proibição; o oficial resolve isso pelo lado positivo —
+**fotografe ou descreva** — e a tela hoje diz, com todas as letras, que não precisa matar.
+
+**Na tela 22, a mudança foi de desenho.** Ela ia ser *“se o tempo virar no lago”*, um
+manual de passos. Procurando a fonte, o achado foi que **não existe orientação oficial
+publicada de o que fazer se o tempo virar durante um passeio em Capitólio** — e ainda:
+em 8 de janeiro de 2022, quando o paredão caiu sobre as lanchas, **o alerta de chuva
+forte já tinha saído**. A informação existia e não chegou a quem estava no barco.
+
+Diante disso havia duas saídas: inventar o procedimento, que a regra proíbe, ou mudar a
+tela. Mudamos. A tela 22 virou **“Antes do passeio de lancha”** e mostra:
+
+- o que o Estado **efetivamente colocou em pé** — estudo geológico dos cânions concluído,
+  **análise diária por geólogo**, obra de contenção, capacete a bordo, restrição de som
+  mecânico (vibração abre trinca), Rede Integrada de Proteção ao Turismo nos três
+  municípios. Fonte: Agência Minas / Secult-MG, plano “Reviva Capitólio”;
+- o **aviso do INMET repassado**, dito na própria tira que é do INMET e não nosso;
+- e a **lacuna declarada**: não há regra publicada de distância mínima entre o barco e o
+  paredão. Não encontramos esse número, e a tela diz isso.
+
+Essa tela é a melhor prova de que a regra funciona: o produto ficou **mais** convincente
+por não ter inventado o passo que faltava.
+
+**Na tela 9, a fonte deu mais do que eu tinha.** O comunicado do **Cemit** publicado pela
+Semas-PE traz a lista inteira de condições em que não se deve entrar na água, e o
+enquadramento positivo — **piscinas naturais protegidas por recifes, na maré baixa**. A
+tela usa a lista dele, item por item, e a maré virou um gráfico, porque em Boa Viagem é a
+maré que decide.
+
+Os outros manuais previstos: **se a sirene tocar** (feito), **frio e hipotermia em cidade
+serrana**.
 
 ---
 
@@ -162,7 +202,7 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 | etapa | telas | estado |
 |---|---|---|
 | **0 · Referência** | 3, 8 | ✅ feitas e aprovadas |
-| **1 · Os manuais** | 13, 18, 9, 22 | o coração, e o que mais convence |
+| **1 · Os manuais** | 13, 18, 9, 22 | ✅ feitas — 22 redesenhada, ver §4.1 |
 | **2 · Os mapas** | 12, 16, 19, 21, 7, 15 | o maior trabalho de desenho |
 | **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | listas e gráficos, mais rápidas |
 | **4 · Entrada e saída** | 1, 2, 11, 24, 25, 26 | fecham o fluxo |

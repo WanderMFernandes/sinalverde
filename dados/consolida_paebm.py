@@ -383,7 +383,26 @@ def camada_rotas(base):
     return saida
 
 def camada_pontos(base, frag, tipo, campos):
-    saida = []
+    """Pontos de uma camada, UMA VEZ CADA, com a lista de barragens que servem.
+
+    UMA SIRENE É UMA SIRENE, mesmo aparecendo em dois planos.
+
+    O sistema de alerta da Mina de Timbopeba atende Doutor, Timbopeba e
+    Natividade ao mesmo tempo, e o PAEBM de cada barragem traz o sistema
+    inteiro. Sem dedupe, a MESMA sirene fisica -- mesmo codigo, mesma
+    coordenada ate a sexta casa -- entrava no banco duas vezes, e quem
+    contasse features contava 70 sirenes onde ha 50. A ficha de Antonio
+    Pereira publicava 25 onde ha 13.
+
+    Nao e erro de arredondamento: e o dobro, num numero que o morador le
+    como "quantas sirenes me protegem". E o mesmo dedupe que
+    `camada_pontos_encontro` ja fazia desde o inicio -- esta camada e que
+    tinha ficado de fora.
+
+    `barragem` continua existindo, com a primeira barragem vista, para
+    nao quebrar quem ja lia o campo; `barragens` traz todas, em ordem.
+    """
+    vistos, saida = {}, []
     for chave, (d, rotulo, mun) in FONTES.items():
         dd = os.path.join(base, d)
         alvos = [f for f in (os.listdir(dd) if os.path.isdir(dd) else [])
@@ -399,10 +418,22 @@ def camada_pontos(base, frag, tipo, campos):
                     if v:
                         props[destino] = v
                 lon, lat = ft["geometry"]["coordinates"][:2]
-                saida.append({"type": "Feature", "properties": props,
-                              "geometry": {"type": "Point",
-                                           "coordinates": [round(lon, 6),
-                                                           round(lat, 6)]}})
+                lon, lat = round(lon, 6), round(lat, 6)
+                # A chave e codigo + posicao: duas sirenes de codigo igual em
+                # lugares diferentes sao duas sirenes, e as duas ficam.
+                k = (props.get("codigo"), lon, lat)
+                if k in vistos:
+                    ja = vistos[k]["properties"]
+                    if rotulo not in ja["barragens"]:
+                        ja["barragens"].append(rotulo)
+                        ja["chaves"].append(chave)
+                    continue
+                props["barragens"] = [rotulo]
+                props["chaves"] = [chave]
+                ft2 = {"type": "Feature", "properties": props,
+                       "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+                vistos[k] = ft2
+                saida.append(ft2)
     return saida
 
 def camada_estruturas(base):

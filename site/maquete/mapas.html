@@ -476,7 +476,7 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
      vem de a saida existir e ser alcancavel, nao de o perigo nao existir.
      ------------------------------------------------------------------- */
   var vb = barr.voce;
-  html.push(molda("t-barragens", "Onde estão as barragens", "Antônio Pereira, Mariana",
+  html.push(molda("t-barragens", "Onde estão as barragens", "Antônio Pereira, Ouro Preto",
     '<div class="mapa-cheio">'
     + desenha(barr, {sirenes:true, pontos:false, voce:[vb.x, vb.y]})
     + '</div>'
@@ -511,7 +511,7 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
      apresenta-las como validadas, que e o que o docs/41 proibe.
      ------------------------------------------------------------------- */
   var vp = ponto.voce;
-  html.push(molda("t-ponto", "O ponto de encontro", "Antônio Pereira, Mariana",
+  html.push(molda("t-ponto", "O ponto de encontro", "Antônio Pereira, Ouro Preto",
     '<div class="mapa-cheio">'
     + desenha(ponto, {sirenes:true, pontos:true, rotas:true,
                       destaque:vp.perto.ponto_publico.codigo, voce:[vp.x, vp.y]})

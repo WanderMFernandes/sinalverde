@@ -48,6 +48,8 @@ icone como PNG em base64. O icone e descartado: fica o `cod_icone`, que e o
 numero, e a pagina desenha o que quiser com ele. Sobra ~1 KB por municipio.
 
     python3 -I dados/previsao.py
+    python3 -I dados/previsao.py --municipios 3112802=Capitólio \\
+            --saida site/maquete/dados/previsao-capitolio.json
 """
 
 import datetime
@@ -78,6 +80,31 @@ MUNICIPIOS = {
 # Quanto tempo a previsao vale na tela. 36 h cobre "capturei ontem a noite,
 # apresento amanha de manha" e nao cobre "capturei na semana passada".
 VALIDADE_H = 36
+
+
+def opcoes(argv):
+    """--municipios '3112802=Capitolio,...' e --saida <arquivo>.
+
+    Sem argumento nenhum, nada muda: roda os tres do piloto e grava em
+    mapa/previsao.json, como sempre. As opcoes existem para capturar um
+    municipio que NAO e do piloto sem sujar o arquivo do site -- a maquete
+    precisa de Capitolio, e Capitolio nao tem ficha nem mapa aqui.
+    """
+    def pega(nome, padrao):
+        return argv[argv.index(nome) + 1] if nome in argv else padrao
+
+    municipios = MUNICIPIOS
+    crus = pega("--municipios", None)
+    if crus:
+        municipios = {}
+        for par in crus.split(","):
+            cod, _, nome = par.partition("=")
+            cod, nome = cod.strip(), nome.strip()
+            if not (cod.isdigit() and len(cod) == 7 and nome):
+                raise SystemExit("--municipios quer 'codigoIBGE=Nome', "
+                                 "separados por virgula; veio %r" % par)
+            municipios[cod] = nome
+    return municipios, pega("--saida", SAIDA)
 
 # Campos que ficam de cada turno. Tudo o mais e icone em base64.
 CAMPOS = ("resumo", "temp_max", "temp_min", "int_vento", "dir_vento",
@@ -187,6 +214,8 @@ def nossos_avisos(bruto):
 
 
 def main():
+    global MUNICIPIOS
+    MUNICIPIOS, saida = opcoes(sys.argv[1:])
     agora = datetime.datetime.now(datetime.timezone.utc)
     print("1. previsao por municipio")
     previsao = {}
@@ -206,7 +235,9 @@ def main():
     print("\n2. avisos ativos")
     avisos = nossos_avisos(baixa(AVISOS))
     if not avisos:
-        print("   nenhum aviso ativo alcanca os tres municipios")
+        print("   nenhum aviso ativo alcanca %s" % (
+            "os tres municipios" if len(MUNICIPIOS) == 3
+            else "os municipios pedidos"))
     for a in avisos:
         print(f"   [{a['quando']}] {a['descricao']} · {a['severidade']} "
               f"· {a['inicio']} a {a['fim']} · {', '.join(a['municipios'])}")
@@ -227,10 +258,11 @@ def main():
         "previsao": previsao,
         "avisos": avisos,
     }
-    with io.open(SAIDA, "w", encoding="utf-8") as fh:
+    os.makedirs(os.path.dirname(saida), exist_ok=True)
+    with io.open(saida, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
-    kb = os.path.getsize(SAIDA) / 1024
-    print(f"\n-> {SAIDA}  ({kb:.1f} KB, {len(previsao)} municipios, "
+    kb = os.path.getsize(saida) / 1024
+    print(f"\n-> {saida}  ({kb:.1f} KB, {len(previsao)} municipios, "
           f"{len(avisos)} avisos)")
     print(f"   vale ate {(agora + datetime.timedelta(hours=VALIDADE_H)).replace(microsecond=0).isoformat()}")
     return 0

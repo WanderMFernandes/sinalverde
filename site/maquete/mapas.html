@@ -148,6 +148,30 @@
    grade de elevacao que da o "+357 m" escrito ao lado. */
 .cv{fill:none; stroke:#BCCDB6; stroke-width:.55}
 .cv-m{fill:none; stroke:#A3B89C; stroke-width:.95}
+
+/* ===========================================================================
+   ONDE TEM SORO (tela 15)
+
+   Tres estados, e nenhuma cor aqui e escolha estetica:
+
+     verde  o municipio tem unidade de referencia COM soro botropico --
+            jararaca, jararacucu e urutu, que sao a maioria esmagadora
+            das picadas de cobra no Brasil. "Sabido e enderecado."
+     ambar  tem unidade, mas SEM botropico. Quase sempre so escorpionico.
+            E o ponto da tela inteira: "tem hospital" e "trata picada de
+            cobra" nao sao a mesma coisa, e so a lista oficial diz qual e
+            qual -- num PDF de 21 paginas, por estado.
+     cinza  nao tem unidade de referencia nenhuma.
+
+   VERMELHO NAO ENTRA. Municipio sem unidade nao e emergencia: e
+   distancia a percorrer, e quem decide o que fazer com ela e o 192.
+   Pintar 105 municipios de vermelho faria um mapa de panico a partir de
+   um dado que serve para planejar.
+   =========================================================================== */
+.sr-trata{fill:#CFE6D4; stroke:#FFFFFF; stroke-width:.7; stroke-linejoin:round}
+.sr-parcial{fill:#F3DFAE; stroke:#FFFFFF; stroke-width:.7; stroke-linejoin:round}
+.sr-nenhuma{fill:#E7E7E4; stroke:#FFFFFF; stroke-width:.7; stroke-linejoin:round}
+.sr-fundo{fill:#F4F6F3}
 </style>
 </head>
 <body class="galeria">
@@ -335,6 +359,39 @@ function desenhaTrilhas(geo, opc){
   return p.join("");
 }
 
+/* O mapa do soro: nada aqui decide cor. Cada municipio ja chega
+   classificado pelo dados/maquete_geo.py, cruzando a lista do Ministerio
+   com a malha do IBGE. */
+function desenhaSoro(geo, opc){
+  opc = opc || {};
+  var W = geo.px[0], H = geo.px[1], m = geo.camadas.soro, p = [];
+  p.push('<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice">');
+  p.push('<rect class="sr-fundo" width="'+W+'" height="'+H+'"/>');
+  ["nenhuma","trata","parcial"].forEach(function(k){
+    var d = m.municipios[k];
+    if(d && d.length)
+      p.push('<path class="sr-'+k+'" fill-rule="evenodd" d="'+d.join("")+'"/>');
+  });
+
+  // UM MARCADOR SO. Com o estado inteiro na tela, a portaria do parque e
+  // o hospital ficam a menos de 2 px um do outro: dois marcadores
+  // virariam um borrao, e dariam a impressao falsa de que ha duas
+  // coisas distantes ali. O cartao abaixo diz a distancia real.
+  //
+  // Cruz, e nao coracao nem alvo: e um hospital, e o desenho diz so isso.
+  var a = m.a_sua;
+  p.push('<g transform="translate('+a.x+','+a.y+')">'
+    + '<circle r="22" fill="#1B7A43" opacity=".13"/>'
+    + '<circle r="10" fill="#1B7A43" stroke="#fff" stroke-width="2.4"/>'
+    + '<path d="M0 -4.8V4.8M-4.8 0H4.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<text class="cume" x="0" y="-17" text-anchor="middle" '
+    + 'stroke="#F4F6F3" stroke-width="3.4" paint-order="stroke">você está aqui</text>'
+    + '</g>');
+
+  p.push('</svg>');
+  return p.join("");
+}
+
 function molda(id, titulo, volta, corpoHTML, rodape){
   return '<div class="par"><div class="celular" id="'+id+'"><div class="tela">'
    + '<div class="status"><span>9:41</span><span class="dir">'
@@ -354,10 +411,10 @@ function molda(id, titulo, volta, corpoHTML, rodape){
 <script>
 var FONTE_RUA = 'Ruas: OpenStreetMap (ODbL). Mancha, sirene e ponto: PAEBM / Vale S.A., consolidado por nós.';
 
-Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha"].map(function(n){
+Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-minas"].map(function(n){
   return fetch("geo/"+n+".json").then(function(r){ return r.json(); });
 })).then(function(g){
-  var barr = g[0], ponto = g[1], lad = g[2], itc = g[3];
+  var barr = g[0], ponto = g[1], lad = g[2], itc = g[3], sor = g[4];
   var html = [];
 
   /* Os numeros abaixo NAO sao escritos a mao: saem do mesmo arquivo de
@@ -526,6 +583,53 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha"].map(fun
     + '</div></div>',
     '<b>12 · Dá tempo de subir?</b>A regra das 11h é do parque, não nossa, e é o que decide o dia. As curvas de nível respondem a pergunta no olho; o “+357 m” é a mesma coisa em algarismo. Em azul, o quanto desse caminho o mapa colaborativo não tem.'));
 
+
+
+  /* -------------------------------------------------------------------
+     15 · ONDE TEM SORO
+
+     Esta era a lacuna `lacuna_unidade_soro`, aberta desde a primeira
+     ficha. O banco sabia o hospital mais perto e nao sabia se aquele
+     hospital TEM soro -- e para quem acabou de ser picado essas duas
+     coisas nao sao parecidas.
+
+     A lista existe, e oficial, e nunca esteve escondida: Ministerio da
+     Saude, um PDF por estado. O que nao existe e ela em forma de
+     resposta a "estou aqui, para onde eu vou". Esta tela e isso.
+
+     POR QUE O QUADRO E REGIONAL e nao do parque: a boa noticia (a
+     Santa Casa, com os seis soros, a 5,8 km da portaria) cabe numa
+     frase. O que precisa de mapa e a OUTRA metade -- quantos lugares em
+     volta nao conseguem tratar. Isso so aparece de longe, e e o que
+     nenhuma pagina publica.
+
+     Nenhum numero desta tela foi escrito a mao: todos saem do cruzamento
+     da lista do Ministerio com a malha do IBGE.
+     ------------------------------------------------------------------- */
+  var so = sor.camadas.soro, sa = so.a_sua, mg = so.minas;
+  function pc(a, b){ return Math.round(a / b * 100); }
+
+  html.push(molda("t-soro", "Onde tem soro", "Pico do Itacolomi, Ouro Preto",
+    '<div class="faixa-mapa">'
+    + desenhaSoro(sor)
+    + '</div>'
+    + '<div class="sob">'
+    + '<div class="flut resposta" style="position:static">'
+      + '<h2>A sua tem os seis. Fica a ' + String(sa.km_da_portaria).replace(".", ",") + ' km da portaria.</h2>'
+      + '<p><b>' + sa.unidade + '</b>, ' + sa.endereco + ' — <b>' + sa.telefone + '</b>. O <b>192</b> leva você.</p>'
+      + '<div class="chaves">'
+        + '<div class="ln"><span class="sw" style="background:#CFE6D4;border:1px solid #AFCDB6"></span><span><b>' + mg.com_botropico + '</b> municípios tratam <b>jararaca</b></span></div>'
+        + '<div class="ln"><span class="sw" style="background:#F3DFAE;border:1px solid #DDC482"></span><span><b>' + mg.com_unidade_sem_botropico + '</b> têm unidade, mas <b>não para cobra</b></span></div>'
+        + '<div class="ln"><span class="sw" style="background:#E7E7E4;border:1px solid #CFCFC9"></span><span><b>' + mg.sem_unidade + '</b> não têm unidade nenhuma</span></div>'
+      + '</div>'
+      + '<div class="naosei">'
+        + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+        + '<div class="tx">O mapa é Minas inteira: <b>' + pc(mg.sem_unidade, mg.municipios) + '% dos municípios</b> não têm unidade. '
+        + 'A lista é de ' + so.atualizado_em.split("-").reverse().join("/") + ' e <b>o estoque muda sem aviso</b> — confirme pelo 192.</div>'
+      + '</div>'
+      + '<div class="fonte"><b>Quem tem qual soro:</b> Ministério da Saúde — Hospitais de Referência. <b>Os municípios:</b> malha do IBGE. <b>O ponto do hospital</b> é geocodificado por nós, não é oficial.</div>'
+    + '</div></div>',
+    '<b>15 · Onde tem soro</b>A lacuna que estava aberta desde a primeira ficha. “Tem hospital” e “trata picada de cobra” não são a mesma coisa — e só a lista oficial diz qual é qual, num PDF de 21 páginas por estado.'));
 
   document.getElementById("palco").innerHTML = html.join("");
 });

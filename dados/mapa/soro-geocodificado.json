@@ -1,0 +1,17 @@
+{
+ "tipo": "coordenadas-de-unidades-de-referencia",
+ "aviso": "COORDENADA INFERIDA, NAO OFICIAL. A lista do Ministerio da Saude e por municipio e NAO traz latitude nem longitude. Estes pontos foram geocodificados por nos, um a um, e conferidos contra o endereco publicado. Nao use para navegacao: use para saber onde procurar.",
+ "fonte": "Nominatim / OpenStreetMap, consultado em 21/12/2026",
+ "licenca": "ODbL — © colaboradores do OpenStreetMap",
+ "unidades": [
+  {
+   "cnes": "2163829",
+   "municipio": "Ouro Preto",
+   "unidade": "Santa Casa de Misericórdia",
+   "lon": -43.5098232,
+   "lat": -20.4070803,
+   "casou_com": "Santa Casa de Misericórdia de Ouro Preto, Rodovia dos Inconfidentes",
+   "confere_com_o_endereco_oficial": "o Ministério publica 'Rua José de Moringa, 620 - Vila Itacolomi'; o ponto cai na BR-356 (Rodovia dos Inconfidentes), que é o mesmo lugar pelo outro acesso. O IEF descreve a portaria do parque como 'BR 356, km 98, em frente o trevo do Hospital Santa Casa'."
+  }
+ ]
+}

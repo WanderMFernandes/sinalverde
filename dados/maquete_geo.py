@@ -240,6 +240,22 @@ CENAS = {
     # A largura de 5200 m e o minimo que ainda traz a portaria da BR-356
     # para dentro do quadro -- sem ela a pessoa nao se localiza, porque e
     # exatamente de la que ela esta olhando.
+    # O ESTADO INTEIRO, e nao a regiao. Esta cena foi desenhada primeiro
+    # com 86 km de largura, em volta de Ouro Preto, e o quadro MENTIA:
+    # Ouro Preto e Mariana sao municipios enormes e os dois sao verdes,
+    # entao a tela parecia dizer "esta tudo coberto" enquanto a legenda
+    # ao lado contava 105 municipios sem unidade nenhuma. Area e
+    # contagem discordavam, e quem olha rapido le a area.
+    #
+    # Em Minas inteira a imagem e a conta passam a dizer a mesma coisa:
+    # 570 dos 853 ficam cinza, e o cinza domina a tela porque domina o
+    # estado. A resposta local (a Santa Casa, a 5,8 km) nao precisa de
+    # mapa: cabe numa frase, e esta no cartao.
+    "soro-minas": {
+        "centro": (-45.45, -18.58), "largura_m": 1250000, "px": (390, 352),
+        "camadas": ["soro"],
+        "voce": ITACOLOMI,
+    },
     "itacolomi-trilha": {
         "centro": (-43.48750, -20.43337), "largura_m": 5600, "px": (390, 230),
         "camadas": ["trilhas", "curvas"],
@@ -439,6 +455,115 @@ def _curvas(cena, tela):
     return {"mestras": mestras, "finas": finas, "intervalo": 20}
 
 
+def _soro(cena, tela):
+    """Cada municipio do quadro, pintado pelo que a lista oficial diz.
+
+    Cruza duas fontes que nunca foram publicadas juntas:
+
+      dados/mapa/soro-mg.json            -- Ministerio da Saude: qual
+                                            unidade de referencia cada
+                                            municipio tem, e QUAIS soros
+      dados/mapa/base/mg-municipios.geojson -- IBGE: onde cada um fica
+
+    Tres estados, e a escolha de cor nao e enfeite:
+
+      trata    (verde)  tem unidade COM soro botropico -- jararaca,
+                        jararacucu e urutu, que sao a esmagadora maioria
+                        das picadas de cobra no Brasil
+      parcial  (ambar)  tem unidade, mas SEM botropico. Quase sempre so
+                        escorpionico. Chegar ali picado de jararaca e
+                        chegar e ser transferido.
+      nenhuma  (cinza)  nao tem unidade de referencia nenhuma
+
+    O ambar e o ponto da tela. "Tem hospital" e "trata picada de cobra"
+    nao sao a mesma coisa, e a lista oficial e o unico lugar onde essa
+    diferenca esta escrita -- num PDF de 21 paginas, por estado.
+
+    Vermelho fica de fora de proposito: municipio sem unidade nao e
+    emergencia, e distancia a percorrer. Quem decide o que fazer com
+    isso e o 192, nao o mapa.
+    """
+    import unicodedata
+
+    def chave(n):
+        t = unicodedata.normalize("NFD", n.lower())
+        t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+        return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+    base = os.path.join(AQUI, "mapa")
+    lista = json.load(io.open(os.path.join(base, "soro-mg.json"),
+                              encoding="utf-8"))
+    malha = json.load(io.open(os.path.join(base, "mg-municipios.geojson"
+                                           .replace("mg-", "base/mg-")),
+                              encoding="utf-8"))
+
+    por_mun = {}
+    for r in lista["unidades"]:
+        nome = r.get("municipio_ibge") or r["municipio"]
+        if nome:
+            por_mun.setdefault(chave(nome), []).append(r)
+
+    grupos = {"trata": [], "parcial": [], "nenhuma": []}
+    # contados por MUNICIPIO, e nao por caminho: municipio com ilha ou
+    # com parte separada rende mais de um <path>, e contar caminho
+    # inflaria o numero que a tela publica
+    quantos = {"trata": 0, "parcial": 0, "nenhuma": 0}
+    for f in malha["features"]:
+        nome = f["properties"]["nome"]
+        d = _caminhos(f["geometry"], tela)
+        if not d:
+            continue
+        us = por_mun.get(chave(nome), [])
+        if not us:
+            estado = "nenhuma"
+        elif any("Botrópico" in u["soros"] for u in us):
+            estado = "trata"
+        else:
+            estado = "parcial"
+        grupos[estado] += d
+        quantos[estado] += 1
+
+    # o numero do estado inteiro, que e o que ninguem publica
+    nomes_malha = {chave(f["properties"]["nome"]) for f in malha["features"]}
+    com = nomes_malha & set(por_mun)
+    com_botro = {k for k in com
+                 if any("Botrópico" in u["soros"] for u in por_mun[k])}
+
+    sc = json.load(io.open(os.path.join(base, "soro-geocodificado.json"),
+                           encoding="utf-8"))["unidades"][0]
+    px = tela(sc["lon"], sc["lat"])
+    return {
+        "municipios": grupos,
+        "no_quadro": quantos,
+        "no_quadro_total": sum(quantos.values()),
+        "minas": {
+            "municipios": len(nomes_malha),
+            "com_unidade": len(com),
+            "sem_unidade": len(nomes_malha) - len(com),
+            "com_botropico": len(com_botro),
+            "com_unidade_sem_botropico": len(com) - len(com_botro),
+            "unidades": len(lista["unidades"]),
+            "unidades_sem_botropico": len([u for u in lista["unidades"]
+                                           if "Botrópico" not in u["soros"]]),
+        },
+        "a_sua": {
+            "x": round(px[0], 1), "y": round(px[1], 1),
+            "municipio": sc["municipio"], "unidade": sc["unidade"],
+            "soros": (por_mun.get(chave(sc["municipio"]), [{}])[0]
+                      .get("soros", [])),
+            "telefone": (por_mun.get(chave(sc["municipio"]), [{}])[0]
+                         .get("telefone")),
+            "endereco": (por_mun.get(chave(sc["municipio"]), [{}])[0]
+                         .get("endereco")),
+            "km_da_portaria": round(
+                tela.distancia_m((sc["lon"], sc["lat"]), ITACOLOMI) / 1000.0, 1),
+        },
+        "fonte": lista["fonte"],
+        "atualizado_em": lista["atualizado_em"],
+        "aviso": lista["aviso"],
+    }
+
+
 def _ladeiras(cena, tela):
     """Inclinacao de cada trecho de rua, pela grade de elevacao.
 
@@ -582,6 +707,8 @@ def _monta(nome, cena):
         saida["camadas"]["trilhas"] = _trilhas(cena, tela)
     if "curvas" in quer:
         saida["camadas"]["curvas"] = _curvas(cena, tela)
+    if "soro" in quer:
+        saida["camadas"]["soro"] = _soro(cena, tela)
 
     if "ladeiras" in quer:
         saida["camadas"]["ladeiras"] = _ladeiras(cena, tela)

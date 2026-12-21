@@ -430,6 +430,7 @@
     "de_onde": "IEF"
    }
   ],
+  "subida_m": 357,
   "medido_m": 3846,
   "publicado_km": 6,
   "altitude_cume_m": 1772,
@@ -569,7 +570,8 @@
     "acao_do_morador": "não é necessária nenhuma ação por parte dos moradores da região ou por quem escutar o sinal sonoro",
     "comissionamento_som": "som real de emergência",
     "comissionamento_minutos": 7
-   }
+   },
+   "lacuna": "Como soa o toque de verdade não está publicado. A empresa diz “som real de emergência”, e só."
   },
   "rotas_no_plano": 282,
   "altitude": {
@@ -742,5 +744,360 @@
   "validade_h": 36,
   "fonte": "INMET — Instituto Nacional de Meteorologia",
   "lacuna": "Ninguém publica “cânion aberto ou fechado”. Quem decide é o condutor, na hora."
+ },
+ "busca": {
+  "sugestoes": [
+   {
+    "nome": "Ouro Preto",
+    "uf": "MG",
+    "sinal": "frio",
+    "nivel": "atencao",
+    "numero": "30 das 31 noites",
+    "do_que": "de julho abaixo de 15 °C"
+   },
+   {
+    "nome": "Boa Viagem",
+    "uf": "Recife",
+    "sinal": "mar",
+    "nivel": "dica",
+    "numero": "20 dos 35 anos",
+    "do_que": "sem nenhum incidente"
+   },
+   {
+    "nome": "Pico do Itacolomi",
+    "uf": "Ouro Preto",
+    "sinal": "trilha",
+    "nivel": "atencao",
+    "numero": "+357 m",
+    "do_que": "de subida, medidos por nós"
+   },
+   {
+    "nome": "Antônio Pereira",
+    "uf": "Ouro Preto",
+    "sinal": "barragem",
+    "nivel": "atencao",
+    "numero": "293 m",
+    "do_que": "até a sirene mais perto"
+   },
+   {
+    "nome": "Capitólio",
+    "uf": "MG",
+    "sinal": "tempo",
+    "nivel": "atencao",
+    "numero": "Perigo",
+    "do_que": "no aviso do INMET de hoje"
+   }
+  ],
+  "com_clima": 25,
+  "distritos": 25,
+  "municipios": 3,
+  "lacuna": "Fora destes não temos ficha conferida — e preferimos dizer isso."
+ },
+ "datas": {
+  "meses": [
+   {
+    "mes": "jan",
+    "longo": "janeiro",
+    "noites": 0,
+    "chuva": 243,
+    "minima": 17.4,
+    "dias": 31,
+    "escolhido": false,
+    "altura": 0.0
+   },
+   {
+    "mes": "fev",
+    "longo": "fevereiro",
+    "noites": 0,
+    "chuva": 214,
+    "minima": 17.3,
+    "dias": 28,
+    "escolhido": false,
+    "altura": 0.0
+   },
+   {
+    "mes": "mar",
+    "longo": "março",
+    "noites": 3,
+    "chuva": 131,
+    "minima": 16.9,
+    "dias": 31,
+    "escolhido": false,
+    "altura": 0.1
+   },
+   {
+    "mes": "abr",
+    "longo": "abril",
+    "noites": 12,
+    "chuva": 63,
+    "minima": 15.3,
+    "dias": 30,
+    "escolhido": false,
+    "altura": 0.4
+   },
+   {
+    "mes": "mai",
+    "longo": "maio",
+    "noites": 24,
+    "chuva": 38,
+    "minima": 13.4,
+    "dias": 31,
+    "escolhido": false,
+    "altura": 0.8
+   },
+   {
+    "mes": "jun",
+    "longo": "junho",
+    "noites": 28,
+    "chuva": 19,
+    "minima": 12.3,
+    "dias": 30,
+    "escolhido": false,
+    "altura": 0.933
+   },
+   {
+    "mes": "jul",
+    "longo": "julho",
+    "noites": 30,
+    "chuva": 9,
+    "minima": 11.3,
+    "dias": 31,
+    "escolhido": true,
+    "altura": 1.0
+   },
+   {
+    "mes": "ago",
+    "longo": "agosto",
+    "noites": 30,
+    "chuva": 26,
+    "minima": 11.6,
+    "dias": 31,
+    "escolhido": false,
+    "altura": 1.0
+   },
+   {
+    "mes": "set",
+    "longo": "setembro",
+    "noites": 21,
+    "chuva": 56,
+    "minima": 13.8,
+    "dias": 30,
+    "escolhido": false,
+    "altura": 0.7
+   },
+   {
+    "mes": "out",
+    "longo": "outubro",
+    "noites": 10,
+    "chuva": 159,
+    "minima": 15.7,
+    "dias": 31,
+    "escolhido": false,
+    "altura": 0.333
+   },
+   {
+    "mes": "nov",
+    "longo": "novembro",
+    "noites": 8,
+    "chuva": 240,
+    "minima": 16.0,
+    "dias": 30,
+    "escolhido": false,
+    "altura": 0.267
+   },
+   {
+    "mes": "dez",
+    "longo": "dezembro",
+    "noites": 3,
+    "chuva": 249,
+    "minima": 16.9,
+    "dias": 31,
+    "escolhido": false,
+    "altura": 0.1
+   }
+  ],
+  "escolhido": "jul",
+  "escolhido_longo": "julho",
+  "periodo": "2015-2024",
+  "fonte": "Open-Meteo, API de arquivo (reanálise ERA5)",
+  "aviso": "É a média de 2015-2024, não a previsão da sua semana."
+ },
+ "emergencia": {
+  "paises": [
+   {
+    "pais": "br",
+    "numeros": [
+     {
+      "servico": "medico",
+      "rotulo": "o socorro médico",
+      "numero": "192",
+      "citacao": "O serviço é gratuito , acessado pelo número 192 , funciona 24 horas por dia e 07 dias por semana",
+      "fonte": "Ministério da Saúde — SAMU 192",
+      "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192",
+      "lido_em": "2026-12-10"
+     }
+    ],
+    "nota_lacuna": "190 e 193 não achados em fonte oficial no gov.br",
+    "nome": "Brasil"
+   },
+   {
+    "pais": "pe",
+    "numeros": [
+     {
+      "servico": "policia",
+      "rotulo": "a polícia",
+      "numero": "105",
+      "citacao": "Números de emergencia — Policía Nacional del Perú: 105",
+      "fonte": "Policía Nacional del Perú (gob.pe)",
+      "url": "https://www.gob.pe/pnp",
+      "lido_em": "2026-12-10"
+     },
+     {
+      "servico": "bombeiros",
+      "rotulo": "os bombeiros",
+      "numero": "116",
+      "citacao": "Números de emergencia — Bomberos: 116",
+      "fonte": "Policía Nacional del Perú (gob.pe)",
+      "url": "https://www.gob.pe/pnp",
+      "lido_em": "2026-12-10"
+     },
+     {
+      "servico": "policia_rodoviaria",
+      "rotulo": "a polícia rodoviária",
+      "numero": "110",
+      "citacao": "Números de emergencia — Emergencia Policía Carreteras: 110",
+      "fonte": "Policía Nacional del Perú (gob.pe)",
+      "url": "https://www.gob.pe/pnp",
+      "lido_em": "2026-12-10"
+     },
+     {
+      "servico": "defesa_civil",
+      "rotulo": "a defesa civil",
+      "numero": "115",
+      "citacao": "Números de emergencia — Defensa Civil: 115",
+      "fonte": "Policía Nacional del Perú (gob.pe)",
+      "url": "https://www.gob.pe/pnp",
+      "lido_em": "2026-12-10"
+     },
+     {
+      "servico": "medico",
+      "rotulo": "o socorro médico",
+      "numero": "106",
+      "citacao": "Números de emergencia — SAMU: 106",
+      "fonte": "Ministerio de Salud del Perú (gob.pe)",
+      "url": "https://www.gob.pe/minsa",
+      "lido_em": "2026-12-10"
+     }
+    ],
+    "nota_lacuna": null,
+    "nome": "Peru"
+   },
+   {
+    "pais": "jp",
+    "numeros": [
+     {
+      "servico": "bombeiros_medico",
+      "rotulo": "os bombeiros e o socorro médico",
+      "numero": "119",
+      "citacao": "Fire Department — When there is a fire or traffic accident. When someone is seriously sick or injured. 119",
+      "fonte": "Japan National Tourism Organization (JNTO)",
+      "url": "https://www.jnto.go.jp/emergency/eng/mi_guide.html",
+      "lido_em": "2026-12-10"
+     },
+     {
+      "servico": "policia",
+      "rotulo": "a polícia",
+      "numero": "110",
+      "citacao": "Police Department — When there is a traffic accident. When a crime (robbery, assault, etc.) has been committed. 110",
+      "fonte": "Japan National Tourism Organization (JNTO)",
+      "url": "https://www.jnto.go.jp/emergency/eng/mi_guide.html",
+      "lido_em": "2026-12-10"
+     }
+    ],
+    "nota_lacuna": null,
+    "nome": "Japão"
+   }
+  ],
+  "aqui": "br",
+  "offline": "Esta tela não precisa de internet: os números ficam no aparelho desde o download do lugar.",
+  "lacuna": "190 e 193 não achamos em página oficial — e de memória nós não publicamos."
+ },
+ "lacunas": {
+  "itens": [
+   {
+    "lugar": "Ouro Preto",
+    "sinal": "ladeira",
+    "frase": "Ninguém publica qual calçado usar no calçamento daqui — e não vamos inventar."
+   },
+   {
+    "lugar": "Boa Viagem",
+    "sinal": "mar",
+    "frase": "O registro diz quando e onde, não quantos estavam na água — contagem não é taxa."
+   },
+   {
+    "lugar": "Pico do Itacolomi",
+    "sinal": "trilha",
+    "frase": "O IEF publica 6 km; o mapa tem 3,8 traçados. A subida medida é só desse pedaço."
+   },
+   {
+    "lugar": "Antônio Pereira",
+    "sinal": "barragem",
+    "frase": "Como soa o toque de verdade não está publicado. A empresa diz “som real de emergência”, e só."
+   },
+   {
+    "lugar": "Capitólio",
+    "sinal": "tempo",
+    "frase": "Ninguém publica “cânion aberto ou fechado”. Quem decide é o condutor, na hora."
+   }
+  ],
+  "catalogados": 43,
+  "no_mapa": 4,
+  "esperando_dado": 16,
+  "so_relato": 8,
+  "ninguem_registra": 1,
+  "situacoes": {
+   "desenhado": "Está no mapa",
+   "desenhavel_sem_dado": "Caberia no mapa, falta o dado",
+   "so_relato": "Só existe se alguém relatar",
+   "so_ficha_por_grao": "Só na ficha: o dado é grosso demais para desenhar",
+   "nunca_publico": "Nunca público",
+   "lacuna": "Ninguém registra isso",
+   "nao_se_aplica": "Não ocorre aqui",
+   "fora_por_decisao": "Fora do mapa por decisão nossa"
+  },
+  "convite": "Mora aqui e sabe disso? Conte pra gente."
+ },
+ "aula": {
+  "lugar": "Antônio Pereira",
+  "serie": "Ensino fundamental II",
+  "duracao_min": 50,
+  "categoria": "Barragem",
+  "passos": [
+   {
+    "n": 1,
+    "titulo": "Onde elas estão",
+    "numero": "3",
+    "unidade": "barragens no raio da aula",
+    "faz": "Cada aluno acha a própria rua no mapa da turma."
+   },
+   {
+    "n": 2,
+    "titulo": "Por que aqui não alaga igual",
+    "numero": "4 m",
+    "unidade": "acima, no ponto mais próximo",
+    "faz": "A turma mede a diferença no corte do vale."
+   },
+   {
+    "n": 3,
+    "titulo": "O que fazer quando tocar",
+    "numero": "293 m",
+    "unidade": "até a sirene mais perto",
+    "faz": "A turma caminha até o ponto de encontro, cronometrando."
+   }
+  ],
+  "sirenes_no_distrito": 13,
+  "ponto_km": 0.6,
+  "leva_pra_casa": "Leva o mapa da própria rua e uma pergunta: por onde a gente sai?",
+  "lacuna": "Nós não caminhamos a rota — quem caminha é a turma, e esse é o exercício."
  }
 }

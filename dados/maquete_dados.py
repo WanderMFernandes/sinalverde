@@ -360,6 +360,9 @@ def trilha(geo, soro):
          "de_onde": "IEF"},
     ]
     return {"trilha": pico["nome"], "itens": itens,
+            # a subida ja estava calculada para o item da bota: sai tambem
+            # solta, porque e o numero que a tela de busca mostra
+            "subida_m": pico["subida"],
             "medido_m": pico["m"], "publicado_km": f["pico_extensao_km"],
             "altitude_cume_m": f["pico_altitude_m"],
             "outras": [{"nome": n, "m": t["m"], "subida": t["subida"]}
@@ -451,6 +454,11 @@ def barragem(fichas, sirenes, geo_ap):
             "no_distrito": ap["sirenes"],
             "no_sistema": len(sistema),
             "fatos": FATOS["sirene_timbopeba"],
+            # Esta frase morava escrita dentro da tela 20. Veio para ca
+            # porque a tela 25 publica as cinco lacunas juntas, e lacuna
+            # escrita em dois lugares e lacuna que um dia vai divergir.
+            "lacuna": ("Como soa o toque de verdade não está publicado. "
+                       "A empresa diz “som real de emergência”, e só."),
         },
         "rotas_no_plano": ap.get("rotas"),
         "altitude": ap["altitude"],
@@ -524,6 +532,216 @@ def capitolio(prev, municipio="Capitólio"):
     }
 
 
+def busca(doc, clima, fichas):
+    """Tela 1 -- a busca. Cada lugar sugerido com UM numero que ja e nosso.
+
+    O ponto da tela nao e o campo de texto: e que a sugestao ja venha com
+    dado. Um app que lista "Ouro Preto, MG" e igual a qualquer outro; um
+    que lista "Ouro Preto, MG -- 30 das 31 noites de julho abaixo de
+    15 °C" ja respondeu antes de ser aberto.
+
+    NENHUM numero aqui e novo. Todos saem das telas que ja existem neste
+    mesmo arquivo -- e e por isso que a funcao recebe `doc` em vez de
+    reler o banco: se a tela 5 mudar, esta muda junto, e nao ha como as
+    duas discordarem.
+    """
+    f, t = doc["frio"], doc["tubarao"]
+    p, tr, b = f["mes_mais_frio"], doc["trilha"], doc["barragem"]
+    cap = doc["capitolio"]
+    sugestoes = [
+        {"nome": "Ouro Preto", "uf": "MG", "sinal": "frio", "nivel": "atencao",
+         "numero": "%d das %d noites" % (p["noites_frias"], p["dias_do_mes"]),
+         "do_que": "de %s abaixo de 15 °C" % MES_LONGO[p["mes"]]},
+        {"nome": "Boa Viagem", "uf": "Recife", "sinal": "mar", "nivel": "dica",
+         "numero": "%d dos %d anos" % (len(t["anos_sem_incidente"]),
+                                       t["anos_na_serie"]),
+         "do_que": "sem nenhum incidente"},
+        {"nome": "Pico do Itacolomi", "uf": "Ouro Preto", "sinal": "trilha",
+         "nivel": "atencao",
+         "numero": "+%d m" % tr["subida_m"],
+         "do_que": "de subida, medidos por nós"},
+        {"nome": "Antônio Pereira", "uf": "Ouro Preto", "sinal": "barragem",
+         "nivel": "atencao",
+         "numero": "%d m" % b["sirene"]["mais_perto_m"],
+         "do_que": "até a sirene mais perto"},
+        {"nome": "Capitólio", "uf": "MG", "sinal": "tempo",
+         "nivel": "atencao" if cap["pior_de_hoje"] else "dica",
+         "numero": (cap["pior_de_hoje"]["severidade"]
+                    if cap["pior_de_hoje"] else "sem aviso"),
+         "do_que": "no aviso do INMET de hoje"},
+    ]
+    # Quantos lugares o banco cobre DE VERDADE. Nao e o numero de telas da
+    # maquete: e quantos distritos tem clima calculado e ficha de pe. Um
+    # app que diz "milhares de destinos" e um app que nao conferiu nenhum.
+    distritos = sum(len(v) for v in fichas["municipios"].values())
+    return {
+        "sugestoes": sugestoes,
+        "com_clima": len(clima["lugares"]),
+        "distritos": distritos,
+        "municipios": len(fichas["municipios"]),
+        # A busca e o lugar mais honesto para dizer o tamanho do banco: e
+        # onde a pessoa espera achar o mundo inteiro.
+        "lacuna": ("Fora destes não temos ficha conferida — e "
+                   "preferimos dizer isso."),
+    }
+
+
+def datas(f):
+    """Tela 2 -- as datas. O mes escolhido ja muda a resposta.
+
+    Doze meses, cada um com o seu proprio numero de noites frias, e o
+    escolhido aberto embaixo. A tela existe para mostrar que a data NAO e
+    um filtro de calendario: e o que decide o que vai na mala.
+
+    O "12 a 18 de julho" das outras telas nasce aqui, e por isso o mes
+    destacado tem de ser o mesmo -- vem de `mes_mais_frio`, nao de uma
+    escolha escrita a mao.
+    """
+    p = f["mes_mais_frio"]
+    meses = [{"mes": m["mes"], "longo": MES_LONGO[m["mes"]],
+              "noites": m["noites_frias"], "chuva": m["chuva_mm"],
+              "minima": m["minima_media"], "dias": m["dias_do_mes"],
+              "escolhido": m["mes"] == p["mes"]}
+             for m in f["meses"]]
+    maior = max(x["noites"] for x in meses)
+    for x in meses:
+        x["altura"] = round(x["noites"] / float(maior), 3)
+    return {
+        "meses": meses,
+        "escolhido": p["mes"],
+        "escolhido_longo": MES_LONGO[p["mes"]],
+        "periodo": f["periodo"],
+        "fonte": f["fonte"],
+        # A ressalva que toda tela de calendario precisa e quase nenhuma
+        # tem: isto e a media de dez anos, nao a previsao da semana dele.
+        "aviso": ("É a média de %s, não a previsão da sua semana."
+                  % f["periodo"]),
+    }
+
+
+def emergencia_tela():
+    """Tela 24 -- os numeros de emergencia, e o que nao achamos.
+
+    Le `dados/emergencia.py`, que e onde cada numero ja mora com a citacao
+    literal, a URL e a data de leitura. A tela nao digita telefone: se o
+    numero nao estiver la com citacao, ele nao aparece.
+
+    E a LACUNA desta tela e a mais incomoda de todas, por isso ela vai na
+    tela e nao num comentario: 190 e 193 nao foram achados em pagina
+    oficial. Todo mundo sabe esses numeros de cor -- e "saber de cor" e
+    exatamente o que este produto se recusa a publicar.
+    """
+    import emergencia as EM
+    saida = []
+    for sigla, pais in EM.PAIS.items():
+        itens = []
+        for servico, numero, citacao in pais["numeros"]:
+            itens.append({"servico": servico,
+                          "rotulo": EM.SERVICO[servico]["pt"],
+                          "numero": numero, "citacao": citacao,
+                          "fonte": pais["fonte"]["nome"]["pt"],
+                          "url": pais["fonte"]["url"],
+                          "lido_em": pais["fonte"]["data"]})
+        saida.append({"pais": sigla, "numeros": itens,
+                      "nota_lacuna": pais.get("nota_lacuna")})
+    for sigla, servico, numero, citacao, fonte, _lic in EM.PAIS_EXTRA:
+        for p in saida:
+            if p["pais"] == sigla:
+                p["numeros"].append({"servico": servico,
+                                     "rotulo": EM.SERVICO[servico]["pt"],
+                                     "numero": numero, "citacao": citacao,
+                                     "fonte": fonte["nome"]["pt"],
+                                     "url": fonte["url"],
+                                     "lido_em": fonte["data"]})
+    ordem = {"br": 0, "pe": 1, "jp": 2}
+    saida.sort(key=lambda p: ordem.get(p["pais"], 9))
+    NOME = {"br": "Brasil", "pe": "Peru", "jp": "Japão"}
+    for p in saida:
+        p["nome"] = NOME.get(p["pais"], p["pais"].upper())
+    return {
+        "paises": saida,
+        "aqui": "br",
+        "offline": ("Esta tela não precisa de internet: os números ficam "
+                    "no aparelho desde o download do lugar."),
+        "lacuna": ("190 e 193 não achamos em página oficial — e "
+                   "de memória nós não publicamos."),
+    }
+
+
+def lacunas(doc, cobertura):
+    """Tela 25 -- o que nao sabemos, que e o produto.
+
+    NADA aqui e escrito de novo. Cada frase e exatamente a mesma que a sua
+    tela de origem publica, colhida de `doc`. Se uma lacuna for fechada la,
+    some daqui sozinha -- e e assim que esta tela nao vira uma lista velha
+    de desculpas.
+
+    Os numeros do rodape vem de `dados/mapa/cobertura-riscos.json`, que ja
+    e o balanco entre a taxonomia de 43 riscos e o que existe no disco.
+    """
+    de = [
+        ("Ouro Preto", "ladeira", doc["ladeiras"]["lacuna"]),
+        ("Boa Viagem", "mar", doc["tubarao"]["lacuna"]),
+        ("Pico do Itacolomi", "trilha", doc["trilha"]["lacuna"]),
+        ("Antônio Pereira", "barragem", doc["barragem"]["sirene"]["lacuna"]),
+        ("Capitólio", "tempo", doc["capitolio"]["lacuna"]),
+    ]
+    itens = [{"lugar": l, "sinal": s, "frase": f} for l, s, f in de if f]
+    r = cobertura["resumo"]
+    return {
+        "itens": itens,
+        "catalogados": r["total"],
+        "no_mapa": r["desenhado"],
+        "esperando_dado": r["desenhavel_sem_dado"],
+        "so_relato": r["so_relato"],
+        "ninguem_registra": r["lacuna"],
+        "situacoes": cobertura["situacoes"],
+        "convite": "Mora aqui e sabe disso? Conte pra gente.",
+    }
+
+
+def aula(doc, geo_ap):
+    """Tela 26 -- a aula, que e o produto de escola.
+
+    O que muda de uma cartilha: o mapa da aula e o da CIDADE DO ALUNO, e
+    os numeros sao os dela. "Uma barragem pode romper" e materia de
+    jornal. "A sua escola fica 4 m acima do ponto mais proximo que a
+    simulacao oficial alcancou, e a sirene esta a 293 m" e aula.
+
+    Os tres passos nao sao conteudo novo: sao as telas 16, 17 e 18 postas
+    em ordem de aula. Nenhuma afirmacao nova entra aqui -- a aula nao pode
+    saber mais que o banco.
+    """
+    b = doc["barragem"]
+    return {
+        "lugar": b["lugar"],
+        "serie": "Ensino fundamental II",
+        "duracao_min": 50,
+        "categoria": "Barragem",
+        "passos": [
+            {"n": 1, "titulo": "Onde elas estão",
+             "numero": str(len(b["barragens"])),
+             "unidade": "barragens no raio da aula",
+             "faz": "Cada aluno acha a própria rua no mapa da turma."},
+            {"n": 2, "titulo": "Por que aqui não alaga igual",
+             "numero": "%d m" % b["margem"]["metros"],
+             "unidade": "acima, no ponto mais próximo",
+             "faz": "A turma mede a diferença no corte do vale."},
+            {"n": 3, "titulo": "O que fazer quando tocar",
+             "numero": "%d m" % b["sirene"]["mais_perto_m"],
+             "unidade": "até a sirene mais perto",
+             "faz": "A turma caminha até o ponto de encontro, cronometrando."},
+        ],
+        "sirenes_no_distrito": b["sirene"]["no_distrito"],
+        "ponto_km": b["ponto_de_encontro"]["mais_perto"]["km"],
+        # Uma aula que termina na aula nao serve. Termina em casa.
+        "leva_pra_casa": ("Leva o mapa da própria rua e uma pergunta: "
+                          "por onde a gente sai?"),
+        "lacuna": ("Nós não caminhamos a rota — quem caminha "
+                   "é a turma, e esse é o exercício."),
+    }
+
+
 # ------------------------------------------------------------------ principal
 
 def main():
@@ -552,6 +770,15 @@ def main():
         "barragem": barragem(fichas, sirenes, le(os.path.join(GEO, "ap-ponto.json"))),
         "capitolio": capitolio(prev),
     }
+    # As quatro telas da etapa 4 vem DEPOIS, e de proposito: todas se
+    # alimentam das anteriores. A busca mostra um numero de cada tela, a
+    # tela das lacunas colhe a frase de cada uma, e a aula remonta tres
+    # telas de Antonio Pereira em ordem de aula. Nenhuma inventa dado.
+    doc["busca"] = busca(doc, clima, fichas)
+    doc["datas"] = datas(f_op)
+    doc["emergencia"] = emergencia_tela()
+    doc["lacunas"] = lacunas(doc, le(os.path.join(BANCO, "cobertura-riscos.json")))
+    doc["aula"] = aula(doc, le(os.path.join(GEO, "ap-ponto.json")))
 
     os.makedirs(SAIDA_DIR, exist_ok=True)
     io.open(SAIDA, "w", encoding="utf-8").write(

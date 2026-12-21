@@ -404,6 +404,48 @@ volta para **trás do cartão flutuante**. O mapa mostrava o mato do alto do mor
 escondia a cidade. A câmera desceu 390 m; o centro histórico inteiro passou a cair na
 faixa que a pessoa vê.
 
+### 4.5 · A entrada e a saída, e o que elas obrigaram a mudar
+
+As cinco telas desta etapa não mostram risco nenhum. São a porta (1 e 2) e o que o
+produto é quando ninguém está olhando um risco específico (24, 25, 26) — e, por isso
+mesmo, foram as que mais exigiram decisão.
+
+| tela | o que mudou, e por quê |
+|---|---|
+| **1 · Pra onde você vai?** | A sugestão não lista nome de cidade: lista o **número** da tela que ela abre, em verde e em fonte de título, com o nome em cinza por cima. Um app que sugere "Ouro Preto, MG" é igual a todos; um que sugere "30 das 31 noites de julho abaixo de 15 °C" já respondeu antes de ser aberto. |
+| **2 · Quando você vai?** | As doze colunas **são** o gráfico e o seletor ao mesmo tempo: a altura de cada mês é quantas noites dele ficam abaixo de 15 °C. Escolher a data muda a mala na mesma tela. |
+| **24 · Emergência** | É a única tela que, se estiver errada, mata — e por isso a única que mostra a **citação literal** da página oficial, e não só o nome da fonte. Quem desconfia confere a frase sem sair da tela. |
+| **25 · O que não sabemos** | Uma barra só, com os 43 riscos do catálogo repartidos. O azul (o que falta) ocupa mais que o verde (o que entregamos), e é de propósito. |
+| **26 · A aula** | O que separa isto de uma cartilha é uma coisa só: o mapa é o da cidade do aluno e os números são os dela. |
+
+**O que a etapa derrubou:**
+
+- **"12 a 18 de julho · 6 dias"** saiu da tela 2. Era invenção em dois sentidos: a semana
+  não sai de fonte nenhuma, e 12 a 18 são sete dias, não seis. O seletor passou a ser
+  mensal, porque o dado é mensal, e o número de dias vem do banco.
+- **O símbolo de trilha** era um triângulo com uma barra atravessada — a forma exata do
+  aviso de perigo de estrada, que a §1 proíbe como elemento principal. Virou duas
+  montanhas com um vale.
+- **Três lacunas gastavam três linhas** (as telas 1, 24 e 26). Lacuna de três linhas é
+  lacuna escondida: foram reescritas no banco, não no HTML, e agora cabem em duas.
+- **O rodapé da tela 25** citava o caminho de um arquivo do repositório. Isso é nota de
+  quem escreve o código, não de quem lê a tela.
+- **O mapa da aula** não tinha símbolo nem nome: falhava no teste 5 da §1. Ganhou uma
+  chave de três formas e três palavras, e a câmera foi centrada no ponto do aluno, que
+  antes raspava a borda de baixo.
+
+**Uma pendência que se resolveu sozinha:** `cobertura-riscos.json` parecia desatualizado —
+lista `onde-tem-soro` e `ladeira-ingreme` como "caberia no mapa, falta o dado" depois de
+as duas terem virado tela. Regerado, dá exatamente o mesmo resultado, e está certo: as
+duas viraram tela **da maquete**, não camada do mapa de produção. O balanço da tela 25
+conta o produto, não o protótipo.
+
+**A lacuna que esta etapa não fechou:** 190 e 193 continuam sem citação literal em página
+oficial. Cinco hosts estaduais de PM e Bombeiros não abrem, e o `gov.br` não traz os dois
+números em texto. A tela 24 publica só o 192 e **diz** que não achou os outros dois — o
+que deixa uma contradição aberta com as telas 9 e 22, que imprimem "Emergência: 193" no
+rodapé dos manuais. Resolver isso é trabalho de captação, não de desenho.
+
 ---
 
 ## 5 · Como as imagens são feitas
@@ -432,7 +474,8 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 | **2 · Os mapas** | 12, 16, 19, 21, 7, 15 | ✅ feitas — três mudaram na fonte, ver §4.2 |
 | **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | ✅ feitas — a série do Cemit e três itens derrubados, ver §4.3 |
 | **3b · Revisão visual** | todas as feitas | ✅ feita — menos prosa, mais desenho; ver §4.4 |
-| **4 · Entrada e saída** | 1, 2, 11, 24, 25, 26 | 1 e 2 revistas; faltam 11, 24, 25, 26 |
+| **4 · Entrada e saída** | 1, 2, 24, 25, 26 | ✅ feitas — ver §4.5 |
+| **4b · Postos e atendimento** | 11 | ⏸ parada: o CNES está bloqueado pela rede desta sessão |
 | **5 · Galeria** | — | a página que amarra tudo para apresentar |
 
 ---

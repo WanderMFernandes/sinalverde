@@ -1,0 +1,538 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Os NUMEROS das telas de dados da maquete (etapa 3 do docs/44).
+
+POR QUE ISTO EXISTE, e e o mesmo motivo do maquete_geo.py
+---------------------------------------------------------
+No maquete_geo.py a regra e "a geometria nao e desenhada a mao". Aqui a
+regra e a irma dela: **nenhum numero e digitado na tela**.
+
+Uma maquete de venda com numero digitado a mao e uma mentira barata: o
+numero fica bonito, ninguem confere, e no dia em que o banco mudar a
+tela continua dizendo o valor velho com a mesma confianca. Pior: numero
+digitado a mao e o unico tipo de numero que PODE ser escolhido para
+ficar bonito. Este arquivo tira essa escolha da mao de quem desenha.
+
+Tudo que as oito telas mostram sai daqui, lido do banco:
+
+   4 · O que levar na mala        clima.json + op-ladeiras.json
+   5 · O frio, mes a mes          clima.json
+   6 · Calcado para ladeira       op-ladeiras.json
+  10 · O historico, sem panico    tubaroes-pe.json
+  14 · O que levar na trilha      itacolomi-trilha.json + soro-minas.json
+  17 · O cartao que acalma        fichas.json + sirenes.geojson
+  20 · A sirene                   sirenes.geojson + FATOS (Vale)
+  23 · Condicao de hoje           previsao-capitolio.json
+
+E OS FATOS QUE NAO SAO NUMERO?
+------------------------------
+Tres telas dependem de frase publicada por orgao -- a regra das 11h do
+IEF, a rotina de teste de sirene da Vale, o horario do parque. Essas
+frases nao sao calculaveis: sao citacao. Ficam no bloco FATOS, cada uma
+com fonte, URL e data de leitura, e vao para o JSON junto com os
+numeros. A tela nunca cita de memoria; cita este arquivo, que cita a
+pagina.
+
+O QUE ESTE ARQUIVO NAO FAZ
+--------------------------
+Nao inventa recomendacao. A lista da mala e da trilha nao e conselho de
+viagem: cada item carrega o NUMERO que o justifica, e um item sem numero
+nao entra. "Leve casaco" e opiniao; "julho teve 30 das 31 noites abaixo
+de 15 graus, e a minima media foi 11,3" e dado, e quem decide sobre o
+casaco e quem le.
+
+    python3 -I dados/maquete_dados.py
+"""
+
+import io
+import json
+import os
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+
+RAIZ = os.path.dirname(AQUI)
+BANCO = os.path.join(AQUI, "mapa")
+GEO = os.path.join(RAIZ, "site", "maquete", "geo")
+SAIDA_DIR = os.path.join(RAIZ, "site", "maquete", "dados")
+SAIDA = os.path.join(SAIDA_DIR, "telas.json")
+
+# NENHUMA CONSTANTE DE LUGAR, E NENHUMA CONTA DE DISTANCIA, VIVEM AQUI.
+#
+# Isto ja deu errado uma vez, neste arquivo: copiei a constante da praca
+# de Antonio Pereira (que e o CENTRO do quadro) em vez da de "voce", e
+# refiz a conta de distancia com a minha propria formula. O cartao passou
+# a dizer "sirene a 400 m, ponto a 288 m" enquanto o mapa ao lado dizia
+# 293 m e 0,6 km -- os dois pontos estao a 287 m um do outro, e as duas
+# telas pareciam certas separadamente. Mesmo depois de acertar o ponto,
+# a minha formula dava 294 onde a do mapa dava 293.
+#
+# Constante copiada e conta repetida nao dao erro: dao divergencia, que e
+# pior, porque ninguem percebe. Entao as distancias de Antonio Pereira
+# sao LIDAS de site/maquete/geo/ap-ponto.json, onde o maquete_geo ja as
+# mediu com a projecao da propria cena.
+
+MES = ["jan", "fev", "mar", "abr", "mai", "jun",
+       "jul", "ago", "set", "out", "nov", "dez"]
+# Numa frase corrida, "em jul" le como planilha. O nome por extenso e
+# LINGUA, nao dado: em outro idioma troca-se esta tabela e mais nada.
+MES_LONGO = {"jan": "janeiro", "fev": "fevereiro", "mar": "março",
+             "abr": "abril", "mai": "maio", "jun": "junho", "jul": "julho",
+             "ago": "agosto", "set": "setembro", "out": "outubro",
+             "nov": "novembro", "dez": "dezembro"}
+DIAS_DO_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+# ---------------------------------------------------------------------------
+# FATOS CITADOS. Frase publicada por orgao, com onde foi lida e quando.
+# Nenhuma delas e calculada; todas tem que poder ser reconferidas pelo
+# link. Se um link morrer, o fato sai da tela -- nao vira memoria.
+# ---------------------------------------------------------------------------
+FATOS = {
+    "itacolomi": {
+        "fonte": "IEF-MG — Parque Estadual do Itacolomi",
+        "url": "https://www.ief.mg.gov.br/193-parque-estadual-do-itacolomi",
+        "lido_em": "2026-12-21",
+        "licenca": "FATO_PUBLICADO",
+        "visitacao": "terça a domingo, 7h às 17h",
+        "credenciamento_ate": "16h",
+        "saida_pico_ate": "11h",
+        "saida_pico_motivo": "por questões de segurança",
+        "pico_extensao_km": 6,
+        "pico_ida_e_volta_km": 12,
+        "pico_horas": 4,
+        "pico_dificuldade": "média para alta",
+        "pico_altitude_m": 1772,
+        "estrada_de_terra_km": 5,
+    },
+    "sirene_timbopeba": {
+        "fonte": "Vale S.A. — comunicados do sistema de alerta da Mina de "
+                 "Timbopeba",
+        "url": "https://vale.com/w/vale-comissiona-nova-sirene-em-"
+               "ant%C3%B4nio-pereira-distrito-de-ouro-preto",
+        "lido_em": "2026-12-21",
+        "licenca": "FATO_PUBLICADO",
+        "barragens_atendidas": ["Doutor", "Natividade", "Timbopeba"],
+        "teste_quando": "primeiro sábado do mês",
+        "teste_hora": "10h",
+        "teste_som": "música instrumental",
+        "aviso_antes": "antes do toque é emitida uma mensagem reforçando "
+                       "que se trata de um teste",
+        "acao_do_morador": "não é necessária nenhuma ação por parte dos "
+                           "moradores da região ou por quem escutar o sinal "
+                           "sonoro",
+        "comissionamento_som": "som real de emergência",
+        "comissionamento_minutos": 7,
+    },
+}
+
+
+# --------------------------------------------------------------- utilitarios
+
+def le(caminho):
+    return json.load(io.open(caminho, encoding="utf-8"))
+
+
+# ------------------------------------------------------------------- 5 e 4
+
+def frio(clima, chave):
+    """Os 12 meses de um lugar: noites abaixo de 15 graus, chuva, minima.
+
+    `crus` do clima.json e [noites_abaixo_15, chuva_mm, minima_media], um
+    por mes, de janeiro a dezembro, media de 2015-2024.
+    """
+    L = clima["lugares"][chave]
+    meses = []
+    for i, (noites, mm, minima) in enumerate(L["crus"]):
+        meses.append({"mes": MES[i], "dias_do_mes": DIAS_DO_MES[i],
+                      "noites_frias": noites, "chuva_mm": mm,
+                      "minima_media": minima})
+    pico = max(meses, key=lambda m: (m["noites_frias"], -m["minima_media"]))
+    chuvoso = max(meses, key=lambda m: m["chuva_mm"])
+    return {
+        "lugar": L["nome"], "municipio": L["municipio"],
+        "meses": meses,
+        "noites_frias_ano": L["noites_frias_ano"],
+        "mm_ano": L["mm_ano"],
+        "mes_mais_frio": pico,
+        # O mes mais frio pode EMPATAR em noites (julho e agosto, 30 cada);
+        # o desempate e a minima media, e esta explicito acima. A tela
+        # precisa saber do empate para nao rotular so um dos dois.
+        "meses_no_pico": [m["mes"] for m in meses
+                          if m["noites_frias"] == pico["noites_frias"]],
+        "mes_mais_chuvoso": chuvoso,
+        "meses_de_noite_fria": L["resumo"]["meses_de_noite_fria"],
+        "fonte": clima["fonte"], "periodo": clima["periodo"],
+        "licenca": clima["licenca"], "aviso": clima["aviso"],
+    }
+
+
+def mala(f, lad):
+    """A lista da mala, cada item amarrado ao numero que o justifica.
+
+    Item sem numero nao entra. E por isso que a lista e curta: o banco e curto.
+
+    O terceiro item e o que prova que a lista e CALCULADA e nao escrita: ele
+    muda de lado conforme o mes. Em julho (9 mm) a capa de chuva FICA EM CASA,
+    e a tela diz isso -- "o que voce nao precisa levar" e informacao util que
+    ninguem publica. Em dezembro (249 mm) o mesmo item vira obrigatorio.
+
+    O campo `leva` carrega essa decisao para a tela. A tela nao recalcula.
+    """
+    p = f["mes_mais_frio"]
+    chuva_do_mes = {m["mes"]: m for m in f["meses"]}[p["mes"]]["chuva_mm"]
+    chuvoso = f["mes_mais_chuvoso"]
+    # 50 mm no mes e o nosso corte, e e nosso mesmo: nao existe limiar
+    # oficial de "mes chuvoso" para fazer mala. Esta declarado para nao
+    # passar por norma.
+    leva_capa = chuva_do_mes >= 50
+    itens = [
+        {"o_que": "Casaco de verdade",
+         "numero": "%d das %d noites" % (p["noites_frias"], p["dias_do_mes"]),
+         "porque": "em %s a mínima média é de %s °C"
+                   % (MES_LONGO[p["mes"]],
+                      str(p["minima_media"]).replace(".", ",")),
+         "leva": True, "de_onde": "clima"},
+        {"o_que": "Calçado fechado, de sola firme",
+         "numero": "%d%% das ladeiras" % lad["acima_de_20"],
+         "porque": "passam de 20%% de inclinação — a mediana é %s%%"
+                   % str(lad["mediana"]).replace(".", ","),
+         "leva": True, "de_onde": "ladeiras"},
+    ]
+    if leva_capa:
+        itens.append(
+            {"o_que": "Capa de chuva, não guarda-chuva",
+             "numero": "%d mm em %s" % (chuva_do_mes, MES_LONGO[p["mes"]]),
+             "porque": "e as duas mãos ficam livres na ladeira molhada",
+             "leva": True, "de_onde": "clima"})
+    else:
+        itens.append(
+            {"o_que": "Capa de chuva pode ficar em casa",
+             "numero": "%d mm em %s" % (chuva_do_mes, MES_LONGO[p["mes"]]),
+             "porque": "é o mês mais seco do ano — em %s são %d mm, e aí ela "
+                       "é obrigatória" % (MES_LONGO[chuvoso["mes"]],
+                                          chuvoso["chuva_mm"]),
+             "leva": False, "de_onde": "clima"})
+    # A MESMA mala em dois meses, para a tela poder dizer que a lista muda
+    # com a data -- que e a promessa da tela 2. Sem numero dos dois meses
+    # essa frase seria so marketing.
+    por_mes = {m["mes"]: m for m in f["meses"]}
+    return {"para": f["lugar"], "mes": p["mes"], "itens": itens,
+            "compara": {m: {"noites_frias": por_mes[m]["noites_frias"],
+                            "dias_do_mes": por_mes[m]["dias_do_mes"],
+                            "minima_media": por_mes[m]["minima_media"],
+                            "chuva_mm": por_mes[m]["chuva_mm"]}
+                        for m in ("jul", "dez")}}
+
+
+# ----------------------------------------------------------------------- 6
+
+def ladeiras(geo):
+    """A inclinacao traduzida para metros, que e como o corpo entende.
+
+    9,7% nao quer dizer nada para quem esta fazendo a mala. "Sobe quase um
+    metro a cada dez que voce anda" quer.
+    """
+    r = dict(geo["ladeiras_resumo"])
+    r["sobe_por_10m"] = round(r["mediana"] / 10.0, 2)
+    r["sobe_por_10m_maior"] = round(r["maior"] / 10.0, 1)
+    # Duas pecas separadas: a RESSALVA, que o leitor precisa ler, e a
+    # PROCEDENCIA, que vai no rodape. Juntas viravam um paragrafo cinza de
+    # quatro linhas no pe da tela, onde ninguem le a ressalva.
+    r["aviso"] = ("Rampa média do terreno ao longo da rua — não é a "
+                  "inclinação da calçada onde o pé pisa, e trecho curto é "
+                  "mais íngreme que a média.")
+    r["procedencia"] = ("Medido por nós a cada 45 m na grade de elevação, "
+                        "sobre as ruas do OpenStreetMap (ODbL).")
+    r["lacuna"] = ("Não existe recomendação oficial publicada de calçado "
+                   "para o calçamento de pedra de Ouro Preto. Não achamos, "
+                   "e não vamos inventar uma.")
+    return r
+
+
+# ---------------------------------------------------------------------- 10
+
+def tubarao(t, praia="Boa Viagem"):
+    """A serie de uma praia, e as duas metades da frase.
+
+    A primeira metade (a queda) sozinha seria propaganda. A segunda (o
+    incidente recente) sozinha seria panico. As duas tem que sair daqui
+    juntas, e por isso saem no mesmo dicionario.
+    """
+    p = t["praias"][praia]
+    anos = p["por_ano"]
+    primeiro, ultimo = 1992, max(int(a) for a in anos)
+    serie = [{"ano": a, "n": anos.get(str(a), 0)}
+             for a in range(primeiro, ultimo + 1)]
+    maior = max(x["n"] for x in serie)
+    pico = {"n": maior, "anos": [x["ano"] for x in serie if x["n"] == maior]}
+    estado = t["recortes"].get("pe", {})
+    anos_pe = estado.get("por_ano", {})
+    # desde quando o estado nao via um ano tao cheio quanto o ultimo
+    n_ultimo = anos_pe.get(str(ultimo), 0)
+    antes = [int(a) for a, n in anos_pe.items()
+             if int(a) < ultimo and n >= n_ultimo]
+    return {
+        "praia": praia, "municipio": "Recife",
+        "serie": serie, "pico": pico,
+        "total": p["total"], "mortes": p["mortes"],
+        "por_decada": p["por_decada"],
+        "anos_sem_incidente": p["anos_sem_incidente"],
+        "anos_na_serie": ultimo - primeiro + 1,
+        "ultimo_incidente": p["ultimo_incidente"],
+        "por_atividade": p["por_atividade"],
+        "por_origem": p["por_origem"],
+        "estado": {
+            "total": estado.get("total"), "mortes": estado.get("mortes"),
+            "no_ultimo_ano": n_ultimo,
+            "ultimo_ano": ultimo,
+            "ano_anterior_tao_cheio": max(antes) if antes else None,
+        },
+        "fonte": t["fonte"], "fonte_url": t["fonte_url"],
+        "atualizado_em": t["atualizado_em"], "lido_em": t["lido_em"],
+        "aviso": t["aviso"],
+        "lacuna": ("O registro diz quando e onde. Não diz quantas pessoas "
+                   "estavam na água naquele dia — e sem isso ninguém, nem o "
+                   "Estado, publica risco por banhista. Contagem não é taxa."),
+    }
+
+
+# ---------------------------------------------------------------------- 14
+
+def trilha(geo, soro):
+    """O que levar na trilha, amarrado ao que medimos e ao que o IEF publica."""
+    f = FATOS["itacolomi"]
+    nomeadas = {t["nome"]: t for t in geo["camadas"]["trilhas"]["nomeadas"]}
+    pico = nomeadas["Trilha do Pico do Itacolomi"]
+    s = soro["camadas"]["soro"]["a_sua"]
+    itens = [
+        {"o_que": "Água para 4 horas",
+         "numero": "%d km ida e volta" % f["pico_ida_e_volta_km"],
+         "porque": "o IEF publica %d h de percurso, dificuldade %s"
+                   % (f["pico_horas"], f["pico_dificuldade"]),
+         "de_onde": "IEF"},
+        {"o_que": "Bota ou tênis de solado firme",
+         "numero": "+%d m de subida" % pico["subida"],
+         "porque": "de %d a %d m, medido por nós na grade de elevação"
+                   % (pico["baixo"], pico["alto"]),
+         "de_onde": "nosso"},
+        # `destaque`: este item NAO entra na lista da tela -- ele vira a faixa
+        # de cima. E a regra que decide se da para ir hoje, entao nao pode
+        # disputar espaco com garrafa de agua.
+        {"o_que": "Sair cedo — e não depois das 11h", "destaque": True,
+         "numero": "saída até %s" % f["saida_pico_ate"],
+         "porque": "regra do parque, “%s”; o parque fecha às 17h"
+                   % f["saida_pico_motivo"],
+         "de_onde": "IEF"},
+        # Era "calça comprida, e o manual de cobra no bolso". Calca comprida
+        # contra picada e recomendacao de saude, e nao achamos a fonte oficial
+        # publicada para ela -- entao saiu. O que ficou e o numero que temos
+        # com fonte: onde esta o soro, e a que distancia da portaria.
+        {"o_que": "Saber onde está o soro, antes de subir",
+         "numero": "%s km" % str(s["km_da_portaria"]).replace(".", ","),
+         "porque": "é a distância da portaria até a %s, que tem os %d soros"
+                   % (s["unidade"], len(s["soros"])),
+         "de_onde": "Ministério da Saúde + nosso"},
+        {"o_que": "Combustível e paciência na estrada",
+         "numero": "%d km de terra" % f["estrada_de_terra_km"],
+         "porque": "da portaria até o Centro de Visitantes, por onde a "
+                   "trilha começa",
+         "de_onde": "IEF"},
+    ]
+    return {"trilha": pico["nome"], "itens": itens,
+            "medido_m": pico["m"], "publicado_km": f["pico_extensao_km"],
+            "altitude_cume_m": f["pico_altitude_m"],
+            "outras": [{"nome": n, "m": t["m"], "subida": t["subida"]}
+                       for n, t in nomeadas.items()
+                       if n != pico["nome"] and t["m"] > 200],
+            "fatos": f,
+            "licenca_tracado": geo["camadas"]["trilhas"]["licenca"],
+            "lacuna": ("O IEF publica %d km; o mapa colaborativo tem %s km "
+                       "traçados. A subida que medimos é só desse pedaço — "
+                       "sobe mais, e ninguém publica quanto."
+                       % (f["pico_extensao_km"],
+                          ("%.1f" % (pico["m"] / 1000.0)).replace(".", ","))),
+            }
+
+
+# ------------------------------------------------------------------ 17 e 20
+
+def barragem(fichas, sirenes, geo_ap):
+    """O cartao de Antonio Pereira, e a sirene.
+
+    REGRA DO docs/41, que manda nesta funcao: a margem em metros NUNCA
+    vira "seguro". O campo se chama `margem_m` e a frase que o acompanha
+    e sempre "acima do terreno no ponto mais proximo que a simulacao
+    oficial alcancou". Quem escrever "voce esta 4 m seguro" quebrou a
+    regra, nao a formatacao.
+    """
+    ap = None
+    for f in fichas["municipios"]["Ouro Preto"]:
+        if f["nome"] == "Antônio Pereira":
+            ap = f
+            break
+    if ap is None:
+        raise SystemExit("ficha de Antônio Pereira não encontrada")
+
+    m = ap["margem"]["pior"]
+    publicos = [p for p in ap["pontos_encontro"] if p.get("publico")]
+
+    # AS DISTANCIAS NAO SAO RECALCULADAS AQUI.
+    #
+    # Elas ja existem, medidas pelo maquete_geo com a projecao da propria
+    # cena, e estao em ap-ponto.json. Recalcular com a minha formula deu
+    # 294 m onde o mapa ao lado diz 293 -- um metro, que ninguem nota e
+    # que e exatamente o tipo de divergencia que corroi a confianca numa
+    # tela de seguranca. Duas contas da mesma coisa divergem sempre; a que
+    # diverge e a que ninguem testou. Entao ha UMA conta, e e a do mapa.
+    perto = geo_ap["voce"]["perto"]
+    # O sistema inteiro da Mina de Timbopeba: codigo unico, ja deduplicado
+    # pelo consolida_paebm. Antes do dedupe isto contava o dobro.
+    sistema = sorted({f["properties"]["codigo"]
+                      for f in sirenes["features"]
+                      if {"Timbopeba", "Doutor"}
+                      & set(f["properties"].get("barragens", []))})
+
+    return {
+        "lugar": ap["nome"], "municipio": ap["municipio"],
+        "dentro_zas": ap["dentro_zas"],
+        "barragens": [{"nome": b["nome"],
+                       "zas": b["zas"], "mancha": b["mancha"],
+                       "estruturas": b["estruturas"]}
+                      for b in ap["barragens"]],
+        "margem": {
+            "metros": m["margem_m"],
+            "cota_do_terreno": m["cota_ponto"],
+            "cota_da_mancha": m["cota_mancha"],
+            "km_ate_a_mancha": m["km_ate_mancha"],
+            "barragem": m["barragem_nome"],
+            "classe": m["classe"],
+            "classe_texto": m["classe_texto"],
+            # A frase, por extenso, para a tela nao ter que montar.
+            # docs/41: "+N m" nunca vira "seguro".
+            "como_dizer": ("%d m acima do terreno no ponto mais próximo que "
+                           "a simulação oficial alcançou" % m["margem_m"]),
+        },
+        "ponto_de_encontro": {
+            "publicos_no_distrito": len(publicos),
+            "no_plano_no_distrito": len(ap["pontos_encontro"]),
+            # O mais perto de VOCE, e so entre os publicos. Os de dentro da
+            # mina existem no plano, estao mais perto, e nao sao seus --
+            # e foi exatamente esse o erro que o relatorio ja publicou uma
+            # vez, apontando um ponto dentro da Mina Timbopeba.
+            "mais_perto": perto.get("ponto_publico"),
+            # O de dentro da mina FICA na tela, em cinza, dito que nao e
+            # seu. Esconde-lo seria mentir por omissao; apresenta-lo como
+            # destino seria mandar o morador para dentro da barragem.
+            "mais_perto_interno": perto.get("ponto_interno"),
+        },
+        "sirene": {
+            "mais_perto_m": perto["sirene"]["m"],
+            "codigo_mais_perto": perto["sirene"].get("codigo"),
+            "no_distrito": ap["sirenes"],
+            "no_sistema": len(sistema),
+            "fatos": FATOS["sirene_timbopeba"],
+        },
+        "rotas_no_plano": ap.get("rotas"),
+        "altitude": ap["altitude"],
+    }
+
+
+# ---------------------------------------------------------------------- 23
+
+def capitolio(prev, municipio="Capitólio"):
+    """O que existe hoje para Capitolio: previsao e aviso do INMET.
+
+    O que NAO existe, e a tela diz: boletim oficial de aberto/fechado dos
+    canions. Nao achamos nenhum. Entao a tela nao tem semaforo -- tem o
+    aviso do INMET, com o nome do INMET em cima, e a hora da captura.
+
+    Esta e a tela que responde ao achado da tela 22: em 8 de janeiro de
+    2022 o alerta de chuva forte JA TINHA SAIDO, e nao chegou a quem
+    estava no barco.
+    """
+    dias = prev["previsao"].get(municipio) or {}
+    ordenados = sorted(dias, key=lambda d: tuple(reversed(d.split("/"))))
+    hoje = ordenados[0] if ordenados else None
+    agora = dias.get(hoje) or {}
+    piores = {"Perigo Potencial": 1, "Perigo": 2, "Grande Perigo": 3}
+    avisos = [a for a in prev["avisos"] if municipio in a["municipios"]]
+    de_hoje = [a for a in avisos if a["quando"] == "hoje"]
+    pior = max(de_hoje, key=lambda a: piores.get(a["severidade"], 0)) \
+        if de_hoje else None
+    return {
+        "municipio": municipio,
+        "dia": hoje,
+        "turnos": agora,
+        "avisos_hoje": de_hoje,
+        "avisos_futuros": [a for a in avisos if a["quando"] != "hoje"],
+        "pior_de_hoje": pior,
+        "obtido_em": prev["obtido_em"],
+        "validade_h": prev["validade_h"],
+        "fonte": prev["fonte"],
+        "lacuna": ("Não existe boletim oficial publicado de “cânions "
+                   "abertos ou fechados”. Quem decide é o condutor da "
+                   "embarcação, na hora. Esta tela não dá esse veredito — "
+                   "dá o aviso que existe, e diz de quem ele é."),
+    }
+
+
+# ------------------------------------------------------------------ principal
+
+def main():
+    clima = le(os.path.join(BANCO, "clima.json"))
+    fichas = le(os.path.join(BANCO, "fichas.json"))
+    sirenes = le(os.path.join(BANCO, "sirenes.geojson"))
+    tub = le(os.path.join(BANCO, "tubaroes-pe.json"))
+    lad_geo = le(os.path.join(GEO, "op-ladeiras.json"))
+    itc = le(os.path.join(GEO, "itacolomi-trilha.json"))
+    soro = le(os.path.join(GEO, "soro-minas.json"))
+    prev = le(os.path.join(SAIDA_DIR, "previsao-capitolio.json"))
+
+    f_op = frio(clima, "ouro-preto")
+    lad = ladeiras(lad_geo)
+
+    doc = {
+        "gerado_por": "dados/maquete_dados.py",
+        "aviso": ("Números das telas de dados da maquete. Todos saem do "
+                  "banco; nenhum foi digitado na tela. As frases citadas "
+                  "trazem fonte, URL e data de leitura."),
+        "frio": f_op,
+        "mala": mala(f_op, lad),
+        "ladeiras": lad,
+        "tubarao": tubarao(tub),
+        "trilha": trilha(itc, soro),
+        "barragem": barragem(fichas, sirenes, le(os.path.join(GEO, "ap-ponto.json"))),
+        "capitolio": capitolio(prev),
+    }
+
+    os.makedirs(SAIDA_DIR, exist_ok=True)
+    io.open(SAIDA, "w", encoding="utf-8").write(
+        json.dumps(doc, ensure_ascii=False, indent=1))
+
+    kb = os.path.getsize(SAIDA) / 1024.0
+    print("-> %s (%.1f KB)" % (SAIDA, kb))
+    p = f_op["mes_mais_frio"]
+    print("   frio      %s: %d das %d noites abaixo de 15 °C, mínima média %s °C"
+          % (p["mes"], p["noites_frias"], p["dias_do_mes"], p["minima_media"]))
+    print("   ladeiras  %d trechos, mediana %s%%, sobe %s m a cada 10"
+          % (lad["trechos"], lad["mediana"], lad["sobe_por_10m"]))
+    t = doc["tubarao"]
+    print("   tubarão   %s: %d incidentes, %d mortes, %d dos %d anos sem nenhum"
+          % (t["praia"], t["total"], t["mortes"],
+             len(t["anos_sem_incidente"]), t["anos_na_serie"]))
+    b = doc["barragem"]
+    print("   barragem  %s: %d barragens, margem %d m, sirene a %d m, "
+          "ponto público a %d m"
+          % (b["lugar"], len(b["barragens"]), b["margem"]["metros"],
+             b["sirene"]["mais_perto_m"],
+             b["ponto_de_encontro"]["mais_perto"]["m"]))
+    c = doc["capitolio"]
+    print("   capitólio %s: %s" % (c["dia"], (c["pior_de_hoje"] or {}).get(
+        "severidade", "nenhum aviso hoje")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

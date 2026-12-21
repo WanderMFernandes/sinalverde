@@ -244,6 +244,119 @@ já existia — mancha do PAEBM por barragem, ponto de encontro **público** a 0
 614 ladeiras de Ouro Preto com mediana de 9,7% de inclinação. A etapa 2 não precisou
 captar nada novo para elas.
 
+### 4.3 · O que a fonte mudou nos dados
+
+A etapa 3 é a das listas e dos gráficos — teoricamente a mais rápida, a que só
+“formata o que já temos”. Foi a que mais mudou de conteúdo depois de ir à fonte, e por
+um motivo que vale registrar: **número sem fonte é fácil de escrever, e é por isso que
+ele se escreve sozinho.** Três itens de lista caíram nesta etapa por não terem número
+próprio, e um achado novo reescreveu uma tela inteira.
+
+**A série oficial de incidentes com tubarão existe, planilha por planilha — e ninguém
+a mostra assim.** A tela 10 ia usar o número que o projeto já trazia de fonte
+secundária (“25 incidentes desde 1992”). A página do **Cemit** (Comitê Estadual de
+Monitoramento de Incidentes com Tubarões, da Semas-PE) linka, em “Dados de Incidentes”,
+uma pasta com **as planilhas do registro inteiro**, incidente a incidente. Baixadas e
+lidas (`dados/tubaroes_cemit.py`, só biblioteca padrão), elas dizem:
+
+| | |
+|---|---|
+| Pernambuco, desde 1992 | **84 incidentes, 27 mortes** |
+| todas as 27 mortes | **na Região Metropolitana do Recife** |
+| Boa Viagem | **25 incidentes, 11 mortes** |
+| Boa Viagem por década | **1990s 17 · 2000s 5 · 2010s 2 · 2020s 1** |
+| anos **sem nenhum** incidente em Boa Viagem | **20 dos 35** |
+| último em Boa Viagem | **1º de junho de 2026 — banhista, 19 anos, sobreviveu** |
+| Pernambuco em 2026 (até 01/06) | **4 — o ano anterior tão cheio foi 2006** |
+
+A tela mostra **as duas metades**. Contar só a queda venderia tranquilidade; contar só o
+incidente de junho venderia medo. O gráfico é **por ano e não por década** justamente
+para os anos vazios aparecerem como traço no chão: *“20 dos 35 anos sem nenhum”* é a
+frase mais tranquilizadora da tela, e ela só se enxerga se o zero for desenhado.
+
+**O que foi apagado de propósito.** A planilha do Cemit traz **nome da vítima** e
+**descrição da lesão**. Nenhum dos dois entra no nosso banco: iniciais com data e praia
+identificam uma pessoa, e descrição de lesão é gráfica — quebraria “informar para
+acalmar” na primeira linha. O arquivo `dados/mapa/tubaroes-pe.json` guarda os 84
+registros com as duas colunas marcadas `NOME_NAO_GUARDADO` e `LESAO_NAO_GUARDADA`, e a
+tela diz ao leitor que elas existem e que não as guardamos.
+
+**Tela 6 — a norma que não se aplica ficou de fora, e isso mudou a tela.** A tela ia ser
+“sola certa × sola errada”. Procurando a fonte, o achado foi que **não existe
+recomendação oficial publicada de calçado para o calçamento de pedra de Ouro Preto** —
+nem do IPHAN, nem da prefeitura, nem do Ministério do Turismo. Pela regra do projeto
+isso tira o desenho da tela: desenhar a sola “certa” seria inventar norma.
+
+Havia a saída fácil de usar a **NBR 9050** como régua (ela limita rampa a 8,33%). **Foi
+recusada:** a norma trata de *rampa*, não da inclinação longitudinal de uma rua — a
+própria cartilha de calçadas da Prefeitura de São Paulo diz que a faixa livre acompanha
+a rua “independentemente de sua inclinação”. Citá-la faria o leitor concluir que Ouro
+Preto descumpre uma regra que não se aplica a ela.
+
+O que sobrou é melhor do que o que ia ser: **o que a rua é**, medido por nós, traduzido
+para a unidade que o corpo entende. A mediana de 9,7% virou **“sobe 0,97 m a cada 10 m
+que você anda”**; a mais íngreme, **5,9 m a cada 10**. O desenho da rampa está **em
+escala de verdade** — o ângulo na tela é o ângulo da rua — e o calçamento aparece
+**visto de cima**, que é como quem anda o vê, porque é a junta aberta entre uma pedra e
+outra que torce o tornozelo. E a lacuna fica escrita: *“não dizemos qual calçado usar”*.
+
+**Tela 20 — a sirene tinha resposta publicada, e era melhor que a nossa.** As duas
+perguntas do plano (“quando é teste” e “como soa”) estão respondidas em comunicado da
+própria operadora: o teste é no **primeiro sábado do mês, às 10h**, toca **música
+instrumental**, e *“antes do toque é emitida uma mensagem reforçando que se trata de um
+teste”* — com a frase explícita de que *“não é necessária nenhuma ação por parte dos
+moradores da região ou por quem escutar o sinal sonoro”*. Isso é exatamente o oposto do
+susto que uma sirene no mapa costuma causar, e virou o selo verde no topo da tela.
+
+A terceira pergunta **não tem resposta publicada**: como soa o toque de verdade. A
+empresa descreve o comissionamento de sirene nova como *“som real de emergência”* de
+cerca de sete minutos, e não descreve o som. A tela diz isso, em vez de descrever de
+memória.
+
+**Tela 23 — a tela que responde ao achado da 22.** Em 8 de janeiro de 2022, em Capitólio,
+o alerta de chuva forte **já tinha saído** e não chegou a quem estava no barco. A tela 23
+não dá veredito de “cânions abertos ou fechados” — **ninguém publica isso**, e inventar
+um semáforo seria assumir uma decisão que é do condutor da embarcação. Ela faz a única
+coisa que faltava: põe o aviso que existe na frente de quem vai embarcar, **com o nome
+do INMET, na cor que o próprio INMET publica, e com a hora da captura**. No dia em que
+foi capturada (21/12/2026, 17:10 UTC) havia aviso de **Tempestade / Perigo**, das 12h às
+23h59, com ventos de 60 a 100 km/h.
+
+**Três itens de lista caíram por não terem número próprio.** “Remédio de uso contínuo”,
+justificado por “169 noites frias por ano” — número real, assunto nenhum a ver. “Calça
+comprida contra picada de cobra”, que é recomendação de saúde e **não achamos a fonte
+oficial publicada**; virou *“saber onde está o soro, antes de subir”*, com os 5,8 km da
+portaria do Itacolomi até a Santa Casa, que tem os seis soros. E “capa de chuva”, que
+estava justificada com a chuva de **dezembro** numa mala de **julho**.
+
+Esse último caso virou o melhor item da etapa. Em julho chovem **9 mm**; em dezembro,
+**249 mm**. Então a capa de chuva entra na lista **do lado contrário**: *“capa de chuva
+pode ficar em casa”*, em cinza, com o número do mês escolhido. **Dizer o que não é
+preciso levar é informação tão útil quanto a outra** — e é o que prova, na tela, que a
+lista foi calculada para a data da viagem e não escrita uma vez.
+
+**Um empate que quase foi escondido, duas vezes.** Julho e agosto empatam em **30 noites
+abaixo de 15 °C**; o desempate é a mínima média (11,3 °C em julho). O gráfico rotula
+**os dois**, e a frase explica o desempate. Em Boa Viagem, 1994 e 1998 empatam em quatro
+incidentes, e os dois são rotulados pelo mesmo motivo. Rotular só um faria o empate
+desaparecer — e o empate é parte do dado.
+
+**Onde os números moram.** Nenhum número é digitado nas telas. `dados/maquete_dados.py`
+lê o banco e escreve `site/maquete/dados/telas.json`; `site/maquete/dados.html` só
+formata. Durante a escrita, um cartão chegou a dizer “sirene a 400 m” contra os “293 m”
+do mapa da etapa 2 — a tela de dados tinha **refeito a conta de distância** a partir de
+uma âncora diferente. A correção não foi ajustar a conta: foi **a tela de dados passar a
+ler as distâncias que o mapa já mediu**, em `site/maquete/geo/ap-ponto.json`. Dois
+lugares calculando a mesma coisa é um lugar a mais para divergir.
+
+**E uma correção no banco, achada por causa de uma tela.** Montando a tela 20 (“quantas
+sirenes há aqui?”), o banco respondeu **25 em Antônio Pereira**, onde há **13**. O
+consolidador do PAEBM não deduplicava: a mesma sirene física aparece no plano de mais de
+uma barragem, e cada aparição virava uma feição. Corrigido em
+`dados/consolida_paebm.py`: o total do projeto caiu de **61 para 41 sirenes**, Santa Rita
+Durão de 13 para 7, e os pontos de encontro de 35 para 28. **Uma sirene é uma sirene,
+mesmo aparecendo em dois planos.**
+
 ---
 
 ## 5 · Como as imagens são feitas
@@ -270,7 +383,7 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 | **0 · Referência** | 3, 8 | ✅ feitas e aprovadas |
 | **1 · Os manuais** | 13, 18, 9, 22 | ✅ feitas — 22 redesenhada, ver §4.1 |
 | **2 · Os mapas** | 12, 16, 19, 21, 7, 15 | ✅ feitas — três mudaram na fonte, ver §4.2 |
-| **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | listas e gráficos, mais rápidas |
+| **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | ✅ feitas — a série do Cemit e três itens derrubados, ver §4.3 |
 | **4 · Entrada e saída** | 1, 2, 11, 24, 25, 26 | fecham o fluxo |
 | **5 · Galeria** | — | a página que amarra tudo para apresentar |
 

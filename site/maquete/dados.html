@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maquete · os dados</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* ===========================================================================
+   AS TELAS DE DADOS DA MAQUETE  (etapa 3 do docs/44)
+
+   Regra que vale para todas, irmã da regra dos mapas:
+   NENHUM NÚMERO É ESCRITO AQUI. Tudo vem de dados/maquete_dados.py, que
+   lê o banco. Se um número aparecer digitado neste arquivo, é bug.
+
+   Dois gráficos de barras vivem aqui, e seguem a mesma disciplina:
+     · linha de base em zero, sempre;
+     · uma cor por série -- destaque por ênfase, nunca por rampa de valor;
+     · rótulo direto SELETIVO (o pico, o último), nunca um número por barra;
+     · eixo e grade em traço fino, um tom acima do papel, nunca tracejado;
+     · 2 px de respiro entre barras vizinhas, e ponta arredondada só em cima.
+   =========================================================================== */
+
+/* ---- o número que é a manchete ---------------------------------------- */
+.heroi{display:flex; align-items:baseline; gap:9px; margin-bottom:3px}
+.heroi .n{font-family:var(--display); font-size:44px; line-height:1;
+  letter-spacing:-.03em; color:var(--verde)}
+.heroi .de{font-family:var(--display); font-size:15px; color:var(--ink-2);
+  line-height:1.2}
+.subheroi{font-size:13.5px; color:var(--ink-2); line-height:1.45;
+  margin-bottom:10px}
+
+/* ---- gráfico ----------------------------------------------------------- */
+.graf{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:13px 13px 8px; margin-bottom:9px}
+.graf h3{font-family:var(--display); font-size:13px; color:var(--ink-2);
+  margin-bottom:11px; letter-spacing:-.005em}
+.graf svg{display:block; width:100%; overflow:visible}
+.b{fill:#9EC9AC}                 /* a série: uma cor só */
+.b-alto{fill:var(--verde)}       /* ênfase: o que a frase está falando */
+.b-at{fill:var(--laranja)}       /* ênfase de atenção, SEMPRE com rótulo */
+.b-zero{fill:#DCE9DF}            /* o ano sem nenhum: existe, e é visível */
+.eixo{stroke:var(--rule-forte); stroke-width:1; fill:none}
+.tic{font-family:var(--body); font-size:8.5px; fill:var(--ink-3);
+  font-variant-numeric:tabular-nums}
+.rot-d{font-family:var(--display); font-size:10px; fill:var(--ink)}
+.rot-d.at{fill:#9A6B06}
+
+/* ---- tira de décadas --------------------------------------------------- */
+.decadas{display:flex; gap:6px; margin-bottom:9px}
+.decadas div{flex:1 1 0; background:var(--surface-2); border-radius:var(--r-xs);
+  padding:8px 7px; text-align:center}
+.decadas b{display:block; font-family:var(--display); font-size:18px;
+  line-height:1.1; color:var(--verde)}
+.decadas span{font-size:10px; color:var(--ink-3); letter-spacing:.01em}
+
+/* ---- lista com número ao lado ------------------------------------------ */
+.itens{display:flex; flex-direction:column; gap:7px; margin-bottom:9px}
+.linha{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:11px 13px; display:flex; gap:12px;
+  align-items:flex-start}
+.linha .ic{flex:0 0 auto; width:34px; height:34px; border-radius:10px;
+  background:var(--verde-fundo); display:grid; place-items:center}
+.linha .tx{flex:1 1 auto; min-width:0}
+.linha .tt{font-family:var(--display); font-size:14px; line-height:1.25}
+.linha .pq{font-size:12px; color:var(--ink-2); line-height:1.4; margin-top:3px}
+.linha .nm{display:inline-block; font-family:var(--display); font-size:11px;
+  color:var(--verde); background:var(--verde-fundo); border-radius:5px;
+  padding:2px 6px; margin-top:4px}
+/* o item que FICA EM CASA: mesma lista, cinza, sem peso. Não é um alerta --
+   é uma coisa a menos para carregar, e isso também é serviço. */
+.linha.fora{background:var(--surface-2); border-color:var(--rule)}
+.linha.fora .tt{color:var(--ink-2)}
+.linha.fora .nm{color:var(--ink-3); background:#E4EAE5}
+.linha .ic.off{background:#E4EAE5}
+/* lista de cinco itens: o mesmo cartão, com o número na mesma linha do título */
+.itens.compacta .linha{padding:9px 12px; gap:10px}
+.itens.compacta .linha .ic{width:30px; height:30px; border-radius:9px}
+.itens.compacta .tt{font-size:13.5px}
+.itens.compacta .pq{font-size:11.5px; margin-top:1px}
+.itens.compacta .nm{margin-top:3px; font-size:10.5px}
+
+/* ---- par de números lado a lado ---------------------------------------- */
+.par2{display:flex; gap:8px; margin-bottom:9px}
+.par2 > div{flex:1 1 0; background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:11px 12px}
+.par2 b{display:block; font-family:var(--display); font-size:19px;
+  line-height:1.1; color:var(--ink); letter-spacing:-.015em}
+.par2 span{display:block; font-size:11.5px; color:var(--ink-2); line-height:1.3;
+  margin-top:3px}
+
+/* ---- ficha de linhas (barragem) ---------------------------------------- */
+.ficha{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); overflow:hidden; margin-bottom:9px}
+.ficha .ln{display:flex; align-items:center; gap:10px; padding:10px 13px;
+  font-size:13px; color:var(--ink-2)}
+.ficha .ln + .ln{border-top:1px solid var(--rule)}
+.ficha .ln b{color:var(--ink); font-family:var(--display)}
+.ficha .ln .dir{margin-left:auto; text-align:right; white-space:nowrap}
+
+/* ---- a tira vermelha, só onde é mesmo urgente -------------------------- */
+.urg{background:#FDF0F0; border-radius:var(--r-sm); padding:11px 13px;
+  display:flex; gap:10px; align-items:flex-start; margin-bottom:8px}
+.urg .tx{font-size:12.5px; line-height:1.42; color:#8A2626}
+.urg .tx b{color:var(--vermelho)}
+
+/* ---- a tira âmbar, atenção na hora ------------------------------------- */
+.at{background:#FDF2D9; border-radius:var(--r-sm); padding:11px 13px;
+  display:flex; gap:10px; align-items:flex-start; margin-bottom:8px}
+.at .tx{font-size:12.5px; line-height:1.42; color:#7A5504}
+.at .tx b{color:#9A6B06}
+
+/* ---- aviso oficial repassado, com a cor DO ÓRGÃO ----------------------- */
+/* A faixa colorida à esquerda usa a cor que o próprio INMET publica no
+   aviso (campo `cor`), e não uma cor nossa. Repassar alerta oficial só é
+   honesto se ele chegar reconhecível -- inclusive na cor. */
+.inmet{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:12px 13px 12px 0; display:flex; gap:12px;
+  align-items:stretch; margin-bottom:10px; overflow:hidden}
+.inmet .faixa{flex:0 0 auto; width:7px; border-radius:0 4px 4px 0}
+.inmet .tx{flex:1 1 auto; min-width:0}
+.inmet .q{font-family:var(--display); font-size:14px; line-height:1.2}
+.inmet .sev{font-size:11px; font-family:var(--display); letter-spacing:.04em;
+  text-transform:uppercase; color:var(--ink-3)}
+.inmet p{font-size:12px; color:var(--ink-2); line-height:1.4; margin-top:5px}
+.inmet .de{font-size:10.5px; color:var(--ink-3); margin-top:6px}
+
+/* ---- os três turnos do dia --------------------------------------------- */
+.turnos{display:flex; gap:7px; margin-bottom:11px}
+.turnos > div{flex:1 1 0; background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:10px 9px; text-align:center}
+.turnos .q{font-family:var(--display); font-size:10.5px; color:var(--ink-3);
+  letter-spacing:.05em; text-transform:uppercase; margin-bottom:5px}
+.turnos .r{font-size:11px; color:var(--ink); line-height:1.32}
+.turnos .w{font-size:10.5px; color:var(--ink-3); line-height:1.3; margin-top:4px}
+/* aviso de outro dia: a mesma faixa do INMET, menor e sem o texto de risco */
+.futuro{display:flex; align-items:center; gap:9px; background:var(--surface);
+  border:1px solid var(--rule); border-radius:var(--r-sm); padding:9px 12px 9px 0;
+  margin-bottom:7px; overflow:hidden}
+.futuro .faixa{flex:0 0 auto; width:6px; align-self:stretch; border-radius:0 3px 3px 0}
+.futuro .q{font-size:12.5px; color:var(--ink-2)}
+.futuro .q b{font-family:var(--display); color:var(--ink)}
+.futuro .dia{margin-left:auto; font-size:11px; color:var(--ink-3);
+  font-variant-numeric:tabular-nums; padding-right:12px}
+
+/* ---- o corte da pedra (tela 6) ----------------------------------------- */
+.corte{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:11px; margin-bottom:9px}
+.pedra{fill:#C9BCA8; stroke:#A2947E; stroke-width:1; stroke-linejoin:round}
+.junta{fill:#8C8172}
+.pe{fill:rgba(255,255,255,.58); stroke:var(--verde-escuro); stroke-width:2;
+  stroke-linecap:round; stroke-linejoin:round}
+.pe-ln{fill:none; stroke:var(--verde-escuro); stroke-width:1.4; opacity:.55;
+  stroke-linecap:round}
+.rampa{fill:none; stroke:var(--verde); stroke-width:2.4; stroke-linecap:round}
+.rampa-forte{fill:none; stroke:var(--laranja); stroke-width:2.4;
+  stroke-linecap:round}
+.cota{stroke:var(--ink-3); stroke-width:.8; stroke-dasharray:0}
+.cota-tx{font-family:var(--display); font-size:10px; fill:var(--ink-2)}
+
+/* ---- rodapé de fonte, dentro do corpo ---------------------------------- */
+/* `.fonte` do base.css é flex, o que serve para "ícone + uma linha". Aqui a
+   fonte é um parágrafo com <b> no meio: em flex cada pedaço vira coluna e o
+   texto se parte em blocos. Volta a ser texto corrido. */
+.fonte.pe-de-tela{display:block; margin-top:8px}
+
+/* ---- a ponte para a tela vizinha --------------------------------------- */
+.ida{display:flex; align-items:center; gap:10px; background:var(--surface);
+  border:1px solid var(--rule); border-radius:var(--r-sm); padding:13px 14px;
+  font-family:var(--display); font-size:14px; color:var(--verde);
+  margin-bottom:9px}
+.ida .seta{margin-left:auto; color:var(--ink-3)}
+.corpo.rolado{padding:0 22px 18px}
+</style>
+</head>
+<body class="galeria">
+<div class="fileira" id="palco"></div>
+
+<script>
+/* ===========================================================================
+   Os dois gráficos. Nenhum dos dois recebe número literal: recebem a
+   série que o Python montou.
+   =========================================================================== */
+
+/* Barras verticais com linha de base em zero.
+   `dados` = [{rotulo, n, classe?, rotuloDireto?}]  */
+function barras(dados, opc){
+  opc = opc || {};
+  var W = opc.W || 320, H = opc.H || 110, folgaTopo = opc.folgaTopo || 16;
+  var gap = 2, n = dados.length;
+  var larg = (W - gap * (n - 1)) / n;
+  var alto = Math.max.apply(null, dados.map(function(d){ return d.n; })) || 1;
+  var escala = (H - folgaTopo) / alto;
+  var p = ['<svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="'
+           + (opc.alt || "") + '">'];
+
+  dados.forEach(function(d, i){
+    var x = i * (larg + gap);
+    var h = d.n * escala;
+    if(d.n === 0){
+      /* o ano de zero não some: vira um traço no chão, porque "não houve
+         nenhum" é informação, e barra ausente lê como dado faltando. */
+      p.push('<rect class="b-zero" x="' + x.toFixed(1) + '" y="' + (H - 2)
+             + '" width="' + larg.toFixed(1) + '" height="2" rx="1"/>');
+      return;
+    }
+    /* ponta arredondada só em cima: o raio é o menor entre 4 e metade da
+       largura, senão a barra fina vira uma pílula e perde a base. */
+    var r = Math.min(4, larg / 2, h / 2);
+    var y = H - h;
+    p.push('<path class="' + (d.classe || "b") + '" d="M' + x.toFixed(1) + ' ' + H
+           + 'V' + (y + r).toFixed(1)
+           + 'a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 0 1 ' + r.toFixed(1) + ' -' + r.toFixed(1)
+           + 'h' + (larg - 2 * r).toFixed(1)
+           + 'a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 0 1 ' + r.toFixed(1) + ' ' + r.toFixed(1)
+           + 'V' + H + 'Z"/>');
+    if(d.rotuloDireto)
+      p.push('<text class="rot-d' + (d.classe === "b-at" ? " at" : "") + '" x="'
+             + (x + larg / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1)
+             + '" text-anchor="middle">' + d.rotuloDireto + '</text>');
+  });
+
+  p.push('<path class="eixo" d="M0 ' + (H + .5) + 'H' + W + '"/>');
+  (opc.ticks || []).forEach(function(t){
+    var x = t.i * (larg + gap) + larg / 2;
+    p.push('<text class="tic" x="' + x.toFixed(1) + '" y="' + (H + 13)
+           + '" text-anchor="' + (t.ancora || "middle") + '">' + t.tx + '</text>');
+  });
+  p.push('</svg>');
+  return p.join("");
+}
+
+function molda(id, titulo, volta, sub, corpoHTML, rodape){
+  return '<div class="par"><div class="celular" id="' + id + '"><div class="tela">'
+   + '<div class="status"><span>9:41</span><span class="dir">'
+   + '<svg width="17" height="12" viewBox="0 0 17 12"><g fill="currentColor">'
+   + '<rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>'
+   + '<rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/>'
+   + '</g></svg><span class="bat"></span></span></div>'
+   + '<div class="topo" style="padding-bottom:10px">'
+   + '<div class="voltar"><svg width="7" height="12" viewBox="0 0 7 12" fill="none">'
+   + '<path d="M6 1 1 6l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+   + '</svg>' + volta + '</div><h1 style="font-size:24px">' + titulo + '</h1>'
+   + (sub ? '<p class="sub">' + sub + '</p>' : '')
+   + '</div>'
+   + '<div class="corpo rolado">' + corpoHTML + '</div>'
+   + '</div></div><p class="rot">' + rodape + '</p></div>';
+}
+
+var ICO = {
+  casaco: '<path d="M8 3 4 5.5v6.5h2.4V19h9.2v-9H18V5.5L14 3l-3 2.2z" fill="none" stroke="#1B7A43" stroke-width="1.7" stroke-linejoin="round"/>',
+  bota:   '<path d="M6 3h4.6v8.2c0 1.4 1 2.3 2.4 3l3.5 1.8c.9.5 1.5 1.1 1.5 2.1V19H6z" fill="none" stroke="#1B7A43" stroke-width="1.7" stroke-linejoin="round"/>',
+  chuva:  '<path d="M6.8 11a4 4 0 1 1 1.1-7.8A4.6 4.6 0 0 1 17 4.6 3.3 3.3 0 0 1 16.6 11z" fill="none" stroke="#1B7A43" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 14.4 7 17.6M12 14.4 11 17.6M16 14.4 15 17.6" stroke="#1B7A43" stroke-width="1.7" stroke-linecap="round"/>',
+  agua:   '<path d="M11 3.2c3.4 3.9 5.6 6.6 5.6 9.1a5.6 5.6 0 0 1-11.2 0c0-2.5 2.2-5.2 5.6-9.1Z" fill="none" stroke="#1B7A43" stroke-width="1.7" stroke-linejoin="round"/>',
+  relogio:'<circle cx="11" cy="11" r="8" fill="none" stroke="#1B7A43" stroke-width="1.7"/><path d="M11 6.2V11l3.2 1.9" stroke="#1B7A43" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  calca:  '<path d="M6.5 3h9l.8 16h-3.6L11 10l-1.7 9H5.7z" fill="none" stroke="#1B7A43" stroke-width="1.7" stroke-linejoin="round"/>',
+  carro:  '<path d="M3.6 12.6 5.4 7.4A2 2 0 0 1 7.3 6h7.4a2 2 0 0 1 1.9 1.4l1.8 5.2V17h-3v-2H6.6v2h-3z" fill="none" stroke="#1B7A43" stroke-width="1.7" stroke-linejoin="round"/>',
+  sirene: '<path d="M11 3a5.5 5.5 0 0 0-5.5 5.5V13l-1.4 2.6h13.8L16.5 13V8.5A5.5 5.5 0 0 0 11 3Z" fill="none" stroke="#1B7A43" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 18h4" stroke="#1B7A43" stroke-width="1.7" stroke-linecap="round"/>',
+  soro:   '<rect x="3.4" y="6" width="15.2" height="10" rx="2.4" fill="none" stroke="#1B7A43" stroke-width="1.7"/><path d="M11 8.6v4.8M8.6 11h4.8" stroke="#1B7A43" stroke-width="1.7" stroke-linecap="round"/>'
+};
+function ico(k, apagado){
+  var d = apagado ? ICO[k].replace(/#1B7A43/g, "#8AA092") : ICO[k];
+  return '<span class="ic' + (apagado ? " off" : "") + '">'
+       + '<svg width="22" height="22" viewBox="0 0 22 22">' + d + '</svg></span>';
+}
+function v(x){ return String(x).replace(".", ","); }
+function dataBR(s){ return s.split("-").reverse().join("/"); }
+/* O MOLDE, não o texto: o banco guarda "jul" e "JUN"; o nome por extenso é
+   língua, e vive aqui. Em outro idioma, troca-se esta tabela e mais nada. */
+var MES_EXT = {jan:"janeiro", fev:"fevereiro", mar:"março", abr:"abril",
+  mai:"maio", jun:"junho", jul:"julho", ago:"agosto", set:"setembro",
+  out:"outubro", nov:"novembro", dez:"dezembro",
+  JAN:"janeiro", FEV:"fevereiro", MAR:"março", ABR:"abril", MAI:"maio",
+  JUN:"junho", JUL:"julho", AGO:"agosto", SET:"setembro", OUT:"outubro",
+  NOV:"novembro", DEZ:"dezembro"};
+function mesExt(m){ return MES_EXT[m] || m; }
+
+fetch("dados/telas.json").then(function(r){ return r.json(); }).then(function(D){
+  var html = [];
+
+  /* =====================================================================
+     5 · O FRIO, MÊS A MÊS
+
+     A tela mais simples da etapa, e a que melhor mostra a tese: o dado
+     existe há anos, é público, é de graça -- e ninguém o põe na frente
+     de quem está escolhendo a data da viagem.
+
+     "Faz frio em Ouro Preto" é folclore. "Em julho, 30 das 31 noites
+     ficam abaixo de 15 graus" é a mesma frase com um número, e é essa
+     que muda a mala.
+     ===================================================================== */
+  var F = D.frio, p = F.mes_mais_frio;
+  var serieFrio = F.meses.map(function(m){
+    return {rotulo: m.mes, n: m.noites_frias,
+            classe: m.noites_frias >= 24 ? "b-alto" : "b",
+            /* julho e agosto empatam em noites; rotular só julho esconderia
+               o empate, e o empate é a informação (agosto é igual de frio) */
+            rotuloDireto: F.meses_no_pico.indexOf(m.mes) >= 0
+                          ? String(m.noites_frias) : null};
+  });
+
+  html.push(molda("d-frio", "O frio, mês a mês", "Ouro Preto, Minas Gerais",
+    "Noites abaixo de 15 °C, média de " + F.periodo,
+    '<div class="heroi"><span class="n">' + p.noites_frias + '</span>'
+      + '<span class="de">das ' + p.dias_do_mes + ' noites<br>de ' + mesExt(p.mes)
+      + ', abaixo de 15 °C</span></div>'
+    + '<p class="subheroi">'
+      + (F.meses_no_pico.length > 1
+         ? mesExt(F.meses_no_pico[1]).replace(/^./, function(c){ return c.toUpperCase(); })
+           + ' empata em noites; ' + mesExt(p.mes) + ' ganha na mínima média, '
+           + 'de <b>' + v(p.minima_media) + ' °C</b>. '
+         : 'A mínima média é de <b>' + v(p.minima_media) + ' °C</b>. ')
+      + 'No ano inteiro são <b>' + F.noites_frias_ano + ' noites frias</b>.</p>'
+    + '<div class="graf"><h3>Noites abaixo de 15 °C, por mês</h3>'
+      + barras(serieFrio, {W: 318, H: 104,
+          alt: "Barras por mês: baixas de janeiro a março, altas de maio a agosto, caindo até dezembro.",
+          ticks: [{i: 0, tx: "jan"}, {i: 3, tx: "abr"}, {i: 6, tx: "jul"},
+                  {i: 9, tx: "out"}, {i: 11, tx: "dez"}]})
+    + '</div>'
+    + '<div class="par2">'
+      + '<div><b>' + F.meses_de_noite_fria.length + ' meses</b>'
+        + '<span>de noite fria: ' + F.meses_de_noite_fria.join(", ") + '</span></div>'
+      + '<div><b>' + F.mm_ano + ' mm</b><span>de chuva no ano — o pico é '
+        + mesExt(F.mes_mais_chuvoso.mes) + ', com ' + F.mes_mais_chuvoso.chuva_mm
+        + ' mm</span></div>'
+    + '</div>'
+    + '<div class="naosei">'
+      + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx"><b>Isto não é estação meteorológica.</b> É reanálise em '
+      + 'grade, corrigida pela altitude do ponto. Serve para comparar um mês '
+      + 'com outro — <b>não para prever o seu dia</b>.</div>'
+    + '</div>'
+    + '<a class="ida">O que levar na mala em ' + mesExt(p.mes)
+      + '<span class="seta">›</span></a>'
+    + '<div class="fonte pe-de-tela">' + F.fonte + ' · ' + F.periodo
+      + ' · ' + F.licenca + '</div>',
+    '<b>5 · O frio, mês a mês</b>“Faz frio em Ouro Preto” é folclore. “Em julho, 30 das 31 noites ficam abaixo de 15 °C” é a mesma frase com um número — e é essa que muda a mala. O dado é público e de graça há anos.'));
+
+  /* =====================================================================
+     4 · O QUE LEVAR NA MALA
+
+     A lista é curta de propósito. Cada item carrega o NÚMERO que o
+     justifica, e item sem número não entrou -- foi assim que "remédio de
+     uso contínuo" caiu: a frase era boa, o número era de outro assunto.
+
+     E a lista muda com o mês, porque o banco tem os doze. Isso não é
+     enfeite: é a prova de que a tela lê dado e não um texto fixo.
+     ===================================================================== */
+  var M = D.mala, icones = ["casaco", "bota", "chuva"];
+  html.push(molda("d-mala", "O que levar na mala", "Ouro Preto, Minas Gerais",
+    "Para a sua viagem em " + mesExt(M.mes),
+    '<div class="calma">'
+      + '<span class="ic"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 8 14.5 16 6"/></svg></span>'
+      + '<div><h2>Três coisas — e o porquê de cada uma.</h2>'
+      + '<p>Nada aqui é palpite de viagem. Cada item traz o número que o '
+      + 'colocou na lista.</p></div></div>'
+    + '<div class="itens">'
+      + M.itens.map(function(it, i){
+          /* O item que FICA EM CASA entra na mesma lista, em cinza. Dizer o
+             que NÃO precisa levar é informação tão útil quanto a outra, e é
+             o que prova que a lista foi calculada para o mês escolhido. */
+          return '<div class="linha' + (it.leva ? '' : ' fora') + '">'
+            + ico(icones[i] || "casaco", !it.leva)
+            + '<div class="tx"><div class="tt">' + it.o_que + '</div>'
+            + '<span class="nm">' + it.numero + '</span>'
+            + '<div class="pq">' + it.porque + '</div></div></div>';
+        }).join("")
+    + '</div>'
+    + '<div class="par2">'
+      + '<div><b>' + M.compara.jul.noites_frias + ' noites</b>'
+        + '<span>abaixo de 15 °C em julho, e ' + M.compara.jul.chuva_mm
+        + ' mm de chuva</span></div>'
+      + '<div><b>' + M.compara.dez.noites_frias + ' noites</b>'
+        + '<span>em dezembro — mas ' + M.compara.dez.chuva_mm
+        + ' mm. A mala vira do avesso</span></div>'
+    + '</div>'
+    + '<div class="fonte pe-de-tela"><b>Frio e chuva:</b> ' + D.frio.fonte
+      + ', ' + D.frio.periodo + '. <b>Ladeiras:</b> medidas por nós sobre a '
+      + 'grade de elevação, nas ruas do OpenStreetMap (ODbL).</div>',
+    '<b>4 · O que levar na mala</b>Item sem número não entra. “Leve casaco” é opinião; “julho teve 30 das 31 noites abaixo de 15 °C” é dado — e quem decide sobre o casaco é quem lê. A lista muda com o mês porque o banco tem os doze.'));
+
+  /* =====================================================================
+     6 · CALÇADO PARA LADEIRA
+
+     Esta tela ia ter "sola certa × sola errada". Procurando a fonte, o
+     achado foi que NÃO EXISTE recomendação oficial publicada de calçado
+     para o calçamento de pedra de Ouro Preto -- nem do IPHAN, nem da
+     prefeitura, nem do Ministério do Turismo.
+
+     Pela regra do projeto, isso tira o desenho da tela: desenhar a sola
+     "certa" seria inventar norma. O que sobrou é melhor: o que a rua É
+     (medido por nós) e o que isso quer dizer em metros, que é como o
+     corpo entende inclinação.
+
+     A norma de acessibilidade (8,33% de rampa) ficou de fora de
+     propósito: ela vale para RAMPA, não para a inclinação longitudinal
+     da rua, e usá-la como régua faria o leitor achar que a cidade
+     descumpre uma regra que não se aplica a ela.
+     ===================================================================== */
+  var L = D.ladeiras;
+  html.push(molda("d-ladeira", "A ladeira, em metros", "Ouro Preto, Minas Gerais",
+    "O que “9,7% de inclinação” quer dizer para o seu pé",
+    '<div class="heroi"><span class="n">' + v(L.sobe_por_10m) + ' m</span>'
+      + '<span class="de">de subida a cada<br>10 m que você anda</span></div>'
+    + '<p class="subheroi">É a <b>mediana</b> de ' + L.trechos
+      + ' trechos de rua do centro: <b>' + L.acima_de_10 + '%</b> passam de '
+      + '10% de inclinação e <b>' + L.acima_de_20 + '%</b> passam de 20%. '
+      + 'Na mais íngreme que medimos são <b>' + v(L.sobe_por_10m_maior)
+      + ' m</b> a cada 10 andados.</p>'
+    + '<div class="corte">'
+      + '<svg viewBox="0 0 318 102" role="img" aria-label="O calçamento visto de cima: pedras irregulares de tamanhos diferentes encaixadas à mão, com juntas abertas entre elas, e a sola de um pé apoiada por cima.">'
+      /* O pé-de-moleque VISTO DE CIMA, que é como a pessoa o vê quando pisa.
+         Em corte ele vira uma cerca de estacas e não diz nada; de cima, a
+         irregularidade aparece -- e é a irregularidade, com a junta aberta
+         entre uma pedra e outra, que torce o tornozelo.
+
+         A grade é jitterada com uma sequência determinística: a mesma pedra
+         sai no mesmo lugar a cada carregamento, e o desenho não muda sozinho
+         entre uma exportação e a próxima.
+
+         A sola é um contorno liso de propósito: desenhar sulco de solado
+         seria sugerir qual calçado usar, e esta tela diz que não sabe. */
+      + '<rect class="junta" x="0" y="0" width="318" height="90" rx="3"/>'
+      + (function(){
+          var W = 318, H = 90, colunas = 13, linhas = 4, k = 7;
+          function r(){ k = (k * 31 + 17) % 101; return k / 101 - 0.5; }
+          var v = [], j, i;
+          for(j = 0; j <= linhas; j++){
+            v[j] = [];
+            for(i = 0; i <= colunas; i++)
+              v[j][i] = [i * W / colunas + (i && i < colunas ? r() * 15 : 0),
+                         j * H / linhas + (j && j < linhas ? r() * 12 : 0)];
+          }
+          var saida = [];
+          for(j = 0; j < linhas; j++) for(i = 0; i < colunas; i++){
+            var q = [v[j][i], v[j][i + 1], v[j + 1][i + 1], v[j + 1][i]];
+            var cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4;
+            var cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4;
+            saida.push('<path class="pedra" d="M' + q.map(function(pt){
+              /* encolhe 12% em torno do centro: é isso que abre a junta */
+              return (cx + (pt[0] - cx) * 0.88).toFixed(1) + " "
+                   + (cy + (pt[1] - cy) * 0.88).toFixed(1);
+            }).join("L") + 'Z"/>');
+          }
+          return saida.join("");
+        })()
+      + '<path class="pe" d="M159 11c12 0 19 9 19 20 0 6-2 11-3 16-1 5-1 8 0 13 1 6 2 11 2 16 0 9-7 15-18 15s-18-6-18-15c0-5 1-10 2-16 1-5 1-8 0-13-1-5-3-10-3-16 0-11 7-20 19-20Z"/>'
+      + '<path class="pe-ln" d="M145 60a14 13 0 0 0 28 0M148 31h22"/>'
+      + '<text class="cota-tx" x="2" y="99">a junta entre uma pedra e outra é o que prende — e o que torce</text>'
+      + '</svg>'
+    + '</div>'
+    + (function(){
+        /* DESENHO A ESCALA, e por isso o ângulo na tela é o ângulo da rua.
+           A régua horizontal vale 100 m, então a subida em pixels sai direto
+           da porcentagem: 9,7% de 100 m são 9,7 m. Nada aqui é escolhido a
+           olho -- se o banco mudar a mediana, o desenho vira junto. */
+        var corrida = 170, x0 = 4, alto = 16;        // 170 px = 100 m de rua
+        var subMed = corrida * L.mediana / 100;
+        var subMax = corrida * L.maior / 100;
+        var H = Math.round(subMax + 26), base = H - alto;
+        return '<div class="graf"><h3>A rampa, vista de lado, na escala certa</h3>'
+          + '<svg viewBox="0 0 318 ' + H + '" role="img" aria-label="Duas rampas na mesma escala: a mediana, suave, e a mais íngreme medida, muito mais inclinada.">'
+          + '<path class="eixo" d="M0 ' + (base + .5) + 'H318"/>'
+          + '<path class="rampa-forte" d="M' + x0 + ' ' + base + 'L' + (x0 + corrida)
+            + ' ' + (base - subMax).toFixed(1) + '"/>'
+          + '<text class="rot-d at" x="' + (x0 + corrida + 7) + '" y="'
+            + (base - subMax + 4).toFixed(1) + '">sobe ' + v(L.maior) + ' m</text>'
+          + '<path class="rampa" d="M' + x0 + ' ' + base + 'L' + (x0 + corrida)
+            + ' ' + (base - subMed).toFixed(1) + '"/>'
+          + '<text class="rot-d" x="' + (x0 + corrida + 7) + '" y="'
+            + (base - subMed + 4).toFixed(1) + '">sobe ' + v(L.mediana) + ' m</text>'
+          + '<path class="cota" d="M' + x0 + ' ' + (base + 3) + 'v6M'
+            + (x0 + corrida) + ' ' + (base + 3) + 'v6"/>'
+          + '<text class="cota-tx" x="' + (x0 + corrida / 2) + '" y="' + (base + 16)
+            + '" text-anchor="middle">a cada 100 m de rua andados</text>'
+          + '</svg></div>';
+      })()
+    + '<div class="naosei">'
+      + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx"><b>Não dizemos qual calçado usar.</b> ' + L.lacuna
+      + '<br><b>E isto é a rua, não a calçada:</b> ' + L.aviso.replace(
+          "Rampa média do terreno ao longo da rua — não é", "é a rampa média "
+          + "do terreno ao longo da rua, e não") + '</div>'
+    + '</div>'
+    + '<div class="fonte pe-de-tela">' + L.procedencia + '</div>',
+    '<b>6 · A ladeira, em metros</b>Ia ser “sola certa × sola errada”. Não existe recomendação oficial de calçado publicada para o calçamento de Ouro Preto — então a tela mostra o que a rua <i>é</i>, medido por nós, e diz que não sabe o resto.'));
+
+  /* =====================================================================
+     10 · O HISTÓRICO, SEM PÂNICO
+
+     A tela que mais podia virar propaganda, dos dois lados.
+
+     Contar só a queda (17 incidentes nos anos 90, 1 nos anos 2020) seria
+     vender tranquilidade. Contar só o de junho de 2026 seria vender
+     medo. O registro do Cemit traz os dois, e a tela traz os dois: a
+     queda ENORME, e o incidente que veio depois de treze anos sem
+     nenhum.
+
+     O gráfico é por ano e não por década de propósito: os anos vazios
+     precisam aparecer como traço no chão. "Vinte dos trinta e cinco anos
+     não tiveram nenhum" é a frase mais tranquilizadora da tela, e ela só
+     se enxerga se o zero for desenhado.
+     ===================================================================== */
+  var T = D.tubarao, U = T.ultimo_incidente;
+  var serieT = T.serie.map(function(x){
+    var ult = x.ano === U.ano;
+    return {rotulo: x.ano, n: x.n,
+            classe: ult ? "b-at" : (T.pico.anos.indexOf(x.ano) >= 0 ? "b-alto" : "b"),
+            /* o pico empata em dois anos: rotular um só esconderia o empate */
+            rotuloDireto: (ult || T.pico.anos.indexOf(x.ano) >= 0) ? String(x.n) : null};
+  });
+  var dec = Object.keys(T.por_decada).sort();
+
+  html.push(molda("d-tubarao", "O histórico, sem pânico", "Boa Viagem, Recife",
+    "Incidentes com tubarão registrados pelo Cemit, ano a ano",
+    '<div class="heroi"><span class="n">' + T.anos_sem_incidente.length + '</span>'
+      + '<span class="de">dos ' + T.anos_na_serie + ' anos<br>sem nenhum incidente</span></div>'
+    + '<p class="subheroi">São <b>' + T.total + ' incidentes desde 1992</b> nesta praia, '
+      + T.mortes + ' deles fatais. O último foi em <b>' + U.dia + ' de ' + mesExt(U.mes) + ' de '
+      + U.ano + '</b> — ' + U.atividade.toLowerCase() + ', e <b>'
+      + (U.status === "Vivo" ? "sobreviveu" : "não sobreviveu") + '</b>.</p>'
+    + '<div class="graf"><h3>Por ano, 1992 a ' + U.ano + '</h3>'
+      + barras(serieT, {W: 318, H: 96, folgaTopo: 18,
+          alt: "Barras por ano: agrupadas nos anos 1990, quase vazias depois de 2006, com uma barra em 2026.",
+          ticks: [{i: 0, tx: "92"}, {i: 8, tx: "00"}, {i: 18, tx: "10"},
+                  {i: 28, tx: "20"}, {i: T.serie.length - 1, tx: "26"}]})
+    + '</div>'
+    + '<div class="decadas">'
+      + dec.map(function(d){
+          return '<div><b>' + T.por_decada[d] + '</b><span>anos ' + d + '</span></div>';
+        }).join("")
+    + '</div>'
+    + '<div class="at">'
+      + '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 5.6v4.8M10 13.8v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx"><b>E a outra metade:</b> Pernambuco somou <b>'
+      + T.estado.no_ultimo_ano + ' incidentes</b> em ' + T.estado.ultimo_ano
+      + ', o ano mais cheio desde ' + T.estado.ano_anterior_tao_cheio
+      + '. A queda é real; a alta recente também.</div>'
+    + '</div>'
+    + '<div class="naosei">'
+      + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx">' + T.lacuna
+      + '<br><b>E o que apagamos:</b> nome da vítima e descrição da lesão '
+      + 'existem na planilha e <b>não entram no nosso banco</b>.</div>'
+    + '</div>'
+    + '<div class="fonte pe-de-tela"><b>' + T.fonte + '</b> · planilha atualizada '
+      + 'em ' + dataBR(T.atualizado_em) + ', lida em ' + dataBR(T.lido_em)
+      + '.</div>',
+    '<b>10 · O histórico, sem pânico</b>As duas metades da frase na mesma tela: 17 incidentes nos anos 90, 1 nos anos 2020 — e o de junho de 2026, depois de treze anos sem nenhum. O registro oficial dá os dois; esconder qualquer um seria propaganda.'));
+
+  /* =====================================================================
+     14 · O QUE LEVAR NA TRILHA
+
+     Irmã da tela 4, com uma diferença: aqui metade dos números é do IEF
+     e não nossa, e a tela diz qual é qual na etiqueta de cada item.
+     ===================================================================== */
+  var R = D.trilha, icoT = ["agua", "bota", "soro", "carro"];
+  /* o item marcado `destaque` sai da lista e vira a faixa de cima: é ele que
+     decide se dá para ir hoje, e não pode disputar espaço com garrafa d'água */
+  var rDest = R.itens.filter(function(i){ return i.destaque; })[0];
+  var rLista = R.itens.filter(function(i){ return !i.destaque; });
+  html.push(molda("d-trilha", "O que levar na trilha", "Pico do Itacolomi, Ouro Preto",
+    R.trilha + " · " + R.fatos.pico_dificuldade,
+    '<div class="at">'
+      + '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 5.4V10l3 1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      + '<div class="tx"><b>' + rDest.o_que + '.</b> ' + rDest.porque + '.</div>'
+    + '</div>'
+    + '<div class="itens compacta">'
+      + rLista.map(function(it, i){
+          return '<div class="linha">' + ico(icoT[i] || "agua")
+            + '<div class="tx"><div class="tt">' + it.o_que + '</div>'
+            + '<span class="nm">' + it.numero + '</span>'
+            + '<div class="pq">' + it.porque + '</div></div></div>';
+        }).join("")
+    + '</div>'
+    + '<div class="naosei">'
+      + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx">' + R.lacuna + '</div>'
+    + '</div>'
+    + '<div class="fonte pe-de-tela"><b>Horário, regra, extensão e dificuldade:</b> '
+      + R.fatos.fonte + ', lido em ' + dataBR(R.fatos.lido_em)
+      + '. <b>Subida medida:</b> nossa, sobre o traçado do OpenStreetMap ('
+      + R.licenca_tracado.split("—")[0].trim() + '). Visitação ' + R.fatos.visitacao
+      + ', credenciamento até ' + R.fatos.credenciamento_ate
+      + '. Não caminhamos a trilha.</div>',
+    '<b>14 · O que levar na trilha</b>Cinco itens, e a etiqueta de cada um diz de onde veio o número: três são do IEF, um é nosso, um cruza os dois. A regra das 11h abre a tela porque é ela que decide se dá para ir hoje.'));
+
+  /* =====================================================================
+     17 · O CARTÃO QUE ACALMA
+
+     O nome da tela no plano era esse, e ele quase me fez errar: a
+     tentação é fazer o "acalma" vir de um número de folga. Não vem, e
+     não pode vir.
+
+     REGRA DO docs/41, literal: os 4 m NUNCA viram "seguro". A frase é
+     sempre "acima do terreno no ponto mais próximo que a simulação
+     oficial alcançou", e ela vem montada do Python para a tela não ter
+     como encurtar.
+
+     O que acalma de verdade nesta tela é outra coisa: o plano existe, é
+     público, e diz para onde você vai. 293 m até a sirene, 0,6 km até o
+     ponto. Isso é tranquilizador porque é concreto, não porque é macio.
+
+     E é a única tela desta leva com bloco vermelho. Estar na ZAS
+     significa que ninguém chega a tempo de buscar você -- essa é a
+     definição, é oficial, e é a informação mais importante da tela.
+     ===================================================================== */
+  var B = D.barragem, g = B.margem, pe = B.ponto_de_encontro;
+  html.push(molda("d-barragem", "O que a gente sabe daqui", "Antônio Pereira, Ouro Preto",
+    "Três barragens, um plano oficial, e os números dele",
+    '<div class="calma">'
+      + '<span class="ic"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17s6-4.6 6-9.4A6 6 0 0 0 4 7.6C4 12.4 10 17 10 17Z"/><path d="M7.6 8.4 9.4 10.2 12.8 6.6"/></svg></span>'
+      + '<div><h2>O plano existe, e diz para onde você vai.</h2>'
+      + '<p>Sirene a <b>' + B.sirene.mais_perto_m + ' m</b>; ponto de encontro '
+      + 'público a <b>' + v(pe.mais_perto.km) + ' km</b>, a pé, subindo.</p></div></div>'
+    /* A tabela com CRI, DPA e nível de cada barragem é da tela 16. Aqui
+       entra só o que esta tela precisa: quantas são, qual mancha chega mais
+       perto, e as duas cotas que sustentam os 4 m. */
+    + '<div class="ficha">'
+      + '<div class="ln">Barragens no plano daqui<span class="dir"><b>'
+      + B.barragens.length + '</b> · ' + B.barragens.map(function(b){ return b.nome; }).join(", ")
+      + '</span></div>'
+      + '<div class="ln">Mancha mais próxima<span class="dir"><b>'
+      + v(g.km_ate_a_mancha) + ' km</b> — ' + g.barragem + '</span></div>'
+      + '<div class="ln">Terreno aqui<span class="dir"><b>' + g.cota_do_terreno
+      + ' m</b> · a mancha chega a ' + g.cota_da_mancha + ' m</span></div>'
+    + '</div>'
+    + '<div class="at">'
+      + '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 5.6v4.8M10 13.8v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx">São <b>' + g.como_dizer + '</b> — '
+      + '<b>não quer dizer seguro.</b> Na faixa ' + g.classe + ', em palavra '
+      + 'de gente: <b>' + g.classe_texto.em_palavra_de_gente + '</b> '
+      + 'Oficialmente: <i>“' + g.classe_texto.efeito_oficial + '”</i></div>'
+    + '</div>'
+    + '<div class="urg">'
+      + '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#E03131" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 5.6v4.8M10 13.8v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx"><b>Você está na zona de autossalvamento</b> — onde a '
+      + 'onda chega antes do socorro. Se a sirene tocar, ninguém vem buscar '
+      + 'você: são ' + v(pe.mais_perto.km) + ' km a pé, na hora.</div>'
+    + '</div>'
+    + '<div class="naosei">'
+      + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx">O ponto de encontro a <b>'
+      + B.ponto_de_encontro.mais_perto_interno.m + ' m</b> daqui <b>não é seu</b>: '
+      + 'é interno da mina. O seu é o de ' + v(pe.mais_perto.km) + ' km.</div>'
+    + '</div>'
+    + '<div class="fonte pe-de-tela"><b>Barragens, mancha, sirene e pontos:</b> '
+      + 'PAEBM, consolidado por nós · nível e classificação: ANM · '
+      + 'cota do terreno: nossa.</div>',
+    '<b>17 · O que a gente sabe daqui</b>O “cartão que acalma” não acalma com folga: os 4 m <i>nunca</i> viram “seguro”, e a frase inteira vem montada do Python. O que acalma é o plano existir e dizer para onde ir — e é a única tela desta leva com bloco vermelho.'));
+
+  /* =====================================================================
+     20 · A SIRENE
+
+     "Como soa" e "quando é teste" eram as duas perguntas do plano, e as
+     duas têm resposta publicada pela Vale -- o que é raro e vale a tela
+     inteira: o teste mensal toca MÚSICA INSTRUMENTAL, no primeiro
+     sábado do mês, às 10h, depois de uma mensagem avisando que é teste.
+
+     O que NÃO está publicado é como soa o toque de verdade. A Vale diz
+     que o comissionamento usa "som real de emergência" por 7 minutos, e
+     não descreve o som. A tela diz isso em vez de descrever de memória.
+     ===================================================================== */
+  var S = B.sirene, SF = S.fatos;
+  html.push(molda("d-sirene", "A sirene", "Antônio Pereira, Ouro Preto",
+    "Onde está, quando é teste, e o que o teste soa",
+    '<div class="calma">'
+      + '<span class="ic"><svg width="19" height="19" viewBox="0 0 22 22">'
+      + ICO.sirene.replace(/#1B7A43/g, "#fff") + '</svg></span>'
+      + '<div><h2>Primeiro sábado do mês, 10h, música instrumental.</h2>'
+      + '<p>É teste de rotina. <b>' + SF.aviso_antes.charAt(0).toUpperCase()
+      + SF.aviso_antes.slice(1) + '.</b></p></div></div>'
+    + '<div class="ficha">'
+      + '<div class="ln">A mais perto de você<span class="dir"><b>'
+      + S.mais_perto_m + ' m</b> · ' + S.codigo_mais_perto + '</span></div>'
+      + '<div class="ln">No sistema da Mina de Timbopeba<span class="dir"><b>'
+      + S.no_sistema + ' sirenes</b></span></div>'
+      + '<div class="ln">Dentro do distrito<span class="dir"><b>'
+      + S.no_distrito + '</b></span></div>'
+    + '</div>'
+    /* O selo de cima já deu o dia, a hora e o som. Repetir isso numa linha
+       logo abaixo é o que faz uma tela parecer cheia e dizer pouco. Fica a
+       frase que o selo NÃO disse, e a ponte para a tela de "e se não for". */
+    + '<div class="itens">'
+      + '<div class="linha">' + ico("sirene")
+        + '<div class="tx"><div class="tt">No teste, você não faz nada</div>'
+        + '<div class="pq">' + SF.fonte.split(" —")[0] + ' publica: <i>“'
+        + SF.acao_do_morador + '”</i></div></div></div>'
+    + '</div>'
+    + '<a class="ida">Se tocar e não for o teste: o que fazer'
+      + '<span class="seta">›</span></a>'
+    + '<div class="naosei">'
+      + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx"><b>Como soa o toque de verdade, não achamos publicado.</b> '
+      + 'A empresa descreve o acionamento de sirene nova como <i>“'
+      + SF.comissionamento_som + '”</i>, de cerca de ' + SF.comissionamento_minutos
+      + ' minutos — e não descreve o som. <b>Não vamos descrever de memória.</b></div>'
+    + '</div>'
+    + '<div class="fonte pe-de-tela"><b>Rotina, horário e som do teste:</b> '
+      + SF.fonte + ', lido em ' + dataBR(SF.lido_em)
+      + '. <b>Posição e contagem das sirenes:</b> PAEBM, consolidado por nós.</div>',
+    '<b>20 · A sirene</b>As duas perguntas do plano tinham resposta publicada: o teste é no primeiro sábado, às 10h, e toca música instrumental. A terceira — como soa o toque de verdade — não tinha, e a tela diz isso em vez de inventar.'));
+
+  /* =====================================================================
+     23 · CONDIÇÃO DE HOJE
+
+     Esta tela responde ao achado da tela 22: em 8 de janeiro de 2022 o
+     alerta de chuva forte JÁ TINHA SAÍDO, e não chegou a quem estava no
+     barco.
+
+     Então ela NÃO dá veredito de aberto/fechado -- isso ninguém publica,
+     e inventar um semáforo seria assumir uma decisão que é do condutor.
+     Ela faz a única coisa que falta: põe o aviso que existe na frente de
+     quem vai embarcar, com o nome do INMET em cima, na cor do INMET, e
+     com a hora em que foi capturado.
+     ===================================================================== */
+  var C = D.capitolio, A = C.pior_de_hoje, hora = C.obtido_em.slice(11, 16);
+  var turnos = [["manha", "manhã"], ["tarde", "tarde"], ["noite", "noite"]];
+  html.push(molda("d-hoje", "A condição de hoje", "Capitólio, Minas Gerais",
+    "Para quem vai sair de lancha — " + C.dia,
+    (A ? '<div class="inmet"><span class="faixa" style="background:' + A.cor + '"></span>'
+      + '<div class="tx"><div class="sev">' + A.severidade + '</div>'
+      + '<div class="q">' + A.descricao + ', das '
+      + A.inicio.slice(11, 16) + ' às ' + A.fim.slice(11, 16) + '</div>'
+      + '<p>' + A.riscos + '</p>'
+      + '<div class="de">Aviso do <b>' + A.fonte + '</b> para ' + C.municipio
+      + ' — repassado, não nosso.</div></div></div>' : "")
+    /* O INMET publica UMA máxima e UMA mínima para o dia inteiro, repetidas
+       em cada turno. Mostrar "30°" três vezes faria o cartão parecer quebrado
+       e, pior, sugeriria que a temperatura é dado de turno. Ela sobe para a
+       linha do dia; o turno fica com o que de fato muda: céu e vento. */
+    + '<div class="ficha"><div class="ln">Hoje<span class="dir"><b>'
+      + C.turnos.manha.temp_max + '°</b> máx · <b>' + C.turnos.manha.temp_min
+      + '°</b> mín · umidade ' + C.turnos.manha.umidade_min + '–'
+      + C.turnos.manha.umidade_max + '%</span></div></div>'
+    + '<div class="turnos">'
+      + turnos.map(function(t){
+          var d = C.turnos[t[0]];
+          if(!d) return "";
+          return '<div><div class="q">' + t[1] + '</div>'
+            + '<div class="r">' + d.resumo.replace("Muitas nuvens com ", "") + '</div>'
+            + '<div class="w">ventos ' + d.int_vento.toLowerCase()
+            + '<br>' + d.dir_vento + '</div></div>';
+        }).join("")
+    + '</div>'
+    /* Os avisos dos próximos dias costumam ser o MESMO aviso repetido por
+       dia. Uma linha por dia enche a tela e não acrescenta nada: viram uma
+       linha só, com os dias listados. */
+    + (C.avisos_futuros.length
+       ? (function(){
+           var a = C.avisos_futuros[0];
+           var dias = C.avisos_futuros.map(function(x){
+             return x.inicio.slice(8, 10) + '/' + x.inicio.slice(5, 7); });
+           return '<div class="futuro"><span class="faixa" style="background:'
+             + a.cor + '"></span><div class="q">Também para <b>'
+             + dias.join(' e ') + '</b>: ' + a.descricao.toLowerCase() + ', '
+             + a.severidade.toLowerCase() + '</div></div>';
+         })()
+       : "")
+    + '<div class="naosei">'
+      + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
+      + '<div class="tx"><b>Esta tela não diz se o passeio está aberto.</b> '
+      + C.lacuna.replace("Não existe boletim oficial publicado de “cânions abertos ou fechados”. ", "")
+      + '</div>'
+    + '</div>'
+    + '<div class="at">'
+      + '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 5.4V10l3 1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      + '<div class="tx">Capturado às <b>' + hora + '</b>. Depois de '
+      + C.validade_h + ' h este bloco some sozinho: <b>previsão velha mente</b> '
+      + 'com cara de dado.</div>'
+    + '</div>'
+    + '<div class="fonte pe-de-tela"><b>' + C.fonte + '</b> — previsão por turno '
+      + 'e avisos ativos, as duas sem chave e sem cadastro.</div>',
+    '<b>23 · A condição de hoje</b>Em 8 de janeiro de 2022 o alerta de chuva forte já tinha saído e não chegou a quem estava no barco. Esta tela não dá veredito de aberto/fechado — ninguém publica isso. Ela põe o aviso que existe na frente de quem vai embarcar.'));
+
+  document.getElementById("palco").innerHTML = html.join("");
+});
+</script>
+</body>
+</html>

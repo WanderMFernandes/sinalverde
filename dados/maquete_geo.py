@@ -170,22 +170,30 @@ def _d(pontos, tela, fechar, casas=1):
     return "".join(partes)
 
 
-def _caminhos(geom, tela):
-    """Qualquer geometria -> lista de 'd'. Poligono vira caminho fechado."""
+def _aneis(geom):
+    """Qualquer geometria -> lista de listas de (lon, lat).
+
+    Uma funcao so para isto, e nao a mesma conta repetida em cada lugar
+    que precisa percorrer vertice: quem quiser o contorno e quem quiser o
+    centro tem de estar olhando EXATAMENTE a mesma geometria.
+    """
     t = geom["type"]
     c = geom["coordinates"]
-    fechar = "Polygon" in t
     if t == "Point":
         return []
-    if t in ("LineString",):
-        aneis = [c]
-    elif t in ("MultiLineString", "Polygon"):
-        aneis = c
-    elif t == "MultiPolygon":
-        aneis = [anel for poli in c for anel in poli]
-    else:
-        return []
-    return [d for d in (_d(a, tela, fechar) for a in aneis) if d]
+    if t == "LineString":
+        return [c]
+    if t in ("MultiLineString", "Polygon"):
+        return list(c)
+    if t == "MultiPolygon":
+        return [anel for poli in c for anel in poli]
+    return []
+
+
+def _caminhos(geom, tela):
+    """Qualquer geometria -> lista de 'd'. Poligono vira caminho fechado."""
+    fechar = "Polygon" in geom["type"]
+    return [d for d in (_d(a, tela, fechar) for a in _aneis(geom)) if d]
 
 
 # --------------------------------------------------------------------------
@@ -205,6 +213,9 @@ AP_PRACA = (-43.47729, -20.28955)
 
 # Praca Tiradentes, o centro do conjunto tombado de Ouro Preto.
 OP_CENTRO = (-43.5035, -20.3856)
+# Nao e lugar nenhum: e so onde a camera fica para o centro historico caber
+# acima do cartao da tela 7. Ver a nota da cena "op-ladeiras".
+OP_QUADRO = (-43.5035, -20.3891)
 
 # Portaria do Parque Estadual do Itacolomi, pelo ponto do OSM que o
 # dados/pontos_cidade.py ja guarda como "itacolomi".
@@ -249,10 +260,25 @@ CENAS = {
     },
     # tela 7 -- o mapa das ladeiras. A inclinacao de cada rua e CALCULADA,
     # nao estimada no olho: ver _ladeiras.
+    #
+    # O ENQUADRAMENTO nao e centrado em "voce", e isso e de proposito. A
+    # tela tem um cartao flutuante que cobre o terco de baixo do quadro.
+    # Centrar a Praca Tiradentes no quadro joga ela, e as sete igrejas e
+    # museus em volta, para TRAS do cartao -- o mapa fica mostrando o mato
+    # do alto do morro e escondendo a cidade. Por isso o centro do quadro
+    # desce 390 m ao sul da praca: o centro historico inteiro passa a
+    # cair na faixa que a pessoa ve de fato.
+    #
+    # `pontos_recorte` e essa faixa, em pixel do quadro, MEDIDA no
+    # navegador (368x706 de area util, viewBox 390x642 em "slice", o
+    # cartao comecando em y=297). Simbolo desenhado fora dela e simbolo
+    # que ninguem ve -- e meio simbolo saindo da borda do cartao parece
+    # defeito, nao mapa.
     "op-ladeiras": {
-        "centro": OP_CENTRO, "largura_m": 1250, "px": (390, 642),
-        "camadas": ["ruas", "ladeiras"],
+        "centro": OP_QUADRO, "largura_m": 1250, "px": (390, 642),
+        "camadas": ["ruas", "ladeiras", "pontos-cidade"],
         "voce": OP_CENTRO,
+        "pontos_recorte": (30, 14, 360, 286),
     },
     # tela 12 -- o mapa da trilha
     # A unica cena em FAIXA, e nao em quadro cheio de celular, porque o
@@ -665,8 +691,26 @@ def _municipios_rede(cena, tela, nomes):
         if f["properties"]["nome"] not in nomes:
             continue
         d = _caminhos(f["geometry"], tela)
-        if d:
-            saida.append({"nome": f["properties"]["nome"], "d": d})
+        if not d:
+            continue
+        # Onde escrever o nome do municipio. Um mapa de 34 km de largura
+        # sem um nome escrito nao e mapa de lugar nenhum: a pessoa ve um
+        # lago bonito e nao sabe se esta olhando Capitolio ou a Noruega.
+        # O ponto e o centro das bordas projetadas que caem DENTRO do
+        # quadro -- centroide do municipio inteiro poria o nome fora da
+        # tela nos tres casos, porque a tela corta os tres pela metade.
+        xs, ys = [], []
+        for anel in _aneis(f["geometry"]):
+            for lon, lat in anel:
+                q = tela(lon, lat)
+                if tela.dentro(q, 0):
+                    xs.append(q[0])
+                    ys.append(q[1])
+        rot = None
+        if len(xs) >= 3:
+            rot = {"x": round(sum(xs) / len(xs), 1),
+                   "y": round(sum(ys) / len(ys), 1)}
+        saida.append({"nome": f["properties"]["nome"], "d": d, "rotulo": rot})
     return saida
 
 
@@ -727,6 +771,55 @@ def _ladeiras(cena, tela):
         saida.append({"d": d, "n": via.get("n", 3),
                       "i": round(sum(rampas) / len(rampas), 1)})
     return saida
+
+
+def _pontos_cidade(cena, tela):
+    """Os pontos de orientacao, em simbolo -- igreja, ensino, servico,
+    turismo, praca.
+
+    POR QUE ISTO EXISTE, e nao e enfeite:
+
+    Uma malha de ruas coloridas por rampa e um mapa de ninguem. Quem
+    conhece Ouro Preto nao reconhece a propria cidade nela, e quem nao
+    conhece nao tem de onde comecar a contar a distancia. Cruz, chapeu de
+    formatura e alfinete sao tres formas que qualquer pessoa le SEM
+    LEGENDA -- e ler sem legenda e exatamente o que a maquete persegue:
+    desenho no lugar de texto.
+
+    O que NAO entra: nada daqui e risco. Sao referencias. A tela tem de
+    dizer isso, porque igreja no mapa de risco, sem aviso, le como abrigo
+    -- e nao foi ninguem oficial que disse que e.
+
+    Os pontos ja vieram peneirados tres vezes (caixa do municipio,
+    categoria do OSM, distancia de uma ancora conferida) na captacao; aqui
+    so se projeta e se recorta pelo quadro. Fica de fora quem cai em cima
+    do rotulo de "voce", que ja ocupa aquele lugar.
+    """
+    caminho = os.path.join(AQUI, "mapa", "pontos-cidade.json")
+    base = json.load(io.open(caminho, encoding="utf-8"))
+    rec = cena.get("pontos_recorte") or (0, 0, cena["px"][0], cena["px"][1])
+    vx = vy = None
+    if cena.get("voce"):
+        vx, vy = tela(cena["voce"][0], cena["voce"][1])
+    itens = []
+    for pt in base["pontos"]:
+        if pt["tipo"] == "eixo":
+            continue  # trecho de rua, nao ponto: nao tem simbolo
+        p = tela(pt["lon"], pt["lat"])
+        if not (rec[0] <= p[0] <= rec[2] and rec[1] <= p[1] <= rec[3]):
+            continue
+        # a praca que serve de ancora NAO e excluida: ela ganha o simbolo
+        # como qualquer outro ponto, e o nome embaixo. Marcar "voce" com
+        # um retangulo de texto solto e marcar com desenho sao a mesma
+        # informacao -- so que a segunda cabe no mesmo sistema do resto.
+        _ = (vx, vy)
+        itens.append({"x": round(p[0], 1), "y": round(p[1], 1),
+                      "tipo": pt["tipo"], "nome": pt["nome"],
+                      "curto": pt.get("curto") or pt["nome"],
+                      "km_da_ancora": pt.get("km_da_ancora")})
+    itens.sort(key=lambda i: (i["y"], i["x"]))
+    return {"itens": itens, "fonte": base.get("fonte"),
+            "licenca": base.get("licenca")}
 
 
 def _monta(nome, cena):
@@ -826,6 +919,8 @@ def _monta(nome, cena):
 
     if "ladeiras" in quer:
         saida["camadas"]["ladeiras"] = _ladeiras(cena, tela)
+    if "pontos-cidade" in quer:
+        saida["camadas"]["pontos_cidade"] = _pontos_cidade(cena, tela)
 
     lad = saida["camadas"].get("ladeiras")
     if lad:
@@ -865,6 +960,8 @@ def main(argv):
         for k, v in dados["camadas"].items():
             if k == "ruas":
                 n = sum(len(x) for x in v["niveis"].values())
+            elif isinstance(v, dict) and "itens" in v:
+                n = len(v["itens"])  # senao o log contaria as CHAVES do dict
             else:
                 n = len(v)
             resumo.append(k + "=" + str(n))

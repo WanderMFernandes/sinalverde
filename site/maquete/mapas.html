@@ -92,10 +92,16 @@
 
 /* Um unico rotulo no mapa das ladeiras: sem ele a malha nao se ancora em
    lugar nenhum, e quem conhece Ouro Preto nao reconhece a propria cidade. */
-.aqui{position:absolute; transform:translate(-50%,-50%); font-family:var(--display);
-  font-size:11.5px; color:#5B4420; background:rgba(255,255,255,.92);
-  border:1px solid #E0D2B6; border-radius:20px; padding:3px 9px; white-space:nowrap;
-  box-shadow:0 2px 6px -2px rgba(90,70,30,.35)}
+.rot-mapa rect{fill:rgba(255,255,255,.93); stroke:#E0D2B6; stroke-width:1}
+.rot-mapa text{font-family:var(--display); font-size:11px; fill:#5B4420}
+/* A fileira de simbolos: forma grande, palavra pequena. A palavra existe
+   so para desfazer ambiguidade (cruz nao e hospital), nao para ser lida. */
+.orienta-chave{display:flex; flex-wrap:wrap; gap:4px 11px; margin-top:9px;
+  padding-top:9px; border-top:1px solid var(--rule)}
+.orienta-chave span{display:flex; align-items:center; gap:4px; font-size:11px;
+  color:var(--ink-2); font-family:var(--display)}
+.orienta-chave svg{flex:0 0 auto; display:block}
+
 .escala{position:absolute; right:13px; font-size:10px; color:#5E7366;
   display:flex; align-items:center; gap:6px; font-family:var(--display)}
 .escala i{display:block; height:5px; border:1.4px solid #5E7366;
@@ -189,6 +195,12 @@
    serviria para assustar quem ja decidiu ir.
    =========================================================================== */
 .lago{fill:#BBD8E8; stroke:#7FAEC8; stroke-width:.6; stroke-linejoin:round}
+/* Halo por tras do nome (paint-order), senao a letra some em cima da
+   curva de nivel -- e nome de cidade que so se le em metade do mapa e
+   pior que nome nenhum. */
+.cn-nome{font-family:var(--display); font-size:9.5px; letter-spacing:.14em;
+  fill:#6B6153; paint-order:stroke; stroke:rgba(255,255,255,.85);
+  stroke-width:3; stroke-linejoin:round}
 .cn-fundo{fill:#EEEDE6}
 .cn-mun{fill:none; stroke:#9C8F77; stroke-width:1.5; stroke-dasharray:6 3.5;
         stroke-linejoin:round}
@@ -298,8 +310,98 @@ function desenhaLadeiras(geo){
         + ds.map(function(x){ return x.d; }).join("") + '"/></g>');
     });
   });
+  // por ULTIMO, por cima de tudo: o simbolo que some atras de uma rua nao
+  // serve para ninguem se localizar
+  p.push(desenhaPontos(geo));
+  if(geo.voce) p.push(rotuloNoMapa(geo.voce.x, geo.voce.y, "Praça Tiradentes"));
   p.push('</svg>');
   return p.join("");
+}
+
+/* ---------------------------------------------------------------------------
+   OS SIMBOLOS DE ORIENTACAO (tela 7)
+
+   Sao os MESMOS caminhos do mapa de verdade (var SIMBOLO em site/mapa.html),
+   autorados numa caixa de 24x24 com o ponto de interesse exatamente em
+   (12,12). Copiados, e nao reinventados: a maquete tem de mostrar o simbolo
+   que o produto desenha, nao um parecido.
+
+   Por que simbolo e nao nome: uma malha de ruas coloridas por rampa nao e
+   lugar nenhum. Com quatro cruzes, um alfinete e dois triangulos, quem
+   conhece Ouro Preto reconhece o centro em meio segundo -- e quem nao
+   conhece ao menos sabe que esta olhando uma cidade, e nao um grafico.
+   Oito nomes escritos aqui dentro, em 390 px, viravam um amontoado de texto
+   por cima do dado que a tela veio mostrar. Forma no lugar de palavra: e
+   essa a regra da maquete inteira.
+
+   O halo branco por tras nao e enfeite: sem ele a cruz some em cima da rua
+   terracota mais ingreme, que e justamente onde ela precisa ser vista.
+   --------------------------------------------------------------------- */
+var SIMBOLO = {
+  igreja:  "M10.6 3h2.8v3h3v2.8h-3V21h-2.8V8.8h-3V6h3V3z",
+  ensino:  "M12 3 1.5 8.5 12 14l8.5-4.4V16H23V8.5L12 3zM5 12.1V16c0 2 3.1 3.6 7 3.6s7-1.6 7-3.6v-3.9l-7 3.7-7-3.7z",
+  servico: "M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z",
+  turismo: "M12 2 3 20h18L12 2zm0 5.6L17 18H7l5-10.4z",
+  praca:   "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6z"
+};
+
+/* Os simbolos entram DENTRO do mesmo <svg> das ruas, e nao soltos por cima
+   em pixel absoluto: assim ficam presos ao tracado quando o quadro escala. */
+function desenhaPontos(geo, tam){
+  var pc = geo.camadas.pontos_cidade;
+  if(!pc || !pc.itens.length) return "";
+  tam = tam || 19;
+  var e = tam / 24, p = ['<g class="orienta">'];
+  pc.itens.forEach(function(pt){
+    var d = SIMBOLO[pt.tipo];
+    if(!d) return;
+    var t = 'transform="translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)
+          + ') scale(' + e.toFixed(4) + ') translate(-12 -12)"';
+    p.push('<path ' + t + ' d="' + d + '" fill="none" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"/>');
+    p.push('<path ' + t + ' d="' + d + '" fill="#44604F"/>');
+  });
+  p.push("</g>");
+  return p.join("");
+}
+
+/* O UNICO nome escrito dentro do mapa, e ele entra no mesmo <svg> dos
+   simbolos -- nao solto por cima em pixel absoluto.
+
+   Por que isso importa: a area util do celular e 368 px, o viewBox e 390,
+   e o SVG entra em "slice". Quem posiciona em pixel absoluto fica ~30 px
+   fora do lugar, e um rotulo 30 px fora do lugar e PIOR que rotulo nenhum
+   -- aponta a rua errada com toda a confianca. Dentro do <svg>, o nome
+   anda junto com o tracado, aconteca o que acontecer com a moldura. */
+function rotuloNoMapa(x, y, texto){
+  var larg = texto.length * 5.9 + 17, h = 17;
+  // ACIMA do ponto, e nao abaixo: logo abaixo da Praca Tiradentes estao a
+  // Igreja do Carmo e o Museu da Inconfidencia, e um balao de nome por
+  // cima deles apaga justamente os dois predios que todo mundo conhece.
+  var x0 = x - larg / 2, y0 = y - 13 - 17;
+  return '<g class="rot-mapa">'
+    + '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + larg.toFixed(1)
+    + '" height="' + h + '" rx="' + (h / 2) + '"/>'
+    + '<text x="' + x.toFixed(1) + '" y="' + (y0 + 12.2).toFixed(1) + '" text-anchor="middle">'
+    + texto + "</text></g>";
+}
+
+/* A fileira de simbolos que a tela mostra, para a cruz nao virar hospital
+   nem cemiterio na cabeca de quem le. Uma palavra por forma, e so as formas
+   que estao MESMO no quadro: legenda de simbolo que nao aparece e texto
+   gratis. */
+function chaveDosPontos(geo){
+  var pc = geo.camadas.pontos_cidade;
+  if(!pc) return "";
+  var NOME = {igreja:"Igreja", ensino:"Ensino", servico:"Rodoviária",
+              turismo:"Museu e mina", praca:"Praça"};
+  var vistos = [], ordem = ["igreja", "turismo", "servico", "ensino", "praca"];
+  ordem.forEach(function(t){
+    if(pc.itens.some(function(i){ return i.tipo === t; })) vistos.push(t);
+  });
+  return '<div class="orienta-chave">' + vistos.map(function(t){
+    return '<span><svg viewBox="0 0 24 24" width="13" height="13">'
+      + '<path d="' + SIMBOLO[t] + '" fill="#44604F"/></svg>' + NOME[t] + "</span>";
+  }).join("") + "</div>";
 }
 
 /* Desenha a cena das trilhas. Mesma regra das outras: nada aqui calcula
@@ -432,6 +534,17 @@ function desenhaCanion(geo){
     c.municipios.forEach(function(m){
       p.push('<path class="cn-mun" d="'+m.d.join("")+'"/>');
     });
+  /* O NOME de cada municipio, dentro do proprio contorno. Um quadro de
+     34 km de largura sem um nome escrito e um lago bonito que podia ser
+     em qualquer lugar do mundo -- e a tela trata de UM lugar. Nome de
+     municipio num mapa nao e "texto para ler": e a legenda do territorio,
+     e e por ele que a pessoa se acha. */
+  if(c.municipios)
+    c.municipios.forEach(function(m){
+      if(!m.rotulo) return;
+      p.push('<text class="cn-nome" x="'+m.rotulo.x+'" y="'+m.rotulo.y
+        + '" text-anchor="middle">' + m.nome.toUpperCase() + '</text>');
+    });
   p.push('</svg>');
   return p.join("");
 }
@@ -519,7 +632,7 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
     + '<div class="selo-mapa">'
       + '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="#B5820A" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 6.2v4.4M10 13.4v.1" stroke-linecap="round"/></svg>'
       + '<div><b>O ponto mais perto não serve para você.</b>'
-      + '<span>Há um a ' + vp.perto.ponto_interno.m + ' m, mas é interno da Mina Timbopeba — para o trabalhador. Morador não entra.</span></div>'
+      + '<span>Há um a ' + vp.perto.ponto_interno.m + ' m, mas é interno da Mina Timbopeba. Morador não entra.</span></div>'
     + '</div>'
     + '<div class="flut resposta">'
       + '<h2>O seu é a praça principal, a ' + km(vp.perto.ponto_publico.km) + ' km.</h2>'
@@ -547,8 +660,7 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
   var rl = lad.ladeiras_resumo;
   function vir(n){ return String(n).replace(".", ","); }
   html.push(molda("t-ladeiras", "Como são as ladeiras", "Ouro Preto, centro histórico",
-    '<div class="mapa-cheio">' + desenhaLadeiras(lad)
-      + '<div class="aqui" style="left:' + lad.voce.x + 'px; top:' + lad.voce.y + 'px">Praça Tiradentes</div></div>'
+    '<div class="mapa-cheio">' + desenhaLadeiras(lad) + '</div>'
     + '<div class="flut resposta">'
       + '<h2>Dá para andar o centro a pé — de calçado certo.</h2>'
       + '<p><b>' + rl.acima_de_10 + '% das ruas</b> passam de 10% de inclinação, <b>' + rl.acima_de_20 + '%</b> passam de 20%, e a mais íngreme chega a <b>' + vir(rl.maior) + '%</b>.</p>'
@@ -558,10 +670,11 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
         + '<div class="ln"><span class="sw" style="background:#D9AE6E"></span><span>10 a 15% — <b>sobe</b></span></div>'
         + '<div class="ln"><span class="sw" style="background:#CB8640"></span><span>15 a 20% — puxado</span></div>'
         + '<div class="ln"><span class="sw" style="background:#A85A22"></span><span>acima de 20% — <b>bem íngreme</b></span></div>'
+        + chaveDosPontos(lad)
       + '</div>'
       + '<div class="fonte">Calculado por nós sobre os ladrilhos de elevação terrarium (SRTM), a cada 45 m, em ' + rl.trechos + ' trechos · ruas do OpenStreetMap (ODbL). <b>É a rampa média do terreno ao longo da rua</b> — não a inclinação da pedra onde o pé pisa, que num trecho curto é bem maior.</div>'
     + '</div>',
-    '<b>7 · Como são as ladeiras</b>Nenhuma cor foi escolhida no olho: a rampa de cada uma das 614 ruas foi calculada sobre a grade de elevação. E o rodapé diz o que a conta não alcança.'));
+    '<b>7 · Como são as ladeiras</b>Nenhuma cor foi escolhida no olho: a rampa de cada uma das ' + rl.trechos + ' ruas foi calculada sobre a grade de elevação. E o rodapé diz o que a conta não alcança.'));
 
 
   /* -------------------------------------------------------------------
@@ -619,9 +732,10 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
       + '</div>'
       + '<div class="naosei">'
         + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
-        + '<div class="tx"><b>Medimos +' + pico.subida + ' m de subida</b> — mas só nos '
-        + kmv(pico.m) + ' km que o mapa colaborativo tem. O parque publica 6 km, então sobe mais. '
-        + '<b>Ninguém publica esse número.</b></div>'
+        /* Duas linhas, nao quatro. A lacuna e a parte que PRECISA ser
+           lida, e lacuna de quatro linhas e lacuna escondida. */
+        + '<div class="tx"><b>+' + pico.subida + ' m medidos</b>, mas só nos '
+        + kmv(pico.m) + ' dos 6 km do parque. <b>Ninguém publica a subida real.</b></div>'
       + '</div>'
       + '<div class="fonte"><b>Regra, horário, extensão e dificuldade:</b> IEF-MG, lido em 21/12/2026. <b>Traçado:</b> OpenStreetMap (ODbL). <b>Curvas e subida:</b> nossas — e não caminhamos a trilha.</div>'
     + '</div></div>',
@@ -668,8 +782,13 @@ Promise.all(["ap-barragens","ap-ponto","op-ladeiras","itacolomi-trilha","soro-mi
       + '</div>'
       + '<div class="naosei">'
         + '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#5B8FC4" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.6a2.4 2.4 0 1 1 2.5 2.7v1.4M10.2 14.4v.1" stroke-linecap="round"/></svg>'
-        + '<div class="tx">O mapa é Minas inteira: <b>' + pc(mg.sem_unidade, mg.municipios) + '% dos municípios</b> não têm unidade. '
-        + 'A lista é de ' + so.atualizado_em.split("-").reverse().join("/") + ' e <b>o estoque muda sem aviso</b> — confirme pelo 192.</div>'
+        /* O "67% nao tem unidade" saiu daqui: ja esta desenhado na chave
+           de cores logo acima, em cinza, com o numero. Repetir em prosa
+           era gastar duas das quatro linhas dizendo o que o mapa diz
+           melhor -- e a lacuna, que e o que precisa ser lido, ficava no
+           fim, onde a vista nao chega. */
+        + '<div class="tx">Lista de ' + so.atualizado_em.split("-").reverse().join("/")
+        + ' — <b>o estoque muda sem aviso</b>. Confirme pelo 192 antes de contar com ela.</div>'
       + '</div>'
       + '<div class="fonte"><b>Quem tem qual soro:</b> Ministério da Saúde — Hospitais de Referência. <b>Os municípios:</b> malha do IBGE. <b>O ponto do hospital</b> é geocodificado por nós, não é oficial.</div>'
     + '</div></div>',

@@ -87,6 +87,47 @@
 .calma p{font-size:13.5px; line-height:1.45; color:var(--ink-2)}
 
 /* --- cartões de risco ---------------------------------------------------- */
+/* --- a fileira de sinais ---------------------------------------------- *
+ * A peca que da a RESPOSTA antes da explicacao. Vem do produto de verdade
+ * (.sinais em site/index.html) e entra aqui porque e, de longe, a coisa
+ * mais rapida de ler da interface inteira: a pessoa abre o app, bate o
+ * olho e ja sabe o que fazer -- casaco, calcado, longe, 8 min, nao
+ * sabemos -- sem ter lido uma frase.
+ *
+ * A borda SUPERIOR colorida e o que carrega o nivel. Nao ha fundo
+ * vermelho, nao ha triangulo de perigo, nao ha sirene piscando: o que
+ * assusta nao informa. Azul aqui nao e "menos grave" -- e "ninguem
+ * publica", que e o nosso diferencial e tem de aparecer no primeiro
+ * olhar, nao escondido no fim de um paragrafo.
+ *
+ * A mesma forma do simbolo se repete na lista logo abaixo, de proposito:
+ * quem bate o olho na fileira e depois le o item reconhece o desenho e
+ * nao precisa reaprender nada. */
+.sinais{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:5px;
+  margin:12px 0 2px}
+.sinal{background:var(--surface); border-radius:var(--r-sm);
+  border-top:3px solid var(--rule-forte); padding:8px 2px 7px;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  text-align:center; box-shadow:0 1px 2px rgba(20,61,43,.05)}
+.sinal svg{display:block; flex:0 0 auto}
+.sinal .rot{font-size:10px; color:var(--ink-2); line-height:1.12}
+/* Duas linhas reservadas para TODOS: uma resposta curta e uma de duas
+   linhas lado a lado deixariam quatro caixas com um buraco embaixo. */
+.sinal .nivel{font-family:var(--display); font-size:9px; line-height:1.15;
+  letter-spacing:.02em; text-transform:uppercase; min-height:2.3em;
+  display:flex; align-items:center}
+.sinal.dica{border-top-color:var(--verde)}
+.sinal.dica .nivel{color:var(--verde)}
+.sinal.atencao{border-top-color:var(--amarelo)}
+.sinal.atencao .nivel{color:#9A6B06}
+.sinal.perigo{border-top-color:var(--vermelho)}
+.sinal.perigo .nivel{color:var(--vermelho)}
+/* `lacuna`, e nao `naosei`: ja existe um .naosei nesta folha, o bloco
+   azul tracejado da lacuna, e um .sinal.naosei herdava o tracejado e o
+   fundo dele -- a celula virava outra coisa no meio da fileira. */
+.sinal.lacuna{border-top-color:var(--azul)}
+.sinal.lacuna .nivel{color:var(--azul)}
+
 .lista{display:flex; flex-direction:column; gap:9px}
 .item{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r-sm);
   padding:12px 14px; display:flex; gap:13px; align-items:flex-start;

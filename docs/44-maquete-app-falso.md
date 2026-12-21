@@ -34,6 +34,16 @@ informação, não pelo susto.
    também onde tem soro. *Risco sem resposta é susto.*
 3. **O teste da fonte.** Toda afirmação carrega de onde veio, em letra pequena mas legível.
    É o que separa a gente de um aplicativo que chuta.
+4. **O teste das duas linhas.** Um bloco de texto corrido tem no **máximo duas linhas**.
+   Se a informação não cabe em duas, ela não era texto — era desenho, ficha ou número
+   grande, e estava escrita por preguiça. A ressalva âmbar e a lacuna azul são as
+   primeiras a querer quebrar a regra, e são justamente as que **precisam** ser lidas:
+   *lacuna de quatro linhas é lacuna escondida.*
+5. **O teste do mapa anônimo.** Mapa sem um símbolo e sem um nome não é mapa de lugar
+   nenhum. Cruz, chapéu de formatura e alfinete são as formas que qualquer pessoa lê
+   **sem legenda**, e o pedido sempre foi *“para a pessoa saber se localizar”*. Um quadro
+   de 34 km de largura leva o nome dos municípios; o centro de uma cidade leva os
+   símbolos dos pontos de orientação.
 
 ---
 
@@ -359,6 +369,43 @@ mesmo aparecendo em dois planos.**
 
 ---
 
+### 4.4 · A revisão visual, e o que ela derrubou
+
+Passagem por **todas** as telas já feitas, atrás de parágrafo que podia virar desenho.
+O que saiu e o que entrou no lugar:
+
+| tela | saiu | entrou |
+|---|---|---|
+| 5 · frio | parágrafo de três linhas | **31 pontos**, 30 cheios e 1 vazio, e três fichas |
+| 6 · ladeira | ressalva e lacuna coladas num bloco de cinco linhas | dois blocos de duas linhas, âmbar e azul |
+| 7 · ladeiras (mapa) | um balão de nome solto, 30 px fora do lugar | **8 símbolos** de orientação + o nome dentro do `<svg>` |
+| 10 · tubarão | grade de 35 pontos que lia ao contrário | colchete anotado sobre o próprio gráfico |
+| 17 · barragem | ficha de três linhas | **o corte do vale desenhado**, mostrando que 4 m é pouco |
+| 20 · sirene | “primeiro sábado, 10h” em prosa | **mini-calendário** com o sábado marcado |
+| 21 · cânion | mapa bonito e anônimo | **nome dos três municípios** dentro do contorno |
+| 1 · cartão | — | a **fileira de cinco sinais**, do produto de verdade |
+| 2 · praia | **três** barbatanas | **uma** barbatana, e a fonte corrigida para o Cemit/Semas-PE |
+| 9, 13, 18, 22 · manuais | quatro lacunas de quatro linhas | as mesmas lacunas em duas |
+
+Duas coisas mudaram de verdade, e não só de forma:
+
+- **A fileira de sinais (tela 1)** é a peça que dá *a resposta antes da explicação*:
+  `Frio · CASACO`, `Barragem · LONGE`, `Cobra · NÃO SABEMOS`. O azul da lacuna vem na
+  **mesma fileira** que os outros, e não escondido no rodapé. É a peça do produto de
+  verdade (`.sinais`, em `site/index.html`), trazida para a maquete.
+- **As três barbatanas viraram uma.** Três barbatanas na água não são símbolo de mapa:
+  são a cena do filme. Além de assustar — o que o item 1 desta seção proíbe —, mentiam
+  sobre o dado que a própria maquete publica na tela 10: 25 registros em 35 anos, 20
+  deles sem nenhum.
+
+E uma correção de enquadramento que valia a pena registrar: a cena do mapa das ladeiras
+era centrada na Praça Tiradentes, o que jogava a praça e as sete igrejas e museus em
+volta para **trás do cartão flutuante**. O mapa mostrava o mato do alto do morro e
+escondia a cidade. A câmera desceu 390 m; o centro histórico inteiro passou a cair na
+faixa que a pessoa vê.
+
+---
+
 ## 5 · Como as imagens são feitas
 
 Cada tela é desenhada em vetor, renderizada num navegador de verdade e exportada em PNG a
@@ -384,7 +431,8 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 | **1 · Os manuais** | 13, 18, 9, 22 | ✅ feitas — 22 redesenhada, ver §4.1 |
 | **2 · Os mapas** | 12, 16, 19, 21, 7, 15 | ✅ feitas — três mudaram na fonte, ver §4.2 |
 | **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | ✅ feitas — a série do Cemit e três itens derrubados, ver §4.3 |
-| **4 · Entrada e saída** | 1, 2, 11, 24, 25, 26 | fecham o fluxo |
+| **3b · Revisão visual** | todas as feitas | ✅ feita — menos prosa, mais desenho; ver §4.4 |
+| **4 · Entrada e saída** | 1, 2, 11, 24, 25, 26 | 1 e 2 revistas; faltam 11, 24, 25, 26 |
 | **5 · Galeria** | — | a página que amarra tudo para apresentar |
 
 ---

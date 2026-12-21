@@ -245,8 +245,8 @@ def ladeiras(geo):
                   "mais íngreme que a média.")
     r["procedencia"] = ("Medido por nós a cada 45 m na grade de elevação, "
                         "sobre as ruas do OpenStreetMap (ODbL).")
-    r["lacuna"] = ("Ninguém publica qual calçado usar no calçamento de "
-                   "pedra daqui. Não vamos inventar.")
+    r["lacuna"] = ("Ninguém publica qual calçado usar no calçamento "
+                   "daqui — e não vamos inventar.")
     return r
 
 
@@ -312,8 +312,8 @@ def tubarao(t, praia="Boa Viagem"):
         "fonte": t["fonte"], "fonte_url": t["fonte_url"],
         "atualizado_em": t["atualizado_em"], "lido_em": t["lido_em"],
         "aviso": t["aviso"],
-        "lacuna": ("O registro diz quando e onde. Não diz quantos estavam "
-                   "na água — sem isso, contagem não é taxa."),
+        "lacuna": ("O registro diz quando e onde, não quantos estavam na "
+                   "água — contagem não é taxa."),
     }
 
 

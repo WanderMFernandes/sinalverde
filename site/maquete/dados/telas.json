@@ -134,8 +134,8 @@
    },
    {
     "o_que": "Calçado fechado, de sola firme",
-    "numero": "17% das ladeiras",
-    "porque": "passam de 20% de inclinação — a mediana é 9,7%",
+    "numero": "16% das ladeiras",
+    "porque": "passam de 20% de inclinação — a mediana é 9,4%",
     "leva": true,
     "de_onde": "ladeiras"
    },
@@ -163,16 +163,16 @@
   }
  },
  "ladeiras": {
-  "trechos": 614,
-  "mediana": 9.7,
-  "acima_de_10": 49,
-  "acima_de_20": 17,
+  "trechos": 681,
+  "mediana": 9.4,
+  "acima_de_10": 47,
+  "acima_de_20": 16,
   "maior": 59.1,
-  "sobe_por_10m": 0.97,
+  "sobe_por_10m": 0.94,
   "sobe_por_10m_maior": 5.9,
   "aviso": "É a rampa da rua, não a da calçada — e trecho curto é mais íngreme que a média.",
   "procedencia": "Medido por nós a cada 45 m na grade de elevação, sobre as ruas do OpenStreetMap (ODbL).",
-  "lacuna": "Ninguém publica qual calçado usar no calçamento de pedra daqui. Não vamos inventar."
+  "lacuna": "Ninguém publica qual calçado usar no calçamento daqui — e não vamos inventar."
  },
  "tubarao": {
   "praia": "Boa Viagem",
@@ -393,7 +393,7 @@
   "atualizado_em": "2026-06-01",
   "lido_em": "2026-12-21",
   "aviso": "Registro oficial, incidente a incidente. O nome da vítima e a descrição da lesão existem na planilha do Cemit e NÃO são guardados aqui: o produto não pergunta quem, e lesão descrita não ajuda ninguém a decidir. Incidente registrado não é risco medido — a série diz o que aconteceu, não o que vai acontecer.",
-  "lacuna": "O registro diz quando e onde. Não diz quantos estavam na água — sem isso, contagem não é taxa."
+  "lacuna": "O registro diz quando e onde, não quantos estavam na água — contagem não é taxa."
  },
  "trilha": {
   "trilha": "Trilha do Pico do Itacolomi",

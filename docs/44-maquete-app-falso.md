@@ -85,7 +85,7 @@ informação, não pelo susto.
 | 8 | **Mapa da praia** ✅ | faixa verde protegida, linha dos recifes, barbatanas além |
 | 9 | **Manual: entrar no mar** | 4 passos — maré, recife, horário, criança |
 | 10 | **O histórico, sem pânico** | linha do tempo 1992→hoje, incidentes por década |
-| 11 | **Postos e atendimento** | salva-vidas, UPA, hospital, com distância a pé |
+| 11 | **Se precisar de médico** | as 11 unidades do SUS do bairro, por tipo e horário — e sem mapa, porque quatro têm o ponto errado no cadastro (§4.6) |
 
 ### Pico do Itacolomi — cobra e trilha (4)
 
@@ -440,11 +440,67 @@ as duas terem virado tela. Regerado, dá exatamente o mesmo resultado, e está c
 duas viraram tela **da maquete**, não camada do mapa de produção. O balanço da tela 25
 conta o produto, não o protótipo.
 
-**A lacuna que esta etapa não fechou:** 190 e 193 continuam sem citação literal em página
-oficial. Cinco hosts estaduais de PM e Bombeiros não abrem, e o `gov.br` não traz os dois
-números em texto. A tela 24 publica só o 192 e **diz** que não achou os outros dois — o
-que deixa uma contradição aberta com as telas 9 e 22, que imprimem "Emergência: 193" no
-rodapé dos manuais. Resolver isso é trabalho de captação, não de desenho.
+**A lacuna que esta etapa não fechou — e que a etapa seguinte fechou pela metade:** no dia
+21/12 os números 190 e 193 continuavam sem citação literal em página oficial, e a tela 24
+publicava só o 192. Ver §4.6.
+
+### 4.6 · A tela 11, e os dois números que entraram no banco
+
+Esta seção fecha a maquete: com a tela 11, as 26 telas existem.
+
+**O que destravou.** O CNES e cinco sites estaduais de PM e Bombeiros estavam fora do
+alcance da rede desta sessão. Liberados em 22/12, duas coisas que estavam paradas saíram
+no mesmo dia.
+
+**190, 193 e 197 entraram no banco.** A frase apareceu em três páginas oficiais:
+
+| fonte | o que diz, literalmente |
+|---|---|
+| PMPE | "EMERGÊNCIA POLICIAL LIGUE 190" |
+| CBMMG | "Em caso de emergência ligue 193. O CBMMG atua 24h em todo o estado de Minas Gerais." |
+| Governo de MG | "Acionamento central do 190 ( Polícia Militar ), 197 ( Polícia Civil ) e 193 ( Corpo de Bombeiros Militar ) pela internet." |
+
+Ficou a terceira, por duas razões. Ela atribui os três de uma vez, numa citação só, então
+nenhum número pode sair da tela sem o serviço junto. E as duas primeiras, embora usem o
+verbo que a tela usa — "ligue" —, são de estados diferentes: publicar o 190 de Ouro Preto
+citando a Polícia Militar de Pernambuco seria estranho na cara de quem lê.
+
+**A lacuna encolheu; não sumiu.** A fonte é estadual, e 190, 193 e 197 são números
+nacionais. Isso basta para publicar — página oficial, citação literal, número dentro da
+citação — e não basta para calar. A tela 24 agora mostra os quatro números do Brasil e
+diz, em azul, que os três últimos vieram do portal de Minas e não de uma página federal.
+Com isso a contradição com as telas 9 e 22, que imprimem "Emergência: 193" no rodapé dos
+manuais, está resolvida: agora o 193 tem citação.
+
+**A tela 11 é a única tela de lugar sem mapa, e é de propósito.** O CNES traz latitude e
+longitude. Em Boa Viagem, de 11 unidades do SUS, uma não tem coordenada nenhuma e três
+caem a quilômetros do bairro que o próprio cadastro declara — uma delas a 20 km, em outro
+município. O campo `bairro` diz BOA VIAGEM; o par lat/lon diz outra coisa.
+
+Desenhar os onze alfinetes mandaria quatro pessoas para o lugar errado com cara de
+certeza. Esconder as quatro seria mentir por omissão. A tela dá o **endereço**, que o
+cadastro acerta, marca as quatro com "sem ponto no mapa", e diz o número na lacuna azul.
+
+Duas decisões menores que valem o registro:
+
+- **A lista não é dos cinco primeiros.** A ordem do captador põe urgência antes de tudo, e
+  cortar os cinco primeiros daria dois hospitais, uma ambulância e um centro de saúde
+  mental — nenhum posto de saúde. Para quem mora no bairro o posto é a resposta mais
+  provável, e ficaria de fora por ser o que menos urge. A tela escolhe por **tipo**: quem
+  atende sem hora marcada, mais os postos. Os outros seis viram uma linha de contagem.
+- **Os nomes ficam sem acento, como o Ministério grava.** "Gracas", "Anizio". Acentuar
+  seria adivinhar nome próprio alheio, e é o nome da placa da porta que a pessoa procura.
+
+**Licença:** o portal do CNES não declara licença, termos de uso nem aviso de direitos em
+página nenhuma — conferido na origem. Vale o mesmo raciocínio já aplicado à lista de
+hospitais de referência para animais peçonhentos: ato administrativo publicado, logo
+`FATO_PUBLICADO`. A linha que não atravessamos: não baixamos o cadastro inteiro, não o
+redistribuímos, não o oferecemos como base. Onze linhas de um bairro, com o nome do órgão
+em cima, é citação de registro público.
+
+**O que ficou mesmo de fora:** a distância de cada unidade até a areia. Os três espelhos
+do Overpass e o Nominatim estavam fora do ar, e sem um ponto de referência de fonte
+confiável a distância seria número inventado. A tela não tem "a 1,2 km" — tem o endereço.
 
 ---
 
@@ -475,7 +531,7 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 | **3 · Os dados** | 4, 5, 6, 10, 14, 17, 20, 23 | ✅ feitas — a série do Cemit e três itens derrubados, ver §4.3 |
 | **3b · Revisão visual** | todas as feitas | ✅ feita — menos prosa, mais desenho; ver §4.4 |
 | **4 · Entrada e saída** | 1, 2, 24, 25, 26 | ✅ feitas — ver §4.5 |
-| **4b · Postos e atendimento** | 11 | ⏸ parada: o CNES está bloqueado pela rede desta sessão |
+| **4b · Postos e atendimento** | 11 | ✅ feita — ver §4.6. As 26 telas estão prontas |
 | **5 · Galeria** | — | a página que amarra tudo para apresentar |
 
 ---

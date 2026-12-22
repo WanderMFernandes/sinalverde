@@ -626,10 +626,19 @@ def emergencia_tela():
     literal, a URL e a data de leitura. A tela nao digita telefone: se o
     numero nao estiver la com citacao, ele nao aparece.
 
-    E a LACUNA desta tela e a mais incomoda de todas, por isso ela vai na
-    tela e nao num comentario: 190 e 193 nao foram achados em pagina
-    oficial. Todo mundo sabe esses numeros de cor -- e "saber de cor" e
-    exatamente o que este produto se recusa a publicar.
+    A LACUNA desta tela mudou de natureza em 22/12/2026, e vale registrar
+    por que, porque e o tipo de coisa que normalmente some do historico.
+
+    Ate 21/12 ela dizia "190 e 193 nao achamos em pagina oficial". Era
+    verdade e era incomodo: todo brasileiro sabe esses numeros de cor, e
+    "saber de cor" e exatamente o que este produto se recusa a publicar.
+    No dia seguinte a rede foi liberada para os sites estaduais, a frase
+    apareceu, e os tres numeros entraram no banco com citacao literal.
+
+    A lacuna NAO sumiu -- encolheu. A fonte que acha os tres e ESTADUAL (o
+    portal do Governo de Minas), e nao federal. Isso basta para publicar e
+    nao basta para calar: a tela continua dizendo de onde veio, porque uma
+    lacuna que encolhe e uma lacuna que ainda existe.
     """
     import emergencia as EM
     saida = []
@@ -663,8 +672,58 @@ def emergencia_tela():
         "aqui": "br",
         "offline": ("Esta tela não precisa de internet: os números ficam "
                     "no aparelho desde o download do lugar."),
-        "lacuna": ("190 e 193 não achamos em página oficial — e "
-                   "de memória nós não publicamos."),
+        # A lacuna encolheu, e a frase mudou junto. Não é mais "não
+        # achamos": é "achamos num estado, não no país".
+        "lacuna": ("190, 193 e 197 achamos no portal de Minas — "
+                   "não numa página federal."),
+    }
+
+
+def postos(caminho):
+    """Tela 11 -- onde e o atendimento no bairro, e o que o cadastro erra.
+
+    Le `dados/mapa/postos-boa-viagem.json`, que `postos_cnes.py` produz do
+    CNES. A tela NAO desenha mapa, e isso e a decisao inteira: de 11
+    unidades que o cadastro poe em Boa Viagem, uma nao tem coordenada e
+    tres caem a quilometros dali -- uma delas em outro municipio.
+
+    Um app que desenhasse os onze alfinetes estaria mandando quatro
+    pessoas para o lugar errado com cara de certeza. Um app que escondesse
+    as quatro estaria mentindo por omissao. Este mostra o endereco, que o
+    cadastro acerta, e diz na tela que nao mostra o ponto, que ele erra.
+    """
+    d = le(caminho)
+    # QUAIS DAS ONZE ENTRAM NA TELA, E POR QUE NAO SAO AS CINCO PRIMEIRAS.
+    #
+    # A ordem que o captador devolve poe urgencia primeiro e 24 horas
+    # depois. Cortar as cinco primeiras dessa ordem daria: dois hospitais,
+    # uma AMBULANCIA e um centro de saude mental -- e nenhum posto de
+    # saude. Para quem mora no bairro, o posto e justamente a resposta
+    # mais provavel, e ele ficaria de fora por ser o que menos urge.
+    #
+    # Entao a tela escolhe por TIPO, e nao por posicao: quem atende sem
+    # hora marcada, mais os postos de saude. O resto do cadastro (a
+    # ambulancia, a academia da saude, o laboratorio de exames) vira uma
+    # linha de contagem, que e informacao sem ocupar a tela.
+    cabe = [u for u in d["unidades"]
+            if u["sem_hora_marcada"] or u["tipo"] == "Posto de saúde"]
+    MOSTRA = 5
+    return {
+        "bairro": d["bairro"], "municipio": d["municipio"], "uf": d["uf"],
+        "total": d["total"],
+        "com_urgencia": d["com_urgencia"],
+        "abertas_24h": d["abertas_24h"],
+        "ponto_torto": d["sem_coordenada"] + d["coordenada_suspeita"],
+        "unidades": [{"nome": u["nome"], "tipo": u["tipo"],
+                      "endereco": u["endereco"],
+                      "urgencia": u["sem_hora_marcada"],
+                      "vinte_quatro": u["vinte_e_quatro_horas"],
+                      "ponto_torto": (u["coordenada_suspeita"]
+                                      or not u["tem_coordenada"])}
+                     for u in cabe[:MOSTRA]],
+        "restantes": d["total"] - len(cabe[:MOSTRA]),
+        "fonte": d["fonte"], "lido_em": d["lido_em"],
+        "aviso": d["aviso"], "lacuna": d["lacuna"],
     }
 
 
@@ -779,6 +838,7 @@ def main():
     doc["emergencia"] = emergencia_tela()
     doc["lacunas"] = lacunas(doc, le(os.path.join(BANCO, "cobertura-riscos.json")))
     doc["aula"] = aula(doc, le(os.path.join(GEO, "ap-ponto.json")))
+    doc["postos"] = postos(os.path.join(BANCO, "postos-boa-viagem.json"))
 
     os.makedirs(SAIDA_DIR, exist_ok=True)
     io.open(SAIDA, "w", encoding="utf-8").write(

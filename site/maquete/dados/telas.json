@@ -935,9 +935,36 @@
       "fonte": "Ministério da Saúde — SAMU 192",
       "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192",
       "lido_em": "2026-12-10"
+     },
+     {
+      "servico": "policia",
+      "rotulo": "a polícia",
+      "numero": "190",
+      "citacao": "Acionamento central do 190 ( Polícia Militar ), 197 ( Polícia Civil ) e 193 ( Corpo de Bombeiros Militar ) pela internet.",
+      "fonte": "Governo de Minas Gerais — Acionar Emergência MG",
+      "url": "https://www.mg.gov.br/servico/acionar-emergencia-mg",
+      "lido_em": "2026-12-22"
+     },
+     {
+      "servico": "bombeiros",
+      "rotulo": "os bombeiros",
+      "numero": "193",
+      "citacao": "Acionamento central do 190 ( Polícia Militar ), 197 ( Polícia Civil ) e 193 ( Corpo de Bombeiros Militar ) pela internet.",
+      "fonte": "Governo de Minas Gerais — Acionar Emergência MG",
+      "url": "https://www.mg.gov.br/servico/acionar-emergencia-mg",
+      "lido_em": "2026-12-22"
+     },
+     {
+      "servico": "policia_civil",
+      "rotulo": "a polícia civil",
+      "numero": "197",
+      "citacao": "Acionamento central do 190 ( Polícia Militar ), 197 ( Polícia Civil ) e 193 ( Corpo de Bombeiros Militar ) pela internet.",
+      "fonte": "Governo de Minas Gerais — Acionar Emergência MG",
+      "url": "https://www.mg.gov.br/servico/acionar-emergencia-mg",
+      "lido_em": "2026-12-22"
      }
     ],
-    "nota_lacuna": "190 e 193 não achados em fonte oficial no gov.br",
+    "nota_lacuna": "190, 193 e 197 não estão nesta página do gov.br: vêm do portal do Governo de Minas",
     "nome": "Brasil"
    },
    {
@@ -1020,7 +1047,7 @@
   ],
   "aqui": "br",
   "offline": "Esta tela não precisa de internet: os números ficam no aparelho desde o download do lugar.",
-  "lacuna": "190 e 193 não achamos em página oficial — e de memória nós não publicamos."
+  "lacuna": "190, 193 e 197 achamos no portal de Minas — não numa página federal."
  },
  "lacunas": {
   "itens": [
@@ -1099,5 +1126,61 @@
   "ponto_km": 0.6,
   "leva_pra_casa": "Leva o mapa da própria rua e uma pergunta: por onde a gente sai?",
   "lacuna": "Nós não caminhamos a rota — quem caminha é a turma, e esse é o exercício."
+ },
+ "postos": {
+  "bairro": "Boa Viagem",
+  "municipio": "Recife",
+  "uf": "PE",
+  "total": 11,
+  "com_urgencia": 2,
+  "abertas_24h": 3,
+  "ponto_torto": 4,
+  "unidades": [
+   {
+    "nome": "Hospital Nossa Senhora das Gracas",
+    "tipo": "Hospital",
+    "endereco": "Visconde Jequitinhonha, 1144",
+    "urgencia": true,
+    "vinte_quatro": true,
+    "ponto_torto": false
+   },
+   {
+    "nome": "CHS Nossa Senhora das Gracas",
+    "tipo": "Hospital",
+    "endereco": "Av. Visconde de Jequitinhonha, 1144",
+    "urgencia": true,
+    "vinte_quatro": false,
+    "ponto_torto": true
+   },
+   {
+    "nome": "USF Mais Beira do Rio",
+    "tipo": "Posto de saúde",
+    "endereco": "R. Ribeiro de Brito, 1361",
+    "urgencia": false,
+    "vinte_quatro": false,
+    "ponto_torto": false
+   },
+   {
+    "nome": "USF Mais Dom Miguel de Lima Valverde",
+    "tipo": "Posto de saúde",
+    "endereco": "R. Feliciano Jose de Farias, 195",
+    "urgencia": false,
+    "vinte_quatro": false,
+    "ponto_torto": false
+   },
+   {
+    "nome": "USF Mais Jader de Andrade Comunidade Entra Apulso",
+    "tipo": "Posto de saúde",
+    "endereco": "R. Cel Anizio Rodrigues Coelho, 8",
+    "urgencia": false,
+    "vinte_quatro": false,
+    "ponto_torto": true
+   }
+  ],
+  "restantes": 6,
+  "fonte": "Ministério da Saúde — CNES, Cadastro Nacional de Estabelecimentos de Saúde",
+  "lido_em": "2026-12-22",
+  "aviso": "Só as unidades que atendem pelo SUS. O cadastro diz o tipo e o endereço; não diz se há médico na hora, nem quanto se espera.",
+  "lacuna": "4 das 11 têm o ponto errado no cadastro — damos o endereço, não o alfinete."
  }
 }

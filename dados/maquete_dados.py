@@ -46,6 +46,7 @@ casaco e quem le.
 """
 
 import io
+import math
 import json
 import os
 import re
@@ -59,6 +60,15 @@ BANCO = os.path.join(AQUI, "mapa")
 GEO = os.path.join(RAIZ, "site", "maquete", "geo")
 SAIDA_DIR = os.path.join(RAIZ, "site", "maquete", "dados")
 SAIDA = os.path.join(SAIDA_DIR, "telas.json")
+# O MESMO DADO, DUAS VEZES, E POR QUE ISSO NAO E DESPERDICIO.
+#
+# O .json e para quem gera as telas: os arquivos de producao sao servidos
+# por HTTP e usam fetch(). O .js e para quem ABRE a galeria -- e ela e
+# aberta com duplo clique, de pendrive, numa sala que pode nao ter WiFi.
+# Por file:// o navegador bloqueia fetch() por CORS, mesmo de um arquivo
+# ao lado, e a pagina fica muda sem dizer por que. Um <script> carrega nos
+# dois mundos. E o mesmo raciocinio de empacota_site.py, pelo mesmo motivo.
+SAIDA_JS = os.path.join(SAIDA_DIR, "telas.js")
 
 # NENHUMA CONSTANTE DE LUGAR, E NENHUMA CONTA DE DISTANCIA, VIVEM AQUI.
 #
@@ -137,6 +147,11 @@ def le(caminho):
 
 # ------------------------------------------------------------------- 5 e 4
 
+# A conta do clima.json e "noites com minima abaixo disto". O numero mora
+# aqui, uma vez, porque ele aparece escrito em cinco telas.
+LIMIAR_NOITE_FRIA_C = 15
+
+
 def frio(clima, chave):
     """Os 12 meses de um lugar: noites abaixo de 15 graus, chuva, minima.
 
@@ -156,7 +171,12 @@ def frio(clima, chave):
         "meses": meses,
         "noites_frias_ano": L["noites_frias_ano"],
         "mm_ano": L["mm_ano"],
-        "mes_mais_frio": pico,
+        # `longo` e `limiar_c` existem porque TELA NENHUMA pode escrever
+        # "julho" nem "15 °C" a mao. A tela 3 passou semanas dizendo "24 das
+        # 31 noites" e "normal de 1991-2020" depois que a serie virou
+        # 2015-2024, justamente por ter os dois escritos no HTML.
+        "mes_mais_frio": dict(pico, longo=MES_LONGO[pico["mes"]]),
+        "limiar_c": LIMIAR_NOITE_FRIA_C,
         # O mes mais frio pode EMPATAR em noites (julho e agosto, 30 cada);
         # o desempate e a minima media, e esta explicito acima. A tela
         # precisa saber do empate para nao rotular so um dos dois.
@@ -679,6 +699,91 @@ def emergencia_tela():
     }
 
 
+def barragens_perto(marcadores, pontos, raio_km=25):
+    """Quantas barragens do banco estão a `raio_km` da Praça Tiradentes.
+
+    A tela 3 dizia "3 barragens num raio de 25 km". São quatro: Doutor,
+    Timbopeba e Água Fria em Ouro Preto, e Xingu em Mariana, a 24,5 km. O
+    número foi escrito à mão antes de o banco ter a quarta, e nunca mais
+    foi conferido.
+
+    O que esta função devolve é o que O NOSSO BANCO tem, e a tela diz
+    assim. O banco não é o SIGBM inteiro: é o recorte dos três municípios,
+    e `fora_do_banco` existe para a tela não poder fingir o contrário.
+    """
+    praca = [x for x in pontos["pontos"] if x["chave"] == "tiradentes"][0]
+    perto = []
+    for e in marcadores["estruturas"]:
+        if e.get("lat") is None or e.get("lon") is None:
+            continue
+        d = _km_entre(praca["lat"], praca["lon"], e["lat"], e["lon"])
+        if d <= raio_km:
+            perto.append({"nome": e["nome"], "municipio": e["municipio"],
+                          "km": round(d, 1)})
+    perto.sort(key=lambda x: x["km"])
+    return {
+        "quantas": len(perto),
+        "raio_km": raio_km,
+        "de_onde": praca["nome"],
+        "estruturas": perto,
+        "fora_do_banco": ("O banco cobre Ouro Preto, Mariana e Catas Altas. "
+                          "Fora desses três municípios, o número não vale."),
+    }
+
+
+def socorro(cnes, pontos):
+    """O cartão de socorro da tela 3, com as DUAS fontes que ele precisa.
+
+    A tela dizia "Santa Casa, pronto-socorro 24 h, a 1,4 km. Duas farmácias
+    até meia-noite", e atribuía isso ao CNES. Nada disso saiu do CNES: o
+    1,4 km, os 8 minutos do título e as farmácias foram escritos à mão em
+    2026 e ganharam uma fonte que não os sustenta. Numa maquete cuja tese é
+    "cada número tem fonte", essa era a pior linha do arquivo.
+
+    O que cada fonte dá, e só:
+      CNES  diz que a unidade existe, é hospital e é sempre aberta.
+      OSM   diz onde ela fica -- porque a coordenada do CNES a põe a 34 km
+            dali, e isso está medido em socorro-ouro-preto.json.
+
+    E a distância sai em LINHA RETA, dito na tela. Em Ouro Preto isso não é
+    preciosismo: a linha reta e a subida são números diferentes, e quem
+    sobe a ladeira sabe disso melhor do que nós.
+    """
+    # O arquivo tem 24 pontos, todos de Ouro Preto, com chave única; se um
+    # dia tiver dois municípios, esta linha estoura em vez de pegar o
+    # ponto errado em silêncio, que é o que se quer.
+    por_chave = {p["chave"]: p for p in pontos["pontos"]}
+    assert len(por_chave) == len(pontos["pontos"]), "chave de ponto repetida"
+    praca, casa = por_chave["tiradentes"], por_chave["santa_casa"]
+    reta = _km_entre(praca["lat"], praca["lon"], casa["lat"], casa["lon"])
+    return {
+        "nome": casa["nome"],
+        "tipo": cnes["tipo_unidade"],
+        "sempre_aberta": cnes["vinte_e_quatro_horas"],
+        "endereco": cnes["endereco"],
+        "bairro": cnes["bairro"],
+        "de_onde": praca["nome"],
+        "km_em_linha_reta": round(reta, 1),
+        "fonte_do_fato": cnes["fonte"],
+        "fonte_do_lugar": pontos["fonte"],
+        "licenca_do_lugar": pontos["licenca"],
+        "lido_em": cnes["lido_em"],
+        "ressalva": "Linha reta, não caminhada: em Ouro Preto a subida "
+                    "muda a conta.",
+        "lacuna": cnes["lacuna"],
+    }
+
+
+def _km_entre(lat1, lon1, lat2, lon2):
+    """Haversine. Mesma conta de postos_cnes.py, e pelo mesmo motivo."""
+    r = 6371.0
+    f1, f2 = math.radians(lat1), math.radians(lat2)
+    dl, df = math.radians(lon2 - lon1), f2 - f1
+    a = (math.sin(df / 2) ** 2
+         + math.cos(f1) * math.cos(f2) * math.sin(dl / 2) ** 2)
+    return 2 * r * math.asin(math.sqrt(a))
+
+
 def postos(caminho):
     """Tela 11 -- onde e o atendimento no bairro, e o que o cadastro erra.
 
@@ -839,13 +944,23 @@ def main():
     doc["lacunas"] = lacunas(doc, le(os.path.join(BANCO, "cobertura-riscos.json")))
     doc["aula"] = aula(doc, le(os.path.join(GEO, "ap-ponto.json")))
     doc["postos"] = postos(os.path.join(BANCO, "postos-boa-viagem.json"))
+    doc["socorro"] = socorro(le(os.path.join(BANCO, "socorro-ouro-preto.json")),
+                             le(os.path.join(BANCO, "pontos-cidade.json")))
+    doc["barragens_perto"] = barragens_perto(
+        le(os.path.join(BANCO, "barragens-marcadores.json")),
+        le(os.path.join(BANCO, "pontos-cidade.json")))
 
     os.makedirs(SAIDA_DIR, exist_ok=True)
     io.open(SAIDA, "w", encoding="utf-8").write(
         json.dumps(doc, ensure_ascii=False, indent=1))
+    io.open(SAIDA_JS, "w", encoding="utf-8").write(
+        "/* Gerado por dados/maquete_dados.py. Nao edite. */\n"
+        "window.TELAS = " + json.dumps(doc, ensure_ascii=False) + ";\n")
 
     kb = os.path.getsize(SAIDA) / 1024.0
     print("-> %s (%.1f KB)" % (SAIDA, kb))
+    print("-> %s (%.1f KB, para abrir sem servidor)"
+          % (SAIDA_JS, os.path.getsize(SAIDA_JS) / 1024.0))
     p = f_op["mes_mais_frio"]
     print("   frio      %s: %d das %d noites abaixo de 15 °C, mínima média %s °C"
           % (p["mes"], p["noites_frias"], p["dias_do_mes"], p["minima_media"]))

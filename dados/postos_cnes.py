@@ -273,6 +273,60 @@ def monta(fichas, bairro, lido_em):
     }
 
 
+def uma(fichas, cnes_id, lido_em, referencia):
+    """Uma unidade só, conferida contra um ponto que já temos de outra fonte.
+
+    O bairro tem mediana para comparar; uma unidade sozinha não tem. Então
+    aqui a conferência é contra `referencia`, um ponto do pontos-cidade.json
+    (OpenStreetMap), que é a mesma unidade vista por outra fonte. Se as duas
+    não batem, uma das duas está errada, e o número da distância não pode
+    sair do CNES.
+
+    É assim que se descobriu que o CNES põe a Santa Casa de Ouro Preto a
+    mais de trinta quilômetros de onde ela está.
+    """
+    ache = [d for d in fichas if str(d.get("id")) == str(cnes_id)
+            or str(d.get("cnes")) == str(cnes_id)]
+    if not ache:
+        raise SystemExit("nenhuma ficha com id %r" % cnes_id)
+    d = ache[0]
+    c = _coord(d)
+    bruto = (d.get("dsTpUnidade") or "").strip()
+    fora = round(km(referencia, c), 1) if c else None
+    return {
+        "tipo": "unidade-de-saude",
+        "nome": _titulo(d.get("noFantasia")),
+        "nome_da_outra_fonte": referencia[2],
+        "tipo_unidade": TIPO_CURTO.get(bruto, bruto.capitalize()),
+        "tipo_cnes": bruto,
+        "sem_hora_marcada": bruto in ATENDE_SEM_HORA,
+        "vinte_e_quatro_horas": d.get("tpSempreAberto") == "S",
+        "endereco": _endereco(d),
+        "bairro": (d.get("bairro") or "").title(),
+        "municipio": (d.get("noMunicipio") or "").title(),
+        "uf": d.get("uf"),
+        "cnes": d.get("cnes"),
+        "atualizado_em": d.get("dtAtualizacao"),
+        # Mesma regra do bairro: o diagnóstico da coordenada sai, a
+        # coordenada não.
+        "tem_coordenada": c is not None,
+        "km_da_outra_fonte": fora,
+        "coordenada_suspeita": bool(c) and fora > LIMIAR_SUSPEITA_KM,
+        "fonte": "Ministério da Saúde — CNES, Cadastro Nacional de "
+                 "Estabelecimentos de Saúde",
+        "fonte_url": "https://cnes.datasus.gov.br/",
+        "licenca": "FATO_PUBLICADO",
+        "lido_em": lido_em,
+        "aviso": ("O cadastro diz que a unidade é sempre aberta; não diz se "
+                  "há médico na hora, nem quanto se espera."),
+        "lacuna": ("O cadastro põe esta unidade a %s km de onde o "
+                   "OpenStreetMap a põe — a distância tem de sair do "
+                   "OpenStreetMap, não daqui." % fora
+                   if fora and fora > LIMIAR_SUSPEITA_KM else
+                   "As duas fontes põem a unidade no mesmo lugar."),
+    }
+
+
 def main(argv):
     def opc(nome, padrao=None):
         return argv[argv.index(nome) + 1] if nome in argv else padrao
@@ -287,6 +341,24 @@ def main(argv):
                          + "\n\nFalta --det <pasta com as fichas baixadas>")
 
     fichas, ruins = le_fichas(pasta)
+
+    # --unidade: uma só, conferida contra --ref "lat,lon,nome" de outra fonte.
+    um = opc("--unidade")
+    if um:
+        lat, lon, nome = (opc("--ref") or "").split(",", 2)
+        doc = uma(fichas, um, lido, (float(lat), float(lon), nome))
+        doc["fichas_lidas"] = len(fichas)
+        with open(saida_em, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=1, sort_keys=True)
+            f.write("\n")
+        print("-> %s" % saida_em)
+        print("   %s · %s" % (doc["nome"], doc["tipo_unidade"]))
+        print("   sempre aberta: %s · %s"
+              % ("sim" if doc["vinte_e_quatro_horas"] else "não",
+                 doc["endereco"]))
+        print("   %s" % doc["lacuna"])
+        return 0
+
     doc = monta(fichas, bairro, lido)
     doc["fichas_lidas"] = len(fichas)
     doc["fichas_perdidas"] = ruins

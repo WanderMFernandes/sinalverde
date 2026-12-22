@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Maquete · telas de referência</title>
 <link rel="stylesheet" href="base.css">
+<!-- Sem isto, aberta por file://, a tela volta aos números que a
+     etapa 5 corrigiu: o fallback do HTML ainda os tem. -->
+<script src="dados/telas.js"></script>
 </head>
 <body class="galeria">
 
@@ -30,7 +33,11 @@
         Buscar outro lugar
       </div>
       <h1>Ouro Preto, MG</h1>
-      <p class="sub">12 a 18 de julho · 6 dias · centro histórico</p>
+      <!-- "12 a 18 de julho - 6 dias" saiu daqui em 22/12/2026, e era errado de
+           duas maneiras: a semana nao sai de fonte nenhuma, e 12 a 18 sao sete
+           dias, nao seis. A tela 2 escolhe o MES, porque o dado de clima e
+           mensal; este cartao agora diz a mesma coisa que ela. -->
+      <p class="sub">Julho · centro histórico</p>
     </div>
 
     <div class="corpo">
@@ -60,7 +67,7 @@
         <div class="sinal atencao"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B5820A" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v18M5.1 7.5l13.8 9M18.9 7.5l-13.8 9"/><path d="M12 6.4 9.9 4.3M12 6.4l2.1-2.1M12 17.6l-2.1 2.1M12 17.6l2.1 2.1"/></svg><span class="rot">Frio</span><span class="nivel">casaco</span></div>
         <div class="sinal atencao"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B5820A" stroke-width="1.8" stroke-linejoin="round"><path d="M3 16.5h11.6c1.9 0 3.2-.6 4.6-1.7l1.6-1.3c.8-.7.6-2-.4-2.3l-5.2-1.7-2.4-2.6a1.3 1.3 0 0 0-1.9 0L8.4 8.6H5.1C3.9 8.6 3 9.5 3 10.7v5.8Z"/><path d="M3 19.6h18" stroke-linecap="round"/></svg><span class="rot">Ladeira</span><span class="nivel">calçado</span></div>
         <div class="sinal dica"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19.5h19"/><path d="M5 19.5V9.2c0-.6.5-1 1.1-.9l11.8 2.4c.5.1.8.5.8 1v7.8"/><path d="M5 12.6l13.7 2.8"/></svg><span class="rot">Barragem</span><span class="nivel">longe</span></div>
-        <div class="sinal dica"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="12.5" rx="2.4"/><path d="M12 10v6M9 13h6M8.6 6.5l1-2.1c.2-.4.6-.7 1.1-.7h2.6c.5 0 .9.3 1.1.7l1 2.1"/></svg><span class="rot">Socorro</span><span class="nivel">8 min</span></div>
+        <div class="sinal dica"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="12.5" rx="2.4"/><path d="M12 10v6M9 13h6M8.6 6.5l1-2.1c.2-.4.6-.7 1.1-.7h2.6c.5 0 .9.3 1.1.7l1 2.1"/></svg><span class="rot">Socorro</span><span class="nivel r-socorro-sinal">8 min</span></div>
         <div class="sinal lacuna"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#257de0" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3.4 3"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.1-2.6 3.8M12 17.2v.1"/></svg><span class="rot">Cobra</span><span class="nivel">não sabemos</span></div>
       </div>
 
@@ -75,11 +82,11 @@
           </span>
           <div class="tx">
             <div class="tt">Vai fazer frio <span class="et at">leve casaco</span></div>
-            <div class="ds">Julho é o mês mais frio: <b>24 das 31 noites</b> ficam abaixo de 15 °C.</div>
+            <div class="ds" id="r-frio">Julho é o mês mais frio: <b>24 das 31 noites</b> ficam abaixo de 15 °C.</div>
             <span class="mais">Ver o que levar na mala →</span>
             <div class="fonte">
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.4v3M6 8.3v.1" stroke-linecap="round"/></svg>
-              Open-Meteo · normal de 1991–2020
+              <span id="r-frio-fonte">Open-Meteo · normal de 1991–2020</span>
             </div>
           </div>
         </div>
@@ -112,7 +119,7 @@
           </span>
           <div class="tx">
             <div class="tt">Barragem na região <span class="et ok">longe de você</span></div>
-            <div class="ds"><b>3 barragens</b> num raio de 25 km — e <b>nenhuma mancha oficial alcança o centro histórico</b>, onde você fica.</div>
+            <div class="ds r-barr"><b>3 barragens</b> num raio de 25 km — e <b>nenhuma mancha oficial alcança o centro histórico</b>, onde você fica.</div>
             <span class="mais">Ver onde cada uma está →</span>
             <div class="fonte">
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.4v3M6 8.3v.1" stroke-linecap="round"/></svg>
@@ -129,12 +136,12 @@
             </svg>
           </span>
           <div class="tx">
-            <div class="tt">Socorro a 8 minutos</div>
-            <div class="ds">Santa Casa, pronto-socorro 24 h, a 1,4 km. Duas farmácias até meia-noite.</div>
+            <div class="tt r-socorro-tt">Socorro a 8 minutos</div>
+            <div class="ds r-socorro-ds">Santa Casa, pronto-socorro 24 h, a 1,4 km. Duas farmácias até meia-noite.</div>
             <span class="mais">Ver a rede de atendimento →</span>
             <div class="fonte">
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.4v3M6 8.3v.1" stroke-linecap="round"/></svg>
-              CNES · Ministério da Saúde
+              <span class="r-socorro-fonte">CNES · Ministério da Saúde</span>
             </div>
           </div>
         </div>
@@ -148,7 +155,7 @@
           </span>
           <div class="tx">
             <div class="tt">Cobra na trilha do Itacolomi <span class="et lac">não sabemos</span></div>
-            <div class="ds">Não sabemos quantos acidentes são notificados aqui. <b>Mas sabemos onde tem soro:</b> Santa Casa, 1,4 km.</div>
+            <div class="ds r-soro">Não sabemos quantos acidentes são notificados aqui. <b>Mas sabemos onde tem soro:</b> Santa Casa, 1,4 km.</div>
             <span class="mais">Ver o manual de picada →</span>
           </div>
         </div>
@@ -233,7 +240,7 @@
           </span>
           <div class="tx">
             <div class="tt">Barragem na região <span class="et ok">longe de você</span></div>
-            <div class="ds"><b>3 barragens</b> num raio de 25 km — e <b>nenhuma mancha oficial alcança o centro histórico</b>, onde você fica.</div>
+            <div class="ds r-barr"><b>3 barragens</b> num raio de 25 km — e <b>nenhuma mancha oficial alcança o centro histórico</b>, onde você fica.</div>
             <span class="mais">Ver onde cada uma está →</span>
             <div class="fonte">
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.4v3M6 8.3v.1" stroke-linecap="round"/></svg>
@@ -250,12 +257,12 @@
             </svg>
           </span>
           <div class="tx">
-            <div class="tt">Socorro a 8 minutos</div>
-            <div class="ds">Santa Casa, pronto-socorro 24 h, a 1,4 km. Duas farmácias até meia-noite.</div>
+            <div class="tt r-socorro-tt">Socorro a 8 minutos</div>
+            <div class="ds r-socorro-ds">Santa Casa, pronto-socorro 24 h, a 1,4 km. Duas farmácias até meia-noite.</div>
             <span class="mais">Ver a rede de atendimento →</span>
             <div class="fonte">
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.4v3M6 8.3v.1" stroke-linecap="round"/></svg>
-              CNES · Ministério da Saúde
+              <span class="r-socorro-fonte">CNES · Ministério da Saúde</span>
             </div>
           </div>
         </div>
@@ -269,7 +276,7 @@
           </span>
           <div class="tx">
             <div class="tt">Cobra na trilha do Itacolomi <span class="et lac">não sabemos</span></div>
-            <div class="ds">Não sabemos quantos acidentes são notificados aqui. <b>Mas sabemos onde tem soro:</b> Santa Casa, 1,4 km.</div>
+            <div class="ds r-soro">Não sabemos quantos acidentes são notificados aqui. <b>Mas sabemos onde tem soro:</b> Santa Casa, 1,4 km.</div>
             <span class="mais">Ver o manual de picada →</span>
           </div>
         </div>
@@ -421,5 +428,76 @@
 </div>
 
 </div>
+
+<script>
+/* ---------------------------------------------------------------------------
+   O NÚMERO DO FRIO VEM DO BANCO, NÃO DAQUI
+
+   Esta tela foi a primeira da maquete, e nasceu com os números escritos à
+   mão: "24 das 31 noites" e "normal de 1991-2020". Depois a série de clima
+   do projeto mudou para 2015-2024, as telas 2 e 5 passaram a dizer "30 das
+   31" -- e esta continuou dizendo 24, porque ninguém avisa um HTML.
+
+   O erro só apareceu quando a galeria pôs as três telas lado a lado, que é
+   exatamente o que o cliente vai fazer. Dois números para o mesmo fato, na
+   mesma página, numa peça cuja tese é "cada número tem fonte".
+
+   O conserto não é trocar 24 por 30: é tirar o número daqui. O HTML acima
+   fica com o valor antigo visível para quem abrir o arquivo sem servidor; o
+   banco o substitui assim que carrega. Se a série mudar de novo, esta tela
+   muda sozinha.
+   ------------------------------------------------------------------------- */
+(function(D){
+  var F = D.frio, M = F.mes_mais_frio;
+  var alvo = document.getElementById("r-frio");
+  if (alvo) alvo.innerHTML = M.longo.charAt(0).toUpperCase()
+    + M.longo.slice(1) + " é o mês mais frio: <b>" + M.noites_frias
+    + " das " + M.dias_do_mes + " noites</b> ficam abaixo de "
+    + F.limiar_c + " °C.";
+  var fonte = document.getElementById("r-frio-fonte");
+  if (fonte) fonte.textContent = F.fonte.split(",")[0] + " · normal de " + F.periodo;
+  /* O CARTÃO DE SOCORRO, E O NÚMERO QUE NÃO EXISTIA
+
+     Ele dizia "Socorro a 8 minutos" e "Santa Casa, pronto-socorro 24 h, a
+     1,4 km. Duas farmácias até meia-noite", debaixo de "CNES · Ministério
+     da Saúde". Nenhum desses quatro números saiu do CNES: foram escritos à
+     mão, e ganharam uma fonte que não os sustenta.
+
+     O que as fontes dizem, conferido em 22/12/2026: o CNES tem a Santa
+     Casa como hospital sempre aberto (e a põe 34 km fora do lugar, por
+     isso a distância vem do OpenStreetMap); da Praça Tiradentes até lá são
+     2,5 km em linha reta, não 1,4. As farmácias saíram: não há fonte. */
+  var S = D.socorro;
+  function todos(classe, texto){
+    var e = document.querySelectorAll("." + classe);
+    for (var i = 0; i < e.length; i++) e[i].textContent = texto;
+  }
+  todos("r-socorro-tt", S.tipo + (S.sempre_aberta ? " aberto 24 horas" : ""));
+  todos("r-socorro-ds", S.nome.replace(/ de Ouro Preto$/, "") + ", a "
+    + String(S.km_em_linha_reta).replace(".", ",") + " km da "
+    + S.de_onde + " em linha reta — a subida muda a conta.");
+  todos("r-socorro-fonte", "CNES · Ministério da Saúde · lugar pelo OpenStreetMap");
+  todos("r-socorro-sinal", S.sempre_aberta ? "24 h" : "—");
+
+  /* O cartão da cobra repetia o mesmo 1,4 km, dois cartões abaixo do de
+     socorro: a MESMA distância escrita duas vezes com dois valores, na
+     tela que o cliente olha primeiro. Agora os dois leem o mesmo campo,
+     então não há como voltarem a divergir. */
+  /* "3 barragens num raio de 25 km" eram quatro: Doutor, Timbopeba, Água
+     Fria e Xingu, esta a 24,5 km, dentro do raio por pouco. O três foi
+     escrito antes de a quarta entrar no banco. */
+  var B = D.barragens_perto, bar = document.querySelectorAll(".r-barr");
+  for (var k = 0; k < bar.length; k++)
+    bar[k].innerHTML = "<b>" + B.quantas + " barragens</b> num raio de "
+      + B.raio_km + " km — e <b>nenhuma mancha oficial alcança o centro "
+      + "histórico</b>, onde você fica.";
+
+  var soro = document.querySelectorAll(".r-soro");
+  for (var j = 0; j < soro.length; j++)
+    soro[j].innerHTML = "Não sabemos quantos acidentes são notificados "
+      + "aqui. <b>Mas sabemos onde tem soro:</b> Santa Casa, "
+      + String(S.km_em_linha_reta).replace(".", ",") + " km.";
+})(window.TELAS);
+</script>
 </body>
 </html>

@@ -97,8 +97,10 @@
    "dias_do_mes": 31,
    "noites_frias": 30,
    "chuva_mm": 9,
-   "minima_media": 11.3
+   "minima_media": 11.3,
+   "longo": "julho"
   },
+  "limiar_c": 15,
   "meses_no_pico": [
    "jul",
    "ago"
@@ -1182,5 +1184,48 @@
   "lido_em": "2026-12-22",
   "aviso": "Só as unidades que atendem pelo SUS. O cadastro diz o tipo e o endereço; não diz se há médico na hora, nem quanto se espera.",
   "lacuna": "4 das 11 têm o ponto errado no cadastro — damos o endereço, não o alfinete."
+ },
+ "socorro": {
+  "nome": "Santa Casa de Misericórdia de Ouro Preto",
+  "tipo": "Hospital",
+  "sempre_aberta": true,
+  "endereco": "R. Jose Moringa, 620",
+  "bairro": "Bauxita",
+  "de_onde": "Praça Tiradentes",
+  "km_em_linha_reta": 2.5,
+  "fonte_do_fato": "Ministério da Saúde — CNES, Cadastro Nacional de Estabelecimentos de Saúde",
+  "fonte_do_lugar": "OpenStreetMap via Nominatim",
+  "licenca_do_lugar": "ODbL — © colaboradores do OpenStreetMap",
+  "lido_em": "2026-12-22",
+  "ressalva": "Linha reta, não caminhada: em Ouro Preto a subida muda a conta.",
+  "lacuna": "O cadastro põe esta unidade a 33.9 km de onde o OpenStreetMap a põe — a distância tem de sair do OpenStreetMap, não daqui."
+ },
+ "barragens_perto": {
+  "quantas": 4,
+  "raio_km": 25,
+  "de_onde": "Praça Tiradentes",
+  "estruturas": [
+   {
+    "nome": "Doutor",
+    "municipio": "Ouro Preto",
+    "km": 10.7
+   },
+   {
+    "nome": "Timbopeba",
+    "municipio": "Ouro Preto",
+    "km": 12.8
+   },
+   {
+    "nome": "Água Fria",
+    "municipio": "Ouro Preto",
+    "km": 16.1
+   },
+   {
+    "nome": "Xingu",
+    "municipio": "Mariana",
+    "km": 24.5
+   }
+  ],
+  "fora_do_banco": "O banco cobre Ouro Preto, Mariana e Catas Altas. Fora desses três municípios, o número não vale."
  }
 }

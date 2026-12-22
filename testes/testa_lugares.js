@@ -1,4 +1,4 @@
-/* As duas abas e as fichas de lugar, uma por distrito oficial.
+/* As três abas e as fichas de lugar, uma por distrito oficial.
  *
  * O que isto pega e o que nenhum outro teste pega: a ficha de distrito e
  * GERADA do dado (site/lugares.js), entao um campo com formato inesperado
@@ -37,8 +37,15 @@ function ok(cond, nome, extra) {
   const erros = [];
   pg.on('pageerror', e => erros.push(e.message));
 
-  /* ---------------------------------------------------- [1] as duas abas */
-  console.log('\n[1] as duas abas, iguais nas duas páginas');
+  /* ---------------------------------------------------- [1] as três abas */
+  /* Eram duas até 22/12/2026, quando a maquete ganhou a sua galeria e virou
+     a terceira: "O que vem aí". O teste continua existindo pela mesma razão
+     de sempre -- as abas têm de ser as MESMAS nas duas páginas, e exatamente
+     uma marcada -- e a lista está escrita por extenso de propósito: uma aba
+     nova é decisão, não acidente, e tem de passar por aqui. */
+  const ABAS = ['Ficha', 'Mapa', 'O que vem aí'];
+  const DESTINOS = 'index.html,mapa.html,maquete/index.html';
+  console.log('\n[1] as três abas, iguais nas duas páginas');
   for (const [arq, atual] of [['index.html', 'Ficha'], ['mapa.html', 'Mapa']]) {
     await pg.goto(RAIZ + arq, { waitUntil: 'load' });
     await pg.waitForTimeout(900);
@@ -46,14 +53,15 @@ function ok(cond, nome, extra) {
       [...document.querySelectorAll('#paginas a')].map(a => ({
         t: a.textContent.trim(), href: a.getAttribute('href'),
         atual: a.classList.contains('atual') })));
-    ok(abas.length === 2 && abas[0].t === 'Ficha' && abas[1].t === 'Mapa',
-       `${arq}: duas abas, Ficha e Mapa`, JSON.stringify(abas.map(a => a.t)));
+    ok(abas.length === ABAS.length && abas.every((a, i) => a.t === ABAS[i]),
+       `${arq}: as abas são ${ABAS.join(', ')}`,
+       JSON.stringify(abas.map(a => a.t)));
     const marcada = abas.filter(a => a.atual).map(a => a.t);
     ok(marcada.length === 1 && marcada[0] === atual,
        `${arq}: a aba marcada é "${atual}"`, marcada.join(',') || 'nenhuma');
-    const destinos = abas.map(a => a.href).sort().join(',');
-    ok(destinos === 'index.html,mapa.html',
-       `${arq}: as abas apontam uma para a outra`, destinos);
+    const destinos = abas.map(a => a.href).join(',');
+    ok(destinos === DESTINOS,
+       `${arq}: as abas apontam para os três destinos`, destinos);
   }
 
   /* --------------------------------------------------- [2] os lugares */

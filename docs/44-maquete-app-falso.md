@@ -502,6 +502,66 @@ em cima, é citação de registro público.
 do Overpass e o Nominatim estavam fora do ar, e sem um ponto de referência de fonte
 confiável a distância seria número inventado. A tela não tem "a 1,2 km" — tem o endereço.
 
+### 4.7 · A galeria, e os cinco números que ela pegou mentindo
+
+A galeria (`site/maquete/index.html`) é a peça de venda: rola de cima a baixo, põe as 26
+telas em sete fileiras na ordem em que a pessoa as encontra, e termina em três provas e
+quatro recusas. Obedece à regra das duas linhas como as telas obedecem, e **não escreve
+número nenhum** — a barra do topo, os cinco cartões de lugar e as três provas saem todos
+de `telas.json`.
+
+Ela fez uma coisa que nenhuma etapa anterior tinha feito: **pôs as telas lado a lado.** E
+lado a lado, cinco números que estavam escritos à mão na tela 3 apareceram errados — a
+tela de vitrine, a primeira que o cliente olha, a única que ninguém tinha mexido desde a
+etapa 0.
+
+| o que a tela 3 dizia | o que a fonte diz | por que estava errado |
+|---|---|---|
+| `12 a 18 de julho · 6 dias` | `Julho` | a semana não saía de fonte nenhuma, e 12 a 18 são **sete** dias |
+| `24 das 31 noites` · `normal de 1991–2020` | `30 das 31` · `2015-2024` | a série de clima mudou e o HTML não soube |
+| `Socorro a 8 minutos` · `a 1,4 km` | `Hospital aberto 24 horas` · `2,5 km` | os quatro números estavam debaixo de "CNES · Ministério da Saúde" e **nenhum saiu do CNES** |
+| `Duas farmácias até meia-noite` | *(removido)* | não há fonte |
+| `3 barragens num raio de 25 km` | `4 barragens` | escrito antes de a quarta (Xingu, 24,5 km) entrar no banco |
+
+**A causa é uma só, e vale anotar:** `referencia.html` foi a primeira tela da maquete e
+nasceu com os números no HTML, antes de `maquete_dados.py` existir. Todas as telas feitas
+depois leem o banco; essa continuou escrevendo de memória. Não foi corrigida trocando 24
+por 30 — foi corrigida **tirando os números de lá**: as cinco linhas agora leem
+`telas.json` pelas classes `r-frio`, `r-socorro-*`, `r-soro` e `r-barr`, e o valor antigo
+fica no HTML só como o que se vê abrindo o arquivo sem servidor.
+
+**O que entrou no banco por causa disso:**
+
+- `dados/mapa/socorro-ouro-preto.json` — a Santa Casa pelo CNES, captada com o modo novo
+  `postos_cnes.py --unidade <id> --ref "lat,lon,nome"`. Ele confere uma unidade sozinha
+  contra um ponto que já temos de outra fonte, porque uma unidade não tem mediana de
+  bairro para comparar. **O CNES põe a Santa Casa a 33,9 km de onde o OpenStreetMap a
+  põe** — o mesmo defeito de cadastro da §4.6, agora medido numa unidade só.
+- `maquete_dados.py` ganhou `socorro()` (junta o fato do CNES ao lugar do OSM),
+  `barragens_perto()` (conta as estruturas do banco a 25 km da Praça Tiradentes) e
+  `_km_entre()`. `frio()` ganhou `mes_mais_frio.longo` e `limiar_c`, para que "julho" e
+  "15 °C" também parem de ser digitados.
+
+**As duas decisões de redação:**
+
+- A distância sai **em linha reta, e a tela diz isso**. Em Ouro Preto não é preciosismo:
+  2,5 km de linha reta e 2,5 km de ladeira são experiências diferentes, e quem sobe sabe
+  disso melhor do que nós.
+- O manual de cobra (tela 13) **perdeu a distância em vez de ganhar a certa**. Quem lê
+  aquele manual está na trilha do Itacolomi, não na Praça Tiradentes; dar os 2,5 km ali
+  seria trocar um número inventado por um número certo no lugar errado. Ficou "o soro fica
+  na Santa Casa de Ouro Preto", e a tela 15 dá o resto.
+
+**O que a galeria ligou:** o site ganhou uma terceira aba, **"O que vem aí"**, em
+`index.html` e `mapa.html`. O rótulo não é "Maquete" porque quem chega não sabe o que é
+uma maquete; "o que vem aí" diz a mesma coisa e avisa que aquilo ainda não funciona.
+
+**Dívida que fica anotada:** `manuais.html` ainda tem marés e janela de chuva escritas à
+mão nas telas 9 e 22 (ilustrativas de "hoje"), e `referencia.html` tem o selo "nenhuma
+mancha oficial alcança o centro histórico", que é a tese do `docs/41` e não foi recalculada
+aqui. Nenhuma das duas está em conflito visível com outra tela — foi só isso que esta
+etapa resolveu.
+
 ---
 
 ## 5 · Como as imagens são feitas
@@ -513,7 +573,7 @@ qualidade e consistência em 26 peças.
 - `site/maquete/base.css` — a linguagem visual: moldura, cores, tipos, componentes
 - `site/maquete/*.html` — as telas
 - `site/maquete/telas/*.png` — a entrega
-- `site/maquete/index.html` — a galeria para apresentar
+- `site/maquete/index.html` — a galeria para apresentar (§4.7)
 
 **Dado nas telas:** sempre que existir no banco, é real (altitude, mancha, sirene a 293 m,
 ponto de encontro a 0,6 km, telefones). O que ainda não captamos entra como **ilustrativo
@@ -532,7 +592,7 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 | **3b · Revisão visual** | todas as feitas | ✅ feita — menos prosa, mais desenho; ver §4.4 |
 | **4 · Entrada e saída** | 1, 2, 24, 25, 26 | ✅ feitas — ver §4.5 |
 | **4b · Postos e atendimento** | 11 | ✅ feita — ver §4.6. As 26 telas estão prontas |
-| **5 · Galeria** | — | a página que amarra tudo para apresentar |
+| **5 · Galeria** | todas | ✅ feita — e pegou cinco números errados na tela 3; ver §4.7 |
 
 ---
 

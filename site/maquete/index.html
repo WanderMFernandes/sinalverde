@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinal Verde · a maquete</title>
+<link rel="stylesheet" href="base.css">
+<!-- Pelo <script>, e nao por fetch(): esta pagina e aberta com duplo
+     clique, de pendrive, e por file:// o navegador bloqueia fetch(). -->
+<script src="dados/telas.js"></script>
+<style>
+/* ===========================================================================
+   A GALERIA
+
+   Isto não é um índice de arquivos. É a peça com que se mostra o produto a
+   alguém que tem quinze minutos e nenhuma paciência — e por isso ela obedece
+   à mesma regra que as 26 telas obedecem:
+
+     UM BLOCO DE TEXTO TEM NO MÁXIMO DUAS LINHAS.
+
+   Quem rolar esta página sem ler uma palavra tem de entender o que o produto
+   faz. As palavras que existem estão aqui para quem parar, não para quem
+   passar. O que vende é a fileira de telas; o texto só diz por que ela está
+   naquela ordem.
+
+   NENHUM NÚMERO É ESCRITO AQUI, pela mesma razão das telas: os números vêm de
+   `dados/telas.js`, que sai de `dados/maquete_dados.py`. Se um número
+   aparecer digitado neste arquivo, é bug.
+   =========================================================================== */
+
+body{background:#DDE8DF; font-family:var(--body); color:var(--ink);
+  -webkit-font-smoothing:antialiased}
+.larg{max-width:1180px; margin:0 auto; padding:0 28px}
+section{padding:58px 0}
+h2{font-family:var(--display); font-size:30px; line-height:1.14;
+  letter-spacing:-.015em; color:var(--verde-escuro)}
+h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
+.lead{font-size:16px; line-height:1.45; color:#2C4435; max-width:660px;
+  margin-top:9px}
+
+/* --- a abertura ---------------------------------------------------------- */
+/* Três telas em leque, e uma frase. Quem chega vê um app, não um relatório. */
+.topo{background:linear-gradient(170deg,#143D2B 0%,#1B5536 58%,#1B7A43 100%);
+  color:#fff; padding:60px 0 0; overflow:hidden}
+.topo .larg{display:grid; grid-template-columns:1fr auto; gap:40px;
+  align-items:end}
+.marca{display:flex; align-items:center; gap:9px; margin-bottom:22px}
+.marca i{width:11px; height:11px; border-radius:50%; background:var(--verde-claro);
+  display:block}
+.marca span{font-family:var(--display); font-size:13px; letter-spacing:.17em;
+  text-transform:uppercase; color:#A8D8BC}
+.topo h1{font-family:var(--display); font-size:52px; line-height:1.04;
+  letter-spacing:-.025em; max-width:11em}
+.topo p{font-size:17.5px; line-height:1.45; color:#CBE5D5; max-width:30em;
+  margin-top:16px}
+.topo .nota{font-size:13px; color:#8FC3A6; margin:22px 0 54px}
+.leque{display:flex; align-items:flex-end; padding-bottom:0; flex:0 0 auto}
+.leque img{width:174px; border-radius:20px; display:block;
+  box-shadow:0 26px 54px -22px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.12)}
+.leque img:nth-child(1){transform:rotate(-5deg) translateY(16px); z-index:1}
+.leque img:nth-child(2){margin:0 -22px; z-index:3; width:196px}
+.leque img:nth-child(3){transform:rotate(5deg) translateY(16px); z-index:1}
+
+/* --- a barra de números -------------------------------------------------- */
+.barra{background:var(--verde-escuro); color:#fff; padding:0}
+.barra .larg{display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:rgba(255,255,255,.1); padding:0}
+.barra div{background:var(--verde-escuro); padding:24px 20px}
+.barra b{display:block; font-family:var(--display); font-size:34px;
+  line-height:1; letter-spacing:-.02em}
+.barra span{display:block; font-size:12.5px; color:#9FCFB4; margin-top:6px;
+  line-height:1.3}
+
+/* --- os cinco lugares ---------------------------------------------------- */
+.lugares{display:grid; grid-template-columns:repeat(5,1fr); gap:12px;
+  margin-top:26px}
+.lug{background:#fff; border-radius:var(--r); padding:17px 16px 15px;
+  box-shadow:var(--sombra)}
+.lug .ic{width:40px; height:40px; border-radius:50%; display:grid;
+  place-items:center; background:var(--verde-fundo); margin-bottom:11px}
+.lug.atencao .ic{background:#FDF2D9}
+.lug .nm{font-family:var(--display); font-size:14.5px; color:var(--ink);
+  line-height:1.2}
+.lug .uf{font-size:11.5px; color:var(--ink-3); margin-top:1px}
+.lug .vl{font-family:var(--display); font-size:19px; color:var(--verde);
+  margin-top:10px; line-height:1.1}
+.lug.atencao .vl{color:#9A6B06}
+.lug .de{font-size:11.5px; color:var(--ink-2); line-height:1.32; margin-top:3px}
+
+/* --- as jornadas: a tira de telas ---------------------------------------- */
+/* Rola para o lado, como o produto rola. Cada tela leva uma legenda de
+   quatro palavras; quem quiser mais abre a tela. */
+.jornada{margin-top:30px}
+.cab-j{display:flex; align-items:baseline; gap:13px; flex-wrap:wrap;
+  padding-bottom:3px; border-bottom:2px solid #C3D8C9; margin-bottom:18px}
+.cab-j h3{letter-spacing:-.01em}
+.cab-j .prova{font-size:14px; color:#4B6555; flex:1 1 320px}
+.cab-j .conta{font-family:var(--display); font-size:12px; color:#7E9A89;
+  letter-spacing:.04em; text-transform:uppercase}
+.tira{display:flex; gap:18px; overflow-x:auto; padding:4px 0 18px;
+  scroll-snap-type:x proximity; scrollbar-width:thin}
+.tira::-webkit-scrollbar{height:8px}
+.tira::-webkit-scrollbar-thumb{background:#B3CBBA; border-radius:4px}
+.cel{flex:0 0 auto; width:216px; scroll-snap-align:start}
+.cel img{width:100%; display:block; border-radius:21px;
+  box-shadow:0 2px 5px rgba(20,61,43,.12), 0 20px 40px -22px rgba(20,61,43,.5);
+  background:#1A2420}
+.cel figcaption{font-family:var(--display); font-size:12.5px; color:#3B5544;
+  margin-top:9px; line-height:1.3}
+.cel figcaption i{display:block; font-style:normal; font-size:11px;
+  color:#7E9A89; letter-spacing:.05em; margin-bottom:2px}
+
+/* --- o que nenhum concorrente faz ---------------------------------------- */
+/* Os três blocos são DESENHADOS, não recortados de imagem: é a mesma peça de
+   interface que as telas usam, no tamanho em que dá para ler. */
+.provas{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
+  margin-top:26px}
+.prova-c{background:#fff; border-radius:var(--r); padding:21px 20px 19px;
+  box-shadow:var(--sombra); display:flex; flex-direction:column}
+.prova-c .n{font-family:var(--display); font-size:11.5px; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--ink-3)}
+.prova-c h4{font-family:var(--display); font-size:17.5px; color:var(--ink);
+  line-height:1.22; margin:5px 0 11px}
+.prova-c .ex{margin-bottom:12px}
+.prova-c p{font-size:13.5px; line-height:1.45; color:var(--ink-2);
+  margin-top:auto}
+.amostra-lac{background:#F7FBFF; border:1px dashed #B9D3F0;
+  border-radius:var(--r-sm); padding:11px 13px; font-size:12.5px;
+  line-height:1.38; color:#2E5579}
+.amostra-lac b{color:#1B4E7E}
+.amostra-cit{background:var(--surface-2); border-radius:var(--r-sm);
+  padding:11px 13px; font-size:11.5px; line-height:1.4; color:var(--ink-3)}
+.amostra-cit b{color:var(--ink-2); display:block; margin-bottom:3px;
+  font-size:12px}
+.amostra-cit i{font-style:italic}
+.amostra-tag{display:flex; gap:5px; flex-wrap:wrap}
+.amostra-tag i{font-style:normal; font-family:var(--display); font-size:10.5px;
+  letter-spacing:.03em; text-transform:uppercase; border-radius:5px;
+  padding:4px 8px; background:var(--surface-2); color:var(--ink-2)}
+.amostra-tag i.a{background:var(--azul-fundo); color:var(--azul)}
+.amostra-tag i.v{background:var(--verde-fundo); color:var(--verde)}
+.amostra-tag .end{flex:1 0 100%; font-size:12px; color:var(--ink-2);
+  line-height:1.35; margin-top:3px}
+
+/* --- o que isto não é ---------------------------------------------------- */
+.naoe{background:var(--verde-escuro); color:#fff; border-radius:var(--r);
+  padding:30px 32px; margin-top:26px}
+.naoe h3{color:#fff; margin-bottom:4px}
+.naoe .sub{font-size:14px; color:#9FCFB4; margin-bottom:19px}
+.naoe ul{list-style:none; display:grid; grid-template-columns:repeat(2,1fr);
+  gap:11px 26px}
+.naoe li{display:flex; gap:10px; align-items:flex-start; font-size:14px;
+  line-height:1.4; color:#D7EBDF}
+.naoe li svg{flex:0 0 auto; margin-top:2px}
+.naoe li b{color:#fff}
+
+.pe{padding:34px 0 60px; font-size:13px; color:#5B7566; line-height:1.55}
+.pe a{color:var(--verde); text-decoration:none; border-bottom:1px solid #A9C9B6}
+
+@media (max-width:1000px){
+  .topo .larg{grid-template-columns:1fr}
+  .leque{justify-content:center; margin-bottom:-20px}
+  .topo h1{font-size:40px}
+  .lugares{grid-template-columns:repeat(2,1fr)}
+  .provas{grid-template-columns:1fr}
+  .barra .larg{grid-template-columns:repeat(2,1fr)}
+  .naoe ul{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="larg">
+    <div>
+      <div class="marca"><i></i><span>Sinal Verde</span></div>
+      <h1>O que você precisa saber antes de chegar.</h1>
+      <p>Mapa de risco e ficha de lugar, com fonte em cada número — e com o
+         que ninguém sabe dito na tela, em vez de escondido.</p>
+      <p class="nota" id="nota"></p>
+    </div>
+    <div class="leque">
+      <img src="telas/16-onde-estao-as-barragens.png" alt="A tela que mostra as três barragens de Antônio Pereira, a mancha de cada uma em cor própria, e onde você está." loading="eager">
+      <img src="telas/03-cartao-ouro-preto.png" alt="O cartão de Ouro Preto: o selo verde que acalma e cinco riscos, cada um com a sua resposta." loading="eager">
+      <img src="telas/13-manual-cobra.png" alt="O manual de picada de cobra, com os passos do Ministério da Saúde e o bloco vermelho do que nunca fazer." loading="eager">
+    </div>
+  </div>
+</header>
+
+<div class="barra"><div class="larg" id="numeros"></div></div>
+
+<main>
+
+<section class="larg">
+  <h2>Cinco lugares, cinco riscos diferentes</h2>
+  <p class="lead">Nenhum deles é catástrofe de telejornal. São as cinco formas
+     que o risco tem de verdade — e o número que cada um já responde.</p>
+  <div class="lugares" id="lugares"></div>
+</section>
+
+<section class="larg" style="padding-top:12px">
+  <h2>As 26 telas, na ordem em que a pessoa as vê</h2>
+  <p class="lead">Da busca ao que fazer quando a sirene toca. Role cada fileira
+     para o lado.</p>
+  <div id="jornadas"></div>
+</section>
+
+<section class="larg">
+  <h2>O que nenhum concorrente faz</h2>
+  <p class="lead">Não é mais dado. É o que se faz quando o dado falta — e a
+     decisão de dizer isso na tela.</p>
+  <div class="provas">
+
+    <article class="prova-c">
+      <span class="n">01</span>
+      <h4>A lacuna é parte do produto</h4>
+      <div class="ex"><div class="amostra-lac" id="ex-lacuna"></div></div>
+      <p>Azul, calmo, e sempre visível. Um app que sabe o tamanho da própria
+         ignorância é o único em que dá para confiar no resto.</p>
+    </article>
+
+    <article class="prova-c">
+      <span class="n">02</span>
+      <h4>O número traz a frase de onde saiu</h4>
+      <div class="ex"><div class="amostra-cit" id="ex-citacao"></div></div>
+      <p>Na tela de emergência, a citação literal da página oficial. Quem
+         desconfia confere palavra por palavra, sem sair do app.</p>
+    </article>
+
+    <article class="prova-c">
+      <span class="n">03</span>
+      <h4>Quando o ponto é ruim, não há alfinete</h4>
+      <div class="ex"><div class="amostra-tag" id="ex-tag"></div></div>
+      <p>O cadastro do Ministério erra a coordenada de quatro unidades em Boa
+         Viagem. A tela dá o endereço, que ele acerta.</p>
+    </article>
+
+  </div>
+</section>
+
+<section class="larg" style="padding-top:12px">
+  <div class="naoe">
+    <h3>O que isto não é</h3>
+    <p class="sub">A disciplina é tão importante quanto o que entra.</p>
+    <ul>
+      <li>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <span><b>Não é mapa de crime.</b> Dado de roubo é por município e por
+        mês; pintar um bairro com ele é estigma com cara de dado.</span>
+      </li>
+      <li>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <span><b>Não emite alerta de evacuação.</b> Quem aciona sirene é a
+        empresa e a Defesa Civil. Nós explicamos o plano delas.</span>
+      </li>
+      <li>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <span><b>Nenhum manual de saúde inventa passo.</b> Cada um sai de fonte
+        oficial citada — o que não sair, não entra.</span>
+      </li>
+      <li>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <span><b>Barragem não carrega jogo.</b> Nem ponto, nem conquista, nem
+        ranking. Há coisa que não se gamifica.</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<footer class="larg pe">
+  <p><b>Maquete.</b> Cada tela é desenhada em vetor e exportada em 780 × 1688 px.
+     O dado é real sempre que existe no banco; o que ainda não captamos está
+     marcado como tal. <a href="../index.html">Ver o produto que já funciona</a>.</p>
+</footer>
+
+</main>
+
+<script>
+/* ---------------------------------------------------------------------------
+   AS SEIS JORNADAS
+
+   A ordem é a do `docs/44`, e não é arbitrária: é a ordem em que a pessoa
+   encontra as telas. Primeiro a porta (para onde, quando, o cartão), depois
+   um lugar de cada vez, e no fim as três que valem em qualquer lugar.
+
+   A legenda de cada tela tem no máximo quatro palavras. Quem quiser mais
+   abre a tela — é para isso que ela existe.
+   ------------------------------------------------------------------------- */
+var JORNADAS = [
+  {lugar: "A porta", prova: "Antes de escolher o lugar, o app já respondeu.",
+   telas: [
+     ["01-busca", "Pra onde você vai"],
+     ["02-datas", "Quando você vai"],
+     ["03-cartao-ouro-preto", "O cartão do lugar"],
+     ["03b-cartao-rolado", "O mesmo cartão, rolado"]]},
+
+  {lugar: "Ouro Preto, MG", prova: "Que risco não é só catástrofe — é o casaco que faltou.",
+   telas: [
+     ["04-o-que-levar-na-mala", "O que levar na mala"],
+     ["05-o-frio-mes-a-mes", "O frio, mês a mês"],
+     ["06-a-ladeira-em-metros", "A ladeira em metros"],
+     ["07-mapa-das-ladeiras", "O mapa das ladeiras"]]},
+
+  {lugar: "Boa Viagem, Recife", prova: "A história que originou o projeto: a placa na areia.",
+   telas: [
+     ["08-mapa-praia-boa-viagem", "O mapa da praia"],
+     ["09-manual-entrar-no-mar", "Manual: entrar no mar"],
+     ["10-o-historico-sem-panico", "O histórico, sem pânico"],
+     ["11-postos-boa-viagem", "Se precisar de médico"]]},
+
+  {lugar: "Pico do Itacolomi", prova: "Risco → resposta, no caso mais claro que existe.",
+   telas: [
+     ["12-mapa-da-trilha", "O mapa da trilha"],
+     ["13-manual-cobra", "Manual: picada de cobra"],
+     ["14-o-que-levar-na-trilha", "O que levar na trilha"],
+     ["15-onde-tem-soro", "Onde tem soro"]]},
+
+  {lugar: "Antônio Pereira, Mariana", prova: "O caso grave, tratado com calma e com dado nosso.",
+   telas: [
+     ["16-onde-estao-as-barragens", "Onde estão as barragens"],
+     ["17-o-que-sabemos-daqui", "O que sabemos daqui"],
+     ["18-manual-sirene", "Manual: se a sirene tocar"],
+     ["19-ponto-de-encontro", "O ponto de encontro"],
+     ["20-a-sirene", "A sirene"]]},
+
+  {lugar: "Capitólio, MG", prova: "Risco que muda por hora, não por estação.",
+   telas: [
+     ["21-mapa-do-canion", "O mapa do cânion"],
+     ["22-antes-do-passeio-lancha", "Manual: se o tempo virar"],
+     ["23-a-condicao-de-hoje", "A condição de hoje"]]},
+
+  {lugar: "Em qualquer lugar", prova: "As três telas que não dependem de onde você está.",
+   telas: [
+     ["24-emergencia", "Emergência"],
+     ["25-o-que-nao-sabemos", "O que não sabemos"],
+     ["26-a-aula", "A aula"]]}
+];
+
+/* O mesmo alfabeto de símbolos das telas: quem viu a fileira de sinais no
+   cartão reconhece cada um aqui sem ler a palavra. */
+var SINAL = {
+  frio:     '<path d="M12 3v18M5.1 7.5l13.8 9M18.9 7.5l-13.8 9"/><path d="M12 6.4 9.9 4.3M12 6.4l2.1-2.1M12 17.6l-2.1 2.1M12 17.6l2.1 2.1"/>',
+  mar:      '<path d="M2.4 9.6q2.4-2.2 4.8 0t4.8 0q2.4-2.2 4.8 0t3.8.3M2.4 14.4q2.4-2.2 4.8 0t4.8 0q2.4-2.2 4.8 0t3.8.3M2.4 19.2q2.4-2.2 4.8 0t4.8 0q2.4-2.2 4.8 0t3.8.3"/>',
+  trilha:   '<path d="M2.5 19.5h19"/><path d="m4.4 19.5 5.2-8.8 3.3 5.3"/><path d="m11.4 16.6 2.8-4.4 5.4 7.3"/>',
+  barragem: '<path d="M2.5 19.5h19"/><path d="M5 19.5V9.2c0-.6.5-1 1.1-.9l11.8 2.4c.5.1.8.5.8 1v7.8"/><path d="M5 12.6l13.7 2.8"/>',
+  tempo:    '<path d="M6.6 13a4.2 4.2 0 1 1 1.2-8.2A4.8 4.8 0 0 1 17.4 6.2 3.4 3.4 0 0 1 17 13z"/><path d="M8 16.2 7 19.4M12 16.2 11 19.4M16 16.2 15 19.4"/>'
+};
+function sinal(k, cor, tam){
+  return '<svg width="' + (tam || 22) + '" height="' + (tam || 22) + '" '
+    + 'viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="1.8" '
+    + 'stroke-linecap="round" stroke-linejoin="round">' + (SINAL[k] || "") + '</svg>';
+}
+function dataBR(s){ var p = String(s).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+
+/* As fileiras não esperam o banco: as imagens já são o conteúdo. O que o
+   banco preenche são os números, que não podem ser digitados aqui. */
+document.getElementById("jornadas").innerHTML = JORNADAS.map(function(j){
+  return '<div class="jornada"><div class="cab-j"><h3>' + j.lugar + '</h3>'
+    + '<span class="prova">' + j.prova + '</span>'
+    + '<span class="conta">' + j.telas.length + ' telas</span></div>'
+    + '<div class="tira">'
+    + j.telas.map(function(t){
+        var num = t[0].split("-")[0];
+        return '<figure class="cel"><img src="telas/' + t[0] + '.png" '
+          + 'loading="lazy" width="780" height="1688" alt="Tela ' + num + ': '
+          + t[1] + '."><figcaption><i>' + num + '</i>' + t[1]
+          + '</figcaption></figure>';
+      }).join("")
+    + '</div></div>';
+}).join("");
+
+(function(D){
+  /* São 26 TELAS em 27 imagens: a 3 aparece duas vezes, inteira e rolada,
+     porque é a única que não cabe sem rolar. Contar imagens daria 27 e
+     brigaria com o título da seção, que diz 26. Conta-se o número. */
+  var vistas = {};
+  JORNADAS.forEach(function(j){
+    j.telas.forEach(function(t){ vistas[t[0].match(/^\d+/)[0]] = 1; });
+  });
+  var total = Object.keys(vistas).length;
+
+  document.getElementById("numeros").innerHTML =
+      '<div><b>' + total + '</b><span>telas desenhadas</span></div>'
+    + '<div><b>' + JORNADAS.length + '</b><span>jornadas, de cinco lugares</span></div>'
+    + '<div><b>' + D.lacunas.catalogados + '</b><span>riscos catalogados</span></div>'
+    + '<div><b>' + D.lacunas.esperando_dado + '</b><span>ainda esperando o dado</span></div>';
+
+  document.getElementById("nota").textContent =
+      D.busca.distritos + " distritos com ficha · "
+    + D.busca.municipios + " municípios inteiros · "
+    + D.lacunas.catalogados + " riscos catalogados, e o que falta em cada um";
+
+  /* Os cinco lugares saem da MESMA lista que alimenta a busca do app: a
+     galeria não pode mostrar um lugar que a busca não sugere. */
+  var COR = {dica: "#1B7A43", atencao: "#B5820A"};
+  document.getElementById("lugares").innerHTML = D.busca.sugestoes.map(function(s){
+    return '<div class="lug ' + s.nivel + '">'
+      + '<span class="ic">' + sinal(s.sinal, COR[s.nivel]) + '</span>'
+      + '<div class="nm">' + s.nome + '</div><div class="uf">' + s.uf + '</div>'
+      + '<div class="vl">' + s.numero + '</div>'
+      + '<div class="de">' + s.do_que + '</div></div>';
+  }).join("");
+
+  /* As três provas são peças de interface de verdade, montadas com o mesmo
+     dado das telas -- não recorte de imagem, que envelheceria sozinho. */
+  var lac = D.lacunas.itens.filter(function(i){ return i.lugar === "Antônio Pereira"; })[0]
+            || D.lacunas.itens[0];
+  document.getElementById("ex-lacuna").innerHTML =
+    '<b>' + lac.lugar + '</b> · ' + lac.frase;
+
+  var br = D.emergencia.paises.filter(function(p){ return p.pais === "br"; })[0];
+  var n0 = br.numeros[0];
+  document.getElementById("ex-citacao").innerHTML =
+    '<b>' + n0.numero + ' · ' + n0.fonte + '</b>'
+    + 'lido em ' + dataBR(n0.lido_em) + ': <i>“' + n0.citacao + '”</i>';
+
+  var u = D.postos.unidades.filter(function(x){ return x.ponto_torto; })[0];
+  /* Endereço não é etiqueta: as duas etiquetas dizem o que a unidade é e o
+     que falta nela; o endereço é o que a tela entrega no lugar do alfinete,
+     e vai em texto, embaixo. */
+  document.getElementById("ex-tag").innerHTML =
+    '<i class="v">' + u.tipo + '</i><i class="a">sem ponto no mapa</i>'
+    + '<span class="end">' + u.nome + ' · ' + u.endereco + '</span>';
+})(window.TELAS);
+</script>
+</body>
+</html>

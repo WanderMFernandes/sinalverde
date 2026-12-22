@@ -51,6 +51,7 @@ MOLDES = {
     # confundir as duas é a maneira mais fácil de assustar alguém com um
     # dado que não diz aquilo. O molde diz "se romper" por extenso, sempre.
     "barragens_no_municipio": {
+        "curto": {"pt": 'barragens de dano alto', "en": 'high-damage dams', "es": 'represas de daño alto'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "O cadastro nacional registra {numero} {unidade} em {lugar} "
               "classificadas como de dano potencial alto — a classificação "
@@ -63,6 +64,7 @@ MOLDES = {
               "oficial de que, si se rompen, alcanzan a gente o patrimonio.",
     },
     "barragens_sem_pae": {
+        "curto": {"pt": 'sem plano declarado', "en": 'no plan declared', "es": 'sin plan declarado'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "Dessas, {numero} não têm plano de ação de emergência "
               "declarado no cadastro — o que não quer dizer que não exista, "
@@ -75,6 +77,7 @@ MOLDES = {
               "sino que no fue declarado.",
     },
     "sem_barragem_no_municipio": {
+        "curto": {"pt": 'nenhuma barragem de dano alto', "en": 'no high-damage dam', "es": 'ninguna represa de daño alto'},
         "categoria": "barragem",
         "pt": "O cadastro nacional não registra nenhuma barragem de dano "
               "potencial alto em {lugar}.",
@@ -88,6 +91,7 @@ MOLDES = {
     # O molde não promete atendimento, promete PORTA ABERTA -- e são coisas
     # diferentes para quem está decidindo onde chegar.
     "unidades_sus_no_municipio": {
+        "curto": {"pt": 'unidades do SUS', "en": 'public-health units', "es": 'unidades públicas'},
         "categoria": "socorro", "exige_numero": True,
         "pt": "{lugar} tem {numero} {unidade} de saúde que atendem pelo "
               "SUS, no cadastro do Ministério da Saúde.",
@@ -97,6 +101,7 @@ MOLDES = {
               "en el catastro del Ministerio de Salud.",
     },
     "sem_unidade_sus_no_municipio": {
+        "curto": {"pt": 'nenhuma unidade do SUS', "en": 'no public-health unit', "es": 'ninguna unidad pública'},
         "categoria": "socorro",
         "pt": "O cadastro do Ministério da Saúde não registra unidade "
               "atendendo pelo SUS em {lugar}.",
@@ -121,6 +126,7 @@ MOLDES = {
     },
     # ------------------------------------------------------------ barragem
     "fora_da_mancha": {
+        "curto": {"pt": 'fora da mancha de {barragem}', "en": "outside {barragem}'s flood zone", "es": 'fuera de la mancha de {barragem}'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "{lugar} está a {numero} km fora da mancha de inundação "
               "oficial de {barragem}.",
@@ -130,6 +136,7 @@ MOLDES = {
               "oficial de {barragem}.",
     },
     "dentro_da_mancha": {
+        "curto": {"pt": 'DENTRO da mancha de {barragem}', "en": "INSIDE {barragem}'s flood zone", "es": 'DENTRO de la mancha de {barragem}'},
         "categoria": "barragem",
         "pt": "{lugar} está DENTRO da mancha de inundação oficial de "
               "{barragem}.",
@@ -138,6 +145,7 @@ MOLDES = {
               "{barragem}.",
     },
     "dentro_da_zas": {
+        "curto": {"pt": 'na zona de autossalvamento de {barragem}', "en": "in {barragem}'s self-rescue zone", "es": 'en la zona de autosalvamento de {barragem}'},
         "categoria": "barragem",
         "pt": "{lugar} está dentro da zona de autossalvamento de "
               "{barragem} — o trecho do vale onde a onda chega em até 30 "
@@ -150,6 +158,7 @@ MOLDES = {
               "hasta 30 minutos, antes de que pueda llegar el socorro.",
     },
     "margem_acima": {
+        "curto": {"pt": 'acima do alcance da água', "en": "above the water's reach", "es": 'sobre el alcance del agua'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "O terreno em {lugar} está {numero} m acima do terreno no "
               "ponto mais próximo que a simulação oficial de {barragem} "
@@ -163,12 +172,14 @@ MOLDES = {
 
     # ------------------------------------------------------------- terreno
     "altitude": {
+        "curto": {"pt": 'de altitude', "en": 'above sea level', "es": 'de altitud'},
         "categoria": "terreno", "exige_numero": True,
         "pt": "{lugar} está a {numero} m de altitude.",
         "en": "{lugar} sits at {numero} m above sea level.",
         "es": "{lugar} está a {numero} m de altitud.",
     },
     "acima_do_vale": {
+        "curto": {"pt": 'acima do fundo do vale', "en": 'above the valley floor', "es": 'sobre el fondo del valle'},
         "categoria": "terreno", "exige_numero": True,
         "pt": "O terreno em {lugar} está {numero} m acima do fundo de vale "
               "mais baixo num raio de 2 km.",
@@ -178,6 +189,7 @@ MOLDES = {
               "de valle más bajo en un radio de 2 km.",
     },
     "inclinacao": {
+        "curto": {"pt": 'de inclinação média', "en": 'average slope', "es": 'de pendiente media'},
         "categoria": "terreno", "exige_numero": True,
         "pt": "A inclinação média do terreno no entorno de {lugar} é de "
               "{numero} graus.",
@@ -188,6 +200,7 @@ MOLDES = {
 
     # --------------------------------------------------------------- clima
     "chuva_prevista": {
+        "curto": {"pt": 'de chuva prevista', "en": 'of rain forecast', "es": 'de lluvia prevista'},
         "categoria": "clima", "exige_numero": True,
         "pt": "A previsão soma {numero} mm de chuva em {lugar} nos "
               "próximos {dias} dias.",
@@ -199,6 +212,7 @@ MOLDES = {
 
     # --------------------------------------------------------------- sismo
     "sismos_proximos": {
+        "curto": {"pt": 'sismos em 100 km desde 1975', "en": 'quakes within 100 km since 1975', "es": 'sismos en 100 km desde 1975'},
         "categoria": "sismo", "exige_numero": True,
         "pt": "O catálogo do USGS registra {numero} sismos de magnitude "
               "{magnitude} ou mais num raio de {raio} km de {lugar} desde "
@@ -211,6 +225,7 @@ MOLDES = {
               "{desde}.",
     },
     "sismo_maior": {
+        "curto": {"pt": 'o maior, em {quando}', "en": 'the largest, in {quando}', "es": 'el mayor, en {quando}'},
         # `neutros`: encaixes que recebem número, e portanto não têm gênero.
         # Sem essa declaração o teste da regra 5 acusa "a {distancia} km",
         # onde o "a" é preposição e não artigo. A saída não é afrouxar a
@@ -232,6 +247,7 @@ MOLDES = {
     # próximo". O artigo e a concordância moram DENTRO do valor traduzível,
     # que por isso é a locução inteira. sem_genero_junto_do_encaixe() testa.
     "equipamento_mais_proximo": {
+        "curto": {"pt": 'até {equipamento}', "en": 'to {equipamento}', "es": 'hasta {equipamento}'},
         "categoria": "socorro", "exige_numero": True,
         # "mapeado" estava DEPOIS do encaixe e não concordava com nada:
         # com {equipamento}="a farmácia mais próxima" saía "a farmácia mais
@@ -247,6 +263,7 @@ MOLDES = {
     # isso. Mesmo assim é informação útil de verdade para quem viaja: num
     # distrito pequeno a farmácia mais perto pode estar a uma hora de carro.
     "sem_equipamento_mapeado": {
+        "curto": {"pt": 'nada mapeado perto', "en": 'nothing mapped nearby', "es": 'nada mapeado cerca'},
         "categoria": "socorro",
         "pt": "Não há hospital, farmácia nem posto de polícia mapeado num "
               "raio de {raio} km de {lugar}.",
@@ -260,24 +277,28 @@ MOLDES = {
     # certo e frase errada -- a farmácia a 30 m de distância aparecia como
     # "0 km", que lê como "aqui dentro".
     "equipamento_mais_proximo_m": {
+        "curto": {"pt": 'até {equipamento}', "en": 'to {equipamento}', "es": 'hasta {equipamento}'},
         "categoria": "socorro", "exige_numero": True,
         "pt": "Distância até {equipamento}, segundo o mapa: {numero} m.",
         "en": "Distance to {equipamento}, according to the map: {numero} m.",
         "es": "Distancia hasta {equipamento}, según el mapa: {numero} m.",
     },
     "sirene_mais_proxima_km": {
+        "curto": {"pt": 'até a sirene mais próxima', "en": 'to the nearest siren', "es": 'hasta la sirena más cercana'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "A sirene mais próxima está a {numero} km de {lugar}.",
         "en": "The nearest siren is {numero} km from {lugar}.",
         "es": "La sirena más cercana está a {numero} km de {lugar}.",
     },
     "sirene_mais_proxima": {
+        "curto": {"pt": 'até a sirene mais próxima', "en": 'to the nearest siren', "es": 'hasta la sirena más cercana'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "A sirene mais próxima está a {numero} m de {lugar}.",
         "en": "The nearest siren is {numero} m from {lugar}.",
         "es": "La sirena más cercana está a {numero} m de {lugar}.",
     },
     "ponto_de_encontro": {
+        "curto": {"pt": 'até o ponto de encontro', "en": 'to the meeting point', "es": 'hasta el punto de encuentro'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "O ponto de encontro do plano oficial mais próximo está a "
               "{numero} km de {lugar}.",
@@ -287,6 +308,7 @@ MOLDES = {
               "{numero} km de {lugar}.",
     },
     "rotas_nao_validadas": {
+        "curto": {"pt": 'rotas no plano, nenhuma validada por nós', "en": 'routes in the plan, none validated by us', "es": 'rutas en el plan, ninguna validada por nosotros'},
         "categoria": "barragem", "exige_numero": True,
         "pt": "Há {numero} rotas de fuga publicadas no plano oficial num "
               "raio de {raio} km de {lugar}. Nenhuma foi validada em campo "
@@ -305,6 +327,7 @@ MOLDES = {
     # contribuição: o usuário ENVIA informação nova, não edita o que existe.
     # ===== animal peçonhento, e a resposta que não é "o hospital mais perto"
     "acidentes_peconhentos": {
+        "curto": {"pt": 'acidentes notificados', "en": 'reported cases', "es": 'accidentes notificados'},
         "categoria": "animal_peconhento", "exige_numero": True,
         "pt": "{lugar} notificou {numero} acidentes com animais peçonhentos "
               "em {ano}.",
@@ -316,6 +339,7 @@ MOLDES = {
     # precisa -- "o hospital mais próximo" é a pergunta errada quando a mais
     # próxima pode não ter soro.
     "unidade_com_soro": {
+        "curto": {"pt": 'até a unidade com soro', "en": 'to the antivenom unit', "es": 'hasta la unidad con suero'},
         "categoria": "animal_peconhento", "exige_numero": True,
         "pt": "A unidade de saúde com soro antiofídico mais perto de {lugar} "
               "é {unidade}, a {numero} km.",
@@ -361,6 +385,7 @@ MOLDES = {
     # verificável. Então é uma afirmação POR SERVIÇO, e o serviço entra como
     # locução traduzível com o próprio artigo.
     "telefone_emergencia": {
+        "curto": {"pt": '{servico}', "en": '{servico}', "es": '{servico}'},
         "categoria": "socorro", "exige_numero": False,
         "pt": "Em {lugar}, o número para {servico} é {telefone}.",
         "en": "In {lugar}, the number for {servico} is {telefone}.",

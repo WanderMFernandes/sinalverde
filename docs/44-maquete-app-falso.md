@@ -54,7 +54,7 @@ informação, não pelo susto.
 | **Ouro Preto, MG** | frio e cidade tombada | que risco não é só catástrofe — é o casaco que faltou |
 | **Boa Viagem, Recife** | tubarão | a história que originou o projeto: a placa na areia |
 | **Pico do Itacolomi, OP** | cobra e trilha | risco → resposta no caso mais claro que existe |
-| **Antônio Pereira, Mariana** | barragem | o caso grave, tratado com calma e com dado real nosso |
+| **Antônio Pereira, Ouro Preto** | barragem | o caso grave, tratado com calma e com dado real nosso |
 | **Capitólio, MG** | cânon e tempo virando | risco que muda por hora, não por estação |
 
 ---

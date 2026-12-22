@@ -478,7 +478,23 @@ def n2_emergencia(lugar, lon, lat):
 # =============================================== NÍVEL 2 · barragem, nacional
 
 def _municipio_de(lon, lat):
-    """Município e UF pela geocodificação reversa.
+    """Município e UF pela geocodificação reversa, SÓ NO BRASIL.
+
+    O "só no Brasil" não é limitação a remover depois: é o que torna
+    honestas as duas afirmações que dependem desta função. O SNISB e o
+    CNES são cadastros brasileiros, e um cadastro que não cobre um país
+    não pode dizer nada sobre esse país -- nem que há, nem que não há.
+
+    SEM ESTA TRAVA, O RELATÓRIO MENTIU EM DOIS CONTINENTES. A rodada de
+    22/12/2026 saiu afirmando "o cadastro nacional não registra nenhuma
+    barragem de dano potencial alto em Kyoto" e o mesmo para Cusco.
+    Tecnicamente verdade -- o cadastro brasileiro não registra nada no
+    Japão -- e, para quem lê, uma garantia de segurança sobre uma cidade
+    que o nosso banco nunca olhou. É a pior frase que este produto pode
+    produzir: falsa tranquilidade com cara de dado oficial.
+
+    Fora do Brasil a função devolve (None, None), os dois trabalhadores
+    devolvem [], e o relatório declara a lacuna -- que é a verdade.
 
     Vale a mesma ressalva de `_pais_de`: é o Nominatim, um lugar de cada
     vez, em protótipo. O produto precisa de índice próprio (docs/42, I.2).
@@ -487,10 +503,15 @@ def _municipio_de(lon, lat):
            f"&lat={lat}&lon={lon}&zoom=10")
     d = pega_json(url)
     e = (d or {}).get("address") or {}
+    time.sleep(1.1)
+    if (e.get("country_code") or "").lower() != "br":
+        return None, None
+    uf = e.get("ISO3166-2-lvl4", "")
+    if not uf.startswith("BR-"):
+        return None, None
     nome = (e.get("city") or e.get("town") or e.get("municipality")
             or e.get("village"))
-    time.sleep(1.1)
-    return nome, e.get("ISO3166-2-lvl4", "").replace("BR-", "") or None
+    return nome, uf[3:] or None
 
 
 def n2_barragem_br(lugar, lon, lat):
@@ -702,6 +723,85 @@ def n23_barragem(lugar, lon, lat):
         if zpolis and A.dentro(zpolis, lon, lat):
             saida.append(A.afirma(lugar, "barragem", "dentro_da_zas", 2,
                                   f_paebm, LIC["paebm"], vals))
+
+    # A MARGEM EM METROS -- E A RAZÃO DE ELA VIR DEPOIS DA MANCHA.
+    #
+    # As duas afirmações parecem brigar e não brigam: a mancha é PLANTA, a
+    # margem é COTA. A planta da simulação cobre o lugar; a cota do terreno
+    # ali está acima da cota que a água alcançou no ponto mais próximo. Uma
+    # diz que a área foi alcançada, a outra diz a que altura. Quem só lê a
+    # planta acha que a água passa por cima; quem só lê a cota acha que o
+    # lugar está fora. As duas juntas é que são a informação.
+    #
+    # Por isso elas saem com `conflito_com` apontando uma para a outra: o
+    # esquema tem esse campo justamente para o caso de duas medidas certas
+    # que uma tela ingênua mostraria como contradição (docs/42, PARTE B).
+    #
+    # REGRA DO docs/41, que manda aqui: "+4 m" NUNCA vira "seguro". O molde
+    # diz "acima do terreno no ponto mais próximo que a simulação oficial
+    # alcançou", e é isso que ele vai dizer. Quatro metros é a altura de uma
+    # casa: numa onda de rejeito, não é margem de conforto, é a medida de
+    # quão perto passou.
+    # O CASAMENTO É PELO NOME, NÃO PELA DISTÂNCIA.
+    #
+    # A primeira versão procurava a ficha cujo `centro` estivesse a menos de
+    # 1,5 km do ponto. Errado duas vezes: `centro` é [lon, lat], uma lista,
+    # e o código tratava como dicionário -- o trabalhador inteiro morreu com
+    # AttributeError e o relatório saiu sem NENHUM nível 2 ou 3, em cinco
+    # lugares, sem que nada além de uma linha no log avisasse.
+    #
+    # E, mesmo corrigido o tipo, a distância era o critério errado: o
+    # `centro` da ficha de Antônio Pereira é o centro da CAIXA do distrito,
+    # a cerca de 4 km do povoado. A ficha é de um lugar com nome; o
+    # relatório é de um lugar com nome. Casa-se nome com nome.
+    try:
+        fichas = geo("fichas.json")
+    except Exception:                                          # noqa: BLE001
+        fichas = None
+    alvo = _semacento(str(lugar).split(",")[0]
+                      .replace("(sede)", "")).upper()
+    if fichas:
+        for uf_mun in (fichas.get("municipios") or {}).values():
+            for fi in uf_mun:
+                if _semacento(fi.get("nome", "")).upper() != alvo:
+                    continue
+                m = (fi.get("margem") or {}).get("pior") or {}
+                if m.get("margem_m") is None:
+                    continue
+                qual = [x for x in saida
+                        if x["molde"] in ("dentro_da_mancha", "fora_da_mancha")
+                        and (x["valores"].get("barragem") or "")
+                        == (m.get("barragem_nome") or "")]
+                saida.append(A.afirma(
+                    lugar, "barragem", "margem_acima", 3, f_paebm,
+                    LIC["paebm"],
+                    # As cotas vão nos valores, e não só na nota, porque a
+                    # peça paga DESENHA o corte: terreno aqui, água até ali,
+                    # a diferença entre os dois. Número em prosa não vira
+                    # desenho; número em campo vira.
+                    {"lugar": lugar,
+                     "barragem": m.get("barragem_nome") or "",
+                     "cota_terreno": m.get("cota_ponto"),
+                     "cota_agua": m.get("cota_mancha"),
+                     "km_ate_a_agua": m.get("km_ate_mancha"),
+                     "classe": m.get("classe"),
+                     "efeito_oficial": ((m.get("classe_texto") or {})
+                                        .get("efeito_oficial"))},
+                    numero=m["margem_m"], unidade="m",
+                    conflito_com=(qual[0]["molde"] if qual else None),
+                    nota=("A planta da simulação alcança o lugar; a cota do "
+                          "terreno ali está %d m acima da cota que a água "
+                          "atingiu no ponto mais próximo, a %s. As duas "
+                          "medidas são da mesma fonte e não se contradizem: "
+                          "uma diz onde, a outra diz a que altura."
+                          % (m["margem_m"],
+                             # "a 1.06 km" tem ponto decimal de outra língua
+                             # e um zero que lê como "aqui mesmo".
+                             "%d m" % round((m.get("km_ate_mancha") or 0) * 1000)
+                             if (m.get("km_ate_mancha") or 0) < 1 else
+                             ("%.1f km" % m["km_ate_mancha"]).replace(".", ",")
+                             ))))
+                break
 
     # campo nosso: sirene, ponto de encontro, rotas
     def mais_perto(arq, filtro=None):
@@ -950,8 +1050,44 @@ def principal():
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--semente", action="store_true",
                     help="roda os 20 lugares de lugares-semente.json")
+    # REESCREVER A TABELA DE MOLDES SEM RECOLETAR NADA.
+    #
+    # O arquivo de saída carrega duas coisas de naturezas diferentes: as
+    # AFIRMAÇÕES, que custam rede e cota, e as TABELAS do Python (moldes,
+    # níveis, resposta), que são código. Quando só o código muda -- um
+    # molde ganha um campo, um rótulo é corrigido -- recoletar vinte
+    # lugares para atualizar uma tabela é desperdiçar a cota que o
+    # docs/42 N.7 mostrou ser escassa. Este modo troca só as tabelas.
+    ap.add_argument("--remoldar", action="store_true",
+                    help="atualiza as tabelas do Python num arquivo já "
+                         "gerado, sem consultar nenhuma fonte")
     ap.add_argument("--saida")
     a = ap.parse_args()
+
+    if a.remoldar:
+        if not a.saida or not os.path.exists(a.saida):
+            ap.error("--remoldar precisa de --saida apontando para um "
+                     "arquivo que já existe")
+        with open(a.saida, encoding="utf-8") as f:
+            doc = json.load(f)
+        doc["moldes"] = M.MOLDES
+        doc["idiomas"] = list(M.IDIOMAS)
+        doc["niveis"] = {str(k): v for k, v in A.NIVEIS.items()}
+        doc["resposta"] = {k: list(v) for k, v in A.RESPOSTA.items()}
+        doc["sem_resposta"] = A.SEM_RESPOSTA
+        doc["alerta"] = list(A.ALERTA)
+        doc["remoldado_em"] = agora()
+        with open(a.saida, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+        js = os.path.splitext(a.saida)[0] + ".js"
+        with open(a.saida, encoding="utf-8") as f:
+            corpo = f.read()
+        with open(js, "w", encoding="utf-8") as f:
+            f.write("/* Gerado por dados/relatorio.py. Nao edite. */\n"
+                    "window.RELATORIOS = " + corpo + ";\n")
+        print("remoldado: %s e %s (%d moldes, nenhuma fonte consultada)"
+              % (a.saida, js, len(M.MOLDES)), file=sys.stderr)
+        return
 
     if a.semente:
         alvos = alvos_semente()
@@ -1018,6 +1154,22 @@ def principal():
                       f, ensure_ascii=False, separators=(",", ":"))
         print(f"\ngravado: {a.saida} "
               f"({os.path.getsize(a.saida) / 1024:.0f} KB)", file=sys.stderr)
+        # E O MESMO BANCO COMO .js, PORQUE A PEÇA PAGA VAI NA VIAGEM.
+        #
+        # `fetch()` não funciona em `file://`: uma página aberta de pendrive
+        # ou de pasta baixada fica muda. A maquete já tropeçou nisso
+        # (docs/44 §4.7) e a peça paga é onde isso mais importa -- quem
+        # pagou leva o arquivo para um lugar que pode não ter sinal, que é
+        # metade da razão de pagar. Então o mesmo documento sai duas vezes:
+        # .json para quem consome por HTTP, .js para quem abre o arquivo.
+        js = os.path.splitext(a.saida)[0] + ".js"
+        with open(a.saida, encoding="utf-8") as f:
+            corpo = f.read()
+        with open(js, "w", encoding="utf-8") as f:
+            f.write("/* Gerado por dados/relatorio.py. Nao edite. */\n"
+                    "window.RELATORIOS = " + corpo + ";\n")
+        print(f"gravado: {js} "
+              f"({os.path.getsize(js) / 1024:.0f} KB)", file=sys.stderr)
 
 
 if __name__ == "__main__":

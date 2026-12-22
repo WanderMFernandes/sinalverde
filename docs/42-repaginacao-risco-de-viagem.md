@@ -202,6 +202,9 @@ R$ 9,90 são cerca de **US$ 1,80**. Num escopo mundial isso cria dois problemas 
 
 - **Taxa fixa come o preço.** Cartão a ~4% + R$ 0,40 fixo tira ~8% de um ticket de R$ 9,90.
   Pix resolve no Brasil e não existe fora.
+  > **Corrigido em 22/12/2026, na PARTE O.5:** conferido na origem, o Mercado Pago **não
+  > cobra taxa fixa**. Pix custa 0,99% (R$ 0,10 de R$ 9,90) e cartão de 3,98% a 4,98%. A
+  > estimativa de 8% estava pessimista; o aperto de R$ 9,90 é de volume, não de taxa.
 - **Volume.** Com margem de 50%, R$ 9,90 exige cerca de **20 mil relatórios por ano** para
   pagar um salário. Não é impossível; é uma meta de tráfego, não de produto.
 
@@ -400,7 +403,7 @@ técnica deste plano:
 | 8 | **A skill de captação** | só agora: ela precisa do esquema do item 1 para preencher |
 | 9 | **O trabalhador de escuta** (Parte H): autocomplete, Trends, Keyword Planner, Reddit, notícia local | descobre o medo que não está em documento oficial; define a fila de lugares e alimenta as lacunas. Escreve `nota` e `lacuna`, nunca `numero` |
 | 10 | **Lista de 20 lugares semente, com Nível 2 real** | "mundial" precisa de um começo concreto — ✅ feito em 22/12/2026, ver PARTE N |
-| 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 |
+| 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 — ✅ a peça feita em 22/12/2026, ver PARTE O; o pagamento em si espera CNPJ |
 | 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria |
 | 13 | **A wikipédia das lacunas** | sai da estrutura do item 1, de graça |
 | 14 | **Marca e nome** | depois das três decisões da Parte F |
@@ -1503,6 +1506,124 @@ Duas outras, registradas no próprio JSON:
 
 **Arquivos:** `dados/lugares_semente.py` → `dados/mapa/lugares-semente.json`;
 `site/dados/relatorios-semente.json` é a rodada dos vinte.
+
+---
+
+# PARTE O · A ficha de viagem, e a conta do pagamento — marco 11
+
+Feita em 22/12/2026. O marco diz *"depois de existir algo que valha R$ 9,90"*, e a PARTE
+N acabou de construir esse algo: Nível 2 em qualquer município do Brasil. Esta parte é a
+peça que a pessoa recebe, e a conta de cobrar por ela.
+
+## O.1 O corte: o que é grátis, o que é pago
+
+Não é "as três primeiras seções de graça". O corte é o mesmo eixo que organiza o banco
+inteiro — e é por isso que ele se defende numa reunião:
+
+| | o que entra | por quê |
+|---|---|---|
+| **GRÁTIS** | **Nível 1** — altitude, série de clima, catálogo de sismo, o que o OSM mapeou perto. Mais **todas as lacunas** | qualquer um calcula com dado mundial. E a lacuna é de graça por projeto: ela alimenta a wikipédia e pede ajuda |
+| **PAGO** | **Nível 2 e 3** — barragens do SNISB, mancha do PAEBM, ZAS, sirenes, pontos de encontro, rotas. Mais **o que fazer** | exige cadastro nacional ou campo nosso. É o que ninguém mais tem |
+
+A consequência é dura e fica assim de propósito:
+
+> **Em lugar sem Nível 2 não há o que vender, e a peça diz isso em vez de cobrar.**
+
+Em Kyoto a folha 2 sai escrito *"Uma ficha deste lugar ainda não vale o que custa — e por
+isso ela não é vendida"*, e o Nível 1 vai junto de graça. É o oposto exato do concorrente
+da PARTE M, que devolve nota de 1 a 100 para qualquer coordenada do planeta.
+
+## O.2 A peça: quatro folhas A4 que funcionam sem sinal
+
+O relatório grátis (`site/relatorio.html`) é uma página: responde *"o que se sabe daqui"* a
+quem está decidindo. A ficha paga (`site/relatorio-pago.html`) é um **documento**, e
+responde outra coisa: *"o que eu levo comigo"*.
+
+| folha | o que tem |
+|---|---|
+| **1 · capa** | o achado em tarja âmbar, **a resposta colada embaixo em verde**, o corte do terreno, e três números: o que é oficial, o que é calculado, o que falta |
+| **2 · o que existe aqui** | uma ficha por afirmação: número grande, rótulo curto, fonte e data. Nível 2 e 3 em cima; Nível 1 embaixo, marcado como "de graça no site" |
+| **3 · o que fazer** | os passos de resposta, numerados, e os telefones em caixa grande |
+| **4 · o que não sabemos** | as lacunas, uma a uma, e de onde veio cada número |
+
+Ela **abre de pendrive**. `fetch()` não funciona em `file://`, e metade da razão de pagar é
+levar o arquivo para onde pode não haver sinal — então o banco entra por `<script src>` e o
+teste abre o arquivo direto, sem servidor.
+
+## O.3 O desenho que justifica o preço
+
+Numa ficha o produto mostra duas medidas que parecem brigar e não brigam:
+
+> **A mancha é PLANTA** e diz que a área foi alcançada.
+> **A margem é COTA** e diz a que altura.
+
+Em Antônio Pereira a planta da simulação cobre o lugar **e** o terreno está 4 m acima do
+ponto mais próximo que a água atingiu, a 150 m. Em frase, parece contradição; em corte,
+qualquer pessoa entende em dois segundos — e é por isso que a capa traz o corte desenhado,
+com a cota da água, a cota do chão e a faixa entre as duas.
+
+As duas afirmações saem com `conflito_com` apontando uma para a outra. O esquema tem esse
+campo desde o marco 1 e esta é a primeira vez que ele serve.
+
+Isso obrigou a ligar o molde **`margem_acima`**, que existia desde o marco 4 e que
+**nenhum trabalhador produzia** — o número mais valioso do banco estava órfão.
+
+## O.4 A frase oficial que o produto NÃO repassa
+
+As classes hidrodinâmicas do PAEBM descrevem o que acontece onde a água chega. Nas altas,
+o texto oficial é *"Inseguro para veículos e pessoas"* — repassar isso é o nosso trabalho.
+Nas baixas, ele diz **"Geralmente seguro para veículos, pessoas e edifícios"**, e essa sai.
+
+Em Catas Altas ela chegou a aparecer na capa. A frase é verdadeira **dentro da tabela de
+classes**, que fala da lâmina d'água numa célula, e vira outra coisa numa ficha de viagem
+logo abaixo do nome de uma cidade: quem lê não vê "classe H1 da simulação", vê o produto
+dizendo que o lugar é seguro.
+
+O `docs/41` não abre exceção: **a palavra "seguro" só existe sendo negada**. Nem entre
+aspas, nem com a fonte do lado. Onde a classe é baixa, a peça diz *"a simulação oficial
+classifica o alcance aqui numa faixa de dano menor — o número acima é o que dizemos a
+respeito"*, e o número fala por si.
+
+O teste que pegou isso teve de ser reescrito: a primeira versão lia o **arquivo** e a frase
+vinha do **banco**. Agora ele lê o DOM montado, lugar por lugar.
+
+## O.5 A conta de cobrar — taxas conferidas em 22/12/2026
+
+A C.2 dizia *"cartão a ~4% + R$ 0,40 fixo tira ~8% de um ticket de R$ 9,90"*. **Conferido
+na origem, está pessimista:** o Mercado Pago não cobra taxa fixa por transação.
+
+| meio | taxa | de R$ 9,90 sobra | perde |
+|---|---|---|---|
+| **Pix** | 0,99% | **R$ 9,80** | 1,0% |
+| Pix, CNPJ acima de R$ 15 mil/mês | 0,49% | R$ 9,85 | 0,5% |
+| Cartão, recebimento em 30 dias | 3,98% | R$ 9,51 | 4,0% |
+| Cartão, recebimento na hora | 4,98% | R$ 9,41 | 5,0% |
+
+Então **Pix no Brasil custa 1%, não 8%** — e isso muda a conversa. O problema de R$ 9,90
+nunca foi a taxa: é o volume. Com margem de 50%, ainda são cerca de 20 mil fichas por ano
+para pagar um salário. É meta de tráfego, não de produto, e segue valendo o papel que a C.2
+deu ao relatório: **validador de demanda e motor de tráfego**, com a receita do banco vindo
+de prefeitura e escola.
+
+> **Ressalva:** os números acima são de páginas de marketing do próprio Mercado Pago, sem
+> data de vigência declarada. Conferir na tabela oficial antes de pôr num slide.
+
+## O.6 O que falta, e por que não dá para fazer aqui
+
+A peça existe e se testa. **O pagamento em si não foi montado, e não é teimosia:**
+
+- exige **CNPJ ou MEI** no nome de alguém — decisão de sócio, não de código;
+- exige **conta no gateway** e credencial, que não devem existir neste repositório;
+- exige **servidor**, e o site é estático no GitHub Pages: validar um pagamento no navegador
+  é o mesmo que não validar.
+
+O caminho mais curto quando houver CNPJ: **link de pagamento do Mercado Pago** com Pix, e a
+ficha entregue por link assim que o webhook confirma. Isso tira o servidor da conta no
+começo — a plataforma hospeda a página de pagamento e manda o aviso.
+
+**Arquivos:** `site/relatorio-pago.html` (a peça), `testes/testa_ficha_paga.js` (29
+checagens, abre por `file://`), `dados/relatorio.py --remoldar` (atualiza as tabelas de um
+banco já gerado sem gastar cota de API).
 
 ---
 

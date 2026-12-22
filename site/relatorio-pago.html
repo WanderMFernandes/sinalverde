@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha de viagem — o relatório pago</title>
+<meta name="description" content="A peça que a pessoa recebe ao pagar: quatro
+páginas A4, imprimíveis, que funcionam sem internet, com o que existe no lugar,
+quem disse, quando, o que fazer e o que ainda não sabemos.">
+
+<!--
+   A FICHA DE VIAGEM — O RELATÓRIO PAGO · marco 11 do docs/42
+   ==========================================================
+
+   O relatório GRÁTIS (relatorio.html) responde "o que se sabe daqui".
+   Esta peça responde outra coisa: "o que eu levo comigo".
+
+   Por isso ela não é uma página de site, é um DOCUMENTO: quatro folhas A4
+   que imprimem, cabem na mochila e funcionam com o celular no modo avião.
+   Metade da razão de pagar é justamente essa -- quem vai para o lugar pode
+   não ter sinal quando precisar.
+
+   AS TRÊS REGRAS QUE MANDAM AQUI
+   ------------------------------
+   1. NENHUM NÚMERO É DIGITADO NESTE ARQUIVO. Todos vêm de
+      `dados/relatorios.js`, gerado por `dados/relatorio.py`. Quatro números
+      escritos à mão na tela 3 da maquete mentiram por duas semanas
+      (docs/44 §4.7); a peça que alguém PAGA não repete isso.
+   2. UM BLOCO DE TEXTO TEM NO MÁXIMO DUAS LINHAS. Se não cabe, não era
+      texto: era número grande, ficha ou desenho.
+   3. A palavra "seguro" não existe aqui, a não ser sendo negada. Vale o
+      docs/41 inteiro: "+4 m" nunca vira "seguro", e a frase é sempre "acima
+      do terreno no ponto mais próximo que a simulação oficial alcançou".
+
+   O CORTE: O QUE É GRÁTIS, O QUE É PAGO
+   -------------------------------------
+   Não é "as três primeiras seções de graça e o resto pagando". O corte é o
+   mesmo eixo que organiza o banco inteiro, e por isso se defende:
+
+     GRÁTIS  nível 1 -- o que QUALQUER UM calcula com dado mundial:
+             altitude, série de clima, catálogo de sismo, o que o OSM
+             mapeou por perto. Mais as LACUNAS, que são de graça por
+             projeto: elas alimentam a wikipédia e pedem ajuda.
+
+     PAGO    nível 2 e 3 -- o que exige cadastro nacional ou campo nosso:
+             as barragens do SNISB, a mancha do PAEBM, as sirenes, os
+             pontos de encontro, as rotas. Mais o que fazer em cada caso.
+
+   A consequência é dura e fica assim de propósito: EM LUGAR SEM NÍVEL 2 NÃO
+   HÁ O QUE VENDER, e a peça diz isso em vez de cobrar. É o oposto exato do
+   concorrente que vende nota 73/100 em qualquer coordenada do mundo
+   (docs/42, C.3.1).
+-->
+
+<link rel="stylesheet" href="maquete/base.css">
+<style>
+/* ---- a folha ----------------------------------------------------------
+   A4 é 210x297 mm. Em tela a folha aparece com sombra e fundo cinza, como
+   uma prova de impressão; no papel, as margens são da @page e a sombra
+   some. As duas visões leem do mesmo HTML -- nenhuma versão "para
+   imprimir" separada, que é como uma das duas sempre fica desatualizada. */
+body{background:#DDE8DF; margin:0; padding:28px 16px}
+.folha{
+  width:210mm; min-height:297mm; margin:0 auto 28px; background:var(--surface);
+  box-shadow:0 2px 4px rgba(20,61,43,.08), 0 18px 46px -22px rgba(20,61,43,.4);
+  padding:14mm 15mm 12mm; box-sizing:border-box; position:relative;
+  display:flex; flex-direction:column}
+@page{size:A4; margin:12mm}
+@media print{
+  body{background:#fff; padding:0}
+  .folha{width:auto; min-height:auto; margin:0; box-shadow:none; padding:0;
+         page-break-after:always}
+  .folha:last-of-type{page-break-after:auto}
+  .naoimprime{display:none !important}
+}
+
+/* ---- cabeçalho e rodapé de cada folha --------------------------------- */
+.topo-folha{display:flex; justify-content:space-between; align-items:baseline;
+  border-bottom:1px solid var(--rule); padding-bottom:7px; margin-bottom:14px}
+.topo-folha b{font-size:.76rem; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--verde)}
+.topo-folha span{font-size:.72rem; color:var(--ink-3)}
+.pe{margin-top:auto; padding-top:12px; border-top:1px solid var(--rule);
+  display:flex; justify-content:space-between; align-items:flex-end; gap:16px}
+.pe p{margin:0; font-size:.66rem; line-height:1.45; color:var(--ink-3);
+  max-width:118mm}
+.pe .num{font-family:var(--display); font-weight:800; font-size:.9rem;
+  color:var(--ink-3); white-space:nowrap}
+
+/* ---- capa -------------------------------------------------------------- */
+.capa-lugar{font-family:var(--display); font-weight:800; font-size:2.3rem;
+  line-height:1.03; letter-spacing:-.022em; margin:1mm 0 1mm}
+.capa-sub{font-size:.92rem; color:var(--ink-2); margin:0 0 5mm}
+.tres{display:grid; grid-template-columns:repeat(3,1fr); gap:3.5mm;
+  margin-bottom:6mm}
+.col{border:1px solid var(--rule); border-radius:var(--r-sm); padding:4mm;
+  text-align:center; background:var(--surface-2)}
+.col.sabe{border-color:var(--verde); background:var(--verde-fundo)}
+.col.calc{border-color:var(--rule-forte)}
+.col.falta{border-color:var(--azul); background:var(--azul-fundo)}
+.col .n{font-family:var(--display); font-weight:800; font-size:2.6rem;
+  line-height:1; letter-spacing:-.03em; display:block}
+.col.sabe .n{color:var(--verde)}
+.col.falta .n{color:var(--azul)}
+.col .q{display:block; font-size:.72rem; line-height:1.35; margin-top:2.5mm;
+  color:var(--ink-2)}
+.col .q b{display:block; font-size:.78rem; color:var(--ink);
+  font-family:var(--display); font-weight:700}
+
+/* ---- o achado: o número que a pessoa veio buscar ----------------------- */
+.achado{border:2px solid var(--verde); border-radius:var(--r);
+  padding:4mm 5.5mm; margin-bottom:4mm; background:var(--surface)}
+.achado.grave{border-color:var(--laranja)}
+.achado .et{font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--verde); font-weight:700; display:block; margin-bottom:2mm}
+.achado.grave .et{color:var(--laranja)}
+.achado h2{font-family:var(--display); font-weight:800; font-size:1.3rem;
+  line-height:1.2; margin:0; letter-spacing:-.01em}
+.achado .cit{margin:3mm 0 0; font-size:.78rem; color:var(--ink-2);
+  line-height:1.5; border-left:2px solid var(--rule-forte); padding-left:3mm}
+/* A RESPOSTA FICA COLADA NO ALERTA, E EMBAIXO DELE.
+   A regra é da tela 16 da maquete, que é a tela mais difícil do projeto:
+   "a tarja de cima é âmbar, não verde: o verde fica embaixo, onde mora a
+   resposta". Na primeira versão desta peça o achado aparecia sozinho no
+   alto da capa -- alerta nu, sem o que fazer. Isso é assustar, e o
+   cabeçalho do projeto diz o contrário: INFORMAR PARA ACALMAR. */
+.resposta-col{border:2px solid var(--verde); border-top:none;
+  border-radius:0 0 var(--r) var(--r); background:var(--verde-fundo);
+  padding:3.5mm 5.5mm 3.5mm; margin:-2mm 0 0}
+.achado.tem-resposta{border-radius:var(--r) var(--r) 0 0; margin-bottom:0}
+.resposta-col .et{font-size:.68rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--verde); font-weight:700;
+  display:block; margin-bottom:2.5mm}
+.rl{display:flex; align-items:baseline; gap:2.5mm; margin-bottom:1.5mm}
+.rl b{font-family:var(--display); font-weight:800; font-size:1.25rem;
+  letter-spacing:-.02em; color:var(--verde-escuro); white-space:nowrap}
+.rl span{font-size:.82rem; color:var(--ink-2)}
+.lema{text-align:center; font-size:.66rem; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--ink-3); font-weight:700;
+  margin:0 0 4mm}
+.lema b{color:var(--verde)}
+.corte{border:1px solid var(--rule-forte); border-radius:var(--r-sm);
+  padding:3.5mm 4.5mm; margin:4mm 0 3mm; background:var(--surface-2)}
+.corte .et{font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--verde); font-weight:700; display:block; margin-bottom:3mm}
+.corte .cap{margin:2.5mm 0 0; font-size:.74rem; line-height:1.5;
+  color:var(--ink-2)}
+.corte .cap b{font-family:var(--display); color:var(--ink)}
+
+/* ---- barra de cobertura, desenhada ------------------------------------- */
+.cob{display:flex; height:9mm; border-radius:var(--r-xs); overflow:hidden;
+  border:1px solid var(--rule-forte); margin:0 0 2.5mm}
+.cob div{display:flex; align-items:center; justify-content:center;
+  font-size:.68rem; font-weight:700; color:#fff; min-width:0}
+.cob .c3{background:var(--verde-escuro)}
+.cob .c2{background:var(--verde)}
+.cob .c1{background:var(--verde-claro); color:var(--verde-escuro)}
+.cob .c0{background:var(--azul)}
+.leg{display:flex; flex-wrap:wrap; gap:3mm 5mm; font-size:.68rem;
+  color:var(--ink-2)}
+.leg i{display:inline-block; width:9px; height:9px; border-radius:2px;
+  margin-right:4px; vertical-align:-1px}
+
+/* ---- as categorias: NÚMERO GRANDE, rótulo curto, fonte -----------------
+   A primeira versão punha a frase do molde dentro de uma caixa e pronto.
+   Saíram oito parágrafos empilhados -- certos, com fonte, e ilegíveis de
+   relance, que é como se lê uma ficha na estrada. O molde é feito para ser
+   LIDO como frase; a ficha precisa do número separado do que ele é.
+   Por isso cada molde ganhou `curto` em moldes.py: o rótulo de duas a
+   quatro palavras que vai embaixo do número. */
+.grade{display:grid; grid-template-columns:1fr 1fr 1fr; gap:2.5mm}
+.fic{border:1px solid var(--rule); border-radius:var(--r-sm); padding:3.5mm;
+  break-inside:avoid; display:flex; flex-direction:column; min-height:25mm}
+.fic.n3{border-left:3px solid var(--verde-escuro)}
+.fic.n2{border-left:3px solid var(--verde)}
+.fic.n1{border-left:3px solid var(--verde-claro)}
+.fic .cab{display:flex; align-items:center; gap:2mm; margin-bottom:2mm}
+.fic .cat{font-size:.6rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-3); font-weight:700}
+.fic .num{font-family:var(--display); font-weight:800; font-size:1.9rem;
+  line-height:1; letter-spacing:-.03em; color:var(--ink);
+  display:flex; align-items:baseline; gap:1.2mm}
+.fic .num i{font-style:normal; font-size:.86rem; font-weight:700;
+  color:var(--ink-2)}
+.fic.estado .num{font-size:.94rem; line-height:1.25;
+  font-family:var(--body); font-weight:700}
+.fic .curto{font-size:.68rem; line-height:1.3; color:var(--ink-2);
+  margin:1.2mm 0 0}
+.fic .fo{margin:auto 0 0; padding-top:2mm; font-size:.58rem;
+  color:var(--ink-3); line-height:1.35}
+
+/* ---- o que fazer ------------------------------------------------------- */
+.passo{display:flex; gap:4mm; border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:4mm; margin-bottom:3mm;
+  break-inside:avoid; background:var(--verde-fundo);
+  border-color:var(--verde-claro)}
+.passo .ord{flex:0 0 9mm; height:9mm; border-radius:50%; background:var(--verde);
+  color:#fff; font-family:var(--display); font-weight:800; font-size:1rem;
+  display:flex; align-items:center; justify-content:center}
+.passo h3{margin:0 0 1.5mm; font-family:var(--display); font-weight:700;
+  font-size:.92rem}
+.passo p{margin:0; font-size:.78rem; line-height:1.45; color:var(--ink-2)}
+.tel{display:grid; grid-template-columns:repeat(4,1fr); gap:3mm;
+  margin:4mm 0 0}
+.tel div{border:1px solid var(--rule-forte); border-radius:var(--r-sm);
+  padding:3mm; text-align:center}
+.tel b{display:block; font-family:var(--display); font-weight:800;
+  font-size:1.7rem; line-height:1; letter-spacing:-.02em; color:var(--verde)}
+.tel span{display:block; font-size:.66rem; color:var(--ink-3); margin-top:1.5mm}
+
+/* ---- o que não sabemos ------------------------------------------------- */
+.faltas{columns:2; column-gap:4mm}
+.falta-l{border:1px solid var(--azul); background:var(--azul-fundo);
+  border-radius:var(--r-sm); padding:3mm; margin:0 0 2.5mm;
+  font-size:.74rem; line-height:1.4; break-inside:avoid;
+  -webkit-column-break-inside:avoid}
+.falta-l b{font-family:var(--display)}
+.fontes{font-size:.62rem; line-height:1.5; color:var(--ink-2);
+  columns:2; column-gap:6mm}
+.fontes div{break-inside:avoid; margin-bottom:1.5mm}
+.aviso{border:2px solid var(--vermelho); border-radius:var(--r-sm);
+  padding:4mm; margin:4mm 0 0; font-size:.76rem; line-height:1.5}
+.aviso b{color:var(--vermelho); font-family:var(--display)}
+
+/* ---- a barra de controle, que não imprime ------------------------------ */
+.ctl{max-width:210mm; margin:0 auto 20px; display:flex; flex-wrap:wrap;
+  gap:8px; align-items:center; background:var(--surface);
+  border:1px solid var(--rule); border-radius:var(--r-sm); padding:10px 12px}
+.ctl label{font-size:.78rem; color:var(--ink-3); font-weight:600}
+.ctl select,.ctl button{font:inherit; font-size:.86rem; padding:6px 11px;
+  border:1px solid var(--rule-forte); border-radius:var(--r-xs);
+  background:var(--surface); color:var(--ink); cursor:pointer}
+.ctl button{background:var(--verde); border-color:var(--verde); color:#fff;
+  font-weight:700}
+.ctl .obs{font-size:.74rem; color:var(--ink-3); margin-left:auto}
+h2.sec{font-family:var(--display); font-weight:800; font-size:1.06rem;
+  margin:0 0 3mm; letter-spacing:-.01em}
+h2.sec span{font-weight:400; color:var(--ink-3); font-size:.82rem;
+  margin-left:2mm}
+.vazio{border:1px dashed var(--rule-forte); border-radius:var(--r-sm);
+  padding:5mm; text-align:center; color:var(--ink-3); font-size:.82rem}
+</style>
+</head>
+<body>
+
+<div class="ctl naoimprime">
+  <label for="qual">Lugar</label>
+  <select id="qual"></select>
+  <button id="imprime" type="button">Imprimir ou salvar em PDF</button>
+  <span class="obs" id="obs"></span>
+</div>
+
+<div id="peca"></div>
+
+<!-- O banco por <script>, não por fetch: ver o comentário do topo. -->
+<script src="dados/relatorios.js"></script>
+<script>
+(function(D){
+"use strict";
+if(!D){ document.getElementById("peca").innerHTML =
+  '<div class="folha"><p>Não deu para ler <code>dados/relatorios.js</code>.' +
+  ' Rode <code>python3 -I dados/relatorio.py --demo --saida ' +
+  'site/dados/relatorios.json</code>.</p></div>'; return; }
+
+var IDI = "pt";
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+/* A MESMA REGRA DO PYTHON: metro abaixo de 1 km, km acima.
+   O corte saiu dizendo "a 0.15 km" -- ponto decimal de outra língua, e um
+   zero na frente que lê como "aqui mesmo". São 150 metros. */
+function dist(km){
+  if(typeof km !== "number") return String(km);
+  return km < 1 ? Math.round(km * 1000) + " m"
+                : fmtNum(Math.round(km * 10) / 10) + " km";
+}
+
+function fmtNum(n){
+  if(typeof n !== "number") return String(n);
+  return (Math.round(n * 100) / 100).toLocaleString("pt-BR");
+}
+
+/* Mesma função do relatorio.html: o molde é a verdade, a frase é montada. */
+function texto(a){
+  var m = D.moldes[a.molde];
+  if(!m) return "[molde " + a.molde + "]";
+  var vals = {}, k;
+  for(k in (a.valores || {})){
+    var v = a.valores[k];
+    vals[k] = (v && typeof v === "object") ? (v[IDI] || v.pt || "") : v;
+  }
+  if(a.numero !== null && a.numero !== undefined) vals.numero = fmtNum(a.numero);
+  if(a.unidade) vals.unidade = vals.unidade || a.unidade;
+  return (m[IDI] || m.pt || "").replace(/\{(\w+)\}/g, function(_, key){
+    return vals[key] !== undefined ? vals[key] : "{" + key + "}"; });
+}
+
+function podePublicar(a){
+  if(a.lacuna) return true;
+  if(!a.licenca) return false;
+  var m = D.moldes[a.molde];
+  if(!m) return false;
+  if(m.exige_numero && (a.numero === null || a.numero === undefined)) return false;
+  if(m.exige_validacao && !a.validada_por) return false;
+  return true;
+}
+
+function nomeFonte(f){
+  var n = (f || {}).nome;
+  return (n && typeof n === "object") ? (n[IDI] || n.pt || "") : (n || "");
+}
+
+/* Os símbolos: os mesmos da maquete, para a peça não parecer de outro
+   produto. Desenho, nunca emoji -- emoji muda de forma em cada sistema e
+   numa peça de segurança isso é ruído. */
+var SINAL = {
+  barragem:'<path d="M3 14h18M5 14V7l7-3 7 3v7" stroke-linejoin="round"/>' +
+           '<path d="M8 14v-4h8v4"/>',
+  socorro: '<path d="M12 5v14M5 12h14" stroke-linecap="round"/>',
+  clima:   '<path d="M6 13a4 4 0 1 1 1.5-7.7A5 5 0 0 1 17 7a3.5 3.5 0 0 1 .4 7H6z"' +
+           ' stroke-linejoin="round"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"' +
+           ' stroke-linecap="round"/>',
+  terreno: '<path d="M2 19l6.5-9 4 5 3-4L22 19z" stroke-linejoin="round"/>',
+  sismo:   '<path d="M2 12h4l2.5-6 3 12 2.5-8 2 4h6" stroke-linecap="round"' +
+           ' stroke-linejoin="round"/>',
+  doenca:  '<circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2" stroke-linecap="round"/>',
+  transito:'<rect x="4" y="9" width="16" height="7" rx="2"/>' +
+           '<path d="M7 9V6h10v3M7 19v-3M17 19v-3" stroke-linecap="round"/>',
+  deslizamento:'<path d="M3 17l7-8 4 4 3-3 4 7z" stroke-linejoin="round"/>' +
+           '<path d="M9 6l1.5 2M14 4l1 2.5" stroke-linecap="round"/>',
+  animal_peconhento:'<path d="M5 18c4 0 3-5 7-5s3 4 6 4" stroke-linecap="round"/>' +
+           '<circle cx="19" cy="15" r="1.4"/>',
+  vulcao:  '<path d="M4 19l5-9h6l5 9z" stroke-linejoin="round"/>' +
+           '<path d="M10 7V4M14 7V5" stroke-linecap="round"/>'
+};
+function sim(cat, cor, tam){
+  var d = SINAL[cat] || SINAL.terreno;
+  return '<svg class="sim" width="' + (tam||20) + '" height="' + (tam||20) +
+         '" viewBox="0 0 24 24" fill="none" stroke="' + (cor||"#44604F") +
+         '" stroke-width="1.7">' + d + "</svg>";
+}
+
+var CAT_NOME = {
+  barragem:"barragem", socorro:"socorro", clima:"clima", terreno:"terreno",
+  sismo:"sismo", doenca:"doença", transito:"trânsito",
+  deslizamento:"deslizamento", animal_peconhento:"animal peçonhento",
+  vulcao:"vulcão"
+};
+
+function cartaoFonte(a){
+  var f = a.fonte || {}, p = [];
+  p.push(nomeFonte(f) || "—");
+  if(f.data) p.push(f.data);
+  return '<p class="fo">' + esc(p.join(" · ")) + "</p>";
+}
+
+function folha(nome, titulo, n, de, corpo, rodape){
+  return '<div class="folha">' +
+    '<div class="topo-folha"><b>' + esc(titulo) + "</b><span>" + esc(nome) +
+    "</span></div>" + corpo +
+    '<div class="pe"><p>' + rodape + '</p><span class="num">' + n + " / " +
+    de + "</span></div></div>";
+}
+
+/* O AVISO DE RESPONSABILIDADE, EM TODA FOLHA.
+   docs/42 C.4: agora existe alguém pagando. A peça declara em texto visível
+   que não substitui sirene, Defesa Civil nem PAEBM -- e isso não fica só na
+   última folha, porque a última folha é a que ninguém lê. */
+var RODAPE = "Esta ficha <b>não substitui</b> a sirene, a Defesa Civil " +
+  "(199), o Corpo de Bombeiros (193) nem o plano de emergência da barragem. " +
+  "Ela reúne o que fontes oficiais publicaram, com a data em que foi lido.";
+
+/* O rótulo curto do molde, com os mesmos encaixes da frase. */
+function curto(a){
+  var m = D.moldes[a.molde] || {}, c = m.curto;
+  if(!c) return "";
+  var vals = {}, k;
+  for(k in (a.valores || {})){
+    var v = a.valores[k];
+    vals[k] = (v && typeof v === "object") ? (v[IDI] || v.pt || "") : v;
+  }
+  return (c[IDI] || c.pt || "").replace(/\{(\w+)\}/g, function(_, key){
+    return vals[key] !== undefined ? vals[key] : ""; }).trim();
+}
+
+/* A ficha visual de UMA afirmação: número grande em cima, o que ele é
+   embaixo, fonte no pé. Sem número, o estado vira a linha grande. */
+function ficha(a){
+  var cor = a.nivel === 3 ? "#143D2B" : a.nivel === 2 ? "#1B7A43" : "#4FBF7F";
+  var c = curto(a), temN = a.numero !== null && a.numero !== undefined;
+  var cabeca = temN
+    ? '<div class="num">' + esc(fmtNum(a.numero)) +
+      (a.unidade ? "<i>" + esc(a.unidade) + "</i>" : "") + "</div>"
+    : '<div class="num">' + esc(c || texto(a)) + "</div>";
+  return '<div class="fic n' + a.nivel + (temN ? "" : " estado") + '">' +
+    '<div class="cab">' + sim(a.categoria, cor, 17) + '<span class="cat">' +
+    esc(CAT_NOME[a.categoria] || a.categoria) + "</span></div>" +
+    cabeca +
+    (temN && c ? '<p class="curto">' + esc(c) + "</p>" : "") +
+    cartaoFonte(a) + "</div>";
+}
+
+/* O CORTE DO TERRENO: ONDE A ÁGUA CHEGOU, E A QUE ALTURA ESTÁ O CHÃO.
+   É o desenho que justifica o preço da ficha, porque é a conta que nenhum
+   outro produto faz. A mancha é PLANTA e diz que a área foi alcançada; a
+   margem é COTA e diz a que altura. Postas em frase, as duas parecem
+   brigar. Postas em corte, qualquer pessoa entende em dois segundos.
+
+   docs/41, a regra que manda neste desenho: "+N m" NUNCA vira "seguro". O
+   rótulo da faixa é sempre "acima do ponto mais próximo que a simulação
+   oficial alcançou", e a palavra "seguro" não aparece. Quatro metros é a
+   altura de uma casa -- o desenho mostra quão perto passou, não quanto
+   sobra. */
+/* O EFEITO DECLARADO NO PLANO -- E A ÚNICA CITAÇÃO QUE NÃO REPASSAMOS.
+   As classes hidrodinâmicas do PAEBM descrevem o que acontece onde a água
+   chega. Nas altas, o texto oficial é "Inseguro para veículos e pessoas" e
+   repassá-lo é exatamente o nosso trabalho. Nas baixas, ele diz
+   "Geralmente seguro para veículos, pessoas e edifícios" -- e essa sai.
+
+   Não por capricho: a frase é verdadeira DENTRO da tabela de classes, que
+   fala da lâmina d'água naquela célula, e vira outra coisa quando aparece
+   numa ficha de viagem logo abaixo do nome de uma cidade. Quem lê não vê
+   "classe H1 da simulação"; vê o produto dizendo que o lugar é seguro.
+
+   docs/41, a regra que não tem exceção: a palavra "seguro" só existe sendo
+   negada. "Inseguro" é negação e passa. "Geralmente seguro" não passa, nem
+   entre aspas, nem com a fonte do lado. Onde a classe é baixa, o número já
+   diz o que precisa ser dito -- 39 m acima é 39 m acima. */
+function efeito(txt){
+  if(!txt) return "";
+  if(/\bsegur[oa]s?\b/i.test(txt) && !/\binsegur[oa]s?\b/i.test(txt))
+    return "A simulação oficial classifica o alcance aqui numa faixa de " +
+           "dano menor — o número acima é o que dizemos a respeito.";
+  return "Onde ela alcança, o efeito declarado no plano é: <i>" +
+         esc(txt) + "</i>.";
+}
+
+function corte(ditas){
+  var m = ditas.filter(function(a){ return a.molde === "margem_acima"; })[0];
+  if(!m) return "";
+  var v = m.valores || {}, ct = v.cota_terreno, ca = v.cota_agua;
+  if(typeof ct !== "number" || typeof ca !== "number") return "";
+  var W = 560, H = 118, base = 98;
+  var hAgua = 40, hTerr = hAgua + Math.min(Math.max(m.numero * 5, 13), 38);
+  var yA = base - hAgua, yT = base - hTerr;
+  var sv = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" ' +
+    'style="display:block" role="img" aria-label="Corte do terreno: a ' +
+    "água da simulação chega a " + ca + " metros de cota; o terreno do " +
+    "lugar está a " + ct + " metros, " + m.numero + ' metros acima.">';
+  /* a água, à esquerda; o terreno, à direita, mais alto */
+  sv += '<path d="M0 ' + base + "L0 " + yA + "L250 " + yA + "L300 " + yT +
+    "L" + W + " " + yT + "L" + W + " " + base + 'Z" fill="#EDF4EE"/>';
+  sv += '<path d="M0 ' + yA + "L250 " + yA + "L300 " + yT + "L" + W + " " +
+    yT + '" fill="none" stroke="#44604F" stroke-width="1.6"/>';
+  sv += '<rect x="0" y="' + yA + '" width="250" height="' + hAgua +
+    '" fill="#D4722E" opacity=".22"/>';
+  sv += '<path d="M0 ' + yA + "H250" + '" stroke="#B4571B" ' +
+    'stroke-width="1.6"/>';
+  /* a faixa da margem, entre as duas cotas */
+  sv += '<path d="M330 ' + yA + "H" + (W - 58) + "M330 " + yT + "H" +
+    (W - 58) + '" stroke="#1B7A43" stroke-width="1" stroke-dasharray="3 3"/>';
+  sv += '<path d="M' + (W - 66) + " " + yT + "V" + yA + '" stroke="#1B7A43" ' +
+    'stroke-width="1.6"/>';
+  sv += '<text x="' + (W - 54) + '" y="' + ((yA + yT) / 2 + 5) +
+    '" font-size="15" font-weight="800" fill="#1B7A43">' +
+    esc(fmtNum(m.numero)) + " m</text>";
+  sv += '<text x="6" y="' + (yA - 7) + '" font-size="11" fill="#B4571B" ' +
+    'font-weight="700">a água chegou a ' + esc(ca) + " m</text>";
+  sv += '<text x="306" y="' + (yT - 7) + '" font-size="11" fill="#143D2B" ' +
+    'font-weight="700">o chão daqui está a ' + esc(ct) + " m</text>";
+  sv += "</svg>";
+  return '<div class="corte"><span class="et">' +
+    "o que só esta ficha calcula</span>" + sv +
+    '<p class="cap">O terreno aqui está <b>' + esc(fmtNum(m.numero)) +
+    " m acima</b> do ponto mais próximo que a simulação oficial alcançou, a " +
+    esc(dist(v.km_ate_a_agua)) + ". " +
+    efeito(v.efeito_oficial) + "</p></div>";
+}
+
+function monta(r){
+  var pub = r.afirmacoes.filter(podePublicar);
+  var lac = pub.filter(function(a){ return a.lacuna; });
+  var ditas = pub.filter(function(a){ return !a.lacuna; });
+  var porNivel = {1:[], 2:[], 3:[]};
+  ditas.forEach(function(a){ (porNivel[a.nivel] || porNivel[1]).push(a); });
+
+  /* O TELEFONE NÃO É RISCO, É RESPOSTA.
+     Na primeira versão ele entrava na folha 2 junto das barragens, porque
+     é nível 2 como elas. Lido na folha, "o número para o socorro médico é
+     192" aparecia entre duas manchas de inundação como se fosse mais uma
+     coisa a temer. Telefone sai daqui e vai para a folha 3 inteiro. */
+  var tels = porNivel[2].filter(function(a){
+    return a.molde === "telefone_emergencia"; });
+  var pagas = porNivel[2].filter(function(a){
+    return a.molde !== "telefone_emergencia"; }).concat(porNivel[3]);
+
+  var nome = r.lugar;
+  var quando = (r.gerado_em || "").slice(0, 10).split("-").reverse().join("/");
+  var out = [];
+
+  /* ---------------------------------------------------- folha 1, a capa */
+  var tot = ditas.length + lac.length;
+  var larg = function(n){ return Math.max(n / tot * 100, n ? 7 : 0); };
+  var cob = '<div class="cob">';
+  [[3,"c3"],[2,"c2"],[1,"c1"]].forEach(function(par){
+    var n = porNivel[par[0]].length;
+    if(n) cob += '<div class="' + par[1] + '" style="width:' + larg(n) +
+      '%">' + n + "</div>"; });
+  if(lac.length) cob += '<div class="c0" style="width:' + larg(lac.length) +
+    '%">' + lac.length + "</div>";
+  cob += "</div>";
+
+  /* O ACHADO, E A RESPOSTA COLADA NELE.
+     A tabela `alerta` vem do Python; a tabela `resposta` diz o que responde
+     a cada categoria. A peça não escolhe nem uma nem outra -- ela obedece,
+     pelo mesmo motivo que obedece aos moldes. */
+  var alerta = pagas.filter(function(a){
+    return (D.alerta || []).indexOf(a.molde) >= 0; });
+  var destaque = alerta[0] || porNivel[3][0] || pagas[0] || null;
+  var achado = "";
+  if(destaque){
+    var respMol = (D.resposta || {})[destaque.categoria] || [];
+    var resps = pagas.concat(porNivel[1]).filter(function(a){
+      return respMol.indexOf(a.molde) >= 0; });
+    var temResp = resps.length > 0;
+    achado = '<div class="achado' + (alerta.length ? " grave" : "") +
+      (temResp ? " tem-resposta" : "") + '">' +
+      '<span class="et">' + (alerta.length ?
+        "o que esta ficha veio dizer" : "o que só esta ficha diz") + "</span>" +
+      "<h2>" + esc(texto(destaque)) + "</h2>" +
+      (destaque.nota ? '<p class="cit">' + esc(destaque.nota) + "</p>" : "") +
+      "</div>";
+    if(temResp){
+      achado += '<div class="resposta-col"><span class="et">' +
+        "e o que fazer a respeito</span>" +
+        resps.map(function(a){
+          var temN = a.numero !== null && a.numero !== undefined;
+          return '<div class="rl"><b>' +
+            (temN ? esc(fmtNum(a.numero)) + (a.unidade ? " " + esc(a.unidade) : "")
+                  : "·") + "</b><span>" + esc(curto(a) || texto(a)) +
+            "</span></div>"; }).join("") + "</div>";
+    }
+  }
+
+  out.push(folha(quando, "Ficha de viagem", 1, 4,
+    '<p class="capa-lugar">' + esc(nome) + "</p>" +
+    '<p class="capa-sub">Lida em ' + esc(quando) + " · " + pagas.length +
+    " afirmações de dado oficial ou de campo</p>" +
+    achado + corte(ditas) +
+    '<p class="lema">Informar para acalmar. <b>Nunca para assustar.</b></p>' +
+    '<h2 class="sec">O que esta ficha tem<span>cada bloco é uma afirmação com fonte e data</span></h2>' +
+    '<div class="tres">' +
+      '<div class="col sabe"><span class="n">' + pagas.length +
+        '</span><span class="q"><b>Oficial e de campo</b>cadastro nacional, ' +
+        "plano de emergência, nosso levantamento</span></div>" +
+      '<div class="col calc"><span class="n">' + porNivel[1].length +
+        '</span><span class="q"><b>Calculado</b>terreno, clima, sismo e mapa ' +
+        "— funciona em qualquer coordenada</span></div>" +
+      '<div class="col falta"><span class="n">' + lac.length +
+        '</span><span class="q"><b>Ainda não sabemos</b>e está nomeado, uma ' +
+        "a uma, na folha 4</span></div>" +
+    "</div>" + cob +
+    '<div class="leg">' +
+      '<span><i style="background:#143D2B"></i>campo nosso</span>' +
+      '<span><i style="background:#1B7A43"></i>oficial nacional</span>' +
+      '<span><i style="background:#4FBF7F"></i>calculado</span>' +
+      '<span><i style="background:#257de0"></i>lacuna declarada</span>' +
+    "</div>", RODAPE));
+
+  /* ------------------------------------------- folha 2, o que existe aqui */
+  out.push(folha(nome, "O que existe aqui", 2, 4,
+    '<h2 class="sec">Dado oficial e de campo<span>é por isto que esta ficha é paga</span></h2>' +
+    (pagas.length ? '<div class="grade">' + pagas.map(ficha).join("") + "</div>" :
+      '<div class="vazio">Nenhuma afirmação de nível 2 ou 3 para este lugar. ' +
+      "Uma ficha deste lugar ainda não vale o que custa — e por isso ela " +
+      "não é vendida.</div>") +
+    (porNivel[1].length ?
+      '<h2 class="sec" style="margin-top:6mm">E o que se calcula de qualquer ' +
+      'lugar<span>isto é de graça no site; vai junto por conveniência</span></h2>' +
+      '<div class="grade">' + porNivel[1].map(ficha).join("") + "</div>" : ""),
+    RODAPE));
+
+  /* ---------------------------------------------- folha 3, o que fazer */
+  var vistos = {}, resp = [];
+  Object.keys(D.resposta || {}).forEach(function(cat){
+    (D.resposta[cat] || []).forEach(function(mol){
+      pagas.concat(porNivel[1]).forEach(function(a){
+        if(a.molde === mol && !vistos[a.molde + (a.numero || "")]){
+          vistos[a.molde + (a.numero || "")] = 1; resp.push(a); } }); }); });
+  var passos = resp.map(function(a, i){
+    var temN = a.numero !== null && a.numero !== undefined;
+    return '<div class="passo"><div class="ord">' + (i + 1) + "</div>" +
+      "<div><h3>" + esc(temN ? fmtNum(a.numero) + " " + (a.unidade || "") +
+        " " + curto(a) : curto(a) || CAT_NOME[a.categoria]) + "</h3>" +
+      "<p>" + esc(texto(a)) + "</p></div></div>"; }).join("");
+  var caixas = tels.map(function(a){
+    var v = a.valores || {};
+    var sv = (v.servico && typeof v.servico === "object") ?
+             (v.servico[IDI] || v.servico.pt) : v.servico;
+    return "<div><b>" + esc(v.telefone || "—") + "</b><span>" +
+      esc(sv || "") + "</span></div>"; }).join("");
+  /* `sem_resposta` mapeia categoria -> NOME DE MOLDE, não texto. Lido como
+     texto, a seção saiu com uma caixa azul vazia na folha 4 -- o tipo de
+     defeito que passa num teste de "não quebrou" e salta aos olhos de
+     quem pagou. A frase vem do molde, como todo o resto. */
+  var catsSemResp = {};
+  ditas.forEach(function(a){
+    var mol = (D.sem_resposta || {})[a.categoria];
+    if(mol && D.moldes[mol]) catsSemResp[a.categoria] = mol; });
+  var semResp = Object.keys(catsSemResp).map(function(cat){
+    return {molde: catsSemResp[cat], categoria: cat,
+            valores: {lugar: nome}, numero: null}; });
+  out.push(folha(nome, "O que fazer", 3, 4,
+    '<h2 class="sec">A resposta, não só o risco<span>cada passo sai de documento oficial</span></h2>' +
+    (passos || '<div class="vazio">Sem passo de resposta para este lugar ' +
+      "ainda: o que existe é risco sem plano publicado, e dizer o contrário " +
+      "seria inventar.</div>") +
+    (caixas ? '<h2 class="sec" style="margin-top:6mm">Para quem ligar' +
+      "<span>números publicados pelo país, conferidos na origem</span></h2>" +
+      '<div class="tel">' + caixas + "</div>" : "") +
+    '<div class="aviso"><b>Isto não substitui atendimento médico.</b> ' +
+    "Em emergência, ligue 192. Se houver sirene de barragem, a sirene manda " +
+    "— não esta ficha.</div>", RODAPE));
+
+  /* ------------------------------ folha 4, o que não sabemos, e as fontes */
+  var listaLac = lac.map(function(a){
+    return '<div class="falta-l">' + esc(texto(a)) + "</div>"; }).join("");
+  var vistas = {}, fontes = [];
+  ditas.forEach(function(a){
+    var n = nomeFonte(a.fonte), u = (a.fonte || {}).url || "";
+    if(n && !vistas[n]){ vistas[n] = 1;
+      fontes.push("<div><b>" + esc(n) + "</b>" + (u ? "<br>" + esc(u) : "") +
+        ((a.fonte || {}).data ? "<br>lido em " + esc(a.fonte.data) : "") +
+        "</div>"); } });
+  var falhas = (r.falhas || []).map(function(f){ return esc(f.trabalhador); });
+  out.push(folha(nome, "O que ainda não sabemos", 4, 4,
+    '<h2 class="sec">Declarado, não escondido<span>' + lac.length +
+      " perguntas abertas sobre este lugar</span></h2>" +
+    (listaLac ? '<div class="faltas">' + listaLac + "</div>" :
+      '<div class="vazio">Nenhuma lacuna declarada.</div>') +
+    (semResp.length ? '<h2 class="sec" style="margin-top:5mm">E onde não ' +
+      'temos o que recomendar</h2><div class="faltas">' +
+      semResp.map(function(a){
+        return '<div class="falta-l">' + esc(texto(a)) + "</div>";
+      }).join("") + "</div>" : "") +
+    '<h2 class="sec" style="margin-top:5mm">De onde veio cada número</h2>' +
+    '<div class="fontes">' + fontes.join("") + "</div>" +
+    (falhas.length ? '<p style="font-size:.66rem;color:var(--ink-3);' +
+      'margin:4mm 0 0">Não respondeu na hora de gerar: ' + falhas.join(", ") +
+      ". O que falta por isso é falha de coleta, não ausência de risco.</p>" : ""),
+    RODAPE));
+
+  return out.join("");
+}
+
+var sel = document.getElementById("qual");
+D.relatorios.forEach(function(r, i){
+  var o = document.createElement("option");
+  o.value = i; o.textContent = r.lugar; sel.appendChild(o);
+});
+function desenha(){
+  var r = D.relatorios[+sel.value || 0];
+  document.getElementById("peca").innerHTML = monta(r);
+  /* O MESMO CRITÉRIO DA FOLHA 2, E ELE EXCLUI O TELEFONE.
+     Kyoto tem nível 2 -- os números de emergência do Japão -- e com isso
+     a barra dizia "esta ficha se vende". Não se vende: saber que o
+     bombeiro no Japão é 119 não vale nove reais, e é a única coisa que
+     temos de lá. O que justifica cobrar é risco com cadastro ou campo. */
+  var pagas = r.afirmacoes.filter(function(a){
+    return podePublicar(a) && !a.lacuna && a.nivel >= 2 &&
+           a.molde !== "telefone_emergencia"; }).length;
+  document.getElementById("obs").textContent =
+    pagas ? pagas + " afirmações de nível 2 ou 3 — esta ficha se vende" :
+            "sem risco de nível 2 aqui — esta ficha não se vende";
+}
+sel.addEventListener("change", desenha);
+document.getElementById("imprime").addEventListener("click", function(){
+  window.print(); });
+desenha();
+})(window.RELATORIOS);
+</script>
+</body>
+</html>

@@ -399,7 +399,7 @@ técnica deste plano:
 | 7 | **Licença conferida na origem, fonte por fonte** | porta de entrada obrigatória para cobrar |
 | 8 | **A skill de captação** | só agora: ela precisa do esquema do item 1 para preencher |
 | 9 | **O trabalhador de escuta** (Parte H): autocomplete, Trends, Keyword Planner, Reddit, notícia local | descobre o medo que não está em documento oficial; define a fila de lugares e alimenta as lacunas. Escreve `nota` e `lacuna`, nunca `numero` |
-| 10 | **Lista de 20 lugares semente, com Nível 2 real** | "mundial" precisa de um começo concreto |
+| 10 | **Lista de 20 lugares semente, com Nível 2 real** | "mundial" precisa de um começo concreto — ✅ feito em 22/12/2026, ver PARTE N |
 | 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 |
 | 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria |
 | 13 | **A wikipédia das lacunas** | sai da estrutura do item 1, de graça |
@@ -1307,6 +1307,205 @@ força do que ela tinha.
 
 ---
 
+# PARTE N · Os 20 lugares semente — marco 10
+
+Feita em 22/12/2026. Esta parte **fecha a pergunta #3** da lista abaixo, que estava aberta
+desde o começo: *"Quais 20 lugares semente? Mesmo 'mundial' precisa de uma lista para o
+Nível 2."*
+
+A resposta fácil seria sentar e escrever vinte nomes. Uma lista assim não se defende numa
+reunião, não se audita e não se refaz no ano que vem sem a mesma pessoa. Então a lista saiu
+de duas fontes oficiais que se cruzam — e o cruzamento é a tese do produto inteiro.
+
+## N.1 O número que justifica o produto
+
+Antes da lista, o que a conta mostrou:
+
+> **Dos 57 municípios de categoria A do Mapa do Turismo Brasileiro — o topo do turismo do
+> país — 25 têm barragem de dano potencial alto dentro do próprio território.**
+>
+> Belo Horizonte tem treze. São Luís, doze. Brasília, seis. O dado está aberto há anos no
+> SNISB, e nenhum aplicativo de viagem diz isso a ninguém.
+
+É o melhor argumento de venda que este projeto produziu até agora, e não foi escrito: foi
+contado. No país inteiro são **3.997 barragens de dano potencial alto, em 1.451
+municípios**.
+
+"Dano potencial alto" é a classificação oficial do que acontece **se** romper — gente ou
+patrimônio abaixo. **Não é probabilidade de romper**, que é a categoria de risco, outra
+coluna do mesmo cadastro. Uma barragem novinha e bem mantida com uma cidade embaixo é dano
+potencial alto e risco baixo. Confundir as duas é a maneira mais fácil de assustar alguém
+com um dado que diz outra coisa, e por isso o molde escreve *"se romperem"* por extenso.
+
+## N.2 Por que nenhum critério sozinho serve
+
+As duas fontes falham de maneiras opostas, e isso ficou medido:
+
+| critério sozinho | o que dá | por que não serve |
+|---|---|---|
+| **só demanda turística** | São Paulo, Rio, Brasília, Salvador, Fortaleza… | dezoito capitais. Prova que capital tem gente, não que o produto tem razão de existir |
+| **só número de barragens** | Uruguaiana (84), Alegrete (69), São Borja (55), Dom Pedrito (46) | a fronteira do Rio Grande do Sul inteira: açudes de arroz, e o turista não está lá |
+
+Uruguaiana tem 84 barragens de dano potencial alto e 67 mil visitantes por ano. É o
+contraexemplo perfeito, e foi ele que matou o critério simples.
+
+## N.3 A regra, e as duas portas
+
+**Porta 1 — o cruzamento (16 lugares).** No Mapa do Turismo com demanda doméstica ≥ 200.000
+**e** ≥ 5 barragens de dano potencial alto no SNISB. Ordem: número de barragens, desempate
+por demanda. **Teto de 3 por UF**, senão a lista vira um retrato do Rio Grande do Sul e de
+Minas, e "mundial" começa torto.
+
+**Porta 2 — onde já fomos (4 lugares).** Mariana, Catas Altas, Recife e Capitólio não passam
+no corte — e são os lugares de maior cobertura do banco hoje, porque são os únicos com
+Nível 3: as 606 rotas, os pontos de encontro, as sirenes, a série do CEMIT. Deixá-los de
+fora seria escolher a regra contra o dado.
+
+Os cortes foram **medidos antes de escolhidos**, e estão no código para poderem ser mudados
+com a conta na mão:
+
+| corte | quantos | UFs | |
+|---|---|---|---|
+| demanda ≥ 200k, barragens ≥ 5 | 22 | 13 | ✅ escolhido |
+| demanda ≥ 200k, barragens ≥ 3 | 33 | 17 | largo demais |
+| demanda ≥ 500k, barragens ≥ 3 | 11 | 11 | curto demais |
+| demanda ≥ 150k, barragens ≥ 6 | 20 | 11 | menos diverso |
+
+## N.4 A lista
+
+| # | lugar | UF | cat. | barragens DPA | porta |
+|---|---|---|---|---|---|
+| 1 | Bagé | RS | C | 17 | cruzamento |
+| 2 | Ouro Preto | MG | B | 15 | cruzamento |
+| 3 | Belo Horizonte | MG | A | 13 | cruzamento |
+| 4 | Santa Maria | RS | B | 13 | cruzamento |
+| 5 | Parauapebas | PA | B | 13 | cruzamento |
+| 6 | São Luís | MA | A | 12 | cruzamento |
+| 7 | Sobral | CE | C | 12 | cruzamento |
+| 8 | Poços de Caldas | MG | B | 11 | cruzamento |
+| 9 | Marabá | PA | B | 9 | cruzamento |
+| 10 | Camaçari | BA | B | 9 | cruzamento |
+| 11 | Mata de São João | BA | A | 8 | cruzamento |
+| 12 | Caruaru | PE | B | 7 | cruzamento |
+| 13 | Rio Verde | GO | B | 7 | cruzamento |
+| 14 | Brasília | DF | A | 6 | cruzamento |
+| 15 | Londrina | PR | B | 6 | cruzamento |
+| 16 | Pelotas | RS | B | 6 | cruzamento |
+| 17 | Mariana | MG | B | 13 | já fomos |
+| 18 | Catas Altas | MG | C | 1 | já fomos |
+| 19 | Recife | PE | A | 0 | já fomos |
+| 20 | Capitólio | MG | C | 1 | já fomos |
+
+Dez estados. Cortados pelo teto por UF, e que entram primeiro se a lista crescer: Porto
+Seguro (BA), Campo Grande (MS), Caxias do Sul (RS), Campina Grande (PB), Palmas (TO) e Juiz
+de Fora (MG), todos com 5.
+
+**Bagé é o achado mais duro da lista:** 17 barragens de dano potencial alto e **nenhuma com
+plano de ação de emergência declarado** no cadastro. Isso não quer dizer que não exista
+plano — quer dizer que nenhum foi declarado, e é essa a frase que o molde usa.
+
+## N.5 O que foi preciso construir para a lista valer
+
+Uma lista de nomes não é entrega: o marco pede **Nível 2 real**. Até aqui o único trabalhador
+de Nível 2 que respondia fora dos três municípios do piloto era o do número de emergência.
+Entraram dois, os dois nacionais:
+
+- **`n2_barragem_br`** — as barragens de dano potencial alto do município, pelo SNISB, em
+  qualquer coordenada do Brasil. Diz quantas são e quantas não declararam PAE. **Não** diz
+  até onde a água chegaria: isso é a mancha, vem do PAEBM, é campo nosso e só existe em três
+  municípios. O trabalhador nunca produz a frase *"está fora da mancha"*, que é a única que
+  tranquiliza.
+- **`n2_socorro_br`** — as unidades que atendem pelo SUS no município, pelo CNES.
+
+## N.6 Três erros que esta etapa cometeu, e o que cada um ensinou
+
+Nenhum dos três foi erro de código que estoura. Os três produziam **frase falsa publicável**,
+que é a única categoria de defeito que este produto não pode ter.
+
+**1. O código IBGE que abriu o município errado.** A porta 2 era identificada por código, e
+o de Capitólio estava errado: `3113909` é Carmo da Cachoeira. O dicionário devolveu a linha
+sem reclamar e a lista saiu com um município de 4.510 visitantes no lugar do cânion. É a
+armadilha que o próprio arquivo documenta três telas acima de onde ela aconteceu. Agora o
+código tem de concordar com o nome, e a função morre se não concordar.
+
+**2. O acento que devolveu zero.** O SNISB foi consultado com
+`UPPER(ING_NM_MUNICIPIO)='BAGE'`, sem acento, porque é assim que se comparam nomes em todo o
+resto do projeto. O banco respondeu `{"count": 0}` — sem erro, sem aviso — e o relatório de
+Bagé saiu dizendo *"o cadastro nacional não registra nenhuma barragem de dano potencial alto
+em Bagé"*. Bagé tem dezessete. **Um cadastro que responde zero para a pergunta errada é pior
+do que um que recusa:** a frase falsa é publicável, soa tranquilizadora, e é exatamente a
+frase que não se pode errar. Agora pergunta-se com acento e, se vier zero, sem.
+
+**3. O campo que não vinha na lista.** O trabalhador do CNES procurava `tpSempreAberto` na
+lista do município para dizer *"há N unidades sempre abertas"*. Esse campo só existe na ficha
+individual. Não achando, concluiu que não havia nenhuma — e o relatório de Ouro Preto saiu
+dizendo que a cidade não tem unidade aberta de madrugada, com a Santa Casa aberta 24 horas a
+2,5 km da Praça Tiradentes. Agora o trabalhador afirma só o que a lista sustenta (quantas
+atendem pelo SUS) e **declara a lacuna em voz alta**; a resposta cheia é trabalho da ficha,
+que tem `postos_cnes.py`.
+
+> O padrão dos três: **ausência lida como negação**. Código errado → outro município;
+> consulta errada → zero; campo ausente → nenhum. Em cada caso o sistema tinha como saber que
+> não sabia, e respondeu como se soubesse.
+
+## N.7 A rodada dos vinte, e o limite que ela encontrou
+
+O relatório rodou nos vinte (`python3 -I dados/relatorio.py --semente`):
+
+> **20 dos 20 lugares têm pelo menos uma afirmação de Nível 2 publicável**, com média de 6,9
+> por lugar e 138 no total. **Nenhuma afirmação foi barrada por licença** — as fontes novas
+> entraram com a licença conferida antes de serem usadas.
+
+Por lugar, a cobertura vai de **5 afirmações de Nível 2** (Brasília) a **9** (Ouro Preto).
+Os três do piloto são os únicos com Nível 3: Ouro Preto e Mariana com 2, Catas Altas com 3.
+
+E a rodada encontrou outra coisa, que vale mais que o placar: foi a primeira vez que o
+projeto consultou as fontes **em escala**, e as duas gratuitas disseram não. Catorze falhas
+de clima com **429 Too Many Requests** do Open-Meteo e duas de emergência com **629** do
+Nominatim. Dezesseis falhas em vinte lugares, nenhuma por erro de código.
+
+**Pus uma pausa de 20 s entre lugares para reduzir a perda, e ela não reduziu:** a segunda
+rodada deu **18** falhas em vez de 16, e levou sete minutos a mais. O número está aqui porque
+foi medido, não porque convém. A explicação é que o limite do Open-Meteo não é de rajada, é
+de **janela longa** — a cota do dia. Espaçar não devolve cota.
+
+Isso não é defeito a consertar com `sleep`: é a PARTE I acontecendo na prática. O plano
+grátis do Open-Meteo é para uso **não comercial** (I.3) e a política do Nominatim proíbe
+consulta **sistemática** (I.2). **Vinte lugares já estouram a cota; um produto não cabe
+nela.** A solução tem nome no plano — índice próprio e clima pago ou local — e agora tem
+número para justificar o gasto.
+
+## N.8 As licenças, conferidas antes do uso
+
+| fonte | licença | como foi usada |
+|---|---|---|
+| **Categorização dos Municípios Turísticos** (MTur) | **ODbL**, declarada pelo portal (`odc-odbl`) | critério de seleção. Pela cláusula 4.5 c, *"Use of a Derivative Database internally within an organisation is not to the public"*. Sai a lista dos vinte e a categoria de cada um, atribuída; a tabela dos 3.285 municípios **não** é redistribuída |
+| **SNISB** (ANA) | **FATO_PUBLICADO** | o portal não declara licença nem termos — conferido na home e no serviço ArcGIS, que devolve `copyrightText` vazio. Dois fundamentos: o sistema é instituído pela **Lei nº 12.334/2010**, e o próprio portal diz *"O cidadão pode navegar livremente, fazer pesquisas, acompanhar a situação das barragens"*. Sai a contagem por município, não as 3.997 fichas |
+| **CNES** (Ministério da Saúde) | **FATO_PUBLICADO** | mesma análise de `docs/44` §4.6 |
+| **Nominatim** | ODbL | a coordenada aproximada, e nada mais |
+
+## N.9 O que a lista não mede, e está dito no arquivo
+
+A regra mede risco por **barragem**, porque é o único risco com cadastro nacional, por
+município, com classificação oficial de dano. Deslizamento tem carta do SGB em parte dos
+municípios; mar, trilha e doença não têm cadastro equivalente. **Um destino de praia entra
+por fluxo, não por risco medido** — e isso é lacuna da regra, não do lugar. Recife está na
+lista com zero barragens, pela porta 2.
+
+Duas outras, registradas no próprio JSON:
+
+- **A demanda é de 2017/2018.** É o dado mais novo que o MTur publicou em formato aberto; o
+  de 2019 existe só em XLS binário, e a plataforma viva do Mapa do Turismo aponta para
+  `localhost:8080` num arquivo de configuração publicado — está quebrada.
+- **Seis dos vinte pontos são o centróide do município, não da cidade.** O arquivo diz qual
+  é qual, por lugar, em `ponto.tipo`. A diferença não é pequena: em Ouro Preto são 17 km
+  entre um e outro.
+
+**Arquivos:** `dados/lugares_semente.py` → `dados/mapa/lugares-semente.json`;
+`site/dados/relatorios-semente.json` é a rodada dos vinte.
+
+---
+
 ## As perguntas que continuam abertas
 
 Não dá para fechar estas aqui sozinho:
@@ -1314,7 +1513,10 @@ Não dá para fechar estas aqui sozinho:
 1. **CNPJ.** Vender para pessoa física exige nota. Abre quando?
 2. **Quem revisa o texto de segurança em inglês e espanhol?** Molde traduzido resolve o
    número; não resolve a aula.
-3. **Quais 20 lugares semente?** Mesmo "mundial" precisa de uma lista para o Nível 2.
+3. ~~**Quais 20 lugares semente?** Mesmo "mundial" precisa de uma lista para o Nível 2.~~
+   **Respondida em 22/12/2026, na PARTE N:** saem do cruzamento entre a categorização do
+   Ministério do Turismo e as barragens de dano potencial alto do SNISB, por duas portas e
+   com teto por estado. Os vinte estão rodando, com 6,9 afirmações de Nível 2 cada.
 4. **A IA responde quando o banco está em silêncio?** Minha proposta: ela diz o que não sabe
    e aponta a fonte oficial — nunca preenche. Precisa de "sim" explícito.
 5. **Quem é o moderador da wikipédia?** Fila sem moderador é feed.

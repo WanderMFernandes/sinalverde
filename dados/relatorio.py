@@ -33,6 +33,7 @@ import math
 import os
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 
@@ -93,6 +94,20 @@ LIC = {
             "Survey; ver https://www.usgs.gov/information-policies-and-"
             "instructions/copyrights-and-credits",
     "paebm": "documento público do PAEBM; uso citado e atribuído",
+    # O SNISB não declara licença, termos nem aviso de direitos -- conferido
+    # em 22/12/2026 na home e no serviço ArcGIS, cujo `copyrightText` vem
+    # vazio. Vale o precedente do CNES e da lista de soro, e aqui com um
+    # argumento a mais: o sistema existe POR LEI e a lei o faz público.
+    "snisb": "FATO_PUBLICADO — o SNISB é instituído pela Lei nº 12.334/2010 "
+             "e o próprio portal declara que \"O cidadão pode navegar "
+             "livremente, fazer pesquisas, acompanhar a situação das "
+             "barragens\"; publicamos a contagem do município, não o "
+             "cadastro",
+    # Mesma análise de docs/44 §4.6: o portal do CNES não declara licença, e
+    # a lista de estabelecimentos é ato administrativo publicado.
+    "cnes": "FATO_PUBLICADO — o portal do CNES não declara licença; a lista "
+            "de estabelecimentos é ato administrativo publicado, citado e "
+            "atribuído ao Ministério da Saúde",
 }
 
 
@@ -113,11 +128,12 @@ def agora():
         timespec="seconds")
 
 
-def pega_json(url, tentativas=3, timeout=45):
+def pega_json(url, tentativas=3, timeout=45, extra=None):
     erro = None
+    cab = dict(UA, **(extra or {}))
     for n in range(tentativas):
         try:
-            req = urllib.request.Request(url, headers=UA)
+            req = urllib.request.Request(url, headers=cab)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.load(r)
         except Exception as e:                                 # noqa: BLE001
@@ -125,6 +141,42 @@ def pega_json(url, tentativas=3, timeout=45):
             if n < tentativas - 1:
                 time.sleep([1, 3][n])
     raise erro
+
+
+# ------------------------------------- os dois cadastros nacionais, e o IBGE
+SNISB_QUERY = ("https://portal1.snirh.gov.br/server/rest/services"
+               "/SNISB/Barragens_SNISB/MapServer/0/query")
+# O CNES pede o código IBGE SEM o dígito verificador: 3146107 vira 314610.
+CNES_LISTA = ("https://cnes.datasus.gov.br/services/estabelecimentos"
+              "?municipio=%s&page=0")
+IBGE_MUNICIPIOS = ("https://servicodados.ibge.gov.br/api/v1/localidades"
+                   "/estados/%s/municipios")
+
+_IBGE_CACHE = {}
+
+
+def _semacento(s):
+    """Para comparar nome de município entre cadastros que acentuam
+    diferente. Ver armadilha 2 de dados/lugares_semente.py."""
+    s = unicodedata.normalize("NFKD", str(s or ""))
+    return " ".join(s.encode("ascii", "ignore").decode().split())
+
+
+def _codigo_ibge(nome, uf):
+    """Código IBGE do município, pela lista oficial da UF.
+
+    Pela LISTA e não por busca de nome: município homônimo em UF diferente
+    existe (há cinco "Bonito"), e pedir por nome solto devolve o errado sem
+    erro nenhum. A lista inteira de uma UF tem algumas centenas de linhas e
+    fica em cache para a sessão."""
+    if uf not in _IBGE_CACHE:
+        try:
+            d = pega_json(IBGE_MUNICIPIOS % uf)
+        except Exception:                                      # noqa: BLE001
+            return None
+        _IBGE_CACHE[uf] = {_semacento(m["nome"]).upper(): str(m["id"])
+                           for m in d}
+    return _IBGE_CACHE[uf].get(_semacento(nome).upper())
 
 
 # =========================================================== NÍVEL 1 · terreno
@@ -403,9 +455,13 @@ def n2_emergencia(lugar, lon, lat):
     Nível 2 e não 1: existe porque aquele país publicou. A mesma conta não
     roda em outro continente -- é o teste do `docs/42`.
 
-    Hoje TODAS voltam com licença nula e por isso não vão para a tela.
-    Nenhuma das três páginas oficiais lidas concede reuso, e a do gov.br se
-    contradiz dentro dela mesma. Ver `dados/emergencia.py` e PARTE L."""
+    Até 21/12/2026 TODAS voltavam com licença nula e nenhuma ia para a
+    tela. Mudou: em 22/12 o 190, o 193 e o 197 foram achados citados por
+    extenso numa página do Governo de Minas, e o 192 numa do gov.br/saude.
+    Os quatro são FATO_PUBLICADO e saem na tela. A lacuna encolheu mas não
+    sumiu -- a fonte dos três primeiros é estadual e o número é nacional,
+    e é isso que a tela 24 da maquete diz. Ver `dados/emergencia.py`,
+    docs/44 §4.5 e PARTE L."""
     pais = _pais_de(lon, lat)
     if not pais:
         return []
@@ -417,6 +473,167 @@ def n2_emergencia(lugar, lon, lat):
             {"lugar": lugar, "servico": E.SERVICO[servico], "telefone": tel},
             nota=f"citação da fonte: {citacao}"))
     return saida
+
+
+# =============================================== NÍVEL 2 · barragem, nacional
+
+def _municipio_de(lon, lat):
+    """Município e UF pela geocodificação reversa.
+
+    Vale a mesma ressalva de `_pais_de`: é o Nominatim, um lugar de cada
+    vez, em protótipo. O produto precisa de índice próprio (docs/42, I.2).
+    """
+    url = ("https://nominatim.openstreetmap.org/reverse?format=jsonv2"
+           f"&lat={lat}&lon={lon}&zoom=10")
+    d = pega_json(url)
+    e = (d or {}).get("address") or {}
+    nome = (e.get("city") or e.get("town") or e.get("municipality")
+            or e.get("village"))
+    time.sleep(1.1)
+    return nome, e.get("ISO3166-2-lvl4", "").replace("BR-", "") or None
+
+
+def n2_barragem_br(lugar, lon, lat):
+    """As barragens de dano potencial alto do município, pelo SNISB.
+
+    POR QUE ISTO É NÍVEL 2 E NÃO NÍVEL 1
+    ------------------------------------
+    Não funciona em outro continente. O SNISB existe porque o Brasil abriu
+    o cadastro; o Peru e o Japão têm os seus, com outro esquema e outra
+    cobertura. É o teste do docs/42 aplicado à letra.
+
+    O QUE ELE DIZ, E O QUE ELE NÃO DIZ
+    ----------------------------------
+    Diz: existem N barragens classificadas como de dano potencial alto
+    neste município, e M delas não declararam plano de emergência.
+
+    NÃO diz até onde a água chegaria. Isso é a mancha, vem do PAEBM, é
+    campo nosso e só existe em três municípios. A diferença entre as duas
+    coisas é exatamente a diferença entre Nível 2 e Nível 3, e o relatório
+    tem de deixá-la visível -- por isso este trabalhador NUNCA produz a
+    frase "está fora da mancha", que é a única que tranquiliza.
+
+    A ARMADILHA DA PALAVRA "RISCO"
+    ------------------------------
+    DANO POTENCIAL ALTO não é "risco alto". É a classificação do que
+    acontece SE romper -- gente embaixo, patrimônio embaixo. A chance de
+    romper é a CATEGORIA DE RISCO, outra coluna do mesmo cadastro. Uma
+    barragem novinha, bem mantida, com uma cidade abaixo, é dano potencial
+    alto e categoria de risco baixa. Dizer "há 13 barragens de risco alto
+    em Belo Horizonte" seria assustar com um dado que diz outra coisa, e é
+    por isso que o molde escreve "se romperem" por extenso.
+    """
+    nome, uf = _municipio_de(lon, lat)
+    if not nome or not uf:
+        return []
+    campos = "BAR_NM_NOME,POSSUI_PAE,BAR_DS_CLASSE,CATEGORIA_RISCO"
+    # O ACENTO É OBRIGATÓRIO, E ISSO CUSTOU UMA FRASE FALSA.
+    #
+    # A primeira versão mandava UPPER(ING_NM_MUNICIPIO)='BAGE', sem acento,
+    # porque sem acento é como se comparam nomes em todo o resto do projeto.
+    # O banco respondeu `{"count": 0}` -- sem erro, sem aviso -- e o
+    # relatório de Bagé saiu dizendo "o cadastro nacional não registra
+    # nenhuma barragem de dano potencial alto em Bagé". Bagé tem dezessete.
+    #
+    # Um cadastro que responde zero para a pergunta errada é pior do que um
+    # que recusa: a frase falsa é publicável, soa tranquilizadora, e é
+    # exatamente a frase que não se pode errar num produto de risco.
+    #
+    # Então: pergunta-se COM acento, que é como o cadastro grava. E se vier
+    # zero, pergunta-se de novo sem, porque há registro gravado das duas
+    # maneiras no mesmo banco. Duas consultas é barato; uma frase falsa não.
+    itens = None
+    for tentativa in (nome, _semacento(nome)):
+        where = ("UPPER(DANO_POTENCIAL)='ALTO' "
+                 "AND UPPER(ING_NM_MUNICIPIO)='%s'" % tentativa.upper())
+        url = (SNISB_QUERY + "?" + urllib.parse.urlencode({
+            "where": where, "outFields": campos, "returnGeometry": "false",
+            "resultRecordCount": 2000, "f": "json"}))
+        d = pega_json(url)
+        if not d or d.get("error"):
+            return []
+        itens = [f["attributes"] for f in d.get("features", [])]
+        if itens:
+            break
+    fonte = A.fonte("SNISB — Sistema Nacional de Informações sobre "
+                    "Segurança de Barragens (ANA)",
+                    "https://www.snisb.gov.br/", agora()[:10])
+    vals = {"lugar": lugar, "municipio": nome}
+    if not itens:
+        return [A.afirma(lugar, "barragem", "sem_barragem_no_municipio", 2,
+                         fonte, LIC["snisb"], vals)]
+    saida = [A.afirma(
+        lugar, "barragem", "barragens_no_municipio", 2, fonte, LIC["snisb"],
+        dict(vals, unidade="barragens" if len(itens) > 1 else "barragem"),
+        numero=len(itens), unidade="barragens")]
+    sem_pae = sum(1 for i in itens
+                  if (i.get("POSSUI_PAE") or "").strip().upper() != "SIM")
+    if sem_pae:
+        saida.append(A.afirma(
+            lugar, "barragem", "barragens_sem_pae", 2, fonte, LIC["snisb"],
+            vals, numero=sem_pae, unidade="barragens"))
+    return saida
+
+
+# ================================================ NÍVEL 2 · socorro, nacional
+
+def n2_socorro_br(lugar, lon, lat):
+    """As unidades do SUS do município, pelo CNES.
+
+    O Nível 1 já dá "o hospital mais próximo está a 1,2 km", pelo OSM. Isto
+    é outra coisa e responde outra pergunta: o OSM diz que existe um prédio
+    com a etiqueta de hospital, posto por quem passou por ali; o CNES diz
+    que aquele estabelecimento está cadastrado no Ministério da Saúde e
+    atende pelo SUS. Para quem vai precisar, as duas frases não são
+    parecidas.
+
+    O que o cadastro não diz nesta consulta, e o relatório declara como
+    lacuna: quais ficam abertas de madrugada. Ver a nota no corpo.
+    """
+    nome, uf = _municipio_de(lon, lat)
+    if not nome or not uf:
+        return []
+    cod = _codigo_ibge(nome, uf)
+    if not cod:
+        return []
+    # O serviço recusa sem Referer -- achado de docs/44 §4.6.
+    d = pega_json(CNES_LISTA % cod[:6],
+                  extra={"Referer": "https://cnes.datasus.gov.br/pages/"
+                                    "estabelecimentos/consulta.jsp"})
+    if not isinstance(d, list):
+        return []
+    # O QUE A LISTA DÁ, E O QUE ELA NÃO DÁ.
+    #
+    # Este trabalhador queria dizer "há N unidades sempre abertas", que é a
+    # frase que importa a quem precisa chegar de madrugada. Não dá: a lista
+    # do município traz dez campos, e `tpSempreAberto` não é um deles -- ele
+    # só existe na ficha individual. Em Ouro Preto são 286 estabelecimentos,
+    # e 286 fichas por relatório é caro demais.
+    #
+    # A primeira versão não percebeu isso e, procurando um campo que não
+    # vinha, concluiu que nenhuma unidade era sempre aberta. O relatório de
+    # Ouro Preto saiu dizendo que a cidade não tem unidade aberta de
+    # madrugada, com a Santa Casa aberta vinte e quatro horas a dois
+    # quilômetros e meio da Praça Tiradentes.
+    #
+    # Agora o trabalhador afirma só o que a lista sustenta, e declara a
+    # lacuna em voz alta. Quem precisa da resposta cheia é a FICHA, e a
+    # ficha tem dados/postos_cnes.py, que baixa as fichas individuais.
+    sus = [e for e in d if (e.get("atendeSus") or "") == "S"]
+    fonte = A.fonte("CNES — Cadastro Nacional de Estabelecimentos de Saúde "
+                    "(Ministério da Saúde)",
+                    "https://cnes.datasus.gov.br/", agora()[:10])
+    vals = {"lugar": lugar}
+    if not sus:
+        return [A.afirma(lugar, "socorro", "sem_unidade_sus_no_municipio",
+                         2, fonte, LIC["cnes"], vals)]
+    return [
+        A.afirma(lugar, "socorro", "unidades_sus_no_municipio", 2, fonte,
+                 LIC["cnes"],
+                 dict(vals, unidade="unidades" if len(sus) > 1 else "unidade"),
+                 numero=len(sus), unidade="unidades"),
+        A.lacuna(lugar, "socorro", "lacuna_unidade_sempre_aberta"),
+    ]
 
 
 # ===================================================== NÍVEL 2 e 3 · o nosso
@@ -606,6 +823,11 @@ TRABALHADORES = (
     ("nível 1 · sismo", n1_sismo),
     ("nível 1 · socorro", n1_socorro),
     ("nível 2 · emergência", n2_emergencia),
+    # Os dois nacionais entram ANTES do de campo, e a ordem importa para
+    # quem lê o log: eles respondem em qualquer município do Brasil, e o de
+    # campo só nos três do piloto. Ver a lista em dados/lugares_semente.py.
+    ("nível 2 · barragem BR", n2_barragem_br),
+    ("nível 2 · socorro BR", n2_socorro_br),
     ("nível 2 e 3 · barragem", n23_barragem),
 )
 
@@ -668,6 +890,57 @@ DEMO = [
 ]
 
 
+SEMENTE = os.path.join(MAPA, "lugares-semente.json")
+
+# Segundos entre um lugar e o próximo numa rodada de vários. Ver a nota em
+# `principal`: é paliativo de protótipo, não solução.
+PAUSA_ENTRE_LUGARES = 20
+
+
+def alvos_semente():
+    """Os 20 lugares de dados/lugares_semente.py, prontos para gerar.
+
+    Lugar sem coordenada não entra: o Nível 1 inteiro depende dela, e um
+    relatório sem Nível 1 não mede nada."""
+    with open(SEMENTE, encoding="utf-8") as f:
+        doc = json.load(f)
+    fora = [l["nome"] for l in doc["lugares"] if not l.get("ponto")]
+    if fora:
+        print("sem coordenada, fora da rodada: %s" % ", ".join(fora),
+              file=sys.stderr)
+    return [("%s, %s" % (l["nome"], l["uf"]),
+             l["ponto"]["lon"], l["ponto"]["lat"])
+            for l in doc["lugares"] if l.get("ponto")]
+
+
+def placar(todos):
+    """Quanto de cada nível saiu em cada lugar — a medida da cobertura.
+
+    É esta tabela que responde se a lista dos vinte tem "Nível 2 real" ou
+    se tem só Nível 1 com nome bonito."""
+    print("\n%-26s %4s %4s %4s %4s %6s %s"
+          % ("LUGAR", "N1", "N2", "N3", "LAC", "BARRA", "FALHAS"))
+    for r in todos:
+        por = {1: 0, 2: 0, 3: 0}
+        lac = barra = 0
+        for a in r["afirmacoes"]:
+            if a.get("lacuna"):
+                lac += 1
+                continue
+            if not A.publicavel(a)[0]:
+                barra += 1
+                continue
+            por[a.get("nivel", 1)] = por.get(a.get("nivel", 1), 0) + 1
+        print("%-26s %4d %4d %4d %4d %6d %s"
+              % (r["lugar"], por[1], por[2], por[3], lac, barra,
+                 len(r["falhas"]) or ""))
+    com2 = sum(1 for r in todos
+               if any(a.get("nivel") == 2 and A.publicavel(a)[0]
+                      for a in r["afirmacoes"]))
+    print("\n%d dos %d lugares têm pelo menos uma afirmação de nível 2 "
+          "publicável." % (com2, len(todos)))
+
+
 def principal():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lugar")
@@ -675,19 +948,56 @@ def principal():
     ap.add_argument("--lat", type=float)
     ap.add_argument("--idioma", default="pt", choices=M.IDIOMAS)
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--semente", action="store_true",
+                    help="roda os 20 lugares de lugares-semente.json")
     ap.add_argument("--saida")
     a = ap.parse_args()
 
-    alvos = DEMO if a.demo else [(a.lugar, a.lon, a.lat)]
-    if not a.demo and (a.lugar is None or a.lon is None or a.lat is None):
-        ap.error("dê --lugar, --lon e --lat, ou use --demo")
+    if a.semente:
+        alvos = alvos_semente()
+    elif a.demo:
+        alvos = DEMO
+    else:
+        alvos = [(a.lugar, a.lon, a.lat)]
+    if not (a.demo or a.semente) and (a.lugar is None or a.lon is None
+                                      or a.lat is None):
+        ap.error("dê --lugar, --lon e --lat, ou use --demo ou --semente")
 
     todos = []
-    for nome, lon, lat in alvos:
+    for i, (nome, lon, lat) in enumerate(alvos):
+        # A PAUSA ENTRE LUGARES, E POR QUE ELA NÃO RESOLVE.
+        #
+        # A primeira rodada dos vinte foi a primeira vez que este projeto
+        # consultou as fontes EM ESCALA, e as duas gratuitas disseram não:
+        # 14 falhas de clima com 429 (Too Many Requests) do Open-Meteo e 2
+        # de emergência com 629 do Nominatim. Dezesseis falhas em vinte
+        # lugares, nenhuma por erro de código.
+        #
+        # Esta pausa foi posta para reduzir a perda, e NÃO REDUZIU: a
+        # segunda rodada, com 20 s entre lugares, deu 18 falhas em vez de
+        # 16. O número está aqui porque foi medido, não porque convém.
+        #
+        # A explicação é que o limite do Open-Meteo não é de rajada, é de
+        # janela longa -- a cota do dia. Espaçar não devolve cota; só faz a
+        # rodada demorar sete minutos a mais. A pausa fica porque não
+        # atrapalha e porque poupa o Nominatim, que tem limite por segundo.
+        #
+        # Isso não é defeito a consertar com sleep: é a PARTE I do docs/42
+        # acontecendo. O plano grátis do Open-Meteo é para uso NÃO
+        # comercial, e a política do Nominatim proíbe consulta sistemática.
+        # Vinte lugares já estouram a cota; um produto não cabe nela. A
+        # solução tem nome no plano: índice próprio (I.2) e plano pago ou
+        # base local de clima (I.3).
+        if i:
+            time.sleep(PAUSA_ENTRE_LUGARES)
         print(f"\n{nome}:", file=sys.stderr)
         rel = gera(nome, lon, lat)
         todos.append(rel)
-        imprime(rel, a.idioma)
+        if not a.semente:          # vinte relatórios inteiros não se leem
+            imprime(rel, a.idioma)
+
+    if a.semente:
+        placar(todos)
 
     if a.saida:
         os.makedirs(os.path.dirname(a.saida), exist_ok=True)

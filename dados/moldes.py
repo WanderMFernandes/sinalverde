@@ -39,6 +39,86 @@ AS REGRAS DE REDAÇÃO QUE ESTÃO CODIFICADAS AQUI
 # `exige_validacao`: sem validada_por, não é publicável (reservado para
 #                    moldes que afirmam algo como oficial).
 MOLDES = {
+    # --------------------------------------------- barragem, nível 2 nacional
+    # Estes três funcionam em QUALQUER município do Brasil, porque o SNISB é
+    # cadastro nacional. São o que separa "mundial calculado" de "nacional
+    # oficial" fora dos três municípios do piloto: não dizem até onde a água
+    # chegaria -- isso exige o PAEBM, que é campo nosso --, dizem que a
+    # estrutura existe, quantas são e o que o cadastro declara sobre elas.
+    #
+    # DANO POTENCIAL ALTO é a classificação oficial do que acontece SE
+    # romper. NÃO é probabilidade de romper, que é a categoria de risco, e
+    # confundir as duas é a maneira mais fácil de assustar alguém com um
+    # dado que não diz aquilo. O molde diz "se romper" por extenso, sempre.
+    "barragens_no_municipio": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "O cadastro nacional registra {numero} {unidade} em {lugar} "
+              "classificadas como de dano potencial alto — a classificação "
+              "oficial de que, se romperem, atingem gente ou patrimônio.",
+        "en": "The national register lists {numero} {unidade} in {lugar} "
+              "classified as high damage potential — the official rating "
+              "for dams that would reach people or property if they failed.",
+        "es": "El catastro nacional registra {numero} {unidade} en {lugar} "
+              "clasificadas como de daño potencial alto — la clasificación "
+              "oficial de que, si se rompen, alcanzan a gente o patrimonio.",
+    },
+    "barragens_sem_pae": {
+        "categoria": "barragem", "exige_numero": True,
+        "pt": "Dessas, {numero} não têm plano de ação de emergência "
+              "declarado no cadastro — o que não quer dizer que não exista, "
+              "e sim que não foi declarado.",
+        "en": "Of those, {numero} have no emergency action plan declared in "
+              "the register — which does not mean none exists, only that "
+              "none was declared.",
+        "es": "De esas, {numero} no tienen plan de acción de emergencia "
+              "declarado en el catastro — lo que no significa que no exista, "
+              "sino que no fue declarado.",
+    },
+    "sem_barragem_no_municipio": {
+        "categoria": "barragem",
+        "pt": "O cadastro nacional não registra nenhuma barragem de dano "
+              "potencial alto em {lugar}.",
+        "en": "The national register lists no high-damage-potential dam in "
+              "{lugar}.",
+        "es": "El catastro nacional no registra ninguna represa de daño "
+              "potencial alto en {lugar}.",
+    },
+    # ---------------------------------------------- socorro, nível 2 nacional
+    # O CNES diz se a unidade é sempre aberta; não diz se há médico na hora.
+    # O molde não promete atendimento, promete PORTA ABERTA -- e são coisas
+    # diferentes para quem está decidindo onde chegar.
+    "unidades_sus_no_municipio": {
+        "categoria": "socorro", "exige_numero": True,
+        "pt": "{lugar} tem {numero} {unidade} de saúde que atendem pelo "
+              "SUS, no cadastro do Ministério da Saúde.",
+        "en": "{lugar} has {numero} public-health {unidade} on the Health "
+              "Ministry register.",
+        "es": "{lugar} tiene {numero} {unidade} de salud de la red pública, "
+              "en el catastro del Ministerio de Salud.",
+    },
+    "sem_unidade_sus_no_municipio": {
+        "categoria": "socorro",
+        "pt": "O cadastro do Ministério da Saúde não registra unidade "
+              "atendendo pelo SUS em {lugar}.",
+        "en": "The Health Ministry register lists no public-health facility "
+              "in {lugar}.",
+        "es": "El catastro del Ministerio de Salud no registra unidades de "
+              "la red pública en {lugar}.",
+    },
+    "lacuna_unidade_sempre_aberta": {
+        "categoria": "socorro", "lacuna": True,
+        "pt": "Não sabemos quantas dessas unidades de {lugar} ficam abertas "
+              "de madrugada: o cadastro só diz isso na ficha de cada uma, e "
+              "a ficha é aberta quando o lugar entra no banco de verdade.",
+        "en": "We do not know how many of these facilities in {lugar} stay "
+              "open overnight: the register says so only on each one's own "
+              "record, which we open when the place properly enters the "
+              "database.",
+        "es": "No sabemos cuántas de esas unidades de {lugar} abren de "
+              "madrugada: el catastro lo dice solo en la ficha de cada una, "
+              "y esa ficha se abre cuando el lugar entra de verdad en el "
+              "banco.",
+    },
     # ------------------------------------------------------------ barragem
     "fora_da_mancha": {
         "categoria": "barragem", "exige_numero": True,

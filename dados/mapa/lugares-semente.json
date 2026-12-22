@@ -1,0 +1,514 @@
+{
+ "aviso": "A demanda doméstica é de 2017/2018: é o dado mais novo que o Ministério do Turismo publicou em formato aberto. A ordem dos destinos muda devagar, mas a lista deve ser refeita quando sair categorização nova.",
+ "fontes": [
+  {
+   "licenca": "ODbL (odc-odbl), declarada pelo portal",
+   "nome": "Ministério do Turismo — Categorização dos Municípios Turísticos",
+   "recorte": "2017/2018, o CSV mais recente publicado em dado aberto; o de 2019 existe só em XLS binário",
+   "url": "https://dados.turismo.gov.br/dataset/categorizacao",
+   "uso": "critério de seleção; a tabela dos 3.285 municípios não é redistribuída (ODbL 4.5 c, uso interno)"
+  },
+  {
+   "licenca": "FATO_PUBLICADO",
+   "nome": "SNISB — Sistema Nacional de Informações sobre Segurança de Barragens, ANA",
+   "porque": "o portal não declara licença nem termos; o sistema é instituído pela Lei nº 12.334/2010 e o próprio SNISB diz que \"O cidadão pode navegar livremente, fazer pesquisas, acompanhar a situação das barragens\"",
+   "url": "https://www.snisb.gov.br/",
+   "uso": "sai a contagem por município dos lugares da lista, não as 3.997 fichas do país"
+  },
+  {
+   "licenca": "ODbL — © colaboradores do OpenStreetMap",
+   "nome": "OpenStreetMap via Nominatim",
+   "url": "https://nominatim.openstreetmap.org/",
+   "uso": "a coordenada aproximada da sede"
+  }
+ ],
+ "lacuna": "A regra mede risco por BARRAGEM, porque é o único risco com cadastro nacional, por município, com classificação oficial de dano. Deslizamento tem carta do SGB só em parte dos municípios; mar, trilha e doença não têm cadastro equivalente. Um destino de praia entra por fluxo, não por risco medido — e isso é lacuna da regra, não do lugar.",
+ "lido_em": "2026-12-22",
+ "lugares": [
+  {
+   "barragens_com_pae_declarado": 0,
+   "barragens_dano_alto": 17,
+   "barragens_por_classe": {
+    "não declarada": 17
+   },
+   "categoria_mtur": "C",
+   "demanda_domestica": 274902,
+   "ibge": "4301602",
+   "nivel_3": null,
+   "nome": "Bagé",
+   "ponto": {
+    "lat": -31.33143,
+    "lon": -54.10628,
+    "osm": "relation/242547",
+    "place_rank": 16,
+    "tipo": "o município inteiro, não a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "RS"
+  },
+  {
+   "barragens_com_pae_declarado": 12,
+   "barragens_dano_alto": 15,
+   "barragens_por_classe": {
+    "B": 3,
+    "não declarada": 12
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 206293,
+   "ibge": "3146107",
+   "nivel_3": null,
+   "nome": "Ouro Preto",
+   "ponto": {
+    "lat": -20.38567,
+    "lon": -43.50362,
+    "osm": "relation/23135952",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "MG"
+  },
+  {
+   "barragens_com_pae_declarado": 1,
+   "barragens_dano_alto": 13,
+   "barragens_por_classe": {
+    "A": 11,
+    "não declarada": 2
+   },
+   "categoria_mtur": "A",
+   "demanda_domestica": 3327794,
+   "ibge": "3106200",
+   "nivel_3": null,
+   "nome": "Belo Horizonte",
+   "ponto": {
+    "lat": -19.92861,
+    "lon": -43.935,
+    "osm": "relation/368782",
+    "place_rank": 16,
+    "tipo": "o município inteiro, não a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "MG"
+  },
+  {
+   "barragens_com_pae_declarado": 0,
+   "barragens_dano_alto": 13,
+   "barragens_por_classe": {
+    "não declarada": 13
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 428404,
+   "ibge": "4316907",
+   "nivel_3": null,
+   "nome": "Santa Maria",
+   "ponto": {
+    "lat": -29.69631,
+    "lon": -53.78763,
+    "osm": "relation/4009232",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "RS"
+  },
+  {
+   "barragens_com_pae_declarado": 5,
+   "barragens_dano_alto": 13,
+   "barragens_por_classe": {
+    "A": 3,
+    "não declarada": 10
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 200040,
+   "ibge": "1505536",
+   "nivel_3": null,
+   "nome": "Parauapebas",
+   "ponto": {
+    "lat": -6.19872,
+    "lon": -50.4298,
+    "osm": "relation/6325633",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "PA"
+  },
+  {
+   "barragens_com_pae_declarado": 3,
+   "barragens_dano_alto": 12,
+   "barragens_por_classe": {
+    "A": 11,
+    "não declarada": 1
+   },
+   "categoria_mtur": "A",
+   "demanda_domestica": 1455665,
+   "ibge": "2111300",
+   "nivel_3": null,
+   "nome": "São Luís",
+   "ponto": {
+    "lat": -2.52953,
+    "lon": -44.29639,
+    "osm": "relation/22787434",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "MA"
+  },
+  {
+   "barragens_com_pae_declarado": 0,
+   "barragens_dano_alto": 12,
+   "barragens_por_classe": {
+    "A": 1,
+    "não declarada": 11
+   },
+   "categoria_mtur": "C",
+   "demanda_domestica": 246103,
+   "ibge": "2312908",
+   "nivel_3": null,
+   "nome": "Sobral",
+   "ponto": {
+    "lat": -3.68394,
+    "lon": -40.35625,
+    "osm": "relation/20595424",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "CE"
+  },
+  {
+   "barragens_com_pae_declarado": 8,
+   "barragens_dano_alto": 11,
+   "barragens_por_classe": {
+    "A": 1,
+    "B": 8,
+    "não declarada": 2
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 434995,
+   "ibge": "3151800",
+   "nivel_3": null,
+   "nome": "Poços de Caldas",
+   "ponto": {
+    "lat": -21.79003,
+    "lon": -46.56479,
+    "osm": "relation/22756698",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "MG"
+  },
+  {
+   "barragens_com_pae_declarado": 4,
+   "barragens_dano_alto": 9,
+   "barragens_por_classe": {
+    "A": 1,
+    "não declarada": 8
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 358588,
+   "ibge": "1504208",
+   "nivel_3": null,
+   "nome": "Marabá",
+   "ponto": {
+    "lat": -5.5255,
+    "lon": -49.9455,
+    "osm": "relation/6335290",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "PA"
+  },
+  {
+   "barragens_com_pae_declarado": 9,
+   "barragens_dano_alto": 9,
+   "barragens_por_classe": {
+    "A": 1,
+    "D": 2,
+    "não declarada": 6
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 271431,
+   "ibge": "2905701",
+   "nivel_3": null,
+   "nome": "Camaçari",
+   "ponto": {
+    "lat": -12.70163,
+    "lon": -38.26215,
+    "osm": "relation/6173731",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "BA"
+  },
+  {
+   "barragens_com_pae_declarado": 0,
+   "barragens_dano_alto": 8,
+   "barragens_por_classe": {
+    "D": 4,
+    "não declarada": 4
+   },
+   "categoria_mtur": "A",
+   "demanda_domestica": 228922,
+   "ibge": "2921005",
+   "nivel_3": null,
+   "nome": "Mata de São João",
+   "ponto": {
+    "lat": -12.46767,
+    "lon": -38.28803,
+    "osm": "relation/6234388",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "BA"
+  },
+  {
+   "barragens_com_pae_declarado": 0,
+   "barragens_dano_alto": 7,
+   "barragens_por_classe": {
+    "A": 5,
+    "não declarada": 2
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 693464,
+   "ibge": "2604106",
+   "nivel_3": null,
+   "nome": "Caruaru",
+   "ponto": {
+    "lat": -8.28693,
+    "lon": -35.96757,
+    "osm": "relation/6197102",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "PE"
+  },
+  {
+   "barragens_com_pae_declarado": 1,
+   "barragens_dano_alto": 7,
+   "barragens_por_classe": {
+    "A": 6,
+    "não declarada": 1
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 271653,
+   "ibge": "5218805",
+   "nivel_3": null,
+   "nome": "Rio Verde",
+   "ponto": {
+    "lat": -17.79213,
+    "lon": -50.91912,
+    "osm": "relation/22739836",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "GO"
+  },
+  {
+   "barragens_com_pae_declarado": 4,
+   "barragens_dano_alto": 6,
+   "barragens_por_classe": {
+    "não declarada": 6
+   },
+   "categoria_mtur": "A",
+   "demanda_domestica": 4332053,
+   "ibge": "5300108",
+   "nivel_3": null,
+   "nome": "Brasília",
+   "ponto": {
+    "lat": -15.79399,
+    "lon": -47.8828,
+    "osm": "node/34567423",
+    "place_rank": 15,
+    "tipo": "o município inteiro, não a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "DF"
+  },
+  {
+   "barragens_com_pae_declarado": 1,
+   "barragens_dano_alto": 6,
+   "barragens_por_classe": {
+    "A": 2,
+    "não declarada": 4
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 695250,
+   "ibge": "4113700",
+   "nivel_3": null,
+   "nome": "Londrina",
+   "ponto": {
+    "lat": -23.31129,
+    "lon": -51.1595,
+    "osm": "relation/297756",
+    "place_rank": 16,
+    "tipo": "o município inteiro, não a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "PR"
+  },
+  {
+   "barragens_com_pae_declarado": 0,
+   "barragens_dano_alto": 6,
+   "barragens_por_classe": {
+    "não declarada": 6
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 283409,
+   "ibge": "4314407",
+   "nivel_3": null,
+   "nome": "Pelotas",
+   "ponto": {
+    "lat": -31.76997,
+    "lon": -52.34102,
+    "osm": "relation/7036789",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "cruzamento",
+   "uf": "RS"
+  },
+  {
+   "barragens_com_pae_declarado": 13,
+   "barragens_dano_alto": 13,
+   "barragens_por_classe": {
+    "B": 3,
+    "não declarada": 10
+   },
+   "categoria_mtur": "B",
+   "demanda_domestica": 28962,
+   "ibge": "3140001",
+   "nivel_3": "as 606 rotas de fuga, os pontos de encontro e o PAEBM de Germano",
+   "nome": "Mariana",
+   "ponto": {
+    "lat": -20.37783,
+    "lon": -43.41633,
+    "osm": "relation/23135873",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "ja_fomos",
+   "uf": "MG"
+  },
+  {
+   "barragens_com_pae_declarado": 1,
+   "barragens_dano_alto": 1,
+   "barragens_por_classe": {
+    "não declarada": 1
+   },
+   "categoria_mtur": "C",
+   "demanda_domestica": null,
+   "ibge": "3115359",
+   "nivel_3": "a ZAS da Barragem Santana e as fichas dos distritos",
+   "nome": "Catas Altas",
+   "ponto": {
+    "lat": -20.07475,
+    "lon": -43.40817,
+    "osm": "relation/314834",
+    "place_rank": 16,
+    "tipo": "o município inteiro, não a cidade"
+   },
+   "porta": "ja_fomos",
+   "uf": "MG"
+  },
+  {
+   "barragens_com_pae_declarado": 0,
+   "barragens_dano_alto": 0,
+   "barragens_por_classe": {},
+   "categoria_mtur": "A",
+   "demanda_domestica": 3715522,
+   "ibge": "2611606",
+   "nivel_3": "a série do CEMIT de Boa Viagem e as 11 unidades do SUS do bairro",
+   "nome": "Recife",
+   "ponto": {
+    "lat": -8.05849,
+    "lon": -34.88482,
+    "osm": "relation/303585",
+    "place_rank": 16,
+    "tipo": "o município inteiro, não a cidade"
+   },
+   "porta": "ja_fomos",
+   "uf": "PE"
+  },
+  {
+   "barragens_com_pae_declarado": 1,
+   "barragens_dano_alto": 1,
+   "barragens_por_classe": {
+    "não declarada": 1
+   },
+   "categoria_mtur": "C",
+   "demanda_domestica": 10151,
+   "ibge": "3112802",
+   "nivel_3": "o aviso do INMET no cânion e o manual de virada de tempo",
+   "nome": "Capitólio",
+   "ponto": {
+    "lat": -20.6144,
+    "lon": -46.04884,
+    "osm": "relation/22756944",
+    "place_rank": 18,
+    "tipo": "a cidade"
+   },
+   "porta": "ja_fomos",
+   "uf": "MG"
+  }
+ ],
+ "o_que_a_conta_mostrou": {
+  "barragens_de_dano_alto_no_pais": 3997,
+  "categoria_a_com_barragem_de_dano_alto": 25,
+  "categoria_a_no_mtur": 57,
+  "cortados_pelo_teto_por_uf": [
+   {
+    "barragens_dano_alto": 5,
+    "nome": "Porto Seguro",
+    "uf": "BA"
+   },
+   {
+    "barragens_dano_alto": 5,
+    "nome": "Campo Grande",
+    "uf": "MS"
+   },
+   {
+    "barragens_dano_alto": 5,
+    "nome": "Caxias do Sul",
+    "uf": "RS"
+   },
+   {
+    "barragens_dano_alto": 5,
+    "nome": "Campina Grande",
+    "uf": "PB"
+   },
+   {
+    "barragens_dano_alto": 5,
+    "nome": "Palmas",
+    "uf": "TO"
+   },
+   {
+    "barragens_dano_alto": 5,
+    "nome": "Juiz de Fora",
+    "uf": "MG"
+   }
+  ],
+  "frase": "25 dos 57 municípios de maior fluxo turístico do Brasil têm barragem de dano potencial alto dentro do próprio território.",
+  "municipios_do_pais_com_pelo_menos_uma": 1451,
+  "passaram_no_corte": 22
+ },
+ "quantos": 20,
+ "regra": {
+  "cortes_considerados": {
+   "demanda>=150000 e barragens>=6": "20 municípios, 11 UFs",
+   "demanda>=200000 e barragens>=3": "33 municípios, 17 UFs",
+   "demanda>=200000 e barragens>=5": "22 municípios, 13 UFs — escolhido",
+   "demanda>=500000 e barragens>=3": "11 municípios, 11 UFs"
+  },
+  "porta_1_cruzamento": "no Mapa do Turismo com demanda doméstica >= 200000 E >= 5 barragens de dano potencial alto no SNISB; ordena por barragens, teto de 3 por UF, 16 vagas",
+  "porta_2_ja_fomos": "os lugares com Nível 3 nosso, que não passam no corte de demanda e ficariam de fora de uma regra só de número"
+ },
+ "tipo": "lugares-semente"
+}

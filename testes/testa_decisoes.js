@@ -60,11 +60,16 @@ const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
       `[2] a cobertura ${v}% está digitada no HTML`));
 
   /* [3] toda decisão: o que trava, opções, UMA recomendação */
+  const CHAVE = /\{[a-z_]+\}/;
   D.decisoes.forEach(d => {
     c(d.trava && d.trava.length > 40,
       `[${d.id}] sem dizer o que trava`);
-    c(!/\{[a-z_]+\}/.test(d.trava),
-      `[${d.id}] chave de número não trocada no texto do que trava`);
+    /* TODO campo de texto, não os dois que eu lembrei: um "{pior}%" ficou
+       cru no título de uma decisão e foi publicado, porque a checagem
+       olhava só "trava" e "p". */
+    ["pergunta", "trava", "sem_decidir"].forEach(campo =>
+      c(!CHAVE.test(d[campo] || ""),
+        `[${d.id}] chave de número não trocada em "${campo}": ${d[campo]}`));
     c(d.opcoes.length >= 2,
       `[${d.id}] com menos de duas opções não é decisão`);
     const recs = d.opcoes.filter(o => o.rec).length;
@@ -73,8 +78,9 @@ const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
     d.opcoes.forEach((o, i) => {
       c(o.t && o.c && o.p,
         `[${d.id}] opção ${i + 1} sem título, custo ou porquê`);
-      c(!/\{[a-z_]+\}/.test(o.p),
-        `[${d.id}] opção ${i + 1} com chave não trocada`);
+      ["t", "c", "p"].forEach(campo =>
+        c(!CHAVE.test(o[campo] || ""),
+          `[${d.id}] opção ${i + 1}: chave não trocada em "${campo}"`));
     });
   });
 
@@ -127,6 +133,11 @@ const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
   c(tela.vazios === 0, `[7] ${tela.vazios} caixas vazias`);
 
   c(erros.length === 0, "[8] erro de console: " + erros.join(" | "));
+
+  /* a rede por baixo das checagens por campo: nada de "{chave}" na tela */
+  const cru = (await p.evaluate(() => document.body.innerText))
+    .match(/\{[a-z_]+\}/g);
+  c(!cru, "[3] chave de número crua na tela: " + (cru || []).join(", "));
 
   /* [9] a página não apressa o projeto para um estágio em que ele não está */
   const AGORA = /\b(agora|j[áa]|imediat|urgent|hoje mesmo|quanto antes)\b/i;

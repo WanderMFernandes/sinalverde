@@ -321,9 +321,15 @@ def monta():
     fora = []
     for d in DECISOES:
         d = json.loads(json.dumps(d))     # cópia
-        d["trava"] = d["trava"].format(**n)
+        # TODOS os campos de texto, não só dois: a primeira versão trocava
+        # as chaves em "trava" e em "p", e um "{pior}%" ficou cru no título
+        # de uma decisão, na tela, publicado. Trocar em tudo e cobrar isso
+        # no teste é mais barato do que lembrar a lista certa de campos.
+        for campo in ("pergunta", "trava", "sem_decidir"):
+            d[campo] = d[campo].format(**n)
         for o in d["opcoes"]:
-            o["p"] = o["p"].format(**n)
+            for campo in ("t", "c", "p"):
+                o[campo] = o[campo].format(**n)
             o.setdefault("rec", False)
         d.setdefault("custa", False)
         fora.append(d)

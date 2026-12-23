@@ -162,7 +162,7 @@ window.DECISOES = {
    "id": 9,
    "grupo": "reuniao",
    "doc": "pergunta 9 · PARTE K.6",
-   "pergunta": "Dá para vender um lugar que é {pior}% lacuna?",
+   "pergunta": "Dá para vender um lugar que é 53% lacuna?",
    "trava": "A ficha de Kyoto é 53% lacuna; a de Antônio Pereira, 29%. A peça paga JÁ recusa a venda onde sabe pouco — falta decidir onde fica o corte.",
    "opcoes": [
     {

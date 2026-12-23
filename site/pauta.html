@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pauta — reunião de janeiro com o Fábio</title>
+<!--
+  A PAUTA DA REUNIÃO DE JANEIRO.
+
+  Esta página não é para ler antes: é para ficar ABERTA DURANTE. Daí o
+  desenho: minuto grande à esquerda, a frase de abertura em destaque, e o
+  botão que abre a tela daquele momento. Quem conduz olha de relance.
+
+  TRÊS DECISÕES, e o motivo:
+
+  1. MOSTRAR ANTES DE EXPLICAR. Os primeiros 18 minutos não têm slide --
+     têm tela. Quem explica primeiro pede confiança; quem mostra primeiro
+     a dispensa.
+
+  2. COMEÇAR PELA FRASE DELE. O Fábio disse que deixou de ir a Mariana
+     achando que a barragem destruiu a cidade. A escuta achou esse medo no
+     autocomplete e o banco responde com fonte. É o produto inteiro em dez
+     segundos, usando o que o próprio interlocutor trouxe.
+
+  3. DIZER O QUE NÃO ENTRA. Nove das treze decisões esperam venda ou
+     escala. Listá-las como fora da pauta protege o tempo das quatro que
+     importam.
+
+  A seção das perguntas difíceis existe porque a reunião não é um
+  monólogo: são as quatro que um mentor faz, com a resposta curta pronta e
+  o cuidado de cada uma.
+
+  Todo número vem de dados/pauta.py, lido do banco.
+-->
+<style>
+:root{
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  --verde-fundo:#E6F2EA;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --azul:#257de0; --azul-escuro:#174f91; --azul-fundo:#E4EFFB;
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
+  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:18px; --r-sm:12px;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{background:var(--bg); font-family:var(--body); color:var(--ink);
+  line-height:1.5; padding-bottom:70px}
+.faixa{max-width:1000px; margin:0 auto; padding:0 26px}
+header{padding:52px 0 4px}
+.selo{font-family:var(--display); font-size:.78rem; font-weight:800;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--verde)}
+h1{font-family:var(--display); font-size:3rem; line-height:1.05;
+  letter-spacing:-.03em; font-weight:800; margin:10px 0 10px}
+h2{font-family:var(--display); font-size:1.5rem; line-height:1.15;
+  letter-spacing:-.02em; font-weight:800}
+.sub{font-size:1.1rem; color:var(--ink-2); max-width:62ch}
+
+/* a régua de tempo */
+.regua{display:flex; gap:3px; margin:26px 0 6px; height:38px}
+.regua div{border-radius:7px; display:flex; align-items:center;
+  justify-content:center; font-family:var(--display); font-size:.82rem;
+  color:#fff; letter-spacing:.02em}
+.regua .mostrar{background:var(--verde)}
+.regua .perguntar{background:var(--laranja)}
+.regua .combinar{background:var(--ink-3)}
+.reglen{display:flex; justify-content:space-between; font-size:.8rem;
+  color:var(--ink-3)}
+
+.bloco{margin-top:40px}
+.bcab{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+  padding-bottom:9px; border-bottom:2px solid var(--rule-forte);
+  margin-bottom:15px}
+.bcab .q{font-family:var(--display); font-size:.78rem; font-weight:800;
+  letter-spacing:.08em; text-transform:uppercase; color:#fff;
+  border-radius:20px; padding:3px 11px; background:var(--ink-3)}
+.bcab.mostrar .q{background:var(--verde)}
+.bcab.perguntar .q{background:var(--laranja)}
+.bcab .s{font-size:.9rem; color:var(--ink-2)}
+
+.mom{display:grid; grid-template-columns:74px 1fr; gap:18px;
+  background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r); padding:19px 22px; margin-bottom:12px}
+.mom .t{text-align:right; padding-top:2px}
+.mom .t b{font-family:var(--display); font-size:2rem; font-weight:800;
+  line-height:.9; letter-spacing:-.03em; display:block}
+.mom .t span{font-size:.72rem; color:var(--ink-3)}
+.mom h3{font-family:var(--display); font-size:1.22rem; line-height:1.2;
+  letter-spacing:-.016em; margin-bottom:9px}
+.fala{font-size:1.04rem; line-height:1.45; color:var(--verde-escuro);
+  background:var(--verde-fundo); border-radius:var(--r-sm);
+  padding:12px 16px; margin-bottom:10px}
+.mostra{font-size:.92rem; color:var(--ink-2); margin-bottom:8px}
+.mostra b{font-family:var(--display); color:var(--ink)}
+.porque{font-size:.82rem; color:var(--ink-3); font-style:italic;
+  padding-left:11px; border-left:3px solid var(--rule-forte)}
+.abre{display:inline-block; margin-top:10px; font-family:var(--display);
+  font-size:.85rem; text-decoration:none; color:#fff; background:var(--verde);
+  border-radius:20px; padding:6px 15px}
+.abre:hover{background:var(--verde-escuro)}
+
+.dif{background:var(--surface); border:1px solid var(--rule);
+  border-left:4px solid var(--azul); border-radius:var(--r-sm);
+  padding:15px 19px; margin-bottom:10px}
+.dif .p{font-family:var(--display); font-size:1.05rem; margin-bottom:6px}
+.dif .r{font-size:.93rem; color:var(--ink-2); margin-bottom:7px}
+.dif .c{font-size:.82rem; color:var(--azul-escuro);
+  background:var(--azul-fundo); border-radius:8px; padding:7px 12px}
+.dif .c b{font-family:var(--display)}
+
+.fora{background:var(--surface-2); border-radius:var(--r);
+  padding:18px 22px; margin-top:16px}
+.fora ul{margin:9px 0 0 19px; font-size:.92rem; color:var(--ink-2)}
+.fora li{margin-bottom:4px}
+@media (max-width:760px){ h1{font-size:2rem} .mom{grid-template-columns:1fr}
+  .mom .t{text-align:left} .mom .t b{display:inline} }
+@media print{ body{background:#fff} .abre{display:none} }
+</style>
+</head>
+<body>
+<div class="faixa">
+
+<header>
+  <div class="selo">Reunião pré-MVP · janeiro</div>
+  <h1>Mostrar primeiro. Perguntar depois.</h1>
+  <p class="sub">Os primeiros <b id="m-mostrar"></b> minutos não têm slide:
+  têm tela. Quem explica primeiro pede confiança — quem mostra primeiro
+  dispensa.</p>
+  <div class="regua" id="regua"></div>
+  <div class="reglen"><span>início</span><span id="fim"></span></div>
+</header>
+
+<div id="blocos"></div>
+
+<section class="bloco">
+  <div class="bcab"><span class="q">4</span>
+    <h2>As perguntas que ele vai fazer</h2>
+    <span class="s">Com a resposta curta pronta, e o cuidado de cada uma.</span>
+  </div>
+  <div id="dificeis"></div>
+</section>
+
+<section class="fora">
+  <h2 style="font-size:1.18rem">O que NÃO entra na pauta</h2>
+  <p style="font-size:.92rem; color:var(--ink-2); margin-top:5px">Nove das
+  treze decisões esperam venda ou escala. Listá-las aqui protege o tempo
+  das quatro que importam.</p>
+  <ul id="fora"></ul>
+</section>
+
+</div>
+
+<script src="dados/pauta.js"></script>
+<script>
+(function(){
+"use strict";
+var P = window.PAUTA; if(!P) return;
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+var doBloco = function(b){
+  return P.momentos.filter(function(m){ return m.bloco === b; }); };
+
+/* A RÉGUA. Largura proporcional ao tempo: um bloco que ocupa metade da
+   reunião ocupa metade da barra, e fica claro de relance que a conversa
+   é maior que a demonstração. */
+$("regua").innerHTML = P.blocos.map(function(b){
+  return '<div class="' + b.id + '" style="flex:' + b.min + '">' +
+    esc(b.titulo) + " &middot; " + b.min + "min</div>"; }).join("");
+$("fim").textContent = P.minutos + " minutos";
+$("m-mostrar").textContent =
+  (P.blocos.filter(function(b){ return b.id === "mostrar"; })[0] || {}).min;
+
+$("blocos").innerHTML = P.blocos.map(function(b){
+  var lista = doBloco(b.id);
+  if(!lista.length) return "";
+  return '<section class="bloco"><div class="bcab ' + b.id + '">' +
+    '<span class="q">' + b.min + '&nbsp;min</span>' +
+    '<h2>' + esc(b.titulo) + '</h2>' +
+    '<span class="s">' + esc(b.sub) + '</span></div>' +
+    lista.map(function(m){
+      return '<div class="mom"><div class="t"><b>' + m.min +
+        '</b><span>minutos</span></div><div>' +
+        '<h3>' + esc(m.titulo) + '</h3>' +
+        '<div class="fala">' + esc(m.fala) + '</div>' +
+        '<div class="mostra">' + esc(m.mostra) + '</div>' +
+        '<div class="porque">' + esc(m.porque) + '</div>' +
+        (m.abre ? '<a class="abre" href="' + esc(m.abre) +
+          '" target="_blank" rel="noopener">Abrir ' + esc(m.abre) +
+          ' &rarr;</a>' : "") +
+        '</div></div>'; }).join("") + '</section>';
+}).join("");
+
+$("dificeis").innerHTML = P.dificeis.map(function(d){
+  return '<div class="dif"><div class="p">' + esc(d.p) + '</div>' +
+    '<div class="r">' + esc(d.r) + '</div>' +
+    '<div class="c"><b>Cuidado:</b> ' + esc(d.cuidado) + '</div></div>';
+}).join("");
+
+$("fora").innerHTML = P.fora.map(function(f){
+  return "<li>" + esc(f) + "</li>"; }).join("");
+})();
+</script>
+</body>
+</html>

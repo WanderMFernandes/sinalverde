@@ -2090,6 +2090,42 @@ garantia. **É um passo seu, não meu.**
 
 ---
 
+## A pauta da reunião de janeiro
+
+Gerada por `dados/pauta.py`, na tela em `site/pauta.html`, teste
+`testes/testa_pauta.js` (73 checagens). **55 minutos**, e a estrutura é a
+tese do produto aplicada à própria reunião:
+
+| | |
+|---|---|
+| **18 min** | **Mostrar.** Sem slide e sem introdução: abrir a tela. |
+| **30 min** | **As quatro perguntas.** Uma por vez, com o material aberto. |
+| **7 min** | **Combinar.** O que sai daqui, e quem faz o quê. |
+
+**Começa pela frase do próprio Fábio** — *"deixei de ir a Mariana porque
+achei que a barragem destruiu a cidade"* — porque a escuta achou esse medo
+no autocomplete (`mariana mg desastre`) e o banco responde com as 13
+barragens do SNISB, consultadas em 22/12/2026. É o produto inteiro em dez
+segundos, usando o que o próprio interlocutor trouxe: ninguém precisa
+acreditar em nós para acreditar na própria frase.
+
+**A ordem é mostrar antes de explicar.** Quem explica primeiro pede
+confiança; quem mostra primeiro a dispensa.
+
+**Quatro perguntas difíceis vêm com resposta curta e um cuidado cada**
+("quem paga?", "isso já não existe?", "e se o dado estiver errado?",
+"vocês não assumem responsabilidade legal?"). O cuidado existe porque a
+resposta sozinha é o que faz prometer demais — e o teste cobra os dois.
+
+**O que NÃO entra na pauta está listado**: as nove decisões que esperam
+venda ou escala, mais a marca. Listá-las protege o tempo das quatro.
+
+Travas do teste que merecem nota: nenhuma página que a pauta manda abrir
+pode faltar (404 durante a reunião), o tempo tem de fechar bloco a bloco,
+toda abertura tem de ser **fala entre aspas** e não tópico (tópico vira
+improviso, e improviso sobre risco erra), e nenhuma data em formato ISO —
+ninguém lê "dois mil e vinte e seis traço doze" em voz alta.
+
 ## As perguntas que continuam abertas
 
 > **Em 23/12/2026 esta lista deixou de ser o rodapé do plano e virou o plano.**

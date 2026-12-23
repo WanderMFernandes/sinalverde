@@ -137,9 +137,23 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
 
 <div id="grupos"></div>
 
+<!-- A ponte para a pauta: quatro destas viram conversa em janeiro, e a
+     página que organiza essa conversa existe. -->
+<section style="margin-top:40px; background:var(--surface);
+  border:2px solid var(--laranja); border-radius:var(--r); padding:22px 26px">
+  <h2 style="font-size:1.3rem">As quatro primeiras já têm hora marcada</h2>
+  <p style="font-size:.97rem; color:var(--ink-2); margin:7px 0 13px"
+     id="ponte-p"></p>
+  <a href="pauta.html" style="font-family:var(--display); font-size:.9rem;
+    text-decoration:none; color:#fff; background:var(--laranja);
+    border-radius:20px; padding:8px 17px; display:inline-block">Ver a pauta
+    da reuni&atilde;o &rarr;</a>
+</section>
+
 </div>
 
 <script src="dados/decisoes.js"></script>
+<script src="dados/pauta.js"></script>
 <script>
 (function(){
 "use strict";
@@ -205,6 +219,20 @@ $("grupos").innerHTML = D.grupos.map(function(g){
         esc(d.sem_decidir) + '</div></div>'; }).join("") +
     '</section>';
 }).join("");
+
+/* A PONTE. O número de minutos sai da pauta, não daqui. */
+(function(){
+  var el = document.getElementById("ponte-p");
+  if(!el || !window.PAUTA) return;
+  var P = window.PAUTA;
+  el.innerHTML = "A reuni&atilde;o pr&eacute;-MVP com o F&aacute;bio, em " +
+    "janeiro: <b>" + P.minutos + " minutos</b>, dos quais os " +
+    "<b>" + P.blocos[0].min + " primeiros sem um slide</b> — s&oacute; " +
+    "tela. As quatro perguntas t&ecirc;m <b>" +
+    P.momentos.filter(function(m){ return m.bloco === "perguntar"; })
+      .reduce(function(t, m){ return t + m.min; }, 0) +
+    " minutos</b> reservados.";
+})();
 })();
 </script>
 </body>

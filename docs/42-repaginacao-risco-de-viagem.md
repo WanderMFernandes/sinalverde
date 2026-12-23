@@ -354,7 +354,9 @@ autossalvamento" certo.
 
 O nome não é o primeiro passo; é consequência de três decisões ainda abertas:
 
-1. **uma marca ou duas?** Turista, escola e prefeitura são três compradores. Uma marca que
+1. ~~**uma marca ou duas?**~~ **Respondida em 23/12/2026, na PARTE Q.3: uma.** O que muda
+   entre turista, escola e prefeitura não é o tom da marca — é o número que ela abriga.
+   Turista, escola e prefeitura são três compradores. Uma marca que
    fala com turista ("sua viagem tranquila") soa frívola numa licitação de Defesa Civil;
 2. **o nome precisa funcionar em pt, en e es** — decisão já tomada na pergunta 4. Isso
    empurra para **uma palavra**, não uma frase, e para som que não quebre em espanhol;
@@ -406,7 +408,7 @@ técnica deste plano:
 | 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 — ✅ a peça feita em 22/12/2026, ver PARTE O; o pagamento em si espera CNPJ |
 | 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria — ✅ esquistossomose, 23/12/2026, ver PARTE P |
 | 13 | **A wikipédia das lacunas** | sai da estrutura do item 1, de graça |
-| 14 | **Marca e nome** | depois das três decisões da Parte F |
+| 14 | **Marca e nome** | depois das três decisões da Parte F — ✅ 23/12/2026, três nomes desenhados, ver PARTE Q; falta a busca no INPI |
 
 Os itens 1 a 6 são o MVP. Do 7 ao 11 é o que o transforma em receita. Do 12 ao 14 é a
 empresa.
@@ -1735,6 +1737,76 @@ A tela 7 diz isso em desenho, não em parágrafo: dois cadernos lado a lado, **2
 **qualquer município do Brasil**: 2.417 têm registro. `testes/testa_aula.js`, 52 checagens.
 O link mora no fim da porta de entrada, não entre as abas, porque **quem compra educação é
 a Secretaria, não o turista** (D.2).
+
+---
+
+# PARTE Q · A marca, e o nome que quebra a própria regra — marco 14
+
+Feita em 23/12/2026. A PARTE F tinha adiado o nome até três decisões estarem tomadas.
+Duas estão; e ao retomar apareceu uma coisa que não está em documento nenhum:
+
+> ## O produto se chama **Rota Segura**, e o `docs/41` proíbe a palavra "seguro".
+>
+> A regra não tem exceção — nem entre aspas, nem com a fonte do lado. Ela derrubou a
+> citação do PAEBM na capa da ficha paga em 22/12. E o produto que a aplica carrega a
+> palavra no nome.
+
+**"Sinal Verde" tem a versão silenciosa do mesmo problema.** Sinal verde quer dizer *pode
+ir*: é promessa de segurança por outro caminho, e vinda de um produto cujo trabalho é
+dizer o que não sabe. Nenhum dos dois sobrevive à própria norma.
+
+## Q.1 A condição que elimina quase tudo
+
+A PARTE F deixou três condições. A terceira é a difícil:
+
+> *"a estética tem que suportar a regra do número. Marca de risco que usa vermelho e
+> sirene contradiz o objetivo de tranquilizar; marca que usa só verde e sol contradiz a
+> regra de nunca dizer 'seguro'. O sistema visual precisa de um lugar para **o número**."*
+
+A saída é não ilustrar risco nenhum:
+
+> **O símbolo não representa o perigo. Ele mede.**
+> Um instrumento de medida não assusta nem promete — e tem, por construção, onde escrever
+> o número.
+
+## Q.2 Os três nomes
+
+| | o que é | serve | pega |
+|---|---|---|---|
+| **COTA** ← recomendado | a altura de um ponto em relação a uma referência | é a palavra que o projeto **já usa** no dado mais valioso que tem: *"o terreno está 4 m acima"* | em português também é parcela |
+| **MARCO** | o marco geodésico: ponto medido e **publicado** | institucional; ecoa *landmark* e *benchmark* | nome próprio comum atrapalha busca e registro |
+| **MIRA** | a régua graduada que o topógrafo lê | a mais curta; em espanhol é também *olhe* | é também a mira de uma arma |
+
+**COTA** porque é medida e não veredito, soa séria numa licitação e neutra para o turista,
+é a mesma palavra em espanhol, e em inglês não significa nada — o que para registro é
+vantagem, não defeito.
+
+## Q.3 Uma marca, três vozes
+
+A resposta à pergunta aberta #1 (*"uma marca ou duas?"*) é **uma**. O que muda entre o
+turista, a escola e a prefeitura não é o tom da marca: **é o número que ela abriga.** No
+app, `+4 m`. Na ficha, `15 com fonte / 8 lacunas`. No ofício, `Lacunas declaradas: 8`.
+
+A palheta não muda: já é normativa e já passou por todas as peças.
+
+## Q.4 O erro que o próprio desenho cometeu
+
+A primeira versão do símbolo era um triângulo apoiado na base com um ponto no meio — ou
+seja, **um triângulo de advertência**, que o `base.css` proíbe como elemento principal em
+todas as letras. O desenho contradizia a norma do produto na primeira coisa que alguém vê.
+
+A marca de cota do desenho técnico é o oposto: **vértice para baixo**, tocando o ponto
+medido, metade preenchida. Aponta em vez de advertir. É uma diferença de 180° que decide
+se o símbolo acalma ou assusta.
+
+## Q.5 O que falta, e não é decisão de desenho
+
+**A busca de anterioridade no INPI** — classes 9 (software), 41 (educação) e 42 (serviços
+de tecnologia) — só se faz no sistema deles, com login. Nenhum nome acima deve virar
+papelaria antes disso, e nome curto e não descritivo tem mais chance de passar, não
+garantia. **É um passo seu, não meu.**
+
+**Arquivo:** `site/marca.html`. O `docs/17` ficou com um aviso no topo apontando para cá.
 
 ---
 

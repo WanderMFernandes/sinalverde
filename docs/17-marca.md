@@ -3,6 +3,22 @@
 > A marca do hackathon é boa. Este documento registra o que já existe e resolve a única
 > decisão de arquitetura de marca que está em aberto.
 
+> ## ⚠ REVISTO EM 23/12/2026 — a arquitetura abaixo não sobrevive à norma do produto
+>
+> Este documento recomenda **Sinal Verde** como marca-mãe e **Rota Segura** como produto
+> de evacuação. Depois dele, o `docs/41` fixou a regra que governa toda peça que
+> publicamos: **a palavra "seguro" só pode existir sendo negada.**
+>
+> Ou seja: a ficha paga, a aula e o relatório são proibidos de dizer "seguro", e o produto
+> se chama **Rota Segura**. "Sinal Verde" tem a versão silenciosa do mesmo problema —
+> sinal verde quer dizer *pode ir*, que é promessa de segurança por outro caminho.
+>
+> Três nomes novos, desenhados e aplicados, estão em `site/marca.html`, e a conversa
+> inteira na **PARTE Q do `docs/42`**. O mascote e a palheta não são afetados.
+>
+> O que continua valendo deste documento: a recomendação de **registrar no INPI** (classes
+> 9, 41 e 42) e de **fazer busca de anterioridade antes de qualquer papelaria**.
+
 ---
 
 ## Arquitetura de marca — a decisão

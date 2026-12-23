@@ -403,7 +403,7 @@ técnica deste plano:
 | 6 | **Relatório v0 na tela, um lugar, grátis** | para ter o que mostrar e o que medir |
 | 7 | **Licença conferida na origem, fonte por fonte** | porta de entrada obrigatória para cobrar |
 | 8 | **A skill de captação** | só agora: ela precisa do esquema do item 1 para preencher |
-| 9 | **O trabalhador de escuta** (Parte H): autocomplete, Trends, Keyword Planner, Reddit, notícia local | descobre o medo que não está em documento oficial; define a fila de lugares e alimenta as lacunas. Escreve `nota` e `lacuna`, nunca `numero` |
+| 9 | **O trabalhador de escuta** (Parte H): autocomplete, Trends, Keyword Planner, Reddit, notícia local | descobre o medo que não está em documento oficial; define a fila de lugares e alimenta as lacunas. Escreve `nota` e `lacuna`, nunca `numero` — ✅ 23/12/2026, PARTE T |
 | 10 | **Lista de 20 lugares semente, com Nível 2 real** | "mundial" precisa de um começo concreto — ✅ feito em 22/12/2026, ver PARTE N |
 | 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 — ✅ a peça feita em 22/12/2026, ver PARTE O; o pagamento em si espera CNPJ |
 | 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria — ✅ esquistossomose, 23/12/2026, ver PARTE P |
@@ -1737,6 +1737,108 @@ A tela 7 diz isso em desenho, não em parágrafo: dois cadernos lado a lado, **2
 **qualquer município do Brasil**: 2.417 têm registro. `testes/testa_aula.js`, 52 checagens.
 O link mora no fim da porta de entrada, não entre as abas, porque **quem compra educação é
 a Secretaria, não o turista** (D.2).
+
+---
+
+# PARTE T · A escuta, e a diferença entre descobrir e confirmar — marco 9
+
+Feita em 23/12/2026. **O último marco de construção do plano.**
+
+## T.1 O que as fontes de verdade deram
+
+A PARTE H.4 listou o que seria alcançável. Testado neste ambiente:
+
+| canal | resultado |
+|---|---|
+| **DuckDuckGo autocomplete** | **funciona**, e é o mais valioso: devolve a redação exata da dúvida |
+| **Google Notícias (RSS)** | **funciona**, para a notícia local |
+| Google autocomplete | responde `["termo",[]]` — lista vazia. Não se finge que funcionou |
+| Reddit | a rede deste ambiente não o alcança, e não é liberável |
+| X, Facebook, Instagram | fechados por termo de uso, como H.4 já previa |
+
+**224 frases sondadas em 6 lugares → 72 pautas, 48 descobertas.** O banco já
+responde 18; 54 viram pauta de captação.
+
+## T.2 A frase do Fábio estava no autocomplete
+
+> *"Deixei de ir a Mariana porque achei que a barragem destruiu a cidade."*
+
+Sondando `mariana mg é`, a terceira sugestão que volta é **"mariana mg
+desastre"**. O medo que não existe em documento oficial nenhum está ali, escrito
+por muita gente, de graça, agregado.
+
+E o banco responde: *o cadastro nacional registra 13 barragens em Mariana
+classificadas como de dano potencial alto* — SNISB, nível 2. **A escuta achou a
+pergunta; a captação já tinha a resposta; ninguém tinha juntado as duas.**
+
+## T.3 Descobrir não é confirmar — e a diferença é metodológica
+
+Sondar `mariana rompimento` devolve *"rompimento da barragem de mariana"*.
+Parece descoberta e não é: **eu plantei a palavra.** O que voltou foi o meu
+próprio termo, reescrito.
+
+> **Um prefixo que já carrega a palavra de risco não descobre medo: confirma o
+> meu.** Só o prefixo neutro traz o que as pessoas perguntam sozinhas.
+
+Por isso os prefixos estão em dois grupos, cada pauta diz de qual veio, e só a
+neutra conta como descoberta. Das 72, **24 eram plantadas por mim** — e estão
+marcadas como tal em vez de inflarem o número.
+
+## T.4 A trava, e por que ela é o produto
+
+A escuta **não tem permissão** de escrever `numero` nem `nivel`. Não basta não
+escrever: `monta_pauta()` monta um dicionário de chaves fechadas, confere contra
+`_PROIBIDAS`, e `monta()` confere de novo depois do cruzamento — se alguém
+acrescentar o campo um dia, **o script para em vez de publicar**.
+
+O motivo, do H.2: *um feed sobre segurança de bairro é um mapa de crime
+construído por boato.* Publicar "a rua X é perigosa porque três pessoas
+postaram" seria virar o problema que o projeto nasceu para resolver.
+
+Nenhuma pessoa é identificada: o autocomplete devolve frases agregadas, nunca um
+autor, um perfil ou um post.
+
+## T.5 Quatro erros, e três são o mesmo erro
+
+**1. Notícia não é pergunta.** O pareamento por categoria produziu *"Mariana
+registra temporal com 50 mm em menos de 2 horas"* respondido com *"a previsão
+soma 0,1 mm nos próximos 3 dias"*. Uma é o que caiu, a outra é o que vem. **O
+banco não responde uma notícia — ele a absorve depois, se houver laudo.** Notícia
+é sempre pauta de captação.
+
+**2, 3 e 4 são lugares que não são o lugar:**
+
+| entrou como | era |
+|---|---|
+| "vila mariana é seguro" → Mariana, MG | bairro de São Paulo, 600 km |
+| "Previsão para **Catas Altas da Noruega**" → Catas Altas | outro município, 180 km |
+| "Enxurrada no Nepal **lembra** tragédias como Brumadinho" | notícia do Nepal |
+
+O segundo é **exatamente o par que já custou caro em `dados/esquisto.py`** — 25
+casos de esquistossomose num, 67 no outro. Lá a solução foi casar pelo código do
+IBGE; aqui não há código, só o título do jornal. A lista de xarás é **manual** e
+tem de crescer com os lugares: "Ouro Preto do Oeste" não se deduz de regra
+nenhuma, e tentar deduzir por *nome + de/da/do* recusaria "Deslizamento em Ouro
+Preto **de madrugada**", que é notícia legítima.
+
+O terceiro: **citar não é noticiar.** Se um marcador de comparação vem antes do
+nome, o lugar entrou de exemplo.
+
+## T.6 O que a escuta achou e o banco não sabia
+
+- **Deslizamento atingiu um hotel tombado em Ouro Preto**, 21–22/11/2026, em
+  quatro veículos. Temos `lacuna_deslizamento` aberta lá.
+- **Barragem Forquilha I teve o nível de emergência reduzido** (26/08/2026) — e a
+  Forquilha I está no nosso banco. Quase se perdeu na deduplicação, porque o nome
+  do lugar aparece em toda manchete e inflava a semelhança.
+- **"Mineração gera medo e angústia entre moradores de Ouro Preto"** — Assembleia
+  Legislativa de MG. O medo nomeado por fonte institucional.
+- **Brumadinho**: muita pergunta, **zero resposta nossa**. É a prova de que a
+  escuta define a fila — onde há demanda e não há dado, é ali que vale trabalhar.
+
+**Arquivos:** `dados/escuta.py`, `site/escuta.html`, `testes/testa_escuta.js`
+(753 checagens). Ligado na porta de entrada, antes das lacunas — é ela que as
+descobre.
 
 ---
 

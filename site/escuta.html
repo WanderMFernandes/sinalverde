@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O medo que as pessoas têm, e a resposta</title>
+<!--
+  A ESCUTA · marco 9 do docs/42, PARTE H.
+
+  O QUE ESTA PÁGINA MOSTRA, E O QUE ELA NÃO PODE FAZER
+  ----------------------------------------------------
+  A PARTE H separa dois trabalhadores e fixa a trava do segundo:
+
+      "a escuta escreve no campo `nota` e cria `lacuna`.
+       Ela não tem permissão de escrever `numero` nem `nivel`."
+
+  Não é pudor. docs/33 proíbe mapa de crime em grão fino, e um feed sobre
+  segurança de bairro é um mapa de crime construído por boato. Nada nesta
+  página é um número nosso sobre um lugar: os números que aparecem vêm do
+  relatório, com a fonte junto, e estão aqui só para mostrar que a pergunta
+  TEM resposta.
+
+  O CIRCUITO QUE ELA FECHA (H.3)
+  ------------------------------
+      escuta descobre o medo
+        -> o banco responde?  SIM -> peça de campanha
+                              NÃO -> pauta de captação + lacuna publicada
+
+  A frase do Fábio -- "deixei de ir a Mariana porque achei que a barragem
+  destruiu a cidade" -- não existe em documento oficial nenhum. Está no
+  autocomplete: sondando "mariana mg é", a terceira sugestão é "mariana mg
+  desastre". A escuta achou a pergunta; a captação já tinha a resposta.
+-->
+<style>
+:root{
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  --verde-fundo:#E6F2EA;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --azul:#257de0; --azul-escuro:#174f91; --azul-fundo:#E4EFFB;
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
+  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --r:18px; --r-sm:12px;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{background:var(--bg); font-family:var(--body); color:var(--ink);
+  line-height:1.5; padding-bottom:64px}
+.faixa{max-width:1080px; margin:0 auto; padding:0 26px}
+header{padding:54px 0 6px}
+.selo{font-family:var(--display); font-size:.78rem; font-weight:800;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--laranja)}
+h1{font-family:var(--display); font-size:3rem; line-height:1.06;
+  letter-spacing:-.03em; font-weight:800; margin:10px 0 10px}
+h2{font-family:var(--display); font-size:1.7rem; line-height:1.14;
+  letter-spacing:-.02em; font-weight:800; margin:0 0 6px}
+h3{font-family:var(--display); font-size:1rem; margin:0 0 3px}
+.sub{font-size:1.12rem; color:var(--ink-2); max-width:64ch}
+section{margin-top:44px}
+
+.placar{display:flex; gap:38px; flex-wrap:wrap; margin:26px 0 8px}
+.placar .n{font-family:var(--display); font-size:3.4rem; font-weight:800;
+  line-height:.95; letter-spacing:-.035em; color:var(--laranja)}
+.placar .n.v{color:var(--verde)} .placar .n.a{color:var(--azul)}
+.placar .r{font-size:.9rem; color:var(--ink-2); max-width:20ch; margin-top:5px;
+  line-height:1.32}
+
+/* o par: a pergunta e a resposta */
+.pares{display:flex; flex-direction:column; gap:14px}
+.par{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r); display:grid; grid-template-columns:1fr 1fr;
+  overflow:hidden}
+.par.sem{grid-template-columns:1fr 1fr}
+.lado{padding:18px 22px}
+.lado.p{border-right:1px solid var(--rule); background:#FFFBF2}
+.lado.r{background:var(--verde-fundo)}
+.lado.r.vazio{background:var(--azul-fundo)}
+.et{font-family:var(--display); font-size:.68rem; font-weight:800;
+  letter-spacing:.11em; text-transform:uppercase; margin-bottom:8px}
+.lado.p .et{color:#8A5A12} .lado.r .et{color:var(--verde-escuro)}
+.lado.r.vazio .et{color:var(--azul-escuro)}
+.frase{font-family:var(--display); font-size:1.18rem; line-height:1.28;
+  letter-spacing:-.015em}
+.frase.busca::before{content:"\201C"} .frase.busca::after{content:"\201D"}
+.meta{font-size:.74rem; color:var(--ink-3); margin-top:7px; line-height:1.4}
+.resp{font-size:.95rem; line-height:1.45; margin-top:2px}
+.resp b{font-family:var(--display)}
+.fnt{font-size:.72rem; color:var(--ink-2); margin-top:8px;
+  padding-top:7px; border-top:1px solid rgba(0,0,0,.08)}
+.tag{display:inline-block; font-family:var(--display); font-size:.65rem;
+  font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+  padding:2px 8px; border-radius:20px; background:var(--surface-2);
+  color:var(--ink-2); margin-left:7px; vertical-align:middle}
+.tag.d{background:var(--laranja); color:#fff}
+
+/* a fila de lugares */
+.fila{display:grid; grid-template-columns:repeat(3,1fr); gap:13px}
+.lug{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:15px 18px}
+.lug.urgente{border:2px solid var(--laranja)}
+.lug .nm{font-family:var(--display); font-size:1.05rem; font-weight:800}
+.lug .bar{height:8px; border-radius:4px; background:var(--surface-2);
+  margin:10px 0 7px; overflow:hidden; display:flex}
+.lug .bar i{display:block; height:100%}
+.lug .bar .ok{background:var(--verde)} .lug .bar .no{background:var(--azul)}
+.lug p{font-size:.78rem; color:var(--ink-2); line-height:1.4}
+
+/* o que não se faz */
+.nao{display:grid; grid-template-columns:repeat(2,1fr); gap:13px}
+.nao .c{background:var(--surface); border:1px solid var(--rule-forte);
+  border-left:4px solid var(--ink-3); border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:13px 17px}
+.nao .c b{font-family:var(--display); font-size:.9rem}
+.nao .c p{font-size:.8rem; color:var(--ink-2); line-height:1.4; margin-top:3px}
+
+.trava{background:var(--surface); border:2px solid var(--verde);
+  border-radius:var(--r); padding:21px 25px}
+.trava h3{color:var(--verde-escuro); margin-bottom:6px}
+.trava p{font-size:.94rem; line-height:1.5; color:var(--ink-2)}
+.trava code{font-family:var(--mono); font-size:.85rem;
+  background:var(--verde-fundo); padding:1px 6px; border-radius:5px}
+@media (max-width:860px){
+  .par, .nao{grid-template-columns:1fr}
+  .lado.p{border-right:0; border-bottom:1px solid var(--rule)}
+  .fila{grid-template-columns:1fr}
+  h1{font-size:2.1rem}
+}
+</style>
+</head>
+<body>
+<div class="faixa">
+
+<header>
+  <div class="selo">A escuta</div>
+  <h1>O medo não está em documento oficial.</h1>
+  <p class="sub">Está no que as pessoas digitam quando ninguém está olhando.
+  Nós ouvimos a pergunta — e respondemos com o número que já tínhamos.</p>
+  <div class="placar" id="placar"></div>
+</header>
+
+<section>
+  <h2>A pergunta de verdade, e a resposta</h2>
+  <p class="sub" style="margin-bottom:18px">À esquerda, o que as pessoas
+  buscam ou o que os jornais noticiaram. À direita, o que o nosso banco
+  responde — ou admite que não sabe.</p>
+  <div class="pares" id="pares"></div>
+</section>
+
+<section>
+  <h2>E é isto que define a fila</h2>
+  <p class="sub" style="margin-bottom:17px">Onde há muita pergunta e pouca
+  resposta, é ali que vale trabalhar primeiro.</p>
+  <div class="fila" id="fila"></div>
+</section>
+
+<section>
+  <div class="trava">
+    <h3>A trava que torna isto diferente de um feed</h3>
+    <p>A escuta <b>não tem permissão</b> de escrever <code>numero</code> nem
+    <code>nivel</code>. Ela escreve <code>nota</code> e cria
+    <code>lacuna</code> — e o script <b>para</b> se algum dia alguém
+    acrescentar o campo proibido.</p>
+    <p style="margin-top:9px">O motivo não é pudor: um feed sobre segurança
+    de bairro <b>é um mapa de crime construído por boato</b>. Publicar “a rua
+    X é perigosa porque três pessoas postaram” seria virar exatamente o
+    problema que este projeto nasceu para resolver. Rede social é fonte de
+    <b>pergunta</b>, nunca de resposta.</p>
+  </div>
+</section>
+
+<section>
+  <h2>O que não dá para ouvir, e por quê</h2>
+  <p class="sub" style="margin-bottom:16px">Metade do que se imagina por
+  “varrer as redes” não é alcançável de forma legítima. Dizemos quais.</p>
+  <div class="nao" id="fechadas"></div>
+  <p class="sub" style="margin-top:15px">Os canais fechados entram por outra
+  porta: a <a href="lacunas.html" style="color:var(--azul)">caixa de
+  contribuição</a>, onde quem sabe nos conta. O canal fechado vira motivo
+  para a pessoa falar com a gente.</p>
+</section>
+
+<section>
+  <h2>Descoberta contra confirmação</h2>
+  <p class="sub">Sondar <i>“mariana rompimento”</i> e receber <i>“rompimento
+  da barragem de mariana”</i> não descobre medo nenhum — <b>confirma o
+  meu</b>. Só o prefixo que não carrega palavra de risco traz o que as
+  pessoas realmente perguntam. As pautas marcadas
+  <span class="tag d">descoberta</span> vieram desses.</p>
+</section>
+
+</div>
+
+<script src="dados/escuta.js"></script>
+<script src="dados/relatorios.js"></script>
+<script src="dados/relatorios-semente.js"></script>
+<script>
+(function(){
+"use strict";
+var E = window.ESCUTA; if(!E) return;
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* O TEXTO DA RESPOSTA vem do relatório, não daqui: a escuta aponta o NOME
+   do molde que responde, e o número e a fonte saem do banco que já os tem
+   com licença conferida. É o que impede esta página de afirmar nada. */
+var BANCO = [];
+[window.RELATORIOS, window.RELATORIOS_SEMENTE].forEach(function(d){
+  if(d && d.relatorios) BANCO.push(d); });
+
+function acha(lugar, moldes){
+  if(!moldes || !moldes.length) return null;
+  var base = lugar.split(",")[0].trim().toLowerCase();
+  for(var i = 0; i < BANCO.length; i++){
+    var d = BANCO[i];
+    for(var j = 0; j < d.relatorios.length; j++){
+      var r = d.relatorios[j];
+      if(r.lugar.split(",")[0].trim().toLowerCase().indexOf(base) !== 0) continue;
+      for(var k = 0; k < r.afirmacoes.length; k++){
+        var a = r.afirmacoes[k];
+        if(moldes.indexOf(a.molde) < 0) continue;
+        var m = (d.moldes || {})[a.molde] || {};
+        var txt = m.pt || "";
+        Object.keys(a.valores || {}).forEach(function(c){
+          txt = txt.split("{" + c + "}").join(a.valores[c]); });
+        if(a.numero != null)
+          txt = txt.split("{numero}").join(a.numero)
+                   .split("{unidade}").join(a.unidade || "");
+        if(/\{[a-z_]+\}/.test(txt)) continue;  // molde que não fechou
+        return {texto: txt, fonte: (a.fonte || {}).nome || null,
+                url: (a.fonte || {}).url || null, nivel: a.nivel};
+      }
+    }
+  }
+  return null;
+}
+
+/* --- placar --- */
+var r = E.resumo;
+$("placar").innerHTML = [
+  [r.descobertas, "perguntas de risco que as pessoas fazem sozinhas", ""],
+  [r.com_resposta, "delas o nosso banco j&aacute; responde, com fonte", "v"],
+  [r.sem_resposta, "viram pauta: ir buscar o n&uacute;mero oficial", "a"]
+].map(function(c){
+  return '<div><div class="n ' + c[2] + '">' + c[0] + '</div>' +
+    '<div class="r">' + c[1] + '</div></div>'; }).join("");
+
+/* --- os pares: pergunta | resposta ---
+   Mostra primeiro as que o banco responde (é a prova de que o circuito
+   fecha), depois as descobertas sem resposta (que é o trabalho a fazer). */
+/* NOTÍCIA NÃO É PERGUNTA, e por isso nunca entra no pareamento.
+   A primeira versão casava por categoria e produziu este absurdo:
+     "Mariana registra temporal com 50 mm em menos de 2 horas"
+        respondido com "a previsão soma 0,1 mm nos próximos 3 dias".
+   Uma é o que caiu, a outra é o que vem. O banco não RESPONDE uma
+   notícia -- ele a absorve depois, se houver laudo. Notícia é sempre
+   pauta de captação.
+
+   E uma resposta só aparece UMA VEZ: cinco buscas de Mariana davam no
+   mesmo "13 barragens de dano potencial alto", e cinco cartões idênticos
+   fazem o circuito parecer mais pobre do que é. */
+var comResp = [], semResp = [], jaMostrada = {};
+E.pautas.forEach(function(p){
+  var achado = p.prefixo === "notícia" ? null : acha(p.lugar, p.responde);
+  if(achado){
+    var chave = p.lugar + "|" + achado.texto;
+    if(jaMostrada[chave]) return;
+    jaMostrada[chave] = 1;
+    comResp.push({p: p, a: achado});
+  } else if(p.descoberta){
+    semResp.push({p: p, a: null});
+  }
+});
+
+function cartaoPar(x){
+  var p = x.p, a = x.a;
+  var noticia = p.prefixo === "notícia";
+  var esq = '<div class="lado p"><div class="et">' +
+    (noticia ? "o que os jornais noticiaram" : "o que as pessoas buscam") +
+    (p.descoberta ? '<span class="tag d">descoberta</span>' : "") +
+    '</div><div class="frase' + (noticia ? "" : " busca") + '">' +
+    esc(p.frase) + '</div><div class="meta">' + esc(p.lugar) + " &middot; " +
+    esc(p.fonte) + '</div></div>';
+  var dir = a
+    ? '<div class="lado r"><div class="et">o que n&oacute;s respondemos</div>' +
+      '<div class="resp">' + esc(a.texto) + '</div>' +
+      '<div class="fnt">Fonte: <b>' + esc(a.fonte || "—") + '</b>' +
+      (a.nivel ? " &middot; n&iacute;vel " + a.nivel : "") + '</div></div>'
+    : '<div class="lado r vazio"><div class="et">' +
+      (noticia ? "o que isto nos d&aacute; de trabalho"
+               : "o que ainda n&atilde;o sabemos") + '</div>' +
+      '<div class="resp">' + (noticia
+        ? "Aconteceu, e o nosso banco ainda n&atilde;o sabe. Vira <b>pauta " +
+          "de capta&ccedil;&atilde;o</b>: ir buscar o laudo, a ata ou o " +
+          "boletim oficial. T&iacute;tulo de jornal diz que houve — nunca quanto."
+        : "Esta pergunta est&aacute; aberta aqui. Ela vira <b>pauta de " +
+          "capta&ccedil;&atilde;o</b> — ir buscar o n&uacute;mero na fonte " +
+          "oficial — e enquanto isso fica publicada como lacuna.") + '</div>' +
+      '<div class="fnt"><a href="lacunas.html" style="color:var(--azul-escuro)">' +
+      'Responder esta &rarr;</a></div></div>';
+  return '<div class="par">' + esq + dir + '</div>';
+}
+/* alterna lugares, para a lista não ser cinco Marianas seguidas */
+function espalha(lista){
+  var por = {}, fora = [], resta = true;
+  lista.forEach(function(x){ (por[x.p.lugar] = por[x.p.lugar] || []).push(x); });
+  var chaves = Object.keys(por);
+  while(resta){
+    resta = false;
+    chaves.forEach(function(k){
+      if(por[k].length){ fora.push(por[k].shift()); resta = true; } });
+  }
+  return fora;
+}
+$("pares").innerHTML = espalha(comResp).slice(0, 6).map(cartaoPar).join("") +
+                       espalha(semResp).slice(0, 6).map(cartaoPar).join("");
+
+/* --- a fila de lugares --- */
+var porLugar = {};
+E.pautas.forEach(function(p){
+  var l = porLugar[p.lugar] = porLugar[p.lugar] ||
+    {nome: p.lugar, total: 0, resp: 0};
+  l.total++;
+  if(p.prefixo !== "notícia" && acha(p.lugar, p.responde)) l.resp++; });
+var fila = Object.keys(porLugar).map(function(k){ return porLugar[k]; })
+  .sort(function(a, b){ return (a.resp / a.total) - (b.resp / b.total); });
+$("fila").innerHTML = fila.map(function(l){
+  var pct = Math.round(100 * l.resp / l.total);
+  return '<div class="lug' + (pct === 0 ? " urgente" : "") + '">' +
+    '<div class="nm">' + esc(l.nome) + '</div>' +
+    '<div class="bar"><i class="ok" style="width:' + pct + '%"></i>' +
+    '<i class="no" style="width:' + (100 - pct) + '%"></i></div>' +
+    '<p><b>' + l.resp + ' de ' + l.total + '</b> perguntas t&ecirc;m resposta ' +
+    'nossa.' + (pct === 0 ? " <b>Nenhuma.</b> &Eacute; onde mais falta " +
+    "trabalho." : "") + '</p></div>'; }).join("");
+
+/* --- o que não dá para ouvir --- */
+$("fechadas").innerHTML = E.fechadas.map(function(f){
+  return '<div class="c"><b>' + esc(f.canal) + '</b><p>' + esc(f.porque) +
+    '</p></div>'; }).join("");
+})();
+</script>
+</body>
+</html>

@@ -34,8 +34,14 @@
   "tipos": 9,
   "em_todos": 7
  },
- "testes": {
-  "arquivos": 17
+ "escuta": {
+  "pautas": 72,
+  "descobertas": 48,
+  "com_resposta": 18,
+  "sondadas": 224
  },
- "paginas": 8
+ "testes": {
+  "arquivos": 18
+ },
+ "paginas": 9
 }

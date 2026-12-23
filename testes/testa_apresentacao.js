@@ -88,8 +88,9 @@ const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
       txt: e.querySelector(".rot").innerText.trim(),
       href: (e.querySelector("a") || {}).getAttribute
             ? e.querySelector("a").getAttribute("href") : null })));
-  c(pecas.length === 3, `[4] ${pecas.length} peças novas, esperava 3`);
-  ["relatorio-pago.html", "aula/esquistossomose.html", "lacunas.html"]
+  c(pecas.length === 4, `[4] ${pecas.length} peças novas, esperava 4`);
+  ["relatorio-pago.html", "aula/esquistossomose.html", "lacunas.html",
+   "escuta.html"]
     .forEach(alvo => {
       c(pecas.some(x => x.href === alvo),
         `[4] a apresentação não aponta para ${alvo}`);

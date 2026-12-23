@@ -126,6 +126,7 @@ def monta():
     camadas = conta_camadas()
     aula = _le(os.path.join(DADOS, "aula-esquistossomose.json")) or {}
     lacunas = _le(os.path.join(DADOS, "lacunas.json")) or {}
+    escuta = _le(os.path.join(DADOS, "escuta.json")) or {}
     paginas = sorted(f for f in os.listdir(SITE) if f.endswith(".html"))
 
     return {
@@ -141,6 +142,10 @@ def monta():
                       "tipos": len(lacunas.get("tipos", [])),
                       "em_todos": len([t for t in lacunas.get("tipos", [])
                                        if t.get("em_todos")])},
+        "escuta": {"pautas": len(escuta.get("pautas", [])),
+                   "descobertas": (escuta.get("resumo") or {}).get("descobertas", 0),
+                   "com_resposta": (escuta.get("resumo") or {}).get("com_resposta", 0),
+                   "sondadas": (escuta.get("resumo") or {}).get("frases_sondadas", 0)},
         "testes": conta_testes(),
         "paginas": len(paginas),
     }

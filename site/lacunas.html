@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O que ainda não sabemos</title>
+<!--
+  A WIKIPÉDIA DAS LACUNAS · marco 13 do docs/42.
+
+  NÃO É WIKI. É CAIXA DE ENTRADA -- a correção do Wander em 10/12 que
+  tornou isto construível: "o usuário ENVIA informação nova; não mexe no
+  que já está lá". Sem ela seria preciso histórico de versão, reversão e
+  moderação de edição; com ela, nada disso.
+
+  AS TRÊS REGRAS (docs/42 B.4) aparecem na TELA, não só no código:
+    1. a contribuição nasce em fila, nunca publicada direta;
+    2. categorias fechadas: crime em grão fino, dificuldade de locomoção
+       e qualquer coisa que gere alerta;
+    3. sem fonte nunca ganha `validada_por`, e por isso nunca aparece como
+       oficial.
+
+  A regra 3 é a que o formulário mostra AO VIVO: a pessoa vê, enquanto
+  digita, se o que ela está escrevendo vai virar afirmação com fonte ou
+  relato sem fonte. Nenhuma das duas é recusada, e a diferença é visível
+  antes de enviar, não depois.
+
+  NENHUM NÚMERO DIGITADO AQUI: tudo vem de dados/lacunas.py, que lê os
+  relatórios já gerados. Um molde com `lacuna: true` já É uma pergunta
+  aberta -- a lista inteira sai da estrutura que existe.
+-->
+<style>
+:root{
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  --verde-fundo:#E6F2EA;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --azul:#257de0; --azul-escuro:#174f91; --azul-fundo:#E4EFFB;
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
+  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --r:18px; --r-sm:12px;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{background:var(--bg); font-family:var(--body); color:var(--ink);
+  line-height:1.5; padding-bottom:64px}
+.faixa{max-width:1080px; margin:0 auto; padding:0 26px}
+header{padding:54px 0 8px}
+.selo{font-family:var(--display); font-size:.78rem; font-weight:800;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--azul)}
+h1{font-family:var(--display); font-size:3rem; line-height:1.06;
+  letter-spacing:-.03em; font-weight:800; margin:10px 0 10px}
+h2{font-family:var(--display); font-size:1.7rem; line-height:1.14;
+  letter-spacing:-.02em; font-weight:800; margin:0 0 6px}
+h3{font-family:var(--display); font-size:1rem; margin:0 0 3px}
+.sub{font-size:1.12rem; color:var(--ink-2); max-width:64ch}
+section{margin-top:44px}
+
+/* o placar */
+.placar{display:flex; gap:38px; flex-wrap:wrap; margin:26px 0 8px}
+.placar .n{font-family:var(--display); font-size:3.6rem; font-weight:800;
+  line-height:.95; letter-spacing:-.035em; color:var(--azul)}
+.placar .n.verde{color:var(--verde)}
+.placar .r{font-size:.9rem; color:var(--ink-2); max-width:19ch; margin-top:5px;
+  line-height:1.32}
+
+/* a grade lugar x tipo: onde está o vazio */
+.grade-rot{display:flex; gap:11px; align-items:center; font-size:.76rem;
+  color:var(--ink-3); margin-bottom:9px}
+.chip{display:inline-flex; align-items:center; gap:5px}
+.chip i{width:11px; height:11px; border-radius:3px; display:block}
+.mapa-lac{overflow-x:auto; padding-bottom:5px}
+table.gl{border-collapse:separate; border-spacing:2px; font-size:.72rem}
+table.gl th{font-weight:400; color:var(--ink-2); text-align:right;
+  padding-right:7px; white-space:nowrap; font-size:.74rem}
+table.gl thead th{text-align:left; vertical-align:bottom; padding:0 0 6px;
+  height:124px}
+table.gl thead th div{writing-mode:vertical-rl; transform:rotate(180deg);
+  font-size:.68rem; color:var(--ink-3); white-space:nowrap}
+table.gl td{width:25px; height:25px; border-radius:5px;
+  background:var(--verde-fundo)}
+table.gl th .rec{color:var(--ink-3); font-size:.68rem}
+table.gl td.falta{background:var(--azul)}
+table.gl td.falta:hover{outline:2px solid var(--azul-escuro)}
+
+/* os tipos */
+.tipos{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.tipo{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:16px 19px}
+.tipo.todos{border:2px solid var(--azul); background:var(--azul-fundo)}
+.tipo .cab{display:flex; justify-content:space-between; align-items:baseline;
+  gap:13px; margin-bottom:6px}
+.tipo .q{font-family:var(--display); font-size:1rem; line-height:1.3}
+.tipo .cnt{font-family:var(--display); font-size:1.5rem; font-weight:800;
+  color:var(--azul); line-height:1; white-space:nowrap}
+.tipo .em{font-size:.68rem; font-family:var(--display); font-weight:800;
+  letter-spacing:.09em; text-transform:uppercase; color:var(--azul-escuro);
+  background:#fff; border-radius:20px; padding:2px 9px; display:inline-block;
+  margin-bottom:7px}
+.tipo p{font-size:.84rem; color:var(--ink-2); line-height:1.4}
+.tipo p b{font-family:var(--display); color:var(--ink)}
+
+/* o que não aceitamos */
+.fechadas{display:grid; grid-template-columns:repeat(3,1fr); gap:13px}
+.fech{background:var(--surface); border:1px solid var(--rule-forte);
+  border-left:4px solid var(--ink-3); border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:14px 17px}
+.fech h3{font-family:var(--mono); font-size:.82rem; color:var(--ink-2)}
+.fech p{font-size:.82rem; color:var(--ink-2); line-height:1.4; margin-top:4px}
+
+/* o formulário */
+.form{background:var(--surface); border:2px solid var(--azul);
+  border-radius:var(--r); overflow:hidden}
+.form .topo{background:var(--azul-fundo); padding:19px 24px;
+  border-bottom:1px solid var(--rule)}
+.form .topo h2{color:var(--azul-escuro); margin-bottom:3px}
+.form .corpo{padding:22px 24px; display:grid;
+  grid-template-columns:1fr 330px; gap:26px}
+.campo{margin-bottom:14px}
+.campo label{display:block; font-family:var(--display); font-size:.82rem;
+  margin-bottom:4px}
+.campo .aj{font-size:.75rem; color:var(--ink-3); font-family:var(--body);
+  font-weight:400; display:block; margin-top:1px}
+select,input,textarea{width:100%; font:inherit; font-size:.9rem;
+  padding:9px 11px; border:1px solid var(--rule-forte); border-radius:8px;
+  background:#fff; color:var(--ink); font-family:var(--body)}
+textarea{resize:vertical; min-height:78px; line-height:1.45}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--azul);
+  outline-offset:-1px; border-color:var(--azul)}
+
+/* o espelho: o que a contribuição vira, ao vivo */
+.espelho{background:var(--surface-2); border-radius:var(--r-sm);
+  padding:17px 19px; align-self:start; position:sticky; top:18px}
+.espelho .et{font-family:var(--display); font-size:.7rem; font-weight:800;
+  letter-spacing:.11em; text-transform:uppercase; color:var(--ink-3);
+  margin-bottom:11px}
+.sel{border-radius:9px; padding:11px 13px; margin-bottom:11px;
+  border:2px solid}
+.sel.afirm{background:var(--verde-fundo); border-color:var(--verde)}
+.sel.relato{background:#FDF4E3; border-color:var(--laranja)}
+.sel .t{font-family:var(--display); font-weight:800; font-size:.95rem;
+  display:flex; align-items:center; gap:7px}
+.sel.afirm .t{color:var(--verde-escuro)}
+.sel.relato .t{color:#8A5A12}
+.sel p{font-size:.79rem; line-height:1.4; color:var(--ink-2); margin-top:4px}
+.previa{font-family:var(--mono); font-size:.73rem; line-height:1.55;
+  background:#fff; border:1px solid var(--rule); border-radius:8px;
+  padding:11px 13px; white-space:pre-wrap; word-break:break-word;
+  color:var(--ink-2); max-height:230px; overflow:auto}
+.bts{display:flex; gap:9px; margin-top:12px; flex-wrap:wrap}
+button{font:inherit; font-family:var(--display); font-size:.85rem;
+  font-weight:700; border:0; border-radius:9px; padding:10px 17px;
+  cursor:pointer; background:var(--azul); color:#fff}
+button.sec{background:var(--surface); color:var(--ink-2);
+  border:1px solid var(--rule-forte)}
+button:disabled{opacity:.45; cursor:not-allowed}
+.regras{list-style:none; display:flex; flex-direction:column; gap:7px;
+  margin-top:14px; padding-top:13px; border-top:1px solid var(--rule)}
+.regras li{font-size:.78rem; line-height:1.38; display:flex; gap:8px;
+  color:var(--ink-2)}
+.regras li b{flex:0 0 auto; width:17px; height:17px; border-radius:50%;
+  background:var(--azul); color:#fff; font-size:.64rem; display:flex;
+  align-items:center; justify-content:center; margin-top:1px}
+
+.nota{background:var(--surface); border:1px dashed var(--rule-forte);
+  border-radius:var(--r); padding:18px 22px; margin-top:16px}
+.nota h3{margin-bottom:4px}
+.nota p{font-size:.88rem; color:var(--ink-2); line-height:1.5}
+@media (max-width:880px){
+  .tipos,.fechadas{grid-template-columns:1fr}
+  .form .corpo{grid-template-columns:1fr}
+  .espelho{position:static}
+  h1{font-size:2.1rem}
+}
+</style>
+</head>
+<body>
+<div class="faixa">
+
+<header>
+  <div class="selo">A wikipédia das lacunas</div>
+  <h1>O que ainda não sabemos.</h1>
+  <p class="sub">Todo produto de risco mostra o que sabe. Esta página mostra
+  o contrário — e é de graça, em todo lugar, para sempre.</p>
+  <div class="placar" id="placar"></div>
+</header>
+
+<section>
+  <h2>Onde está o vazio</h2>
+  <p class="sub" style="margin-bottom:16px">Cada quadradinho é uma pergunta
+  sobre um lugar. <b>Azul é o que falta.</b></p>
+  <div class="grade-rot">
+    <span class="chip"><i style="background:var(--verde-fundo)"></i>
+      temos resposta</span>
+    <span class="chip"><i style="background:var(--azul)"></i>
+      pergunta aberta</span>
+  </div>
+  <div class="mapa-lac" id="grade"></div>
+</section>
+
+<section>
+  <h2>As perguntas, e quem saberia responder</h2>
+  <p class="sub" style="margin-bottom:17px">A faixa azul marca a pergunta que
+  está aberta em <b>todos</b> os lugares que olhamos. Essa não é tarefa
+  nossa pendente: é dado que o país não publica por município.</p>
+  <div class="tipos" id="tipos"></div>
+</section>
+
+<section>
+  <h2>O que não aceitamos, e por quê</h2>
+  <p class="sub" style="margin-bottom:16px">Três assuntos fazem dano mesmo
+  quando a informação é verdadeira.</p>
+  <div class="fechadas" id="fechadas"></div>
+</section>
+
+<section>
+  <div class="form">
+    <div class="topo">
+      <h2>Responder uma pergunta</h2>
+      <p style="font-size:.93rem;color:var(--ink-2)">Você não edita nada do
+      que está aqui. Você <b>manda uma resposta</b>, e ela entra numa fila.</p>
+    </div>
+    <div class="corpo">
+      <div>
+        <div class="campo">
+          <label for="f-lugar">Sobre qual lugar</label>
+          <select id="f-lugar"></select>
+        </div>
+        <div class="campo">
+          <label for="f-perg">Qual pergunta você está respondendo</label>
+          <select id="f-perg"></select>
+        </div>
+        <div id="porque" style="font-size:.79rem;color:var(--ink-3);
+          line-height:1.42;margin:-8px 0 14px;padding-left:11px;
+          border-left:2px solid var(--rule)"></div>
+        <div class="campo">
+          <label for="f-resp">O que você sabe
+            <span class="aj">Escreva como contaria a alguém. Sem formalidade.</span>
+          </label>
+          <textarea id="f-resp" placeholder="Ex.: a Santa Casa de Ouro Preto atende 24 horas, fica na Rua Padre Rolim"></textarea>
+        </div>
+        <div class="campo">
+          <label for="f-fonte">Onde isso está escrito <i>(opcional)</i>
+            <span class="aj">Link, nome do documento, ou “liguei e perguntei,
+            em tal data”. É isto que separa afirmação de relato.</span>
+          </label>
+          <input id="f-fonte" placeholder="Ex.: liguei no dia 23/12/2026 e confirmaram">
+        </div>
+        <div class="campo" style="margin-bottom:0">
+          <label for="f-quem">Quem é você <i>(opcional)</i>
+            <span class="aj">Serve para a gente poder perguntar de volta.</span>
+          </label>
+          <input id="f-quem" placeholder="Nome, e como falar com você">
+        </div>
+      </div>
+
+      <div class="espelho">
+        <div class="et">o que isto vira</div>
+        <div id="veredito"></div>
+        <div class="previa" id="previa"></div>
+        <div class="bts">
+          <button id="copiar">Copiar a resposta</button>
+          <button class="sec" id="limpar">Limpar</button>
+        </div>
+        <ul class="regras" id="regras"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="nota">
+    <h3>O envio automático ainda não existe — e isso está dito de propósito</h3>
+    <p>O site é estático: não há servidor para receber a fila, e um formulário
+    que finge enviar é pior do que nenhum. Por enquanto o botão <b>monta a
+    resposta pronta</b> para você colar no canal que a equipe divulgar. A
+    estrutura — que é a parte difícil — já está feita; quando houver uma caixa
+    de entrada, só muda o transporte.</p>
+  </div>
+</section>
+
+</div>
+
+<script src="dados/lacunas.js"></script>
+<script>
+(function(){
+"use strict";
+var L = window.LACUNAS;
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* A PERGUNTA CURTA do tipo -- a que alguém responde de cabeça.
+   O molde explicativo do banco fica guardado em `explica` e só aparece no
+   detalhe: ele diz por que falta, que é outra conversa. */
+function tipoDe(molde){
+  return L.tipos.filter(function(x){ return x.molde === molde; })[0];
+}
+function pergunta(molde){
+  var t = tipoDe(molde);
+  return t ? (t.pergunta || "") : "";
+}
+function explica(molde, lugar){
+  var t = tipoDe(molde);
+  if(!t) return "";
+  return (t.explica || "").replace(/\{lugar\}/g, lugar || "este lugar");
+}
+
+/* --- o placar ---------------------------------------------------------- */
+$("placar").innerHTML = [
+  [L.total_lacunas, "perguntas abertas, nomeadas uma a uma", 0],
+  [L.total_lugares, "lugares com o levantamento feito", 1],
+  [L.tipos.filter(function(t){ return t.em_todos; }).length,
+   "perguntas que estão abertas em TODOS eles", 0]
+].map(function(c){
+  return '<div><div class="n' + (c[2] ? " verde" : "") + '">' + c[0] +
+    '</div><div class="r">' + c[1] + '</div></div>'; }).join("");
+
+/* --- a grade lugar x tipo ---------------------------------------------- */
+/* Uma linha por lugar, uma coluna por tipo de pergunta. O olho vê de
+   imediato que o azul forma colunas inteiras: a falta não é de um lugar
+   difícil, é de uma pergunta que ninguém no país responde. */
+(function(){
+  var cols = L.tipos;
+  var h = '<table class="gl"><thead><tr><th></th>' + cols.map(function(t){
+    return '<th><div>' + esc(t.molde.replace(/^lacuna_/, "")
+      .replace(/_/g, " ")) + '</div></th>'; }).join("") + '</tr></thead><tbody>';
+  L.lugares.forEach(function(lg){
+    var tem = {};
+    lg.abertas.forEach(function(a){ tem[a.molde] = 1; });
+    h += '<tr><th>' + esc(lg.nome) +
+      (lg.recorte === "distrito" ? ' <span class="rec">distrito</span>' : "") +
+      '</th>' + cols.map(function(t){
+      return '<td class="' + (tem[t.molde] ? "falta" : "") + '" title="' +
+        esc(lg.nome + " — " + (tem[t.molde] ? pergunta(t.molde)
+          : "temos resposta")) + '"></td>'; }).join("") + '</tr>';
+  });
+  $("grade").innerHTML = h + "</tbody></table>";
+})();
+
+/* --- os tipos ----------------------------------------------------------- */
+$("tipos").innerHTML = L.tipos.map(function(t){
+  var c = t.como || {};
+  return '<div class="tipo' + (t.em_todos ? " todos" : "") + '">' +
+    (t.em_todos ? '<div class="em">aberta em todos os lugares</div>' : "") +
+    '<div class="cab"><div class="q">' + esc(t.pergunta) + '</div>' +
+    '<div class="cnt">' + t.quantos + '</div></div>' +
+    (c.quem ? '<p><b>Quem saberia:</b> ' + esc(c.quem) + '</p>' : "") +
+    (c.fonte ? '<p style="margin-top:4px"><b>O que faria virar afirmação:</b> ' +
+      esc(c.fonte) + '</p>' : "") + '</div>';
+}).join("");
+
+/* --- o que não aceitamos ------------------------------------------------ */
+$("fechadas").innerHTML = L.fechadas.map(function(f){
+  return '<div class="fech"><h3>' + esc(f.chave) + '</h3><p>' +
+    esc(f.porque) + '</p></div>'; }).join("");
+
+$("regras").innerHTML = L.regras.map(function(r, i){
+  return '<li><b>' + (i + 1) + '</b><span>' + esc(r) + '</span></li>';
+}).join("");
+
+/* --- o formulário ------------------------------------------------------- */
+var selLugar = $("f-lugar"), selPerg = $("f-perg");
+selLugar.innerHTML = L.lugares.map(function(l){
+  return '<option>' + esc(l.nome) + '</option>'; }).join("");
+
+function enchePerguntas(){
+  var nome = selLugar.value;
+  var lg = L.lugares.filter(function(l){ return l.nome === nome; })[0];
+  selPerg.innerHTML = (lg ? lg.abertas : []).map(function(a){
+    return '<option value="' + esc(a.molde) + '">' +
+      esc(pergunta(a.molde)) + '</option>'; }).join("");
+  espelha();
+}
+
+/* O ESPELHO: a regra 3, visível antes de enviar.
+   Com fonte, a contribuição pode virar afirmação e leva a fonte junto.
+   Sem fonte, entra como relato e aparece dito assim -- nunca como oficial.
+   Nenhuma das duas é recusada: a diferença é que ela é MOSTRADA. */
+function espelha(){
+  var nome = selLugar.value;
+  var molde = selPerg.value;
+  var resp = $("f-resp").value.trim();
+  var fonte = $("f-fonte").value.trim();
+  var quem = $("f-quem").value.trim();
+  var temFonte = fonte.length > 0;
+
+  $("veredito").innerHTML = temFonte
+    ? '<div class="sel afirm"><div class="t">&check; Vira uma afirmação' +
+      '</div><p>Com a fonte junto, e conferida por nós antes de ir ao ar. ' +
+      'O nome da fonte aparece ao lado do dado, sempre.</p></div>'
+    : '<div class="sel relato"><div class="t">&bull; Entra como relato' +
+      '</div><p>Sem fonte, não é recusado — mas aparece dito assim, nunca ' +
+      'como oficial. Conselho de quem mora ali vale muito, e vale como ' +
+      'relato.</p></div>';
+
+  $("porque").textContent = explica(molde, nome);
+
+  $("previa").textContent =
+    "lugar:     " + (nome || "—") + "\n" +
+    "pergunta:  " + (pergunta(molde) || "—") + "\n" +
+    "resposta:  " + (resp || "—") + "\n" +
+    "fonte:     " + (fonte || "(nenhuma — entra como relato)") + "\n" +
+    "de:        " + (quem || "(anônimo)") + "\n" +
+    "enviado:   " + new Date().toLocaleDateString("pt-BR");
+
+  $("copiar").disabled = !resp;
+}
+
+selLugar.onchange = enchePerguntas;
+["f-perg", "f-resp", "f-fonte", "f-quem"].forEach(function(id){
+  $(id).addEventListener("input", espelha);
+  $(id).addEventListener("change", espelha);
+});
+$("limpar").onclick = function(){
+  ["f-resp", "f-fonte", "f-quem"].forEach(function(id){ $(id).value = ""; });
+  espelha();
+};
+$("copiar").onclick = function(){
+  var txt = $("previa").textContent;
+  var pronto = function(){
+    $("copiar").textContent = "Copiado";
+    setTimeout(function(){ $("copiar").textContent = "Copiar a resposta"; }, 1800);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(pronto, pronto);
+  } else {
+    // sem a API moderna (ou fora de https), o caminho velho ainda funciona
+    var a = document.createElement("textarea");
+    a.value = txt; document.body.appendChild(a); a.select();
+    try { document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(a); pronto();
+  }
+};
+
+enchePerguntas();
+})();
+</script>
+</body>
+</html>

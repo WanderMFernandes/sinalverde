@@ -407,7 +407,7 @@ técnica deste plano:
 | 10 | **Lista de 20 lugares semente, com Nível 2 real** | "mundial" precisa de um começo concreto — ✅ feito em 22/12/2026, ver PARTE N |
 | 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 — ✅ a peça feita em 22/12/2026, ver PARTE O; o pagamento em si espera CNPJ |
 | 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria — ✅ esquistossomose, 23/12/2026, ver PARTE P |
-| 13 | **A wikipédia das lacunas** | sai da estrutura do item 1, de graça |
+| 13 | **A wikipédia das lacunas** | sai da estrutura do item 1, de graça — ✅ 23/12/2026, PARTE R |
 | 14 | **Marca e nome** | depois das três decisões da Parte F — **ainda aberto**: três nomes desenhados em 23/12/2026 e recusados, ver PARTE Q |
 
 Os itens 1 a 6 são o MVP. Do 7 ao 11 é o que o transforma em receita. Do 12 ao 14 é a
@@ -1737,6 +1737,103 @@ A tela 7 diz isso em desenho, não em parágrafo: dois cadernos lado a lado, **2
 **qualquer município do Brasil**: 2.417 têm registro. `testes/testa_aula.js`, 52 checagens.
 O link mora no fim da porta de entrada, não entre as abas, porque **quem compra educação é
 a Secretaria, não o turista** (D.2).
+
+---
+
+# PARTE R · A wikipédia das lacunas — marco 13
+
+Feita em 23/12/2026. A ideia é de B.4 e é a melhor coisa que saiu da reunião:
+*"não sabemos tal coisa, se você souber nos responda."* É o oposto de um feed —
+**a gente publica a lacuna, não o boato.**
+
+## R.1 A correção que tornou isto construível
+
+> **Wander, 10/12:** *"não é wikipédia no sentido de editar. O usuário ENVIA
+> informação nova; não mexe no que já está lá."*
+
+Sem ela: histórico de versão, reversão, moderação de edição, guerra de edição.
+Com ela: **caixa de entrada**, e nada disso existe. É a diferença entre um
+projeto de dois anos e uma página.
+
+## R.2 O que o número mostrou, e que vale dizer em voz alta
+
+**198 perguntas abertas em 25 lugares, de 9 tipos.** E o achado:
+
+> **Sete dos nove tipos estão abertos em TODOS os 25 lugares.**
+
+Isso não é desleixo nosso, e a página diz isso com todas as letras: não existe,
+no Brasil, fonte publicada por município para aquelas sete perguntas. **A lacuna
+que se repete em 25 de 25 lugares não é tarefa pendente — é um buraco do país, e
+nomeá-lo é o serviço.** A grade de lugar × tipo mostra isso num olhar: colunas
+inteiras azuis.
+
+E custou zero de conteúdo novo: um molde com `lacuna: true` **já é** uma pergunta
+aberta. A lista inteira saiu da estrutura que existia.
+
+## R.3 O molde explica; a wikipédia pergunta
+
+O molde do banco diz *"não sabemos quantas dessas unidades ficam abertas de
+madrugada: o cadastro só diz isso na ficha de cada uma…"*. Está certo no
+relatório, onde a pessoa quer saber **por que** falta.
+
+Aqui ela precisa de outra coisa. Quem mora em Antônio Pereira não sabe o que é
+ficha de cadastro; **sabe qual posto abre de madrugada.** Nove perguntas novas,
+escritas uma a uma, em voz de gente:
+
+| em vez de | a pergunta |
+|---|---|
+| lacuna_unidade_sempre_aberta | *Qual posto ou hospital daqui atende de madrugada?* |
+| lacuna_deslizamento | *Que encosta daqui já escorregou, ou dá medo quando chove forte?* |
+| lacuna_doenca | *Que doença se pega aqui que quem vem de fora não imagina?* |
+| lacuna_conselho_local | *O que você diria a quem chega aqui pela primeira vez?* |
+
+O texto explicativo não some: fica embaixo da pergunta escolhida, no formulário.
+
+## R.4 A regra 3, visível antes de enviar
+
+A terceira regra de B.4 — *contribuição sem fonte nunca ganha `validada_por`* —
+costuma virar letra miúda. Aqui ela é **o maior elemento da tela**: enquanto a
+pessoa digita, um painel mostra se aquilo vai virar **afirmação** (verde, com a
+fonte junto) ou **relato** (âmbar, dito assim). Nenhum dos dois é recusado. A
+diferença é que ela é mostrada **antes**, não descoberta depois.
+
+E a pergunta do conselho local é a única da lista que **não pede documento
+nenhum** — conselho de morador vale muito, e vale como relato.
+
+## R.5 O erro que o teste agora trava
+
+`COMO_RESPONDER` estava indexado por **categoria**, e dois pares de moldes
+dividem categoria:
+
+```
+lacuna_conselho_local     e  lacuna_unidade_sempre_aberta  -> socorro
+lacuna_animal_peconhento  e  lacuna_unidade_soro           -> animal_peconhento
+```
+
+Resultado: *"o que você diria a quem chega aqui?"* respondia **"quem saberia:
+quem trabalha na unidade"**, e a pergunta do bicho peçonhento mandava procurar
+soro. Certo para a categoria, errado para a pergunta. A chave é o molde — e a
+checagem [4b] agora recusa dois moldes que compartilhem o mesmo "quem saberia".
+
+Dois outros, menores: `São Luís` caía depois de `Sobral` (acento depois de z na
+ordem de código), e `Mariana (sede)` ficava longe de `Mariana, MG`, que é o mesmo
+município noutro recorte — o distrito tem dado de campo nosso, o município tem o
+cadastro nacional. Lado a lado se explicam; separados pareciam duplicata.
+
+## R.6 O envio automático não existe, e a página admite
+
+O site é estático: não há servidor para receber a fila, e **um formulário que
+finge enviar é pior do que nenhum**. O botão monta a resposta pronta para colar.
+A estrutura — que é a parte difícil — está feita; quando houver caixa de entrada,
+muda só o transporte.
+
+**Fica em aberto a pergunta #5:** *quem é o moderador?* Fila sem moderador é
+feed. A decisão do canal (e-mail, formulário hospedado, issue pública) é sua, e
+muda quem modera.
+
+**Arquivos:** `dados/lacunas.py`, `site/lacunas.html`, `testes/testa_lacunas.js`
+(69 checagens). Ligado na porta de entrada, antes da aula — é a única peça que
+pede algo de volta de quem lê, e pedir vem antes de vender.
 
 ---
 

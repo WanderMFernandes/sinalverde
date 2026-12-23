@@ -2094,8 +2094,22 @@ garantia. **É um passo seu, não meu.**
 
 > **Em 23/12/2026 esta lista deixou de ser o rodapé do plano e virou o plano.**
 > Com os catorze marcos de construção resolvidos, **nenhuma delas se resolve
-> escrevendo software**: três impedem o projeto de receber dinheiro e duas
-> impedem peças já construídas de entrar em operação.
+> escrevendo software**.
+>
+> **E nenhuma trava o protótipo.** A primeira versão da página agrupava estas
+> decisões pelo que elas travam e recomendava *abrir o MEI agora*. O Wander
+> corrigiu em uma frase — *"é pra ser só protótipo, n precisa de mei agora"* —
+> e tinha razão: protótipo não emite nota porque protótipo não vende, e a
+> reunião de janeiro é pré-MVP. A recomendação fazia o dono pagar ~R$ 80 por
+> mês por uma estrutura sem uso.
+>
+> O eixo passou a ser **quando**, não *o que trava*. E o reagrupamento tornou
+> visível o que a versão anterior escondia: são **quatro perguntas para levar
+> ao Fábio** e nove que começam depois. A coluna "se ninguém decidir" prova o
+> ponto — na maior parte das linhas ela diz, com todas as letras, que não
+> acontece nada. O teste `[9]` recusa uma recomendação que mande gastar
+> dinheiro recorrente *agora*, para que a página não volte a apressar o
+> projeto.
 >
 > Estão desenhadas, com opções, custo de cada uma, minha recomendação e — a
 > coluna que falta em toda lista de pendências — **o que acontece se ninguém

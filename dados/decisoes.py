@@ -1,19 +1,31 @@
 # -*- coding: utf-8 -*-
 """As decisões que não são código.
 
-O docs/42 fecha com uma lista de perguntas abertas, e em 23/12/2026, com os
-14 marcos de construção resolvidos, elas deixaram de ser o rodapé do plano
-para ser **o próprio plano**: nenhuma delas se resolve escrevendo software,
-e várias impedem o projeto de receber dinheiro ou de funcionar como foi
-desenhado.
+O docs/42 fecha com uma lista de perguntas abertas. Quando os 14 marcos de
+construção se fecharam, eu as agrupei pelo que elas travam -- e agrupei
+errado, porque supus um projeto prestes a vender.
 
-Este arquivo guarda cada decisão com o que ela trava, as opções e o custo de
-cada uma -- e os NÚMEROS que as sustentam saem do banco, não daqui. A
-dispersão de cobertura entre os lugares, por exemplo, é medida: é ela que
-transforma "existe um piso para cobrar?" de pergunta filosófica em conta.
+**O projeto é um protótipo.** A reunião com o Fábio é em janeiro, e é
+pré-MVP. Nesse estágio o CNPJ não trava nada: protótipo não emite nota
+porque protótipo não vende. Tratar "abrir o MEI" como urgente era empurrar
+o projeto para um estágio em que ele não está.
 
-A recomendação de cada decisão é minha e está marcada como tal. Decidir é
-do Wander.
+Então o eixo aqui é QUANDO, não O QUE TRAVA:
+
+  reuniao   as que valem levar ao Fábio em janeiro -- ele é mentor, e
+            algumas destas são exatamente o que um mentor responde melhor
+            do que nós
+  vender    só quando houver venda de verdade. Até lá, decidir é adiantar
+            trabalho que pode mudar
+  crescer   só quando a lista passar de 25 lugares
+  depois    melhoram o que existe; nada quebra sem elas
+
+E a conclusão que o reagrupamento tornou visível: **nenhuma delas trava o
+protótipo**. O que existe não é uma lista de pendências atrasadas -- é uma
+pauta de reunião, mais uma fila que começa depois dela.
+
+Os NÚMEROS saem do banco, não daqui. A recomendação de cada uma é minha e
+está marcada como tal. Decidir é do Wander.
 """
 
 import datetime
@@ -28,235 +40,231 @@ sys.path.insert(0, AQUI)
 RAIZ = os.path.dirname(AQUI)
 DADOS = os.path.join(RAIZ, "site", "dados")
 
-# Os grupos, na ordem em que doem.
+# O eixo é QUANDO. Não "o que trava": num protótipo, quase nada trava.
 GRUPOS = (
-    ("dinheiro", "Travam o dinheiro",
-     "Sem estas, não há como receber — nem R$ 9,90 de uma pessoa."),
-    ("produto", "Travam o produto funcionar",
-     "Peças já construídas que não entram em operação sem uma resposta."),
-    ("escala", "Travam a escala",
-     "Funcionam para 25 lugares. Não funcionam para mil."),
-    ("venda", "Travam uma venda específica",
-     "Cada uma abre a porta de um comprador."),
-    ("melhora", "Melhoram o que já existe",
-     "Nada para se não forem decididas; o produto fica menor."),
-    ("novo", "Abre um produto novo",
-     "Fora do escopo atual, e o único caminho em que a conta fecha."),
+    ("reuniao", "Levar para o Fábio em janeiro",
+     "Um mentor responde estas melhor do que nós dois sozinhos."),
+    ("vender", "Só quando houver venda de verdade",
+     "Protótipo não emite nota porque protótipo não vende. Decidir agora é "
+     "adiantar trabalho que ainda pode mudar."),
+    ("crescer", "Só quando passar de 25 lugares",
+     "Funciona hoje. Não funciona para mil."),
+    ("depois", "Melhoram o que existe",
+     "Nada quebra sem elas. O produto fica menor, só isso."),
 )
 
 DECISOES = [
- {"id": 1, "grupo": "dinheiro", "doc": "pergunta 1",
-  "pergunta": "Quando abre o CNPJ?",
-  "trava": "Vender para pessoa física exige nota fiscal. Sem CNPJ, a ficha "
-           "de R$ 9,90 existe e não pode ser vendida — nem uma vez.",
+ # ---- LEVAR AO FÁBIO EM JANEIRO -------------------------------------
+ {"id": 14, "grupo": "reuniao", "doc": "pergunta 14 · PARTE M.6 · tarefa #51",
+  "pergunta": "O “Hogarfax brasileiro” vale como caminho?",
+  "trava": "“Comprar casa em Ouro Preto” reusa barragem, mancha, "
+           "declividade e rotas — tudo que já existe. É o único caminho "
+           "que eu vi em que o preço do relatório fecha a conta.",
   "opcoes": [
-    {"t": "MEI agora", "c": "~R$ 80/mês de DAS, abre em um dia, teto de "
-     "R$ 81 mil/ano", "rec": True,
-     "p": "É o suficiente para a ficha, a aula e um primeiro contrato "
-          "pequeno de prefeitura, e destrava tudo o que está pronto."},
-    {"t": "Esperar o primeiro contrato", "c": "zero agora; a venda só "
-     "acontece depois de abrir, e isso atrasa o caixa",
-     "p": "Faz sentido se a primeira receita for de prefeitura por "
-          "licitação, que leva meses de qualquer forma."},
-  ],
-  "sem_decidir": "A peça paga fica no ar sem botão de pagar."},
-
- {"id": 12, "grupo": "dinheiro", "doc": "pergunta 12",
-  "pergunta": "Quem assina a conta do Open-Meteo?",
-  "trava": "É o primeiro custo fixo do projeto. O plano grátis serve "
-           "enquanto somos 25 lugares; não serve para mil.",
-  "opcoes": [
-    {"t": "Depois do CNPJ, no cartão da empresa", "c": "nada muda até lá",
+    {"t": "Perguntar ao Fábio antes de decidir", "c": "uma conversa",
      "rec": True,
-     "p": "Enquanto a API grátis aguentar, não há pressa — e amarrar a "
-          "primeira assinatura ao CNPJ evita cartão pessoal em conta de "
-          "projeto."},
-    {"t": "Cartão pessoal agora", "c": "resolve hoje, mistura as contas",
-     "p": "Só se algum teste precisar do plano pago antes da empresa."},
+     "p": "É exatamente o tipo de pergunta que um mentor responde melhor "
+          "do que nós: ele conhece o mercado e a responsabilidade "
+          "jurídica de informar risco a quem compra imóvel."},
+    {"t": "Decidir agora, sozinho", "c": "arrisca fechar a única conta "
+     "que fecha, ou abri-la sem saber o risco",
+     "p": "Sem nada que force a decisão hoje, perguntar sai mais barato."},
   ],
-  "sem_decidir": "Nada quebra hoje. Quebra quando a lista de lugares crescer."},
+  "sem_decidir": "Fica anotado no plano, onde já está."},
 
- {"id": 9, "grupo": "dinheiro", "doc": "pergunta 9 · PARTE K.6",
-  "pergunta": "Existe um piso de cobertura para cobrar?",
-  "trava": "A ficha de {pior_lugar} é {pior}% lacuna; a de {melhor_lugar}, "
-           "{melhor}%. Vender as duas a R$ 9,90 é vender coisas diferentes "
-           "pelo mesmo preço.",
+ {"id": 9, "grupo": "reuniao", "doc": "pergunta 9 · PARTE K.6",
+  "pergunta": "Dá para vender um lugar que é {pior}% lacuna?",
+  "trava": "A ficha de {pior_lugar} é {pior}% lacuna; a de "
+           "{melhor_lugar}, {melhor}%. A peça paga JÁ recusa a venda onde "
+           "sabe pouco — falta decidir onde fica o corte.",
   "opcoes": [
-    {"t": "Piso de cobertura: abaixo dele, não se vende", "c": "menos "
-     "lugares vendáveis, e a peça já recusa a venda sozinha", "rec": True,
-     "p": "A ficha paga JÁ faz isso: em Kyoto ela diz que não há o que "
-          "vender, em vez de cobrar. Falta só fixar o número do piso."},
-    {"t": "Preço por cobertura", "c": "mais justo, e exige explicar o "
-     "preço variável a cada compra",
-     "p": "Difícil de comunicar numa página de R$ 9,90."},
-    {"t": "Preço único, com a cobertura declarada antes da compra",
-     "c": "simples; o comprador decide",
-     "p": "Honesto, mas quem compra 53% de lacuna se sente lesado mesmo "
-          "tendo sido avisado."},
+    {"t": "Levar o número à reunião e decidir lá", "c": "uma conversa",
+     "rec": True,
+     "p": "A barra de cobertura mostra a dispersão inteira numa tela. É "
+          "material de reunião, e a resposta muda o produto."},
+    {"t": "Fixar o piso agora", "c": "fecha o assunto; decide sem a "
+     "opinião de quem já vendeu algo",
+     "p": "Dá para fixar depois, com o mesmo trabalho."},
   ],
-  "sem_decidir": "Vendemos a mesma coisa por preços que não correspondem."},
+  "sem_decidir": "A ficha continua recusando Kyoto por conta própria, que "
+                 "já é o comportamento certo."},
 
- {"id": 5, "grupo": "produto", "doc": "pergunta 5 · PARTE R",
-  "pergunta": "Quem modera a fila da wikipédia?",
-  "trava": "Estão publicadas {perguntas} perguntas abertas pedindo resposta. "
-           "Fila sem moderador é feed — e feed sobre risco é o problema que "
-           "o projeto nasceu para resolver.",
+ {"id": 6, "grupo": "reuniao", "doc": "pergunta 6 · PARTE P",
+  "pergunta": "Quem compraria a aula — e exige BNCC?",
+  "trava": "A aula de esquistossomose está pronta, com {elos} elos e "
+           "fonte em cada passo. Alinhar à BNCC é trabalho real, e eu "
+           "não sei se é exigido.",
   "opcoes": [
-    {"t": "Você, com volume baixo e canal por e-mail", "c": "zero de "
-     "infraestrutura; seu tempo", "rec": True,
-     "p": "Enquanto a contribuição for de dezenas por mês, moderar é ler "
-          "e-mail. E é o único jeito de aprender o que chega antes de "
-          "automatizar."},
-    {"t": "Os três do time, em rodízio", "c": "divide o tempo; exige "
-     "combinar critério",
-     "p": "Melhor quando o volume crescer, e precisa de um critério "
-          "escrito que hoje não existe."},
-    {"t": "Só publica o que tem fonte conferível", "c": "modera sozinho; "
-     "joga fora o relato de quem mora lá",
-     "p": "Perde justamente o que a wikipédia tem de único."},
+    {"t": "Perguntar ao Fábio quem é o comprador", "c": "uma conversa",
+     "rec": True,
+     "p": "Saber quem compra responde se a BNCC é exigida. Fazer o "
+          "alinhamento antes disso é construir no escuro."},
+    {"t": "Alinhar já, preventivamente", "c": "dias de trabalho; pode "
+     "não ser exigido",
+     "p": "Só vale com uma secretaria já interessada."},
   ],
-  "sem_decidir": "A caixa de contribuição não pode ser ligada."},
+  "sem_decidir": "A aula segue como está, boa para mostrar e sem comprador "
+                 "definido."},
 
- {"id": 4, "grupo": "produto", "doc": "pergunta 4",
-  "pergunta": "A IA responde quando o banco está em silêncio?",
-  "trava": "Um assistente que inventa risco é pior do que nenhum. Mas um "
-           "que só cala também não serve.",
+ {"id": 5, "grupo": "reuniao", "doc": "pergunta 5 · PARTE R",
+  "pergunta": "Quem sustenta a fila da wikipédia, se ela for parte da tese?",
+  "trava": "Estão publicadas {perguntas} perguntas abertas. Elas já "
+           "funcionam como demonstração; ligar a caixa de contribuição é "
+           "que exige alguém lendo o que chega.",
   "opcoes": [
-    {"t": "Diz o que não sabe e aponta a fonte oficial — nunca preenche",
-     "c": "nenhum; é a regra que todas as peças já seguem", "rec": True,
-     "p": "É a mesma regra da ficha, da aula e do relatório. Falta só o "
-          "seu sim explícito para valer também na conversa."},
-    {"t": "Responde com o que encontrar na hora", "c": "parece melhor e "
-     "quebra a tese inteira",
-     "p": "Qualquer número sem fonte vira nosso quando sai da nossa tela."},
+    {"t": "Deixar como demonstração até a reunião", "c": "nenhum; a "
+     "página já admite que não envia", "rec": True,
+     "p": "Num protótipo, a lista de perguntas vale pelo que mostra. "
+          "Moderação só vira problema quando chega contribuição."},
+    {"t": "Ligar a caixa agora, com você moderando", "c": "seu tempo, "
+     "sem saber o volume",
+     "p": "Faz sentido se alguém da reunião quiser contribuir na hora."},
   ],
-  "sem_decidir": "Nenhuma camada de conversa pode ser construída."},
+  "sem_decidir": "A caixa continua desligada, dizendo que está."},
 
- {"id": 10, "grupo": "escala", "doc": "pergunta 10 · PARTE I.2",
+ # ---- SÓ QUANDO HOUVER VENDA DE VERDADE ------------------------------
+ {"id": 1, "grupo": "vender", "doc": "pergunta 1",
+  "pergunta": "Quando abre o CNPJ?",
+  "trava": "Vender para pessoa física exige nota fiscal. Mas protótipo "
+           "não emite nota porque protótipo não vende — e a reunião de "
+           "janeiro é pré-MVP.",
+  "opcoes": [
+    {"t": "Não agora. Quando houver o primeiro comprador real",
+     "c": "zero hoje; o MEI abre em um dia quando precisar", "rec": True,
+     "p": "O MEI custa ~R$ 80/mês desde o dia em que abre, e abre em 24 "
+          "horas. Abrir antes de ter para quem vender é pagar por uma "
+          "estrutura que não está em uso."},
+    {"t": "Abrir junto com a primeira proposta", "c": "~R$ 80/mês a "
+     "partir daí; nada antes",
+     "p": "O gatilho certo: alguém disse que compra."},
+  ],
+  "sem_decidir": "Nada. O protótipo não precisa dele."},
+
+ {"id": 12, "grupo": "vender", "doc": "pergunta 12",
+  "pergunta": "Quem assina a conta do Open-Meteo?",
+  "trava": "É o primeiro custo fixo do projeto. O plano grátis atende os "
+           "25 lugares de hoje sem apertar.",
+  "opcoes": [
+    {"t": "Ninguém, por enquanto", "c": "zero", "rec": True,
+     "p": "A API grátis aguenta o protótipo inteiro. Quando apertar, o "
+          "CNPJ provavelmente já existirá — e as duas decisões se "
+          "resolvem juntas."},
+    {"t": "Cartão pessoal agora", "c": "custo mensal; mistura as contas",
+     "p": "Só se algum teste precisar do plano pago antes da hora."},
+  ],
+  "sem_decidir": "Nada quebra hoje. Quebra quando a lista de lugares "
+                 "crescer."},
+
+ {"id": 8, "grupo": "vender", "doc": "pergunta 8 · PARTE I.1",
+  "pergunta": "Aceitar a ODbL na camada do OpenStreetMap?",
+  "trava": "A obrigação de abrir o banco derivado nasce quando a gente "
+           "VENDE a partir dele. Enquanto é protótipo e demonstração, "
+           "ela não é acionada.",
+  "opcoes": [
+    {"t": "Aceitar, e abrir só a camada OSM quando vender", "c": "a "
+     "camada OSM fica pública no dia da venda; o resto não", "rec": True,
+     "p": "O que nos distingue é o Nível 2 e 3 — cadastro oficial e campo "
+          "nosso. A camada OSM não é o produto, e abri-la não custa "
+          "vantagem."},
+    {"t": "Não usar OSM como fonte de POI", "c": "nada a abrir; perde "
+     "hospital, escola e ponto de referência fora do CNES",
+     "p": "Empobrece a ficha para guardar o que não é nosso."},
+  ],
+  "sem_decidir": "A camada fica como está, usada e creditada."},
+
+ # ---- SÓ QUANDO PASSAR DE 25 LUGARES ---------------------------------
+ {"id": 10, "grupo": "crescer", "doc": "pergunta 10 · PARTE I.2",
   "pergunta": "A busca de lugar é índice nosso ou provedor pago?",
-  "trava": "O Nominatim está fora (os termos dele proíbem uso assim). Hoje "
-           "a lista de lugares é fixa; sem busca, ninguém procura o próprio.",
+  "trava": "Hoje a lista de 25 lugares cabe numa tela e o Nominatim está "
+           "fora (os termos dele proíbem uso assim). Com mil lugares, "
+           "ninguém acha o próprio sem busca.",
   "opcoes": [
     {"t": "Índice nosso, do IBGE + GeoNames", "c": "trabalho uma vez; "
      "zero por mês", "rec": True,
      "p": "Município brasileiro é lista fechada e pública: 5 570 nomes "
           "cabem num arquivo. Combina com site estático e sem servidor."},
-    {"t": "Provedor pago (Mapbox, Google)", "c": "custa todo mês, "
-     "para sempre, e cresce com o uso",
-     "p": "Resolve o mundo inteiro de uma vez — que é mais do que "
-          "precisamos agora."},
+    {"t": "Provedor pago (Mapbox, Google)", "c": "custa todo mês, para "
+     "sempre, e cresce com o uso",
+     "p": "Resolve o mundo de uma vez — mais do que precisamos."},
   ],
-  "sem_decidir": "A lista de lugares continua escrita à mão."},
+  "sem_decidir": "A lista continua escrita à mão, que basta para 25."},
 
- {"id": 8, "grupo": "escala", "doc": "pergunta 8 · PARTE I.1",
-  "pergunta": "Aceitar a ODbL na camada do OpenStreetMap?",
-  "trava": "Já está respondida tecnicamente: guardar POIs do OSM num banco "
-           "nosso e vender a partir dele obriga a oferecer esse banco "
-           "legível por máquina. Falta o seu sim.",
-  "opcoes": [
-    {"t": "Aceitar, e abrir só a camada OSM", "c": "a camada OSM fica "
-     "pública; o resto do banco não", "rec": True,
-     "p": "O que nos distingue é o Nível 2 e 3 — cadastro oficial e campo "
-          "nosso. A camada OSM não é o produto."},
-    {"t": "Não usar OSM como fonte de POI", "c": "nada a abrir; perde "
-     "hospital, escola e ponto de referência fora do CNES",
-     "p": "Empobrece a ficha em troca de guardar o que não é nosso."},
-  ],
-  "sem_decidir": "A camada de POIs fica em suspenso."},
-
- {"id": 6, "grupo": "venda", "doc": "pergunta 6 · PARTE P",
-  "pergunta": "A aula precisa de alinhamento com a BNCC?",
-  "trava": "A aula de esquistossomose está pronta, com {elos} elos e fonte "
-           "em cada passo. Secretaria de Educação costuma exigir o "
-           "alinhamento para comprar.",
-  "opcoes": [
-    {"t": "Perguntar a uma secretaria antes de fazer", "c": "uma conversa",
-     "rec": True,
-     "p": "Alinhar à BNCC é trabalho real e específico. Fazer sem saber se "
-          "é exigido é construir no escuro."},
-    {"t": "Alinhar já, preventivamente", "c": "dias de trabalho; pode "
-     "não ser exigido",
-     "p": "Só vale se já houver uma secretaria interessada."},
-  ],
-  "sem_decidir": "A aula só serve para quem não exige BNCC."},
-
- {"id": 2, "grupo": "venda", "doc": "pergunta 2",
+ {"id": 2, "grupo": "crescer", "doc": "pergunta 2",
   "pergunta": "Quem revisa o texto de segurança em inglês e espanhol?",
-  "trava": "O molde traduzido resolve o número ({moldes} moldes em três "
-           "idiomas). Não resolve a aula nem o texto que orienta o que "
-           "fazer — e errar nisso em outro idioma é grave.",
+  "trava": "O molde traduzido já resolve o número ({moldes} moldes em "
+           "três idiomas) — Kyoto e Cusco provam que o motor funciona. "
+           "O que não tem revisão humana é o texto que orienta o que fazer.",
   "opcoes": [
-    {"t": "Só vender em português até haver revisor", "c": "nenhum; "
+    {"t": "Vender só em português até haver revisor", "c": "nenhum; "
      "adia o mercado estrangeiro", "rec": True,
-     "p": "Kyoto e Cusco provam que o motor funciona. Vender sem revisão "
-          "humana é que não."},
-    {"t": "Revisor pago por peça", "c": "custo por texto; some quando "
-     "o conteúdo cresce",
+     "p": "Os dois lugares de fora ficam como demonstração do motor, que "
+          "é o que eles são hoje."},
+    {"t": "Revisor pago por peça", "c": "custo por texto; some quando o "
+     "conteúdo cresce",
      "p": "Viável para a ficha; caro para a aula."},
   ],
-  "sem_decidir": "O conteúdo em en/es fica como demonstração, não produto."},
+  "sem_decidir": "en/es seguem como demonstração, não produto."},
 
- {"id": 13, "grupo": "melhora", "doc": "pergunta 13 · PARTE M.4 · tarefa #50",
+ # ---- MELHORAM O QUE EXISTE ------------------------------------------
+ {"id": 13, "grupo": "depois", "custa": True, "doc": "pergunta 13 · PARTE M.4 · tarefa #50",
   "pergunta": "Criar o estado “verificar no local”?",
   "trava": "Hoje o banco só sabe dizer “sabemos” e “não sabemos”. Falta "
-           "“isto é sabível, mas só por você, aí” — a cor que a Hogarfax "
-           "tem e nós não.",
+           "“isto é sabível, mas só por você, aí”.",
   "opcoes": [
     {"t": "Campo na lacuna, não estado novo", "c": "pequeno; não "
      "multiplica os testes", "rec": True,
-     "p": "Um quarto estado de afirmação obrigaria a revisar todas as "
-          "{checagens} checagens que hoje passam."},
+     "p": "Um quarto estado de afirmação obrigaria a revisar as {checagens} "
+          "famílias de teste que hoje passam."},
     {"t": "Quarto estado de afirmação", "c": "mais limpo no modelo; "
      "muito mais caro em teste",
-     "p": "Só se aparecerem outros usos além deste."},
+     "p": "Só se aparecerem outros usos."},
   ],
-  "sem_decidir": "A lacuna continua dizendo só que falta, sem dizer a quem."},
+  "sem_decidir": "A lacuna continua dizendo que falta, sem dizer a quem."},
 
- {"id": 7, "grupo": "melhora", "doc": "pergunta 7",
+ {"id": 7, "grupo": "depois", "custa": True, "doc": "pergunta 7",
   "pergunta": "Conteúdo de Nível 1 sem número entra citado?",
   "trava": "Aviso consular, recomendação de órgão, orientação de viagem: "
-           "são úteis e não têm número. A regra atual exige número.",
+           "úteis e sem número. A regra atual exige número.",
   "opcoes": [
     {"t": "Entra, citado e atribuído, com molde próprio", "c": "um molde "
      "novo; nunca vira número", "rec": True,
      "p": "A ficha paga já faz isso com o texto do PAEBM: cita entre "
           "aspas e atribui. O mecanismo existe."},
     {"t": "Fica fora", "c": "nada a fazer; a ficha perde conteúdo real",
-     "p": "Simples, e joga fora informação legítima de fonte oficial."},
+     "p": "Simples, e joga fora informação de fonte oficial."},
   ],
   "sem_decidir": "Continua fora, sem decisão registrada."},
 
- {"id": 11, "grupo": "melhora", "doc": "pergunta 11 · #8b",
+ {"id": 4, "grupo": "depois", "doc": "pergunta 4",
+  "pergunta": "A IA responde quando o banco está em silêncio?",
+  "trava": "Não existe camada de conversa no protótipo, então nada "
+           "depende disto hoje. Mas é a regra que a definiria.",
+  "opcoes": [
+    {"t": "Diz o que não sabe e aponta a fonte oficial — nunca preenche",
+     "c": "nenhum; é a regra que todas as peças já seguem", "rec": True,
+     "p": "A ficha, a aula e o relatório já funcionam assim. Registrar o "
+          "sim agora evita construir a camada errada depois."},
+    {"t": "Responde com o que encontrar na hora", "c": "parece melhor e "
+     "quebra a tese inteira",
+     "p": "Qualquer número sem fonte vira nosso ao sair da nossa tela."},
+  ],
+  "sem_decidir": "Nada hoje. Vira bloqueio no dia em que houver conversa."},
+
+ {"id": 11, "grupo": "depois", "doc": "pergunta 11 · #8b",
   "pergunta": "Resolver a contradição de copyright da SRTM?",
   "trava": "A especificação da SRTM e a página do USGS dizem coisas "
-           "diferentes sobre uso. A altitude é Nível 1 e vale no mundo todo.",
+           "diferentes sobre uso. Só importa para vender altitude fora "
+           "do Brasil.",
   "opcoes": [
-    {"t": "Trocar a base onde houver melhor", "c": "trabalho de captação; "
-     "resolve de vez", "rec": True,
+    {"t": "Trocar a base onde houver melhor", "c": "trabalho de "
+     "captação; resolve de vez", "rec": True,
      "p": "GMTED e 3DEP não têm a contradição, e nos EUA o 3DEP é melhor. "
           "Fora deles, a SRTM continua."},
     {"t": "Conciliar por escrito com o USGS", "c": "uma consulta; "
      "resposta incerta",
      "p": "Vale se a troca de base se mostrar cara."},
   ],
-  "sem_decidir": "Vendemos altitude fora do Brasil com a dúvida em aberto."},
-
- {"id": 14, "grupo": "novo", "doc": "pergunta 14 · PARTE M.6 · tarefa #51",
-  "pergunta": "O “Hogarfax brasileiro” entra no roadmap?",
-  "trava": "“Comprar casa em Ouro Preto” reusa barragem, mancha, "
-           "declividade e rotas — tudo que já existe. E quem compra casa de "
-           "R$ 400 mil paga R$ 180 sem pestanejar.",
-  "opcoes": [
-    {"t": "Fica anotado, não entra agora", "c": "nenhum; adia a única "
-     "conta que fecha", "rec": True,
-     "p": "A responsabilidade jurídica de informar risco a quem compra "
-          "imóvel é muito maior que a de informar turista. Entrar nisso "
-          "antes do CNPJ e de um advogado é imprudente."},
-    {"t": "Entra como produto seguinte", "c": "é o caminho em que o "
-     "preço do relatório fecha a conta",
-     "p": "Depois do CNPJ, e com texto revisado por alguém de direito."},
-  ],
-  "sem_decidir": "Fica anotado, que já é a recomendação."},
+  "sem_decidir": "A dúvida fica aberta, e só importa quando vender fora."},
 ]
 
 
@@ -317,6 +325,7 @@ def monta():
         for o in d["opcoes"]:
             o["p"] = o["p"].format(**n)
             o.setdefault("rec", False)
+        d.setdefault("custa", False)
         fora.append(d)
     return {
         "gerado_em": datetime.date.today().isoformat(),

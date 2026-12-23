@@ -13,7 +13,14 @@
  *      falta em toda lista de tarefas, e a única que diz se é urgente;
  *  [5] nenhuma decisão já respondida no docs/42 continua aberta aqui;
  *  [6] a página não afirma nada sobre risco de lugar -- ela é sobre o
- *      projeto, e a regra da palavra "seguro" vale aqui também.
+ *      projeto, e a regra da palavra "seguro" vale aqui também;
+ *  [9] O ESTÁGIO. A primeira versão desta página agrupava as decisões pelo
+ *      que travam e punha "abrir o MEI agora" como recomendação. O Wander
+ *      corrigiu: é pra ser só protótipo. Protótipo não emite nota porque
+ *      não vende -- e a recomendação fazia ele pagar R$ 80 por mês por uma
+ *      estrutura sem uso. Estas checagens impedem a página de voltar a
+ *      apressar o projeto: nada de custo recorrente recomendado agora, e a
+ *      contagem do que trava o protótipo tem que ser ZERO.
  */
 const { chromium } = require("playwright");
 const path = require("path");
@@ -120,6 +127,28 @@ const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
   c(tela.vazios === 0, `[7] ${tela.vazios} caixas vazias`);
 
   c(erros.length === 0, "[8] erro de console: " + erros.join(" | "));
+
+  /* [9] a página não apressa o projeto para um estágio em que ele não está */
+  const AGORA = /\b(agora|j[áa]|imediat|urgent|hoje mesmo|quanto antes)\b/i;
+  const CUSTA = /R\$\s*\d|\/m[êe]s|mensal|assinatura paga/i;
+  D.decisoes.forEach(d => {
+    const rec = d.opcoes.find(o => o.rec);
+    /* uma recomendação que custa dinheiro todo mês não pode vir com
+       "agora": é o erro exato que o MEI cometeu. */
+    c(!(AGORA.test(rec.t) && CUSTA.test(rec.c)),
+      `[9] a recomendação de ${d.id} manda gastar dinheiro recorrente agora: `
+      + `"${rec.t}" (${rec.c})`);
+  });
+  const trava = D.decisoes.filter(d => d.grupo === "agora").length;
+  c(trava === 0,
+    `[9] ${trava} decisões marcadas como travando o protótipo — se isso ` +
+    "mudou de verdade, mude também o título da página");
+  const corpo2 = fs.readFileSync(ARQ, "utf8");
+  c(!/impedem o projeto de receber dinheiro/.test(corpo2),
+    "[9] a página voltou a contar decisões como bloqueio de caixa");
+  /* e o estágio tem que estar dito em algum lugar da tela */
+  c(/prot[óo]tipo/i.test(todo),
+    "[9] a página não diz em lugar nenhum que o projeto é um protótipo");
 
   await b.close();
   console.log(falhas.length

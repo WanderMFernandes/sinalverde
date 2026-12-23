@@ -585,9 +585,10 @@ cartoes("pecas-novas", [
     return d.grupo === g; }).length; };
   el.innerHTML = "Os catorze marcos de constru&ccedil;&atilde;o est&atilde;o " +
     "fechados. Restam <b>" + D.decisoes.length + " decis&otilde;es</b>, e " +
-    "nenhuma se resolve programando: <b>" + conta("dinheiro") + "</b> impedem " +
-    "o projeto de receber dinheiro e <b>" + conta("produto") + "</b> impedem " +
-    "pe&ccedil;as j&aacute; prontas de entrar em opera&ccedil;&atilde;o.";
+    "nenhuma se resolve programando — nem trava o prot&oacute;tipo. " +
+    "<b>" + conta("reuniao") + "</b> valem levar &agrave; reuni&atilde;o de " +
+    "janeiro; as outras <b>" + (D.decisoes.length - conta("reuniao")) +
+    "</b> come&ccedil;am quando houver venda, mil lugares, ou tempo sobrando.";
 })();
 })();
 </script>

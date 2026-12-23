@@ -7,21 +7,25 @@
 <!--
   AS DECISÕES ABERTAS.
 
-  Com os 14 marcos de construção resolvidos em 23/12/2026, as perguntas que
-  fechavam o docs/42 deixaram de ser o rodapé do plano para ser o plano.
-  Nenhuma se resolve escrevendo software; três impedem o projeto de receber
-  dinheiro, e duas impedem peças já construídas de entrar em operação.
+  A primeira versão desta página agrupava as decisões pelo que elas travam,
+  e punha "abrir o MEI" como urgente. Estava errada, e o Wander corrigiu em
+  uma frase: É PRA SER SÓ PROTÓTIPO.
 
-  O QUE ESTA PÁGINA FAZ DE DIFERENTE de uma lista de pendências: cada
-  decisão mostra O QUE ACONTECE SE NINGUÉM DECIDIR. É a coluna que falta em
-  toda lista de tarefas, e é a única que diz se a decisão é urgente ou só
-  está aberta.
+  Protótipo não emite nota porque protótipo não vende. A reunião com o
+  Fábio é em janeiro e é pré-MVP. Tratar o CNPJ como bloqueio era empurrar
+  o projeto para um estágio em que ele não está -- e fazer o dono gastar
+  R$ 80 por mês numa estrutura sem uso.
 
-  Os números vêm de dados/decisoes.py, medidos do banco. A dispersão de
-  cobertura -- 29% em Antônio Pereira, 53% em Kyoto -- é o que transforma
-  "existe um piso para cobrar?" de pergunta filosófica em conta.
+  Então o eixo aqui é QUANDO, não O QUE TRAVA. E o reagrupamento tornou
+  visível o que a versão anterior escondia: NENHUMA DESTAS TRAVA O
+  PROTÓTIPO. O que existe não é uma lista de pendências atrasadas -- são
+  quatro perguntas para levar à reunião, mais uma fila que começa depois
+  dela.
 
-  A recomendação de cada uma é minha e está marcada como tal.
+  A coluna "se ninguém decidir" ficou, e é ela que prova o ponto: na maior
+  parte das linhas ela diz, com todas as letras, que não acontece nada.
+
+  Os números vêm de dados/decisoes.py, medidos do banco.
 -->
 <style>
 :root{
@@ -62,9 +66,9 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
 .gcab .q{font-family:var(--display); font-size:.78rem; font-weight:800;
   letter-spacing:.09em; text-transform:uppercase; color:#fff;
   background:var(--ink-3); border-radius:20px; padding:3px 11px}
-.gcab.dinheiro .q{background:var(--vermelho)}
-.gcab.produto .q{background:var(--laranja)}
-.gcab.escala .q{background:var(--azul)}
+.gcab.reuniao .q{background:var(--laranja)}
+.gcab.vender .q{background:var(--ink-3)}
+.gcab.crescer .q{background:var(--azul)}
 .gcab .s{font-size:.9rem; color:var(--ink-2)}
 
 .dec{background:var(--surface); border:1px solid var(--rule);
@@ -88,9 +92,15 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
   letter-spacing:.1em; text-transform:uppercase; color:#fff;
   background:var(--verde); border-radius:20px; padding:2px 9px;
   display:inline-block; margin-bottom:6px}
+/* SE NINGUÉM DECIDIR. Vermelho é para o que é urgente, e quase nada aqui
+   é: pintar de vermelho uma linha que diz "não acontece nada" é alarme
+   falso, e é a mesma norma que proíbe caveira e sirene no mapa. Verde
+   quando nada acontece, âmbar quando o produto fica menor. */
 .sd{margin-top:13px; font-size:.86rem; color:var(--ink-2);
-  background:#FBEAEA; border-radius:var(--r-sm); padding:10px 14px}
-.sd b{font-family:var(--display); color:var(--vermelho)}
+  background:var(--verde-fundo); border-radius:var(--r-sm); padding:10px 14px}
+.sd b{font-family:var(--display); color:var(--verde)}
+.sd.custa{background:#FCF4E0}
+.sd.custa b{color:#9A6B10}
 
 /* a barra de cobertura */
 .cob{display:flex; gap:2px; align-items:flex-end; height:92px;
@@ -109,17 +119,18 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
 
 <header>
   <div class="selo">O que falta, e não é código</div>
-  <h1>Treze decisões. Nenhuma se resolve programando.</h1>
-  <p class="sub">Os catorze marcos de construção estão fechados. O que trava
-  o projeto agora cabe numa conversa — mas tem que acontecer.</p>
+  <h1>Treze decisões. Nenhuma trava o protótipo.</h1>
+  <p class="sub">Os catorze marcos de construção estão fechados. O que
+  sobrou não é uma lista de pendências atrasadas — é uma pauta de reunião,
+  e uma fila que só começa quando houver venda.</p>
   <div class="placar" id="placar"></div>
 </header>
 
 <section style="margin-top:34px">
-  <h2>A que virou conta</h2>
+  <h2>O número que vale levar à reunião</h2>
   <p class="sub" style="margin:7px 0 0">Cada barra é um lugar, e a altura é
-  quanto dele <b>ainda não sabemos</b>. Vender os dois extremos por R$ 9,90
-  é vender coisas diferentes pelo mesmo preço.</p>
+  quanto dele <b>ainda não sabemos</b>. É a tela que responde “dá para
+  cobrar por isto?” sem ninguém precisar acreditar na resposta.</p>
   <div class="cob" id="cob"></div>
   <div class="cobleg" id="cobleg"></div>
 </section>
@@ -141,12 +152,16 @@ var n = D.numeros;
 var porGrupo = function(g){
   return D.decisoes.filter(function(d){ return d.grupo === g; }); };
 
+/* O PLACAR. A primeira versão contava quantas "travam o dinheiro" e punha
+   o CNPJ entre elas. Num protótipo isso é falso: o zero aqui é o número
+   mais importante da página, e é contado, não digitado. */
 $("placar").innerHTML = [
-  [D.decisoes.length, "decis&otilde;es abertas", "var(--ink)"],
-  [porGrupo("dinheiro").length, "impedem o projeto de receber dinheiro",
-   "var(--vermelho)"],
-  [porGrupo("produto").length, "impedem pe&ccedil;as prontas de entrar em " +
-   "opera&ccedil;&atilde;o", "var(--laranja)"]
+  [D.decisoes.filter(function(d){ return d.grupo === "agora"; }).length,
+   "travam o prot&oacute;tipo hoje", "var(--verde)"],
+  [porGrupo("reuniao").length, "valem levar ao F&aacute;bio em janeiro",
+   "var(--laranja)"],
+  [D.decisoes.length - porGrupo("reuniao").length,
+   "esperam venda, escala, ou tempo sobrando", "var(--ink-3)"]
 ].map(function(c){
   return '<div><div class="n" style="color:' + c[2] + '">' + c[0] + '</div>' +
     '<div class="r">' + c[1] + '</div></div>'; }).join("");
@@ -184,7 +199,9 @@ $("grupos").innerHTML = D.grupos.map(function(g){
             '<div class="c">' + esc(o.c) + '</div>' +
             '<div class="p">' + esc(o.p) + '</div></div>'; }).join("") +
         '</div>' +
-        '<div class="sd"><b>Se ningu&eacute;m decidir:</b> ' +
+        '<div class="sd' + (d.custa ? " custa" : "") + '"><b>' +
+        (d.custa ? "Se ningu&eacute;m decidir, o produto fica menor:"
+                 : "Se ningu&eacute;m decidir:") + '</b> ' +
         esc(d.sem_decidir) + '</div></div>'; }).join("") +
     '</section>';
 }).join("");

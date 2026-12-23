@@ -1740,6 +1740,77 @@ a Secretaria, não o turista** (D.2).
 
 ---
 
+# PARTE S · A apresentação, e o número que envelheceu calado
+
+Feita em 23/12/2026, ao perguntar "o que fazemos agora?" duas semanas antes da
+reunião de janeiro. O levantamento do estado deu isto:
+
+| | |
+|---|---|
+| Marcos do plano | **13 de 14 feitos** |
+| Páginas no ar | 15 |
+| Commits | 103 |
+| Falta construir | **1** — o trabalhador de escuta (marco 9) |
+
+## S.1 O buraco que o levantamento achou
+
+**`apresentacao.html` — a peça que se abre numa reunião — tinha zero links para a
+ficha paga, a aula e a wikipédia das lacunas.** As três entregas mais fortes do
+mês eram invisíveis para quem não abrisse o repositório.
+
+E havia coisa pior dentro dela:
+
+```html
+<span class="numerao">56</span> afirmações com fonte
+<span class="numerao">37</span> lacunas declaradas na tela
+```
+
+Os números reais eram **358** e **198**. Estavam digitados à mão desde novembro.
+
+> **Número digitado não envelhece com aviso: ele só fica errado em silêncio.**
+> A peça que vende o projeto passou um mês subestimando-o em seis vezes, e nada
+> no projeto tinha como notar.
+
+Toda outra peça já seguia a regra *nenhum número digitado no HTML*. Esta era a
+única exceção — e justamente a primeira que um avaliador lê.
+
+## S.2 O que foi feito
+
+`dados/placar.py` conta do que existe, lendo os mesmos arquivos que o site serve,
+e grava `site/dados/placar.js`. O placar passou a mostrar:
+
+**358** afirmações com fonte · **198** lacunas declaradas · **25** lugares em três
+continentes · **172** vindas de cadastro nacional · **606** rotas de fuga ·
+**38** moldes em três idiomas.
+
+Uma seção nova, *Três peças novas — uma para cada comprador*, liga as três a quem
+paga por elas: a ficha ao **turista**, a aula à **escola**, as lacunas a **quem
+mora lá**.
+
+`testes/testa_apresentacao.js` (40 checagens) recusa daqui em diante qualquer
+número do placar escrito dentro de `<span class="numerao">`, e confere que cada
+cartão traz um número que existe no banco. A checagem [3b] guarda nominalmente o
+56 e o 37, para o caso de alguém reescrever a seção de memória.
+
+## S.3 Dois erros de desenho no caminho
+
+**Entidade HTML crua.** O número passa por `esc()`, que escapa o `&` de propósito —
+de modo que um `&nbsp;` escrito ali aparecia literal na tela: `R$&nbsp;9,90`.
+Caracteres de verdade resolvem; a checagem [4] agora recusa entidade em número.
+
+**Um cartão estourando a grade.** O texto da terceira peça era o dobro dos outros
+dois, e a coluna transbordava enquanto as vizinhas ficavam vazias. Os três textos
+têm agora o mesmo tamanho, e a checagem [4] cobra isso em caracteres.
+
+## S.4 O que isto muda no diagnóstico
+
+**Construir deixou de ser o gargalo.** O que trava agora são as seis decisões da
+lista de perguntas abertas — CNPJ, quem modera a fila, piso de cobertura para
+cobrar, o "sim" da ODbL, se a IA fala quando o banco está em silêncio, e a busca
+de lugar. Nenhuma delas é código.
+
+---
+
 # PARTE R · A wikipédia das lacunas — marco 13
 
 Feita em 23/12/2026. A ideia é de B.4 e é a melhor coisa que saiu da reunião:

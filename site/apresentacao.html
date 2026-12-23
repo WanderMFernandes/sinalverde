@@ -388,18 +388,16 @@ svg{display:block; max-width:100%; height:auto}
     anotada no código, para ninguém reintroduzir daqui a um ano.</p>
 </section>
 
-<!-- ======================= O QUE JÁ EXISTE ======================= -->
+<!-- ======================= O QUE JÁ EXISTE =======================
+     TODO NÚMERO DESTA SEÇÃO VEM DE dados/placar.py.
+     Estavam digitados à mão, e em 23/12/2026 diziam 56 afirmações e 37
+     lacunas quando os números reais eram 358 e 198: a peça que vende o
+     projeto o subestimava em seis vezes, em silêncio. Número digitado não
+     envelhece com aviso. -->
 <section class="wrap">
   <p class="kicker">O que já está construído</p>
   <h2>Não é ideia. Está no ar.</h2>
-  <div class="grade d3">
-    <div class="cartao"><span class="numerao">56</span><p class="rot">afirmações com fonte, data, nível e licença</p></div>
-    <div class="cartao"><span class="numerao">37</span><p class="rot">lacunas declaradas na tela</p></div>
-    <div class="cartao"><span class="numerao">3</span><p class="rot">continentes — Brasil, Japão, Peru</p></div>
-    <div class="cartao"><span class="numerao">32</span><p class="rot">moldes de frase, em português, inglês e espanhol</p></div>
-    <div class="cartao"><span class="numerao">606</span><p class="rot">rotas de fuga mapeadas do plano oficial</p></div>
-    <div class="cartao"><span class="numerao">5</span><p class="rot">licenças de fonte lidas na origem, com citação literal</p></div>
-  </div>
+  <div class="grade d3" id="placar-grade"></div>
 
   <p style="margin-top:var(--s5)"><strong>E um número que é só nosso:</strong> Ouro Preto tem
     <strong>168 noites por ano abaixo de 15 °C</strong>. Mariana, a 12 km, tem
@@ -413,6 +411,16 @@ svg{display:block; max-width:100%; height:auto}
   </div>
   <p class="nota" style="margin-top:var(--s4)">Custo de operação hoje: praticamente zero.
     Site estático, sem servidor, sem banco de dados rodando.</p>
+</section>
+
+<!-- ======================= AS TRÊS PEÇAS NOVAS =======================
+     Feitas em 22 e 23/12/2026, e invisíveis nesta apresentação até agora.
+     Cada uma fala com UM comprador diferente, e é por isso que estão
+     juntas: a mesma base de dados, três produtos. -->
+<section class="wrap">
+  <p class="kicker">Dezembro de 2026</p>
+  <h2>Três peças novas — uma para cada comprador</h2>
+  <div class="grade d3" id="pecas-novas"></div>
 </section>
 
 <!-- ======================= CONCORRÊNCIA ======================= -->
@@ -511,5 +519,45 @@ svg{display:block; max-width:100%; height:auto}
     PAEBM — e nenhuma rota é apresentada como oficial sem validação em campo.</p>
 </footer>
 
+<script src="dados/placar.js"></script>
+<script>
+(function(){
+"use strict";
+var P = window.PLACAR; if(!P) return;
+var n = P.numeros;
+function esc(t){ return String(t == null ? "" : t)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function cartoes(onde, lista){
+  var el = document.getElementById(onde); if(!el) return;
+  el.innerHTML = lista.map(function(c){
+    return '<div class="cartao"><span class="numerao">' + esc(c[0]) +
+      '</span><p class="rot">' + c[1] + '</p></div>'; }).join("");
+}
+cartoes("placar-grade", [
+  [n.afirmacoes, "afirma&ccedil;&otilde;es com fonte, data, n&iacute;vel e licen&ccedil;a"],
+  [n.lacunas,    "lacunas declaradas na tela &mdash; o que <i>n&atilde;o</i> sabemos"],
+  [n.lugares,    "lugares com levantamento feito, em tr&ecirc;s continentes"],
+  [n.nivel2,     "dessas afirma&ccedil;&otilde;es v&ecirc;m de cadastro nacional oficial"],
+  [P.rotas,      "rotas de fuga mapeadas do plano oficial"],
+  [n.moldes,     "moldes de frase, em portugu&ecirc;s, ingl&ecirc;s e espanhol"]
+]);
+/* AS TRÊS PEÇAS, com o número de cada vindo do seu próprio banco.
+   Nada de entidades HTML no número: ele passa por esc(), que escapa o "&"
+   de propósito -- um "&nbsp;" escrito aqui apareceria literal na tela.
+   Caracteres de verdade, e os três textos do mesmo tamanho, senão um
+   cartão estoura a grade e os outros dois ficam vazios. */
+cartoes("pecas-novas", [
+  ["R$\u00a09,90", "<b>A ficha de viagem.</b> Quatro folhas A4 que imprimem e " +
+   "funcionam sem internet. Para o <b>turista</b>. " +
+   "<a href=\'relatorio-pago.html\'>Ver &rarr;</a>"],
+  [P.aula.elos + "\u00a0elos", "<b>A aula.</b> Desmonta um boato real com a norma " +
+   "do Minist&eacute;rio da Sa&uacute;de. Para a <b>escola</b>. " +
+   "<a href=\'aula/esquistossomose.html\'>Ver &rarr;</a>"],
+  [P.wikipedia.perguntas, "<b>As lacunas.</b> O que n&atilde;o sabemos, pergunta por " +
+   "pergunta. Para <b>quem mora l&aacute;</b>. " +
+   "<a href=\'lacunas.html\'>Ver &rarr;</a>"]
+]);
+})();
+</script>
 </body>
 </html>

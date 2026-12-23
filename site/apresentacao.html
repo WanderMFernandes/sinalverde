@@ -511,6 +511,20 @@ svg{display:block; max-width:100%; height:auto}
   </div>
 </section>
 
+<!-- ======================= O QUE FALTA DECIDIR =======================
+     Uma apresentação que só mostra o que está pronto esconde metade do
+     estado. Os catorze marcos de construção estão fechados; o que trava
+     agora não é código, e dizer isso em voz alta é mais honesto -- e mais
+     convincente -- do que terminar no fecho. -->
+<section class="wrap">
+  <p class="kicker">E o que falta</p>
+  <h2 id="falta-h2">As decisões que não são código</h2>
+  <p id="falta-p" style="font-size:1.05rem"></p>
+  <div class="botoes">
+    <a class="botao" href="decisoes.html">Ver as decisões abertas</a>
+  </div>
+</section>
+
 <footer class="wrap">
   <p style="margin:0 0 var(--s2)"><strong>Hackathon de Mineração · II SIMPEI · EMBRAPII UFOP.</strong>
     Wander Marcos Fernandes, Leyene Sherly Araujo Silva, Wiliam Pereira Papa.</p>
@@ -520,6 +534,7 @@ svg{display:block; max-width:100%; height:auto}
 </footer>
 
 <script src="dados/placar.js"></script>
+<script src="dados/decisoes.js"></script>
 <script>
 (function(){
 "use strict";
@@ -560,6 +575,20 @@ cartoes("pecas-novas", [
    "que elas buscam — e respondido. <b>Fecha o circuito</b>. " +
    "<a href=\'escuta.html\'>Ver &rarr;</a>"]
 ]);
+
+/* O QUE FALTA DECIDIR: números do mesmo lugar que todos os outros. */
+(function(){
+  var el = document.getElementById("falta-p");
+  if(!el || !window.DECISOES) return;
+  var D = window.DECISOES;
+  var conta = function(g){ return D.decisoes.filter(function(d){
+    return d.grupo === g; }).length; };
+  el.innerHTML = "Os catorze marcos de constru&ccedil;&atilde;o est&atilde;o " +
+    "fechados. Restam <b>" + D.decisoes.length + " decis&otilde;es</b>, e " +
+    "nenhuma se resolve programando: <b>" + conta("dinheiro") + "</b> impedem " +
+    "o projeto de receber dinheiro e <b>" + conta("produto") + "</b> impedem " +
+    "pe&ccedil;as j&aacute; prontas de entrar em opera&ccedil;&atilde;o.";
+})();
 })();
 </script>
 </body>

@@ -2092,6 +2092,21 @@ garantia. **É um passo seu, não meu.**
 
 ## As perguntas que continuam abertas
 
+> **Em 23/12/2026 esta lista deixou de ser o rodapé do plano e virou o plano.**
+> Com os catorze marcos de construção resolvidos, **nenhuma delas se resolve
+> escrevendo software**: três impedem o projeto de receber dinheiro e duas
+> impedem peças já construídas de entrar em operação.
+>
+> Estão desenhadas, com opções, custo de cada uma, minha recomendação e — a
+> coluna que falta em toda lista de pendências — **o que acontece se ninguém
+> decidir**, em `site/decisoes.html` (gerador: `dados/decisoes.py`, teste:
+> `testes/testa_decisoes.js`). A página está ligada no fim da apresentação:
+> uma peça que só mostra o que está pronto esconde metade do estado.
+>
+> O número que tirou uma delas do campo teórico: a cobertura dos 25 lugares
+> vai de **29% de lacuna em Antônio Pereira a 53% em Kyoto**. Vender os dois
+> extremos por R$ 9,90 é vender coisas diferentes pelo mesmo preço.
+
 Não dá para fechar estas aqui sozinho:
 
 1. **CNPJ.** Vender para pessoa física exige nota. Abre quando?

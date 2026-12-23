@@ -404,7 +404,7 @@ técnica deste plano:
 | 9 | **O trabalhador de escuta** (Parte H): autocomplete, Trends, Keyword Planner, Reddit, notícia local | descobre o medo que não está em documento oficial; define a fila de lugares e alimenta as lacunas. Escreve `nota` e `lacuna`, nunca `numero` |
 | 10 | **Lista de 20 lugares semente, com Nível 2 real** | "mundial" precisa de um começo concreto — ✅ feito em 22/12/2026, ver PARTE N |
 | 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 — ✅ a peça feita em 22/12/2026, ver PARTE O; o pagamento em si espera CNPJ |
-| 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria |
+| 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria — ✅ esquistossomose, 23/12/2026, ver PARTE P |
 | 13 | **A wikipédia das lacunas** | sai da estrutura do item 1, de graça |
 | 14 | **Marca e nome** | depois das três decisões da Parte F |
 
@@ -1624,6 +1624,117 @@ começo — a plataforma hospeda a página de pagamento e manda o aviso.
 **Arquivos:** `site/relatorio-pago.html` (a peça), `testes/testa_ficha_paga.js` (29
 checagens, abre por `file://`), `dados/relatorio.py --remoldar` (atualiza as tabelas de um
 banco já gerado sem gastar cota de API).
+
+---
+
+# PARTE P · A aula, e o caderno que a gente não leu — marco 12
+
+Feita em 23/12/2026. O marco pede "uma aula, uma categoria", para *"provar o formato de
+educação antes de vender a secretaria"*. A categoria escolhida foi a que a PARTE D.1 já
+tinha deixado engatilhada, com a condição junto:
+
+> **"Dizem que tem um caracol na Cachoeira do Brumado."**
+> O que é, o que a fonte oficial registra de ocorrência ali, e o que fazer se tiver
+> contato. — **a publicar somente depois de conferir o SINAN.**
+
+Esta parte é o cumprimento dessa condição.
+
+## P.1 Por que esta categoria, e não barragem
+
+Barragem é o que o projeto sabe melhor — e é o pior começo para escola. Em Mariana o
+assunto tem luto dentro, o `docs/41` já proíbe jogo sobre rompimento, e uma aula de
+estreia que mexe nisso testa a nossa sensibilidade, não o nosso formato.
+
+A esquistossomose testa o formato no caso difícil pelo motivo certo: **é boato de verdade,
+circulando sobre um lugar de verdade**, e a resposta honesta não é "não se preocupe" nem
+"não vá".
+
+## P.2 O que separa isto de uma cartilha
+
+Uma cartilha de esquistossomose serve para o Brasil inteiro, e por isso não responde à
+pergunta que a pessoa fez — que é sobre a cachoeira onde ela vai no domingo. A aula tem
+três partes, nesta ordem, e a do meio é a que ninguém mais tem:
+
+| | | |
+|---|---|---|
+| **o que é** | a corrente de transmissão | qualquer cartilha tem |
+| **o que está registrado AQUI** | SINAN, por município | **só nós** |
+| **o que fazer** | quatro passos, todos citados | qualquer cartilha tem |
+
+## P.3 As nove telas
+
+| tela | o que faz |
+|---|---|
+| 1 | **o boato**, na voz em que ele chega |
+| 2 | **"sozinho, ele não transmite nada"** — e a palavra *obrigatoriamente*, da norma, em corpo 70 |
+| 3 | **a corrente**: cinco coisas têm de acontecer, em ordem |
+| 4 | **quebre um elo** — tocar num elo apaga ele e todos os seguintes |
+| 5 | **o relógio**: 11h–15h, quando a larva é liberada |
+| 6 | **o número daqui**: Mariana no SINAN, ano a ano |
+| 7 | **são dois cadernos, a gente leu um** |
+| 8 | **o que fazer**: quatro passos, cada um com a citação na tela |
+| 9 | de onde veio cada coisa |
+
+A tela 4 é o coração: quebrar o elo 2 — **esgoto tratado** — derruba a corrente inteira do
+mesmo jeito que quebrar o 5, e é muito mais barato. A criança descobre isso tocando, não
+ouvindo.
+
+A tela 2 é o que desarma o boato, e é citação literal: *"Schistosoma mansoni, para ser
+transmitido, necessita, **obrigatoriamente**, sair do hospedeiro definitivo (homem), passar
+por ciclo complementar no interior do hospedeiro intermediário (caramujo)"*. **O caramujo
+que nunca encontrou o ovo não transmite nada.**
+
+## P.4 O que o SINAN mostrou, e o que ele esconde
+
+Casos confirmados, 2007–2026, pelo código IBGE:
+
+| município | casos notificados | último ano com registro |
+|---|---|---|
+| **Mariana** | **299** | 2018 |
+| Ouro Preto | 94 | 2025 |
+| Catas Altas | 25 | 2021 |
+
+E então veio o achado que virou a tela mais importante. A diretriz de 2024, seção 8.3:
+
+> *"A esquistossomose é doença de notificação compulsória nas áreas **não endêmicas** [...]
+> Entretanto todas as formas graves, independentemente da área, devem ser notificadas."*
+> *"Nas áreas endêmicas, é utilizado o **SISPCE** para os registros [...]"*
+
+**Minas é área endêmica.** Logo, em Mariana notificar ao SINAN não é obrigatório, exceto
+para as formas graves. O 299 é um **piso**, não um retrato, e "nenhum caso desde 2018" seria
+exatamente o defeito que custou três frases na ficha paga: ausência de registro lida como
+ausência de fato.
+
+A tela 7 diz isso em desenho, não em parágrafo: dois cadernos lado a lado, **299** e **?**.
+
+**Fica uma lacuna nova e nomeada:** o SISPCE, que não lemos. Entra na wikipédia das lacunas
+(marco 13).
+
+## P.5 Quatro erros, e o que cada um ensina
+
+1. **O TabNet serve HTML 4 solto** — `<TR>` e `<TD>` sem fechamento. O parser procurava
+   `</TD>` e devolvia tabela vazia: 616 municípios lidos como zero. Tabela vazia que passa
+   por "não há casos" é a mesma família de erro de sempre.
+2. **Faltava um filtro no POST** e o TabNet respondeu com o cabeçalho certo e nenhuma linha
+   — a resposta tinha 108 KB e parecia completa.
+3. **"CATAS ALTAS" e "CATAS ALTAS DA NORUEGA"** — dois municípios a 180 km, 25 e 67 casos,
+   e o TabNet trunca o nome em 22 caracteres. Casar por nome publicaria o número do
+   município errado. Casa-se pelo código, sempre. *(É o terceiro parente: o código do IBGE
+   que apontava para Carmo da Cachoeira em vez de Capitólio, e o SNISB sem acento que
+   respondeu zero para Bagé, que tem dezessete barragens.)*
+4. **Três seções citadas com o endereço errado** — escrevi "4.1 Fase aguda", "4.2
+   Diagnóstico laboratorial" e "8.7 Objetivos do programa" pelo assunto do trecho, sem ler
+   o sumário. Os três números existem e apontam para outro conteúdo, **o que é pior do que
+   não citar**: quem conferir acha a seção, não acha a frase, e conclui que inventamos.
+   Agora há `SECOES_CONFERIDAS`, e o teste recusa endereço que não esteja nela.
+
+## P.6 Onde isto fica
+
+`site/aula/esquistossomose.html` (abre de pendrive, por `<script src>`), gerada por
+`dados/aula.py`, que lê o SINAN por `dados/esquisto.py` — captador que funciona para
+**qualquer município do Brasil**: 2.417 têm registro. `testes/testa_aula.js`, 52 checagens.
+O link mora no fim da porta de entrada, não entre as abas, porque **quem compra educação é
+a Secretaria, não o turista** (D.2).
 
 ---
 

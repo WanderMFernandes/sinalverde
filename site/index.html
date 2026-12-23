@@ -303,6 +303,13 @@ footer{margin-top:var(--s6); padding-top:var(--s4); border-top:1px solid var(--r
   font-size:.8rem; color:var(--ink-3); display:grid; gap:var(--s3)}
 footer b{color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+
+/* o convite para a aula, no fim da porta de entrada */
+.aula-link{border:2px solid var(--verde,#1B7A43); border-radius:14px;
+  padding:16px 20px; margin:28px 0 8px; background:var(--verde-fundo,#E6F2EA)}
+.aula-link p{margin:0 0 6px; line-height:1.5}
+.aula-link p:last-child{margin:0}
+.aula-link a{font-weight:700; color:var(--verde,#1B7A43)}
 </style>
 </head>
 <body>
@@ -518,6 +525,17 @@ footer b{color:var(--ink-2)}
   </div><!-- /ficha-ouro-preto -->
 
   <div id="ficha-gerada" hidden></div>
+
+  <!-- A AULA. Não é a mesma venda que a ficha: quem compra educação é a
+       Secretaria, não o turista (docs/42 D.2). Por isso o link fica aqui,
+       no fim da porta de entrada, e não entre as abas. -->
+  <div class="aula-link">
+    <p><b>Para escola e prefeitura:</b> a mesma informação vira aula. A
+    primeira responde a um boato real — <i>"dizem que tem um caracol na
+    Cachoeira do Brumado"</i> — com a norma do Ministério da Saúde e com o
+    que está registrado sobre aquele município.</p>
+    <p><a href="aula/esquistossomose.html">Ver a aula &rarr;</a></p>
+  </div>
 
   <footer>
     <p><b>Esta página funciona sem internet</b> depois de aberta uma vez. Numa cidade

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aula · O caracol da cachoeira</title>
+<!--
+  A AULA · uma categoria de risco, o marco 12 do docs/42.
+
+  O FORMATO, fixado na PARTE D.1 e seguido tela a tela:
+      o que é  ->  o que a fonte registra AQUI  ->  o que fazer
+
+  TRÊS REGRAS QUE MANDAM NESTE ARQUIVO
+  ------------------------------------
+  1. NENHUM NÚMERO DIGITADO AQUI. Tudo vem de dados/aula.py, que lê o SINAN.
+     É a regra que a tela 3 da maquete quebrou e que custou cinco frases
+     falsas na vitrine (docs/44 §4.7).
+
+  2. NENHUM PASSO INVENTADO (docs/44). Cada passo e cada elo carrega `cita`,
+     trecho literal da diretriz do Ministério da Saúde, mostrado na tela.
+     O que não tem citação não aparece.
+
+  3. INFORMAR PARA ACALMAR. O assunto é um parasita, e nada aqui usa a
+     imagem dele para assustar: sem caveira, sem vermelho de pânico, sem
+     foto de lesão. A aula termina em "tem tratamento, e é dose única".
+
+  POR QUE O DESENHO DO CARAMUJO É UM DISCO E NÃO UMA TORRE
+  --------------------------------------------------------
+  Biomphalaria é planorbídeo: a concha é PLANA, enrolada num disco, como um
+  carretel visto de lado. Desenhar o caracol de jardim -- concha em torre --
+  seria ensinar a criança a reconhecer o animal errado, e é o tipo de erro
+  que uma aula espalha em vez de corrigir.
+-->
+<style>
+:root{
+  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
+  --verde-fundo:#E6F2EA;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+  --azul:#257de0; --azul-fundo:#E4EFFB;
+  --areia:#F2E3C6; --agua:#BFE0F2; --agua-funda:#7FC0E3;
+  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
+  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
+  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --r:18px; --r-sm:12px;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{background:#0E1A14; font-family:var(--body); color:var(--ink);
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding:18px; gap:14px}
+
+/* A TELA. 16:9, do tamanho que o projetor der. */
+#palco{width:min(1180px,100%); aspect-ratio:16/9; background:var(--bg);
+  border-radius:var(--r); position:relative; overflow:hidden;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.7)}
+.tela{position:absolute; inset:0; padding:46px 54px; display:none;
+  flex-direction:column}
+.tela.on{display:flex}
+.selo{font-family:var(--display); font-size:.82rem; font-weight:800;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--verde);
+  margin-bottom:14px; flex:0 0 auto}
+.selo.azul{color:var(--azul)}
+h1{font-family:var(--display); font-size:3.1rem; line-height:1.08;
+  letter-spacing:-.025em; font-weight:800; margin-bottom:12px}
+h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
+  letter-spacing:-.02em; font-weight:800; margin-bottom:10px}
+.sub{font-size:1.18rem; line-height:1.45; color:var(--ink-2); max-width:62ch}
+.meio{flex:1 1 auto; display:flex; align-items:center; justify-content:center;
+  min-height:0}
+
+/* a citação oficial: sempre em serifa, sempre atribuída */
+.cita{font-family:var(--serif); font-style:italic; font-size:.95rem;
+  line-height:1.5; color:var(--ink-2); border-left:3px solid var(--rule-forte);
+  padding-left:14px; max-width:78ch}
+.cita b{font-style:normal; font-family:var(--display); color:var(--verde)}
+.de{font-size:.76rem; color:var(--ink-3); margin-top:5px;
+  font-family:var(--display); letter-spacing:.02em}
+
+/* TELA 1 -- o boato, na voz de quem conta */
+.boato{font-family:var(--serif); font-size:3.3rem; line-height:1.22;
+  color:var(--ink); max-width:19ch; position:relative}
+.boato::before{content:"“"; position:absolute; left:-.52em; top:-.17em;
+  font-size:1.5em; color:var(--rule-forte); line-height:1}
+
+/* TELA 2 -- a palavra que desarma */
+.palavrao{font-family:var(--display); font-size:4.4rem; font-weight:800;
+  color:var(--verde); letter-spacing:-.03em; line-height:1}
+
+/* TELA 3 e 4 -- a corrente */
+.corrente{display:flex; align-items:stretch; gap:0; width:100%}
+.elo{flex:1 1 0; background:var(--surface); border:2px solid var(--rule-forte);
+  border-radius:var(--r-sm); padding:14px 12px 12px; text-align:center;
+  position:relative; transition:opacity .25s, filter .25s, border-color .25s;
+  display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0}
+.elo .n{position:absolute; top:-11px; left:50%; transform:translateX(-50%);
+  width:23px; height:23px; border-radius:50%; background:var(--verde);
+  color:#fff; font-family:var(--display); font-size:.76rem; font-weight:800;
+  display:flex; align-items:center; justify-content:center}
+.elo h3{font-family:var(--display); font-size:.93rem; line-height:1.22;
+  font-weight:800}
+.elo p{font-size:.78rem; line-height:1.3; color:var(--ink-2)}
+.liga{flex:0 0 26px; display:flex; align-items:center; justify-content:center;
+  color:var(--rule-forte)}
+.clicavel .elo{cursor:pointer}
+.clicavel .elo:hover{border-color:var(--verde)}
+/* o elo quebrado, e tudo o que vem depois dele, apaga */
+.elo.morto{opacity:.26; filter:grayscale(1)}
+.elo.morto .n{background:var(--ink-3)}
+.liga.morta{opacity:.2}
+.veredito{margin-top:18px; min-height:76px; display:flex; align-items:center;
+  justify-content:center}
+.veredito .caixa{background:var(--verde-fundo); border:2px solid var(--verde);
+  border-radius:var(--r-sm); padding:13px 22px; max-width:74ch;
+  display:flex; gap:14px; align-items:center}
+.veredito .caixa.neutro{background:var(--surface-2); border-color:var(--rule-forte)}
+.veredito b{font-family:var(--display); font-size:1.12rem; color:var(--verde-escuro)}
+.veredito .cita{border-left-color:var(--verde-claro); font-size:.84rem;
+  padding-left:11px; max-width:52ch}
+
+/* TELA 6 -- as barras */
+.barras{display:flex; align-items:flex-end; gap:5px; height:100%;
+  max-height:300px; width:100%}
+.bcol{flex:1 1 0; display:flex; flex-direction:column; align-items:center;
+  gap:5px; min-width:0}
+.bcol .b{width:100%; background:var(--verde); border-radius:4px 4px 0 0;
+  min-height:2px; position:relative}
+.bcol .b.zero{background:var(--rule); min-height:3px}
+.bcol .v{font-family:var(--display); font-size:.78rem; font-weight:800;
+  color:var(--verde-escuro)}
+.bcol .a{font-size:.66rem; color:var(--ink-3); writing-mode:vertical-rl;
+  letter-spacing:.02em}
+.placar{display:flex; gap:34px; margin-bottom:6px; align-items:flex-end}
+.placar .n{font-family:var(--display); font-size:3rem; font-weight:800;
+  line-height:1; color:var(--verde-escuro)}
+.placar .n.cinza{color:var(--ink-3)}
+.placar .r{font-size:.84rem; color:var(--ink-2); line-height:1.3; max-width:22ch}
+
+/* TELA 7 -- a lacuna. Azul porque lacuna não é perigo, e DESENHO porque a
+   regra das duas linhas (docs/44 §1) vale aqui como em todo lugar: a
+   primeira versão desta tela tinha seis parágrafos e duas citações, estava
+   toda certa, e ninguém leria. */
+.potes{display:flex; gap:22px; align-items:stretch; width:100%}
+.pote{flex:1 1 0; border-radius:var(--r); padding:20px 22px; display:flex;
+  flex-direction:column; gap:9px; border:2px solid}
+.pote.lido{background:var(--verde-fundo); border-color:var(--verde)}
+.pote.naolido{background:var(--azul-fundo); border-color:var(--azul)}
+.pote .et{font-family:var(--display); font-size:.74rem; font-weight:800;
+  letter-spacing:.12em; text-transform:uppercase}
+.pote.lido .et{color:var(--verde)}
+.pote.naolido .et{color:var(--azul)}
+.pote .gr{font-family:var(--display); font-size:3.4rem; font-weight:800;
+  line-height:1; letter-spacing:-.03em}
+.pote.lido .gr{color:var(--verde-escuro)}
+.pote.naolido .gr{color:#174f91}
+.pote h3{font-family:var(--display); font-size:1.12rem; line-height:1.25}
+.pote p{font-size:.88rem; line-height:1.4; color:var(--ink-2)}
+.pote .cita{font-size:.73rem; padding-left:10px; border-left-width:2px;
+  margin-top:auto; line-height:1.42}
+.pote.naolido .cita{border-left-color:var(--azul)}
+
+/* TELA 8 -- os passos */
+.passos{display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%}
+.passo{background:var(--surface); border:1px solid var(--rule);
+  border-radius:var(--r-sm); padding:15px 17px; display:flex; gap:14px;
+  align-items:flex-start}
+.passo .ic{flex:0 0 auto; width:46px; height:46px; border-radius:11px;
+  background:var(--verde-fundo); display:flex; align-items:center;
+  justify-content:center}
+.passo h3{font-family:var(--display); font-size:1.02rem; line-height:1.22;
+  margin-bottom:3px}
+.passo p{font-size:.84rem; color:var(--ink-2); line-height:1.35}
+.passo .cita{font-size:.72rem; margin-top:7px; padding-left:9px;
+  border-left-width:2px; line-height:1.4}
+
+/* TELA 9 -- as fontes */
+.fontes{font-size:.88rem; line-height:1.6; color:var(--ink-2)}
+.fontes b{font-family:var(--display); color:var(--ink)}
+.fontes a{color:var(--verde); word-break:break-all}
+
+/* o rodapé que toda peça de saúde carrega (docs/44) */
+.rodape{position:absolute; left:54px; right:54px; bottom:15px;
+  font-size:.74rem; color:var(--ink-3); display:flex;
+  justify-content:space-between; align-items:center; gap:14px;
+  border-top:1px solid var(--rule); padding-top:9px}
+.rodape b{color:var(--verde); font-family:var(--display)}
+.tela{padding-bottom:62px}
+
+/* a navegação */
+#barra{width:min(1180px,100%); display:flex; align-items:center; gap:13px;
+  color:#CFE0D4; font-size:.84rem; font-family:var(--display)}
+#pontos{display:flex; gap:6px; flex:1 1 auto}
+#pontos i{flex:1 1 0; height:4px; background:#2C4036; border-radius:2px;
+  cursor:pointer; transition:background .2s}
+#pontos i.on{background:var(--verde-claro)}
+.bt{background:#1C2E25; border:1px solid #2C4036; color:#CFE0D4;
+  border-radius:9px; padding:7px 15px; cursor:pointer; font:inherit;
+  font-size:.84rem}
+.bt:hover{background:#26382E}
+@media print{body{background:#fff}#barra{display:none}
+  #palco{box-shadow:none; aspect-ratio:auto}
+  .tela{display:flex!important; position:relative; page-break-after:always;
+    height:92vh}}
+</style>
+</head>
+<body>
+
+<div id="palco"><div id="telas"></div></div>
+
+<div id="barra">
+  <button class="bt" id="ant">&larr;</button>
+  <div id="pontos"></div>
+  <button class="bt" id="prox">&rarr;</button>
+  <span id="conta"></span>
+</div>
+
+<!-- o banco: por <script src>, nunca fetch() -- a aula roda de pendrive
+     numa escola sem internet, e fetch() não funciona em file:// -->
+<script src="../dados/aula-esquistossomose.js"></script>
+<script>
+(function(){
+"use strict";
+var A = window.AULA;
+var palco = document.getElementById("telas");
+
+function esc(s){ return String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* A citação, sempre com a seção de onde saiu. Sem `secao` não se mostra
+   citação nenhuma: uma citação sem endereço não é verificável, e o docs/44
+   pede fonte citada, não fonte mencionada. */
+function cita(txt, secao, classe){
+  if(!txt || !secao) return "";
+  return '<div class="cita ' + (classe||"") + '">' + esc(txt) +
+         '<div class="de">' + esc(A.fonte.orgao.split("·")[0].trim()) +
+         ' · ' + esc(secao) + '</div></div>';
+}
+
+/* ---- os desenhos ------------------------------------------------------ */
+/* Biomphalaria: concha PLANA em espiral, vista de lado. Uma espiral de
+   Arquimedes dá exatamente a forma do planorbídeo. */
+function caramujo(tam, cor){
+  var r = tam/2, voltas = 3.1, passos = 190, d = "", i, t, raio, x, y;
+  for(i = 0; i <= passos; i++){
+    t = (i/passos) * voltas * 2 * Math.PI;
+    raio = (r*0.92) * (i/passos);
+    x = r + raio*Math.cos(t); y = r + raio*Math.sin(t);
+    d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+  }
+  return '<svg width="'+tam+'" height="'+tam+'" viewBox="0 0 '+tam+' '+tam+'" '+
+    'aria-label="caramujo de concha plana">' +
+    '<circle cx="'+r+'" cy="'+r+'" r="'+(r*0.95)+'" fill="'+(cor||"#C9A227")+
+      '" opacity=".22"/>' +
+    '<path d="'+d+'" fill="none" stroke="'+(cor||"#8A6D1F")+'" ' +
+      'stroke-width="'+(tam*0.052).toFixed(1)+'" stroke-linecap="round"/>' +
+    '<circle cx="'+r+'" cy="'+r+'" r="'+(r*0.95)+'" fill="none" ' +
+      'stroke="'+(cor||"#8A6D1F")+'" stroke-width="'+(tam*0.038).toFixed(1)+'"/>' +
+    '</svg>';
+}
+
+var ICONES = {
+  pessoa: '<circle cx="21" cy="12" r="6.4"/><path d="M8 38c0-7.2 5.8-13 13-13s13 5.8 13 13" />',
+  casa:   '<path d="M6 20 21 8l15 12v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 38V26h10v12"/>',
+  gota:   '<path d="M21 6c6 8 10 13 10 18a10 10 0 0 1-20 0c0-5 4-10 10-18z"/>',
+  mao:    '<path d="M13 30V13a3 3 0 0 1 6 0v9"/><path d="M19 22v-4a3 3 0 0 1 6 0v4"/>'+
+          '<path d="M25 22v-2a3 3 0 0 1 6 0v12a8 8 0 0 1-8 8h-2a9 9 0 0 1-9-9z"/>',
+  relogio:'<circle cx="21" cy="21" r="15"/><path d="M21 11v10l7 4"/>',
+  exame:  '<path d="M15 6h12v9l7 16a4 4 0 0 1-3.7 5.6H11.7A4 4 0 0 1 8 31l7-16z"/>'+
+          '<path d="M12 27h18"/>',
+  remedio:'<rect x="6" y="15" width="30" height="12" rx="6"/><path d="M21 15v12"/>',
+  agua:   '<path d="M5 17c5.3-5 10.7-5 16 0s10.7 5 16 0"/>'+
+          '<path d="M5 27c5.3-5 10.7-5 16 0s10.7 5 16 0"/>',
+  pele:   '<path d="M21 6c6 8 10 13 10 18a10 10 0 0 1-20 0c0-5 4-10 10-18z"/>'+
+          '<path d="M16 24h10M18 29h6"/>'
+};
+function ic(nome, tam, cor){
+  return '<svg width="'+tam+'" height="'+tam+'" viewBox="0 0 42 42" fill="none" '+
+    'stroke="'+(cor||"var(--verde)")+'" stroke-width="2.6" '+
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    (ICONES[nome]||"") + '</svg>';
+}
+var ICONE_DO_ELO = {ovo:"pessoa", agua:"casa", miracidio:"gota",
+                    caramujo:null, pele:"mao"};
+
+function rodape(dir){
+  return '<div class="rodape"><span><b>' + esc(A.rodape) + '</b></span>' +
+         '<span>' + esc(dir||"") + '</span></div>';
+}
+
+/* ---- a corrente, nas telas 3 e 4 -------------------------------------- */
+function corrente(clicavel){
+  var h = '<div class="corrente' + (clicavel ? " clicavel" : "") + '" id="cor">';
+  A.elos.forEach(function(e, i){
+    if(i) h += '<div class="liga" data-liga="'+i+'">' +
+      '<svg width="22" height="12" viewBox="0 0 22 12" fill="none" ' +
+      'stroke="currentColor" stroke-width="2.4" stroke-linecap="round">' +
+      '<path d="M2 6h15M13 2l4.5 4-4.5 4"/></svg></div>';
+    h += '<div class="elo" data-elo="'+i+'" role="button" tabindex="0">' +
+      '<div class="n">'+(i+1)+'</div>' +
+      (ICONE_DO_ELO[e.id] ? ic(ICONE_DO_ELO[e.id], 36) : caramujo(38)) +
+      '<h3>'+esc(e.titulo)+'</h3><p>'+esc(e.resumo)+'</p></div>';
+  });
+  return h + '</div>';
+}
+
+/* ---- as barras do SINAN, tela 6 --------------------------------------- */
+function barras(lugar){
+  var anos = Object.keys(lugar.anos).sort();
+  var pico = Math.max.apply(null, anos.map(function(a){ return lugar.anos[a]; }));
+  var h = '<div class="barras">';
+  anos.forEach(function(a){
+    var v = lugar.anos[a], alt = pico ? Math.round((v/pico)*185) : 0;
+    h += '<div class="bcol"><div class="v">' + (v ? v : "") + '</div>' +
+      '<div class="b' + (v ? "" : " zero") + '" style="height:' +
+      (v ? Math.max(alt,4) : 3) + 'px"></div>' +
+      '<div class="a">' + esc(a) + '</div></div>';
+  });
+  return h + '</div>';
+}
+
+/* ---- as nove telas ----------------------------------------------------- */
+var mariana = A.lugares[0];
+var TELAS = [
+
+/* 1 · o boato, exatamente como ele chega */
+function(){ return '<div class="selo">A pergunta que alguém fez</div>' +
+  '<div class="meio"><div><div class="boato">' + esc(A.boato) + '</div>' +
+  '<p class="sub" style="margin-top:26px">Vamos responder com o que o ' +
+  'Ministério da Saúde escreveu — e com o que está registrado sobre ' +
+  'este lugar.</p></div></div>' + rodape("1 / 9"); },
+
+/* 2 · o caramujo sozinho não faz nada. A tela que desarma o medo. */
+function(){ var s = A.sozinho;
+  var frase = esc(s.frase).replace(esc(s.palavra),
+    '<b style="font-family:var(--display);font-style:normal;color:var(--verde)">' +
+    esc(s.palavra) + '</b>');
+  return '<div class="selo">Primeiro, o animal</div>' +
+  '<div class="meio" style="gap:48px"><div style="flex:0 0 auto">' +
+  caramujo(210) + '</div><div style="flex:1 1 auto;max-width:56ch">' +
+  '<h2>Sozinho, ele não transmite nada.</h2>' +
+  '<p class="sub" style="margin-bottom:18px">Para haver transmissão, o ' +
+  'parasita precisa ter passado por uma pessoa <i>antes</i>. A palavra da ' +
+  'norma é esta:</p>' +
+  '<div class="palavrao">' + esc(s.palavra) + '</div>' +
+  '<div class="cita" style="margin-top:14px">' + frase +
+  '<div class="de">' + esc(A.fonte.orgao.split("·")[0].trim()) + ' · ' +
+  esc(s.secao) + '</div></div></div></div>' + rodape("2 / 9"); },
+
+/* 3 · a corrente inteira */
+function(){ return '<div class="selo">Como a transmissão acontece</div>' +
+  '<h2>Cinco coisas têm de acontecer. Em ordem.</h2>' +
+  '<p class="sub" style="margin-bottom:20px">Se alguma falhar, não há ' +
+  'transmissão.</p><div class="meio" style="align-items:flex-start">' +
+  corrente(false) + '</div>' + rodape("3 / 9"); },
+
+/* 4 · quebre um elo -- a tela que faz a aula ser uma aula */
+function(){ return '<div class="selo">Agora é com você</div>' +
+  '<h2>Toque em um elo para quebrá-lo.</h2>' +
+  '<p class="sub">Veja o que acontece com os que vêm depois.</p>' +
+  '<div class="meio" style="flex-direction:column;justify-content:center;' +
+  'gap:4px">' + corrente(true) +
+  '<div class="veredito" id="ver"><div class="caixa neutro">' +
+  '<b style="color:var(--ink-2)">Escolha um elo.</b></div></div></div>' +
+  rodape("4 / 9"); },
+
+/* 5 · o relógio */
+function(){ var r = A.relogio;
+  var ang = function(h){ return (h/12)*360 - 90; };
+  var pt = function(h, raio){ var a = ang(h)*Math.PI/180;
+    return [(130 + raio*Math.cos(a)).toFixed(1), (130 + raio*Math.sin(a)).toFixed(1)]; };
+  var p1 = pt(r.de, 104), p2 = pt(r.ate, 104);
+  return '<div class="selo">E a que horas</div>' +
+  '<div class="meio" style="gap:52px"><svg width="260" height="260" ' +
+  'viewBox="0 0 260 260" style="flex:0 0 auto" aria-label="relógio">' +
+  '<circle cx="130" cy="130" r="104" fill="var(--surface)" ' +
+  'stroke="var(--rule-forte)" stroke-width="3"/>' +
+  '<path d="M130 130 L'+p1[0]+' '+p1[1]+' A104 104 0 0 1 '+p2[0]+' '+p2[1]+' Z" ' +
+  'fill="var(--amarelo)" opacity=".5"/>' +
+  [12,1,2,3,4,5,6,7,8,9,10,11].map(function(h){ var p = pt(h, 86);
+    return '<text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dy=".36em" ' +
+    'font-family="var(--display)" font-size="15" font-weight="700" ' +
+    'fill="var(--ink-3)">'+h+'</text>'; }).join("") +
+  '<circle cx="130" cy="130" r="5" fill="var(--ink)"/></svg>' +
+  '<div style="max-width:54ch"><h2>A larva sai do caramujo com sol e calor.</h2>' +
+  '<p class="sub" style="margin:10px 0 16px">Por isso a orientação oficial ' +
+  'fala de um horário, e não de um lugar proibido.</p>' +
+  cita(r.cita, r.secao) + '</div></div>' + rodape("5 / 9"); },
+
+/* 6 · o número daqui -- a parte que nenhuma cartilha tem */
+function(){ var l = mariana;
+  return '<div class="selo">O que está registrado sobre AQUI</div>' +
+  '<h2>' + esc(l.nome) + ' — casos confirmados no SINAN</h2>' +
+  '<p class="sub" style="margin-bottom:16px">' + esc(l.nota || "") + '</p>' +
+  '<div class="placar"><div><div class="n">' + l.total + '</div>' +
+  '<div class="r">casos notificados de ' + esc(l.primeiro) + ' a ' +
+  esc(l.ultimo) + '</div></div>' +
+  '<div><div class="n cinza">' + esc(l.ultimo) + '</div>' +
+  '<div class="r">o ano do último registro</div></div>' +
+  '<div><div class="n cinza">' + A.municipios_com_registro.toLocaleString("pt-BR") +
+  '</div><div class="r">municípios do Brasil com algum registro</div></div></div>' +
+  '<div class="meio" style="align-items:flex-end;padding-top:6px">' +
+  barras(l) + '</div>' + rodape("6 / 9"); },
+
+/* 7 · o limite do número. A tela mais importante das nove, e a razão
+      pela qual este produto não é uma cartilha: ele diz onde para de saber. */
+function(){ var k = A.lacuna, l = mariana;
+  return '<div class="selo azul">' + esc(k.titulo) + '</div>' +
+  '<h2>São dois cadernos. A gente leu um.</h2>' +
+  '<div class="meio"><div class="potes">' +
+  '<div class="pote lido"><div class="et">o caderno que lemos</div>' +
+  '<div class="gr">' + l.total + '</div>' +
+  '<h3>SINAN · casos notificados</h3>' +
+  '<p>' + esc(k.porque) + '</p>' + cita(k.cita, k.secao) + '</div>' +
+  '<div class="pote naolido"><div class="et">o caderno que falta</div>' +
+  '<div class="gr">?</div><h3>SISPCE · ainda não lemos</h3>' +
+  '<p>' + esc(k.onde_mora_o_resto) + '</p>' +
+  cita(k.cita2, k.secao2) + '</div></div></div>' + rodape("7 / 9"); },
+
+/* 8 · o que fazer */
+function(){ return '<div class="selo">O que fazer</div>' +
+  '<h2>Quatro coisas, e todas são simples.</h2>' +
+  '<div class="meio" style="align-items:flex-start;margin-top:14px">' +
+  '<div class="passos">' + A.passos.map(function(p){
+    return '<div class="passo"><div class="ic">' + ic(p.icone, 26) + '</div>' +
+      '<div><h3>' + esc(p.titulo) + '</h3><p>' + esc(p.detalhe) + '</p>' +
+      cita(p.cita, p.secao) + '</div></div>'; }).join("") +
+  '</div></div>' + rodape("8 / 9"); },
+
+/* 9 · de onde veio cada coisa */
+function(){ return '<div class="selo">De onde veio cada coisa</div>' +
+  '<h2>Tudo nesta aula tem endereço.</h2>' +
+  '<div class="meio" style="align-items:flex-start;margin-top:16px">' +
+  '<div class="fontes"><p style="margin-bottom:14px"><b>' + esc(A.fonte.nome) +
+  '</b><br>' + esc(A.fonte.orgao) + ', ' + A.fonte.ano + '<br>' +
+  '<a href="' + esc(A.fonte.url) + '">' + esc(A.fonte.url) + '</a></p>' +
+  '<p style="margin-bottom:14px"><b>' + esc(A.fonte_dado.nome) + '</b><br>' +
+  esc(A.fonte_dado.orgao) + ' — lido em ' + esc(A.gerado_em) + '<br>' +
+  '<a href="' + esc(A.fonte_dado.url) + '">' + esc(A.fonte_dado.url) +
+  '</a></p><p style="color:var(--ink-3);max-width:70ch">Os outros municípios ' +
+  'desta aula: ' + A.lugares.slice(1).map(function(x){
+    return esc(x.nome) + ' (' + x.total + ' de ' + esc(x.primeiro) + ' a ' +
+      esc(x.ultimo) + ')'; }).join(", ") + '.</p></div></div>' +
+  rodape("9 / 9"); }
+];
+
+/* ---- montagem e navegação --------------------------------------------- */
+var atual = 0;
+palco.innerHTML = TELAS.map(function(f, i){
+  return '<div class="tela" data-i="' + i + '">' + f() + '</div>'; }).join("");
+var telas = [].slice.call(palco.querySelectorAll(".tela"));
+var pontos = document.getElementById("pontos");
+pontos.innerHTML = telas.map(function(_, i){ return '<i data-p="'+i+'"></i>'; }).join("");
+
+function mostra(i){
+  atual = Math.max(0, Math.min(telas.length - 1, i));
+  telas.forEach(function(t, n){ t.classList.toggle("on", n === atual); });
+  [].forEach.call(pontos.children, function(p, n){
+    p.classList.toggle("on", n === atual); });
+  document.getElementById("conta").textContent =
+    (atual + 1) + " / " + telas.length;
+  if(atual === 3) reset();
+}
+document.getElementById("prox").onclick = function(){ mostra(atual + 1); };
+document.getElementById("ant").onclick  = function(){ mostra(atual - 1); };
+pontos.onclick = function(e){
+  var p = e.target.getAttribute("data-p"); if(p !== null) mostra(+p); };
+document.addEventListener("keydown", function(e){
+  if(e.key === "ArrowRight" || e.key === " ") mostra(atual + 1);
+  if(e.key === "ArrowLeft") mostra(atual - 1);
+});
+
+/* A INTERAÇÃO DA TELA 4.
+   Quebrar o elo N apaga N e TUDO que vem depois: a ordem importa, e é essa
+   a lição. Quebrar o elo 2 (esgoto) derruba a corrente inteira do mesmo
+   jeito que quebrar o 5 -- e é muito mais barato. */
+function reset(){
+  var tela = telas[3];
+  tela.querySelectorAll(".elo").forEach(function(el){ el.classList.remove("morto"); });
+  tela.querySelectorAll(".liga").forEach(function(el){ el.classList.remove("morta"); });
+  tela.querySelector("#ver").innerHTML =
+    '<div class="caixa neutro"><b style="color:var(--ink-2)">Escolha um elo.</b></div>';
+}
+function quebra(i){
+  var tela = telas[3], e = A.elos[i];
+  tela.querySelectorAll(".elo").forEach(function(el){
+    el.classList.toggle("morto", +el.getAttribute("data-elo") >= i); });
+  tela.querySelectorAll(".liga").forEach(function(el){
+    el.classList.toggle("morta", +el.getAttribute("data-liga") >= i); });
+  tela.querySelector("#ver").innerHTML = '<div class="caixa">' +
+    '<div><b>' + esc(e.quebra) + '</b>' +
+    '<div style="font-size:.84rem;color:var(--ink-2);margin-top:3px">' +
+    'Sem o elo ' + (i+1) + ', não há transmissão.</div></div>' +
+    cita(e.quebra_cita, e.quebra_secao) + '</div>';
+}
+palco.addEventListener("click", function(ev){
+  var el = ev.target.closest ? ev.target.closest(".clicavel .elo") : null;
+  if(el) quebra(+el.getAttribute("data-elo"));
+});
+palco.addEventListener("keydown", function(ev){
+  if(ev.key !== "Enter" && ev.key !== " ") return;
+  var el = ev.target.closest ? ev.target.closest(".clicavel .elo") : null;
+  if(el){ ev.preventDefault(); quebra(+el.getAttribute("data-elo")); }
+});
+
+mostra(0);
+})();
+</script>
+</body>
+</html>

@@ -137,6 +137,16 @@ section{margin-top:46px}
 <body>
 <div class="faixa">
 
+<div style="background:#FBEAEA;border-bottom:2px solid var(--vermelho);
+  padding:11px 0">
+  <div class="faixa" style="font-size:.9rem">
+    <b style="font-family:var(--display)">Recusado em 23/12/2026.</b>
+    Os três nomes desta página não foram aceitos. Ela fica como registro de um
+    caminho já tentado — a direção “instrumento de medida” foi ao ar e não pegou.
+    O diagnóstico do nome atual, logo abaixo, continua de pé.
+  </div>
+</div>
+
 <header>
   <div class="selo">Marca e nome · do zero</div>
   <h1>Três nomes, e o que o atual não aguenta.</h1>
@@ -324,7 +334,7 @@ var PROPOSTAS = [
 
 document.getElementById("props").innerHTML = PROPOSTAS.map(function(p){
   return '<div class="prop' + (p.rec ? " rec" : "") + '">' +
-    (p.rec ? '<div class="fita">a recomendada</div>' : "") +
+    (p.rec ? '<div class="fita" style="background:var(--ink-3)">era a recomendada</div>' : "") +
     '<div class="topo">' + assina(p.nome, p.des, 74) + '</div>' +
     '<div class="corpo"><div class="sig">' + p.sig + '</div><p>' + p.p + '</p>' +
     '<ul class="linhas">' +

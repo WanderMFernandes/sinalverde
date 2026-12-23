@@ -408,7 +408,7 @@ técnica deste plano:
 | 11 | **Pagamento e o relatório pago** | depois de existir algo que valha R$ 9,90 — ✅ a peça feita em 22/12/2026, ver PARTE O; o pagamento em si espera CNPJ |
 | 12 | **Uma aula, uma categoria** | prova o formato de educação antes de vender a secretaria — ✅ esquistossomose, 23/12/2026, ver PARTE P |
 | 13 | **A wikipédia das lacunas** | sai da estrutura do item 1, de graça |
-| 14 | **Marca e nome** | depois das três decisões da Parte F — ✅ 23/12/2026, três nomes desenhados, ver PARTE Q; falta a busca no INPI |
+| 14 | **Marca e nome** | depois das três decisões da Parte F — **ainda aberto**: três nomes desenhados em 23/12/2026 e recusados, ver PARTE Q |
 
 Os itens 1 a 6 são o MVP. Do 7 ao 11 é o que o transforma em receita. Do 12 ao 14 é a
 empresa.
@@ -1742,6 +1742,15 @@ a Secretaria, não o turista** (D.2).
 
 # PARTE Q · A marca, e o nome que quebra a própria regra — marco 14
 
+> **Estado em 23/12/2026: o problema está achado, o nome NÃO está resolvido.**
+> As três propostas abaixo (COTA, MARCO, MIRA) foram mostradas ao Wander no mesmo dia e
+> **recusadas**. Ficam registradas como caminho já tentado, não como recomendação — quem
+> retomar isto começa sabendo que a direção "instrumento de medida" já foi ao ar e não
+> pegou. O marco 14 volta a **aberto**.
+>
+> O que **não** depende de nome e continua valendo: o diagnóstico de Q.0, a condição de
+> Q.1, a resposta "uma marca, três vozes" de Q.3 e o erro de desenho de Q.4.
+
 Feita em 23/12/2026. A PARTE F tinha adiado o nome até três decisões estarem tomadas.
 Duas estão; e ao retomar apareceu uma coisa que não está em documento nenhum:
 
@@ -1769,7 +1778,7 @@ A saída é não ilustrar risco nenhum:
 > Um instrumento de medida não assusta nem promete — e tem, por construção, onde escrever
 > o número.
 
-## Q.2 Os três nomes
+## Q.2 Os três nomes — **recusados em 23/12/2026**
 
 | | o que é | serve | pega |
 |---|---|---|---|
@@ -1777,9 +1786,10 @@ A saída é não ilustrar risco nenhum:
 | **MARCO** | o marco geodésico: ponto medido e **publicado** | institucional; ecoa *landmark* e *benchmark* | nome próprio comum atrapalha busca e registro |
 | **MIRA** | a régua graduada que o topógrafo lê | a mais curta; em espanhol é também *olhe* | é também a mira de uma arma |
 
-**COTA** porque é medida e não veredito, soa séria numa licitação e neutra para o turista,
-é a mesma palavra em espanhol, e em inglês não significa nada — o que para registro é
-vantagem, não defeito.
+A recomendação era **COTA** — medida e não veredito, séria numa licitação e neutra para o
+turista, mesma palavra em espanhol. **Não foi aceita.** A família inteira parte de
+vocabulário de topografia, e é provável que o problema esteja aí e não em qual das três:
+palavra de instrumento resolve a norma e não diz nada a quem vai viajar.
 
 ## Q.3 Uma marca, três vozes
 

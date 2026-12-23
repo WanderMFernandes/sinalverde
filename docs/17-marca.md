@@ -13,8 +13,10 @@
 > se chama **Rota Segura**. "Sinal Verde" tem a versão silenciosa do mesmo problema —
 > sinal verde quer dizer *pode ir*, que é promessa de segurança por outro caminho.
 >
-> Três nomes novos, desenhados e aplicados, estão em `site/marca.html`, e a conversa
-> inteira na **PARTE Q do `docs/42`**. O mascote e a palheta não são afetados.
+> **Não há nome substituto ainda.** Três propostas (COTA, MARCO, MIRA) foram desenhadas em
+> 23/12/2026, estão em `site/marca.html` e foram recusadas; a conversa inteira está na
+> **PARTE Q do `docs/42`**. O problema do nome segue aberto — o mascote e a palheta não são
+> afetados.
 >
 > O que continua valendo deste documento: a recomendação de **registrar no INPI** (classes
 > 9, 41 e 42) e de **fazer busca de anterioridade antes de qualquer papelaria**.

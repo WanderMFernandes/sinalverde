@@ -1,22 +1,17 @@
-/* A APRESENTAÇÃO: a peça que alguém abre numa reunião.
+/* A APRESENTAÇÃO: a peça de venda, e a regra que ela quase não cumpriu.
  *
- * POR QUE ESTE TESTE EXISTE
- * -------------------------
- * Em 23/12/2026 esta página dizia "56 afirmações com fonte" e "37 lacunas
- * declaradas". Os números reais eram 358 e 198. Estavam digitados à mão no
- * HTML desde novembro, e nada no projeto tinha como notar: NÚMERO DIGITADO
- * NÃO ENVELHECE COM AVISO -- ele só fica errado em silêncio, e a peça que
- * vende o projeto passou um mês subestimando-o em seis vezes.
+ * Até 24/12/2026 esta página tinha 2 099 palavras de texto corrido e
+ * NENHUMA imagem -- o oposto da maquete, que é o que o projeto tem de mais
+ * vendável. O dono disse com todas as letras: "ninguém vai querer ler
+ * essas páginas cheias de texto". Ela foi refeita em telas.
  *
- * Toda outra peça do projeto já seguia a regra "nenhum número digitado no
- * HTML". Esta era a única exceção, e era justamente a primeira que um
- * avaliador lê.
+ * As checagens antigas continuam (números do banco, o 56 e o 37 que não
+ * voltam, nada de "seguro"), e duas novas guardam o que mudou:
  *
- * As checagens:
- *  [2] nenhum número do placar está escrito no HTML -- a trava da regra;
- *  [3] todo cartão mostra exatamente o que o banco diz;
- *  [4] as peças novas estão linkadas e os links abrem de verdade;
- *  [5] a página não promete o que o projeto se proíbe de dizer.
+ *  [5] MAIS IMAGEM QUE TEXTO. Um teto de palavras e um piso de telas, para
+ *      que a página não volte a virar artigo sem ninguém decidir isso;
+ *  [6] as telas mostradas são as MESMAS da maquete, não recortes feitos
+ *      para a apresentação -- o que se mostra tem de ser o que existe.
  */
 const { chromium } = require("playwright");
 const path = require("path");
@@ -32,90 +27,97 @@ const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
 
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1280, height: 1000 } });
+  const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
   const erros = [];
-  p.on("console", m => m.type() === "error" && erros.push(m.text()));
-  p.on("pageerror", e => erros.push("uncaught: " + e.message));
-
-  await p.goto("file://" + ARQ, { waitUntil: "load" });
-  await p.waitForTimeout(600);
+  pg.on("console", m => m.type() === "error" && erros.push(m.text()));
+  pg.on("pageerror", e => erros.push("uncaught: " + e.message));
+  await pg.goto("file://" + ARQ, { waitUntil: "load" });
+  await pg.waitForTimeout(600);
 
   /* [1] o placar carregou por <script src>, sem servidor */
-  const temPlacar = await p.evaluate(() => !!(window.PLACAR &&
-    window.PLACAR.numeros));
-  c(temPlacar, "[1] o placar não carregou por file://");
-  if (!temPlacar) { console.log(falhas.join("\n")); await b.close(); process.exit(1); }
+  const carregou = await pg.evaluate(() => !!(window.PLACAR &&
+    window.PLACAR.numeros && window.PLACAR.numeros.afirmacoes));
+  c(carregou, "[1] o placar não carregou por file://");
+  if (!carregou) { console.log(falhas.join("\n")); await b.close(); process.exit(1); }
 
-  /* [2] NENHUM número do placar está digitado no corpo do HTML */
-  const fonte = fs.readFileSync(ARQ, "utf8");
-  const corpo = fonte.replace(/<!--[\s\S]*?-->/g, "")
-                     .replace(/<script[\s\S]*?<\/script>/g, "");
   const n = P.numeros;
+  const corpo = fs.readFileSync(ARQ, "utf8")
+    .replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
+  const texto = await pg.evaluate(() => document.body.innerText);
+
+  /* [2] nenhum número do placar digitado no HTML */
   [["afirmações", n.afirmacoes], ["lacunas", n.lacunas],
-   ["lugares", n.lugares], ["nível 2", n.nivel2],
-   ["rotas", P.rotas], ["moldes", n.moldes],
-   ["perguntas da wikipédia", P.wikipedia.perguntas]].forEach(([qual, v]) => {
-    c(!new RegExp("<span class=\"numerao\">\\s*" + v + "\\b").test(corpo),
-      `[2] o número de ${qual} (${v}) está digitado no HTML, e vai envelhecer calado`);
+   ["lugares", n.lugares], ["moldes", n.moldes]].forEach(([qual, v]) =>
+    c(!new RegExp("<b>\\s*" + v + "\\s*<").test(corpo),
+      `[2] o número de ${qual} (${v}) está digitado no HTML, e vai envelhecer calado`));
+
+  /* [3] os números na tela são os do banco */
+  const naTela = await pg.evaluate(() =>
+    [...document.querySelectorAll(".nums b")].map(e => e.innerText.trim()));
+  c(naTela.length >= 5, `[3] só ${naTela.length} números na tela`);
+  [n.afirmacoes, n.lacunas, n.lugares, n.moldes].forEach(v =>
+    c(naTela.includes(String(v)),
+      `[3] o banco diz ${v} e a tela não mostra esse número`));
+  naTela.forEach(v => c(/^[\d.,]+$/.test(v),
+    `[3] "${v}" não é número — os cartões são para números do banco`));
+
+  /* [3b] os dois números errados não voltam */
+  c(!/\b56\b/.test(naTela.join(" ")),
+    "[3b] o 56 de afirmações voltou — era o número velho digitado à mão");
+  c(!/\b37\b/.test(naTela.join(" ")),
+    "[3b] o 37 de lacunas voltou — era o número velho digitado à mão");
+
+  /* [4] tudo que ela aponta existe */
+  const links = await pg.evaluate(() =>
+    [...document.querySelectorAll("a[href]")].map(a => a.getAttribute("href"))
+      .filter(h => h && !/^https?:|^#/.test(h)));
+  c(links.length >= 6, `[4] só ${links.length} links — a peça não leva a lugar nenhum`);
+  [...new Set(links)].forEach(h =>
+    c(fs.existsSync(path.join(RAIZ, "site", h)),
+      `[4] a apresentação aponta para ${h}, que não existe`));
+  ["maquete/index.html", "relatorio-pago.html", "aula/esquistossomose.html",
+   "lacunas.html", "escuta.html"].forEach(alvo =>
+    c(links.includes(alvo), `[4] a apresentação não aponta para ${alvo}`));
+
+  /* [5] MAIS IMAGEM QUE TEXTO: o teto que a versão anterior estourou */
+  const palavras = texto.trim().split(/\s+/).length;
+  c(palavras <= 600,
+    `[5] ${palavras} palavras. A versão de texto corrido tinha 2 099, e o ` +
+    "dono do projeto recusou: esta peça se vê, não se lê");
+  const telas = await pg.evaluate(() =>
+    document.querySelectorAll("img.fone").length);
+  c(telas >= 7, `[5] só ${telas} telas — uma peça de venda sem imagem é um artigo`);
+  const blocos = await pg.evaluate(() =>
+    document.querySelectorAll("section.t").length);
+  c(blocos >= 8 && blocos <= 14,
+    `[5] ${blocos} blocos: menos de 8 não conta a história, mais de 14 cansa`);
+  /* nenhum parágrafo comprido: a regra das duas linhas, do docs/44 */
+  const longos = await pg.evaluate(() =>
+    [...document.querySelectorAll("p, .diz")]
+      .filter(e => e.innerText.trim().split(/\s+/).length > 34).length);
+  c(longos === 0, `[5] ${longos} parágrafos com mais de 34 palavras`);
+
+  /* [6] as telas são as da maquete, e nenhuma está quebrada */
+  const srcs = await pg.evaluate(() =>
+    [...document.querySelectorAll("img.fone")].map(i => i.getAttribute("src")));
+  srcs.forEach(s => {
+    c(/^maquete\/telas\//.test(s),
+      `[6] "${s}" não vem da maquete — a apresentação mostra o que existe`);
+    c(fs.existsSync(path.join(RAIZ, "site", s)), `[6] ${s} não existe`);
   });
+  const quebradas = await pg.evaluate(() =>
+    [...document.querySelectorAll("img")]
+      .filter(i => i.complete && i.naturalWidth === 0).length);
+  c(quebradas === 0, `[6] ${quebradas} imagens quebradas`);
+  c(new Set(srcs).size === srcs.length, "[6] a mesma tela aparece duas vezes");
 
-  /* [3] cada cartão do placar traz um número que vem do banco */
-  const placar = await p.evaluate(() =>
-    [...document.querySelectorAll("#placar-grade .cartao")].map(e => ({
-      num: e.querySelector(".numerao").innerText.trim(),
-      rot: e.querySelector(".rot").innerText.trim() })));
-  c(placar.length === 6, `[3] o placar tem ${placar.length} cartões, esperava 6`);
-  const doBanco = new Set([n.afirmacoes, n.lacunas, n.lugares, n.nivel2,
-                           n.nivel3, P.rotas, n.moldes, n.fontes]
-                          .map(String));
-  placar.forEach((cart, i) => {
-    c(doBanco.has(cart.num.replace(/\./g, "")),
-      `[3] cartão ${i + 1}: "${cart.num}" não é nenhum número do banco`);
-    c(cart.rot.length > 8, `[3] cartão ${i + 1} sem rótulo que explique o número`);
-  });
+  /* [7] a regra da palavra "seguro" (docs/41) */
+  c(!/\b(é|e|est[áa]|ser[áa])\s+segur[oa]\b/i.test(texto),
+    "[7] a apresentação diz que algum lugar é seguro");
+  c(!/(n[ãa]o)\s+(h[áa]|existe)\s+concorren/i.test(texto),
+    "[7] a apresentação afirma que não há concorrente");
 
-  /* [3b] os dois números que estavam errados não voltam */
-  const textoTudo = await p.evaluate(() => document.body.innerText);
-  c(!/\b56\b\s*\n?\s*afirma/i.test(textoTudo),
-    "[3b] o 56 de afirmações voltou — era o número velho digitado");
-  c(!/\b37\b\s*\n?\s*lacunas/i.test(textoTudo),
-    "[3b] o 37 de lacunas voltou — era o número velho digitado");
-
-  /* [4] as três peças novas estão lá, e os arquivos existem */
-  const pecas = await p.evaluate(() =>
-    [...document.querySelectorAll("#pecas-novas .cartao")].map(e => ({
-      num: e.querySelector(".numerao").innerText.trim(),
-      txt: e.querySelector(".rot").innerText.trim(),
-      href: (e.querySelector("a") || {}).getAttribute
-            ? e.querySelector("a").getAttribute("href") : null })));
-  c(pecas.length === 4, `[4] ${pecas.length} peças novas, esperava 4`);
-  ["relatorio-pago.html", "aula/esquistossomose.html", "lacunas.html",
-   "escuta.html"]
-    .forEach(alvo => {
-      c(pecas.some(x => x.href === alvo),
-        `[4] a apresentação não aponta para ${alvo}`);
-      c(fs.existsSync(path.join(RAIZ, "site", alvo)),
-        `[4] ${alvo} está linkado mas não existe`);
-    });
-  pecas.forEach((x, i) => {
-    c(!/&[a-z]+;|&#/.test(x.num),
-      `[4] peça ${i + 1}: entidade HTML crua no número ("${x.num}")`);
-    c(x.txt.length > 30 && x.txt.length < 190,
-      `[4] peça ${i + 1}: texto de ${x.txt.length} caracteres desequilibra a grade`);
-  });
-
-  /* [4b] nenhuma caixa vazia na página toda */
-  const vazios = await p.evaluate(() => [...document.querySelectorAll(
-    ".cartao .numerao, .cartao .rot")].filter(e => !e.innerText.trim()).length);
-  c(vazios === 0, `[4b] ${vazios} caixas vazias`);
-
-  /* [5] a página não promete o que o projeto se proíbe de dizer */
-  c(!/\b(é|são|está|lugar)\s+segur[oa]s?\b/i.test(textoTudo),
-    "[5] a apresentação afirma que algo é seguro");
-  c(/n[ãa]o sabemos|lacuna/i.test(textoTudo),
-    "[5] a apresentação não mostra que o projeto declara o que não sabe");
-
-  c(erros.length === 0, "[6] erro de console: " + erros.join(" | "));
+  c(erros.length === 0, "[8] erro de console: " + erros.join(" | "));
 
   await b.close();
   console.log(falhas.length

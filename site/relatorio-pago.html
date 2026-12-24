@@ -65,6 +65,15 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
   box-shadow:0 2px 4px rgba(20,61,43,.08), 0 18px 46px -22px rgba(20,61,43,.4);
   padding:14mm 15mm 12mm; box-sizing:border-box; position:relative;
   display:flex; flex-direction:column}
+/* A folha é A4 de verdade: 210mm, 794px. Num telefone de 390px ela
+   estourava a página e punha o site todo para arrastar de lado -- 420px
+   de sobra. Encolhe só o quanto falta para caber; quem quiser ler
+   aproxima com os dedos, que o pinch continua funcionando.
+   Em degraus porque `zoom` não aceita calc() nem min(): só número. */
+@media (max-width:880px){ .folha{zoom:.82} }
+@media (max-width:680px){ .folha{zoom:.62} }
+@media (max-width:480px){ .folha{zoom:.44} }
+@media (max-width:370px){ .folha{zoom:.36} }
 @page{size:A4; margin:12mm}
 @media print{
   body{background:#fff; padding:0}

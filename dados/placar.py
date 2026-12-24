@@ -148,6 +148,12 @@ def monta():
                    "sondadas": (escuta.get("resumo") or {}).get("frases_sondadas", 0)},
         "testes": conta_testes(),
         "paginas": len(paginas),
+        # Quantas telas a maquete tem. Estava digitado como "27 telas" na
+        # porta de entrada e já eram 30: um número à mão envelhece calado
+        # na primeira frase que a pessoa lê do projeto.
+        "telas": len([f for f in sorted(os.listdir(
+            os.path.join(SITE, "maquete", "telas")))
+            if f.endswith(".png")]),
     }
 
 
@@ -167,5 +173,6 @@ if __name__ == "__main__":
     print("  wikipédia: %d perguntas, %d tipos, %d abertos em todo lugar"
           % (d["wikipedia"]["perguntas"], d["wikipedia"]["tipos"],
              d["wikipedia"]["em_todos"]))
+    print("  %d telas na maquete" % d["telas"])
     print("  camadas: " + ", ".join("%s=%d" % (k, v)
                                     for k, v in sorted(d["camadas"].items())))

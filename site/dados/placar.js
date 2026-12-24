@@ -1,5 +1,5 @@
 window.PLACAR = {
- "gerado_em": "2026-12-23",
+ "gerado_em": "2026-12-24",
  "numeros": {
   "afirmacoes": 358,
   "lacunas": 198,
@@ -41,7 +41,8 @@ window.PLACAR = {
   "sondadas": 224
  },
  "testes": {
-  "arquivos": 18
+  "arquivos": 22
  },
- "paginas": 9
+ "paginas": 11,
+ "telas": 30
 };

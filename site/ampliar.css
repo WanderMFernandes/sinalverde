@@ -1,0 +1,38 @@
+/* A caixa que mostra a tela grande. Fundo escuro e nada mais: o que tem
+   de ser lido está dentro da imagem. */
+.sv-amp{position:fixed; inset:0; z-index:9999; display:none;
+  align-items:center; justify-content:center; padding:24px;
+  background:rgba(8,26,17,.93); -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px)}
+.sv-amp.on{display:flex}
+.sv-amp figure{margin:0; display:flex; flex-direction:column;
+  align-items:center; gap:14px; max-height:100%}
+.sv-amp figure img{max-height:82vh; max-width:min(92vw,520px); width:auto;
+  height:auto; border-radius:22px; display:block;
+  box-shadow:0 30px 80px rgba(0,0,0,.6); background:#fff}
+.sv-amp figcaption{text-align:center; max-width:46ch;
+  font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+  "Helvetica Neue",Arial,sans-serif; color:#BFD6C6}
+.sv-amp .sv-amp-cont{display:block; margin-top:5px; font-size:12px;
+  color:#7E9A8A}
+.sv-amp button{position:absolute; background:rgba(255,255,255,.12);
+  color:#fff; border:0; cursor:pointer; border-radius:50%;
+  display:grid; place-items:center; font-family:inherit}
+.sv-amp button:hover{background:rgba(255,255,255,.25)}
+.sv-amp button:focus-visible{outline:2px solid #4FBF7F; outline-offset:3px}
+.sv-amp-x{top:18px; right:18px; width:44px; height:44px; font-size:30px;
+  line-height:1}
+.sv-amp-a{top:50%; transform:translateY(-50%); width:52px; height:52px;
+  font-size:34px; line-height:1}
+.sv-amp-ant{left:16px} .sv-amp-prox{right:16px}
+.sv-amp button[hidden]{display:none}
+@media (max-width:620px){
+  .sv-amp{padding:12px}
+  .sv-amp figure img{max-height:74vh; max-width:94vw}
+  .sv-amp-a{width:44px; height:44px; font-size:28px}
+  .sv-amp-ant{left:6px} .sv-amp-prox{right:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .sv-amp.on figure img{animation:sv-amp-in .16s ease-out}
+  @keyframes sv-amp-in{from{transform:scale(.96); opacity:.4}}
+}

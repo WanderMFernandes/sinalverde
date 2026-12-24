@@ -79,7 +79,15 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 .niveis span{font-size:13.5px;color:#8FB49D;display:block;margin-top:2px}
 
 /* a tabela de concorrentes, visual */
-.conc{margin-top:26px;width:100%;border-collapse:collapse;font-size:14px}
+/* As quatro colunas de texto não encolhem abaixo de 343px, e num
+   aparelho de 320px era a tabela que punha a página toda para
+   arrastar de lado. Agora ela desliza dentro do próprio quadro. */
+/* min-width:0 nos dois: um item de grid nasce com min-width:auto e
+   não encolhe abaixo do próprio conteúdo, então o quadro rolável
+   continuava com os 343px da tabela e arrastava a página junto. */
+.t > .in > *{min-width:0}
+.conc-rolo{overflow-x:auto;max-width:100%;min-width:0;margin-top:26px}
+.conc{width:100%;min-width:330px;border-collapse:collapse;font-size:14px}
 .conc th,.conc td{padding:11px 10px;text-align:left;
   border-bottom:1px solid rgba(255,255,255,.1)}
 .conc th{font-family:var(--display);font-size:12px;color:#8FB49D;
@@ -113,9 +121,18 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
   .t{padding:42px 22px;min-height:auto}
   .duo .fone:nth-child(2),.trio .fone:nth-child(2),
   .trio .fone:nth-child(3){margin-top:0}
-  .trio{flex-wrap:wrap}
+  /* Duas telas de 310px lado a lado não cabem em 390: sobravam 124px e a
+     página toda arrastava de lado. Em vez de encolher as telas até não dar
+     para ver nada, elas deslizam -- do mesmo jeito que a faixa da porta de
+     entrada, que já funciona assim. */
+  .duo,.trio{overflow-x:auto; justify-content:flex-start;
+    scroll-snap-type:x mandatory; padding-bottom:6px; max-width:100%}
+  .duo .fone,.trio .fone{flex:0 0 auto; scroll-snap-align:center;
+    max-width:min(74vw,300px)}
 }
 </style>
+<link rel="stylesheet" href="ampliar.css">
+<script src="ampliar.js" defer></script>
 </head>
 <body>
 
@@ -223,6 +240,7 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
     <div>
       <div class="num">O mercado</div>
       <h2>Três concorrentes, e uma coluna vazia em todos.</h2>
+      <div class="conc-rolo">
       <table class="conc">
         <tr><th>&nbsp;</th><th>Risco natural</th><th>Em português</th>
           <th>Diz o que não sabe</th></tr>
@@ -235,6 +253,7 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
         <tr class="nos"><td>Nós</td><td class="sim">sim</td>
           <td class="sim">sim</td><td class="sim">sim</td></tr>
       </table>
+      </div>
     </div>
   </div>
 </section>

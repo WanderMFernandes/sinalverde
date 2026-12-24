@@ -314,10 +314,12 @@ footer b{color:var(--ink-2)}
 /* A FAIXA DA MAQUETE. Ela vem antes da ficha porque é o que vende: quem
    abre o site vê telas, não parágrafos. Rola na horizontal para caber
    sete telas sem empurrar a página inteira para baixo. */
-.faixa-maquete{display:block; text-decoration:none; background:#143D2B;
+.faixa-maquete{display:block; background:#143D2B;
   border-radius:18px; padding:16px 0 4px; margin:0 0 22px; overflow:hidden}
-.faixa-maquete .fm-cab{display:flex; align-items:center; gap:14px;
+.faixa-maquete .fm-cab{text-decoration:none; display:flex; align-items:center; gap:14px;
   padding:0 20px 13px; justify-content:space-between}
+/* o <b> do número fica na linha, não vira título como o <b> de cima */
+.faixa-maquete span b{display:inline; color:inherit; font-size:inherit}
 .faixa-maquete b{display:block; color:#fff; font-size:1.15rem;
   letter-spacing:-.015em}
 .faixa-maquete span{display:block; color:#BFD6C6; font-size:.86rem;
@@ -334,6 +336,9 @@ footer b{color:var(--ink-2)}
 .faixa-maquete:hover i{background:#fff}
 @media (max-width:620px){ .faixa-maquete .fm-rolo img{height:250px} }
 </style>
+<link rel="stylesheet" href="ampliar.css">
+<script src="dados/placar.js"></script>
+<script src="ampliar.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -360,14 +365,14 @@ footer b{color:var(--ink-2)}
      mais vendável do projeto: 27 telas desenhadas, do mapa da praia ao
      manual de picada de cobra. Aqui ela entra como IMAGEM, no topo, e
      rola na horizontal -- quem passa os olhos entende sem ler nada. -->
-<a class="faixa-maquete" href="maquete/index.html">
-  <div class="fm-cab">
+<div class="faixa-maquete">
+  <a class="fm-cab" href="maquete/index.html">
     <div>
       <b>A maquete</b>
-      <span>27 telas do aplicativo, desenhadas. Toque para ver tudo.</span>
+      <span><b id="fm-n">30</b> telas do aplicativo, desenhadas. Toque numa para ver grande.</span>
     </div>
     <i>ver &rarr;</i>
-  </div>
+  </a>
   <div class="fm-rolo">
     <img src="maquete/telas/08-mapa-praia-boa-viagem.png" alt="Mapa da praia de Boa Viagem: a faixa protegida pelos recifes, onde dá para entrar, e a área além deles." loading="eager">
     <img src="maquete/telas/16-onde-estao-as-barragens.png" alt="As três barragens de Antônio Pereira, cada mancha em sua cor, e onde você está." loading="eager">
@@ -379,7 +384,7 @@ footer b{color:var(--ink-2)}
     <img src="maquete/telas/28-o-que-procuram.png" alt="O que as pessoas procuram sobre o lugar, e o que o banco responde com fonte." loading="lazy">
     <img src="maquete/telas/30-a-ficha-impressa.png" alt="A ficha de viagem que imprime em quatro folhas e funciona sem internet." loading="lazy">
   </div>
-</a>
+</div>
 
   <nav id="seletor-lugar" aria-label="Escolha o lugar"></nav>
   <!-- Fica FORA das duas fichas (a escrita e a gerada) porque vale
@@ -816,6 +821,13 @@ PERGUNTAS.forEach(function(q, i){
   }
   caixa.appendChild(el);
 });
+</script>
+<script>
+/* O número de telas vem do banco. Estava digitado como "27" e a maquete já
+   tinha 30: a primeira frase que a pessoa lê do projeto estava errada, e
+   nada avisou. */
+(function(){ var e = document.getElementById("fm-n");
+  if (e && window.PLACAR && window.PLACAR.telas) e.textContent = window.PLACAR.telas; })();
 </script>
 </body>
 </html>

@@ -55,7 +55,7 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
   margin-top:16px}
 .topo .nota{font-size:13px; color:#8FC3A6; margin:22px 0 54px}
 .leque{display:flex; align-items:flex-end; padding-bottom:0; flex:0 0 auto}
-.leque img{width:174px; border-radius:20px; display:block;
+.leque img{width:174px; height:auto; border-radius:20px; display:block;
   box-shadow:0 26px 54px -22px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.12)}
 .leque img:nth-child(1){transform:rotate(-5deg) translateY(16px); z-index:1}
 .leque img:nth-child(2){margin:0 -22px; z-index:3; width:196px}
@@ -102,7 +102,7 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
 .tira::-webkit-scrollbar{height:8px}
 .tira::-webkit-scrollbar-thumb{background:#B3CBBA; border-radius:4px}
 .cel{flex:0 0 auto; width:216px; scroll-snap-align:start}
-.cel img{width:100%; display:block; border-radius:21px;
+.cel img{width:100%; height:auto; display:block; border-radius:21px;
   box-shadow:0 2px 5px rgba(20,61,43,.12), 0 20px 40px -22px rgba(20,61,43,.5);
   background:#1A2420}
 .cel figcaption{font-family:var(--display); font-size:12.5px; color:#3B5544;
@@ -181,6 +181,13 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
 .navmaq .volta{margin-left:auto; color:#8AA092; font-size:12px}
 @media (max-width:700px){ .navmaq a, .navmaq span.aqui{font-size:12px;
   padding:5px 9px} .navmaq .volta{margin-left:0} }
+
+/* A REDE. As tags das telas trazem width/height como atributos (bom: o
+   navegador reserva o espaço antes de carregar). Mas um CSS que muda só a
+   largura deixa a altura presa no atributo, e a tela estica. Isto vale
+   para qualquer <img> da página, inclusive uma que alguém adicione
+   depois. */
+img{height:auto}
 </style>
 </head>
 <body>

@@ -310,6 +310,29 @@ footer b{color:var(--ink-2)}
 .aula-link p{margin:0 0 6px; line-height:1.5}
 .aula-link p:last-child{margin:0}
 .aula-link a{font-weight:700; color:var(--verde,#1B7A43)}
+
+/* A FAIXA DA MAQUETE. Ela vem antes da ficha porque é o que vende: quem
+   abre o site vê telas, não parágrafos. Rola na horizontal para caber
+   sete telas sem empurrar a página inteira para baixo. */
+.faixa-maquete{display:block; text-decoration:none; background:#143D2B;
+  border-radius:18px; padding:16px 0 4px; margin:0 0 22px; overflow:hidden}
+.faixa-maquete .fm-cab{display:flex; align-items:center; gap:14px;
+  padding:0 20px 13px; justify-content:space-between}
+.faixa-maquete b{display:block; color:#fff; font-size:1.15rem;
+  letter-spacing:-.015em}
+.faixa-maquete span{display:block; color:#BFD6C6; font-size:.86rem;
+  margin-top:2px}
+.faixa-maquete i{color:#143D2B; background:#4FBF7F; border-radius:20px;
+  padding:6px 15px; font-style:normal; font-weight:700; font-size:.85rem;
+  white-space:nowrap}
+.faixa-maquete .fm-rolo{display:flex; gap:12px; overflow-x:auto;
+  padding:0 20px 16px; scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch}
+.faixa-maquete .fm-rolo img{height:330px; width:auto; border-radius:13px;
+  flex:0 0 auto; scroll-snap-align:start; background:#fff;
+  box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.faixa-maquete:hover i{background:#fff}
+@media (max-width:620px){ .faixa-maquete .fm-rolo img{height:250px} }
 </style>
 </head>
 <body>
@@ -329,8 +352,34 @@ footer b{color:var(--ink-2)}
   <nav id="paginas" aria-label="Seções do Sinal Verde">
     <a href="index.html" class="atual" aria-current="page">Ficha</a>
     <a href="mapa.html">Mapa</a>
-    <a href="maquete/index.html">O que vem aí</a>
+    <a href="maquete/index.html">A maquete</a>
   </nav>
+
+<!-- ===================== AS TELAS, ANTES DE TUDO =====================
+     A maquete estava num link de texto no meio da página. Ela é a peça
+     mais vendável do projeto: 27 telas desenhadas, do mapa da praia ao
+     manual de picada de cobra. Aqui ela entra como IMAGEM, no topo, e
+     rola na horizontal -- quem passa os olhos entende sem ler nada. -->
+<a class="faixa-maquete" href="maquete/index.html">
+  <div class="fm-cab">
+    <div>
+      <b>A maquete</b>
+      <span>27 telas do aplicativo, desenhadas. Toque para ver tudo.</span>
+    </div>
+    <i>ver &rarr;</i>
+  </div>
+  <div class="fm-rolo">
+    <img src="maquete/telas/08-mapa-praia-boa-viagem.png" alt="Mapa da praia de Boa Viagem: a faixa protegida pelos recifes, onde dá para entrar, e a área além deles." loading="eager">
+    <img src="maquete/telas/16-onde-estao-as-barragens.png" alt="As três barragens de Antônio Pereira, cada mancha em sua cor, e onde você está." loading="eager">
+    <img src="maquete/telas/13-manual-cobra.png" alt="Manual de picada de cobra: os passos do Ministério da Saúde e o que nunca fazer." loading="eager">
+    <img src="maquete/telas/21-mapa-do-canion.png" alt="Mapa do cânion de Capitólio." loading="lazy">
+    <img src="maquete/telas/07-mapa-das-ladeiras.png" alt="Mapa das ladeiras de Ouro Preto, por inclinação." loading="lazy">
+    <img src="maquete/telas/19-ponto-de-encontro.png" alt="O ponto de encontro, e como chegar nele." loading="lazy">
+    <img src="maquete/telas/25-o-que-nao-sabemos.png" alt="A tela que diz o que não sabemos sobre o lugar." loading="lazy">
+    <img src="maquete/telas/28-o-que-procuram.png" alt="O que as pessoas procuram sobre o lugar, e o que o banco responde com fonte." loading="lazy">
+    <img src="maquete/telas/30-a-ficha-impressa.png" alt="A ficha de viagem que imprime em quatro folhas e funciona sem internet." loading="lazy">
+  </div>
+</a>
 
   <nav id="seletor-lugar" aria-label="Escolha o lugar"></nav>
   <!-- Fica FORA das duas fichas (a escrita e a gerada) porque vale

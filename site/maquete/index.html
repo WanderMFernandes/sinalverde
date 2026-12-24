@@ -14,7 +14,7 @@
 
    Isto não é um índice de arquivos. É a peça com que se mostra o produto a
    alguém que tem quinze minutos e nenhuma paciência — e por isso ela obedece
-   à mesma regra que as 26 telas obedecem:
+   à mesma regra que as 30 telas obedecem:
 
      UM BLOCO DE TEXTO TEM NO MÁXIMO DUAS LINHAS.
 
@@ -166,9 +166,34 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
   .barra .larg{grid-template-columns:repeat(2,1fr)}
   .naoe ul{grid-template-columns:1fr}
 }
+
+/* A BARRA DA MAQUETE. As seis páginas foram escritas uma de cada vez e
+   nenhuma linkava para as outras: quem abria a galeria não chegava aos
+   mapas nem aos manuais, que é metade do que existe. */
+.navmaq{background:var(--verde-escuro); position:sticky; top:0; z-index:90}
+.navmaq .larg{display:flex; gap:3px; align-items:center; flex-wrap:wrap;
+  padding-top:7px; padding-bottom:7px; max-width:1180px; margin:0 auto}
+.navmaq a, .navmaq span.aqui{font-family:var(--display); font-size:13px;
+  letter-spacing:.01em; text-decoration:none; padding:6px 13px;
+  border-radius:16px; color:#BFD6C6; white-space:nowrap}
+.navmaq a:hover{background:rgba(255,255,255,.1); color:#fff}
+.navmaq span.aqui{background:var(--verde-claro); color:var(--verde-escuro)}
+.navmaq .volta{margin-left:auto; color:#8AA092; font-size:12px}
+@media (max-width:700px){ .navmaq a, .navmaq span.aqui{font-size:12px;
+  padding:5px 9px} .navmaq .volta{margin-left:0} }
 </style>
 </head>
 <body>
+
+<nav class="navmaq"><div class="larg">
+  <span class="aqui">A galeria</span>
+  <a href="mapas.html">Os mapas</a>
+  <a href="manuais.html">Os manuais</a>
+  <a href="dados.html">Os dados</a>
+  <a href="fluxo.html">Entrada e saída</a>
+  <a href="referencia.html">Referência</a>
+  <a class="volta" href="../index.html">&larr; o site</a>
+</div></nav>
 
 <header class="topo">
   <div class="larg">
@@ -333,7 +358,15 @@ var JORNADAS = [
    telas: [
      ["24-emergencia", "Emergência"],
      ["25-o-que-nao-sabemos", "O que não sabemos"],
-     ["26-a-aula", "A aula"]]}
+     ["26-a-aula", "A aula"]]},
+
+  /* Estas três existiam só como página de texto no site, o que é o oposto
+     do que a maquete faz. Viraram tela em 24/12/2026. */
+  {lugar: "O que sustenta tudo isso", prova: "De onde vem o que a gente sabe, e o que a gente vende.",
+   telas: [
+     ["28-o-que-procuram", "O que as pessoas procuram"],
+     ["29-o-que-falta", "O que a gente não sabe"],
+     ["30-a-ficha-impressa", "A ficha que imprime"]]}
 ];
 
 /* O mesmo alfabeto de símbolos das telas: quem viu a fileira de sinais no

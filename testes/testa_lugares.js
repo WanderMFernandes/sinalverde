@@ -39,11 +39,13 @@ function ok(cond, nome, extra) {
 
   /* ---------------------------------------------------- [1] as três abas */
   /* Eram duas até 22/12/2026, quando a maquete ganhou a sua galeria e virou
-     a terceira: "O que vem aí". O teste continua existindo pela mesma razão
-     de sempre -- as abas têm de ser as MESMAS nas duas páginas, e exatamente
-     uma marcada -- e a lista está escrita por extenso de propósito: uma aba
-     nova é decisão, não acidente, e tem de passar por aqui. */
-  const ABAS = ['Ficha', 'Mapa', 'O que vem aí'];
+     a terceira. Chamava-se "O que vem aí" e virou "A maquete" em 24/12/2026:
+     o nome antigo não dizia que ali existem 27 telas desenhadas, e o dono do
+     projeto não achou a peça no próprio site. O teste continua existindo
+     pela mesma razão de sempre -- as abas têm de ser as MESMAS nas duas
+     páginas, e exatamente uma marcada -- e a lista está escrita por extenso
+     de propósito: uma aba nova é decisão, não acidente. */
+  const ABAS = ['Ficha', 'Mapa', 'A maquete'];
   const DESTINOS = 'index.html,mapa.html,maquete/index.html';
   console.log('\n[1] as três abas, iguais nas duas páginas');
   for (const [arq, atual] of [['index.html', 'Ficha'], ['mapa.html', 'Mapa']]) {

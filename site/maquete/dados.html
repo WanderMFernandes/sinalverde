@@ -240,9 +240,34 @@
   margin-bottom:9px}
 .ida .seta{margin-left:auto; color:var(--ink-3)}
 .corpo.rolado{padding:0 22px 18px}
+
+/* A BARRA DA MAQUETE. As seis páginas foram escritas uma de cada vez e
+   nenhuma linkava para as outras: quem abria a galeria não chegava aos
+   mapas nem aos manuais, que é metade do que existe. */
+.navmaq{background:var(--verde-escuro); position:sticky; top:0; z-index:90}
+.navmaq .larg{display:flex; gap:3px; align-items:center; flex-wrap:wrap;
+  padding-top:7px; padding-bottom:7px; max-width:1180px; margin:0 auto}
+.navmaq a, .navmaq span.aqui{font-family:var(--display); font-size:13px;
+  letter-spacing:.01em; text-decoration:none; padding:6px 13px;
+  border-radius:16px; color:#BFD6C6; white-space:nowrap}
+.navmaq a:hover{background:rgba(255,255,255,.1); color:#fff}
+.navmaq span.aqui{background:var(--verde-claro); color:var(--verde-escuro)}
+.navmaq .volta{margin-left:auto; color:#8AA092; font-size:12px}
+@media (max-width:700px){ .navmaq a, .navmaq span.aqui{font-size:12px;
+  padding:5px 9px} .navmaq .volta{margin-left:0} }
 </style>
 </head>
 <body class="galeria">
+
+<nav class="navmaq"><div class="larg">
+  <a href="index.html">A galeria</a>
+  <a href="mapas.html">Os mapas</a>
+  <a href="manuais.html">Os manuais</a>
+  <span class="aqui">Os dados</span>
+  <a href="fluxo.html">Entrada e saída</a>
+  <a href="referencia.html">Referência</a>
+  <a class="volta" href="../index.html">&larr; o site</a>
+</div></nav>
 <div class="fileira" id="palco"></div>
 
 <script>

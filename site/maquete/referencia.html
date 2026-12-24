@@ -4,11 +4,37 @@
 <meta charset="utf-8">
 <title>Maquete · telas de referência</title>
 <link rel="stylesheet" href="base.css">
+<style>
+/* A BARRA DA MAQUETE. Esta página não tinha <style> próprio, só o base.css:
+   a barra entra com o seu CSS junto. */
+.navmaq{background:var(--verde-escuro); position:sticky; top:0; z-index:90}
+.navmaq .larg{display:flex; gap:3px; align-items:center; flex-wrap:wrap;
+  padding:7px 28px; max-width:1180px; margin:0 auto}
+.navmaq a, .navmaq span.aqui{font-family:var(--display); font-size:13px;
+  text-decoration:none; padding:6px 13px; border-radius:16px;
+  color:#BFD6C6; white-space:nowrap}
+.navmaq a:hover{background:rgba(255,255,255,.1); color:#fff}
+.navmaq span.aqui{background:var(--verde-claro); color:var(--verde-escuro)}
+.navmaq .volta{margin-left:auto; color:#8AA092; font-size:12px}
+@media (max-width:700px){ .navmaq a, .navmaq span.aqui{font-size:12px;
+  padding:5px 9px} .navmaq .volta{margin-left:0} }
+</style>
+
 <!-- Sem isto, aberta por file://, a tela volta aos números que a
      etapa 5 corrigiu: o fallback do HTML ainda os tem. -->
 <script src="dados/telas.js"></script>
 </head>
 <body class="galeria">
+
+<nav class="navmaq"><div class="larg">
+  <a href="index.html">A galeria</a>
+  <a href="mapas.html">Os mapas</a>
+  <a href="manuais.html">Os manuais</a>
+  <a href="dados.html">Os dados</a>
+  <a href="fluxo.html">Entrada e sa&iacute;da</a>
+  <span class="aqui">Refer&ecirc;ncia</span>
+  <a class="volta" href="../index.html">&larr; o site</a>
+</div></nav>
 
 <div class="fileira">
 

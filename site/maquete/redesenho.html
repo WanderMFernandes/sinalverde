@@ -44,6 +44,10 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
   color:#4B5F54;margin:38px 0 16px}
 
 /* o par: antes e depois */
+/* a linha que situa a seção: duas linhas, nunca mais */
+.intro{font-size:15px;font-weight:600;line-height:1.42;color:#4B5F54;
+  max-width:620px;margin:-6px 0 14px}
+.intro b{font-weight:900;color:#15803D}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:740px;
   margin-bottom:30px}
 .par figure{margin:0}
@@ -163,6 +167,104 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
   <figure><img src="telas-novas/n13-ganhou-bicho.png"
     alt="A tela de recompensa: o bicho só vem depois de você ler o que se sabe e o que falta.">
     <figcaption>O prêmio<span>a lhama, depois de ler as 20</span></figcaption></figure>
+</div>
+
+<h2>Um mapa só, com tudo do lugar</h2>
+<p class="intro">Cada tipo de lugar tem a sua camada: a mancha da simulação, a
+  rampa medida, o trecho com registro, o traçado da trilha. O seletor em cima
+  do mapa mostra de que o lugar é feito antes mesmo de você ligar uma camada.</p>
+<div class="rolo">
+  <figure><img src="telas-novas/n34-mapa-barragem.png"
+    alt="Mapa de Antônio Pereira com a mancha da simulação, as sirenes e os pontos de encontro, e os seletores de camada por cima.">
+    <figcaption>Distrito de barragem<span>mancha, sirene e ponto, numa vista só</span></figcaption></figure>
+  <figure><img src="telas-novas/n35-mapa-cidade.png"
+    alt="Mapa do centro de Ouro Preto com cada trecho de rua colorido pela inclinação medida.">
+    <figcaption>Cidade de ladeira<span>681 trechos, coloridos pela rampa</span></figcaption></figure>
+  <figure><img src="telas-novas/n36-mapa-praia.png"
+    alt="Mapa de Boa Viagem com o trecho que tem registro marcado em vermelho e os postos de saúde.">
+    <figcaption>Praia<span>o trecho com registro, não o mar inteiro</span></figcaption></figure>
+  <figure><img src="telas-novas/n37-mapa-trilha-tudo.png"
+    alt="Mapa do Itacolomi com o traçado da trilha, as curvas de nível e o limite do parque.">
+    <figcaption>Trilha<span>traçado, relevo e limite do parque</span></figcaption></figure>
+</div>
+
+<h2>Uma cidade de ladeira, do começo ao fim</h2>
+<div class="rolo">
+  <figure><img src="telas-novas/n14-quando-ir.png"
+    alt="Gráfico de chuva mês a mês, com o mês escolhido destacado.">
+    <figcaption>Quando ir<span>o mês muda tudo: 9 mm ou 249 mm</span></figcaption></figure>
+  <figure><img src="telas-novas/n15-a-mala.png"
+    alt="Lista do que levar e do que deixar em casa, cada item com o número que o justifica.">
+    <figcaption>A mala<span>e o que pode ficar em casa</span></figcaption></figure>
+  <figure><img src="telas-novas/n16-o-frio.png"
+    alt="Barras de noites frias por mês, de janeiro a dezembro.">
+    <figcaption>O frio<span>169 noites abaixo de 15 °C por ano</span></figcaption></figure>
+  <figure><img src="telas-novas/n17-a-ladeira.png"
+    alt="A rampa mediana e a mais íngreme desenhadas lado a lado.">
+    <figcaption>A ladeira<span>a mediana e a pior, desenhadas</span></figcaption></figure>
+  <figure><img src="telas-novas/n18-mapa-ladeiras.png"
+    alt="Mapa do centro com as ruas coloridas por faixa de inclinação.">
+    <figcaption>Onde são as piores<span>verde até 10%, laranja acima de 20%</span></figcaption></figure>
+</div>
+
+<h2>Uma trilha, com cobra e com soro</h2>
+<div class="rolo">
+  <figure><img src="telas-novas/n19-mapa-trilha.png"
+    alt="Mapa da trilha com curvas de nível e o perfil de subida embaixo.">
+    <figcaption>A subida<span>de 1415 a 1772 m, com o relevo</span></figcaption></figure>
+  <figure><img src="telas-novas/n21-mochila.png"
+    alt="Quatro itens da mochila, cada um com o número e a fonte.">
+    <figcaption>A mochila<span>cada item com o porquê</span></figcaption></figure>
+  <figure><img src="telas-novas/n20-manual-cobra.png"
+    alt="Quatro passos para picada de cobra e a lista do que nunca fazer.">
+    <figcaption>Picada de cobra<span>quatro passos, e o que nunca fazer</span></figcaption></figure>
+  <figure><img src="telas-novas/n22-onde-tem-soro.png"
+    alt="Mapa de Minas pintado por município: quem tem soro, quem tem parte, quem não tem.">
+    <figcaption>Onde tem soro<span>o hospital mais perto pode não ter</span></figcaption></figure>
+</div>
+
+<h2>Um distrito de barragem</h2>
+<p class="intro">A parte que mais pode errar. A mancha é <b>uma</b> simulação, de
+  <b>um</b> cenário — então o app mostra até onde ela chegou e quantos metros o
+  terreno está acima, e diz com todas as letras o que isso não quer dizer.</p>
+<div class="rolo">
+  <figure><img src="telas-novas/n25-as-barragens.png"
+    alt="Mapa com a cidade, a mancha de cada barragem, sirenes e pontos de encontro.">
+    <figcaption>A cidade e as barragens<span>até onde a simulação chegou</span></figcaption></figure>
+  <figure><img src="telas-novas/n26-acima-da-mancha.png"
+    alt="Corte do terreno mostrando a mancha, o ponto onde você está e os 4 m de diferença.">
+    <figcaption>4 m acima<span>e o que isso não quer dizer</span></figcaption></figure>
+  <figure><img src="telas-novas/n27-se-a-sirene-tocar.png"
+    alt="Tela sóbria, sem bicho, com três passos numerados.">
+    <figcaption>Se a sirene tocar<span>aqui o app para de brincar</span></figcaption></figure>
+  <figure><img src="telas-novas/n28-ponto-de-encontro.png"
+    alt="Mapa com o ponto de encontro público mais próximo marcado.">
+    <figcaption>Para onde ir<span>só os pontos públicos do plano</span></figcaption></figure>
+  <figure><img src="telas-novas/n24-o-que-sabemos.png"
+    alt="Lista das fontes de cada número: PAEBM, SRTM, Open-Meteo, CNES.">
+    <figcaption>De onde vem cada número<span>nenhum é palpite nosso</span></figcaption></figure>
+</div>
+
+<h2>E o resto do app</h2>
+<div class="rolo">
+  <figure><img src="telas-novas/n29-mapa-canion.png"
+    alt="Mapa do lago de Furnas com a cota da água medida e as curvas de nível.">
+    <figcaption>O cânion<span>o lago na cota medida</span></figcaption></figure>
+  <figure><img src="telas-novas/n30-antes-da-lancha.png"
+    alt="Previsão por turno e o aviso de tempestade do INMET.">
+    <figcaption>Antes da lancha<span>o aviso do INMET, sem interpretação</span></figcaption></figure>
+  <figure><img src="telas-novas/n31-entrar-no-mar.png"
+    alt="Quatro cuidados antes de entrar no mar, com o histórico no rodapé.">
+    <figcaption>Entrar no mar<span>20 dos 35 anos sem nenhum caso</span></figcaption></figure>
+  <figure><img src="telas-novas/n23-sem-sinal.png"
+    alt="Os três telefones que funcionam sem crédito e sem chip.">
+    <figcaption>Sem sinal, sem bateria<span>o que continua funcionando</span></figcaption></figure>
+  <figure><img src="telas-novas/n32-o-que-perguntam.png"
+    alt="Barras mostrando em que pé está cada uma das 43 perguntas catalogadas.">
+    <figcaption>As 43 perguntas<span>4 no mapa, 25 sem dado publicado</span></figcaption></figure>
+  <figure><img src="telas-novas/n33-o-que-falta.png"
+    alt="As lacunas de cada lugar, com o convite para quem mora lá contar.">
+    <figcaption>O mapa do que falta<span>o azul não é falha nossa</span></figcaption></figure>
 </div>
 
 <h2>Colecionar bicho é colecionar lugar</h2>

@@ -45,6 +45,50 @@ function olho(x, y, r, olhando) {
     `<circle cx="${x + dx - r * 0.2}" cy="${y - r * 0.26}" r="${r * 0.2}" fill="#fff"/>`;
 }
 
+/* A PERNA.
+ *
+ * Elas eram <rect> de canto arredondado: um palito, sem pé, do mesmo tom
+ * do corpo ou mais escuro. Palito nenhum é fofo, e no guará havia TRÊS,
+ * de alturas diferentes, o que lia como defeito e não como bicho.
+ *
+ * O que faz um personagem parecer bonitinho é a proporção de filhote:
+ * cabeça grande, corpo redondo, membros CURTOS e grossos, e um pé
+ * arredondado maior que a perna -- é o pé que tira o ar de palito.
+ * Então aqui a perna é curta, a pata é uma elipse mais larga que ela, e
+ * as duas ficam sempre em par.
+ */
+function pernas(opcoes) {
+  const o = opcoes || {};
+  const y = o.y, alt = o.alt || 11, w = o.w || 10;
+  const cor = o.cor, pe = o.pe || cor;
+  return (o.x || []).map(x =>
+    `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${alt}"
+       rx="${w / 2}" fill="${cor}"/>` +
+    `<ellipse cx="${x}" cy="${y + alt}" rx="${w * 0.66}" ry="${w * 0.38}"
+       fill="${pe}"/>`).join("");
+}
+
+/* A MÃO.
+ *
+ * Era um círculo na ponta do braço, e lia como cotonete. Uma mão só
+ * parece mão quando tem a forma do emoji 👉: a palma com os dedos
+ * fechados é um bloco arredondado, UM dedo sai dele esticado, e o
+ * polegar aparece de lado. O que diz "está apontando" é o contorno,
+ * não o tamanho.
+ *
+ * `vira` gira a mão em torno do pulso: 0 aponta para a direita.
+ */
+function mao(x, y, vira, cor, pele) {
+  const c = cor, p = pele || cor;
+  return `<g transform="translate(${x} ${y}) rotate(${vira || 0})">
+    <rect x="-9" y="-7" width="13" height="14" rx="5.5" fill="${c}"/>
+    <path d="M-7 -7 Q-3 -11.5 1.5 -9 Q3.5 -7.6 2 -5.4 Z" fill="${p}"/>
+    <rect x="1" y="-2.8" width="13.5" height="5.6" rx="2.8" fill="${p}"/>
+    <path d="M-5.5 1.4 H2.5 M-5.5 4.6 H1.5" stroke="${c}"
+      stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
+  </g>`;
+}
+
 function sorriso(x, y, w) {
   return `<path d="M${x - w} ${y} Q${x} ${y + w * 0.85} ${x + w} ${y}" ` +
     `stroke="${C.tinta}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
@@ -93,9 +137,9 @@ const saguiCasaco = () => sagui({ acessorio:
 /* O braço sai do OMBRO e sobe: na primeira versão era uma barra solta ao
    lado da cara, que parecia um cotonete. */
 const saguiAponta = () => sagui({ olhando: 1, braco:
-  `<path d="M66 74 Q84 72 86 52" stroke="#A78262" stroke-width="9" ` +
+  `<path d="M66 74 Q82 72 86 56" stroke="#A78262" stroke-width="9" ` +
   `fill="none" stroke-linecap="round"/>` +
-  `<circle cx="86" cy="49" r="6.5" fill="#C19A77"/>`});
+  mao(87, 50, -62, "#A78262", "#C19A77")});
 const saguiPensa = () => sagui({ olhando: -1, acessorio:
   `<circle cx="78" cy="22" r="5.5" fill="${C.azul}" opacity=".55"/>` +
   `<circle cx="88" cy="13" r="3.2" fill="${C.azul}" opacity=".4"/>` +
@@ -107,35 +151,42 @@ const saguiPensa = () => sagui({ olhando: -1, acessorio:
 /* LHAMA -- Cusco, Peru. */
 function lhama() {
   return svg(`
-    <ellipse cx="46" cy="70" rx="24" ry="19" fill="#F5E6D3"/>
-    <rect x="30" y="80" width="7" height="15" rx="3.5" fill="#E0CDB4"/>
-    <rect x="56" y="80" width="7" height="15" rx="3.5" fill="#E0CDB4"/>
-    <rect x="62" y="30" width="13" height="36" rx="6.5" fill="#F5E6D3"/>
-    <ellipse cx="16" cy="60" rx="7" ry="10" fill="#F5E6D3" transform="rotate(-25 16 60)"/>
-    <ellipse cx="62" cy="21" rx="7" ry="12" fill="#F5E6D3" transform="rotate(-14 62 21)"/>
-    <ellipse cx="78" cy="21" rx="7" ry="12" fill="#F5E6D3" transform="rotate(14 78 21)"/>
-    <ellipse cx="70" cy="28" rx="15" ry="14" fill="#FFF8EE"/>
-    <ellipse cx="72" cy="36" rx="9" ry="7" fill="#F0DCC4"/>
-    ${olho(64, 26, 5)}${olho(78, 26, 5)}
-    <ellipse cx="72" cy="35" rx="2.6" ry="2" fill="${C.tinta}"/>
-    <path d="M24 58 Q46 52 66 58 L66 68 Q46 74 24 68 Z" fill="${C.vermelho}"/>
-    <path d="M24 62 H66" stroke="${C.amarelo}" stroke-width="3.5"/>
-    <path d="M24 67 H66" stroke="${C.azul}" stroke-width="3"/>`);
+    <ellipse cx="50" cy="70" rx="25" ry="22" fill="#F5E6D3"/>
+    ${pernas({ x: [38, 62], y: 84, alt: 10, w: 11,
+               cor: "#E8D6BF", pe: "#D4BE9F" })}
+    <path d="M25 62 Q50 55 75 62 L75 76 Q50 83 25 76 Z" fill="${C.vermelho}"/>
+    <path d="M25 67 H75" stroke="${C.amarelo}" stroke-width="4"/>
+    <path d="M25 73 H75" stroke="${C.azul}" stroke-width="3.5"/>
+    <ellipse cx="31" cy="20" rx="7" ry="13" fill="#F5E6D3" transform="rotate(-13 31 20)"/>
+    <ellipse cx="69" cy="20" rx="7" ry="13" fill="#F5E6D3" transform="rotate(13 69 20)"/>
+    <ellipse cx="31" cy="21" rx="3.4" ry="8" fill="#E3C9AC" transform="rotate(-13 31 21)"/>
+    <ellipse cx="69" cy="21" rx="3.4" ry="8" fill="#E3C9AC" transform="rotate(13 69 21)"/>
+    <ellipse cx="50" cy="38" rx="23" ry="24" fill="#FFF8EE"/>
+    <path d="M29 28 Q50 18 71 28 Q62 24 50 25 Q38 24 29 28 Z" fill="#F0DCC4"/>
+    <ellipse cx="50" cy="50" rx="13" ry="11" fill="#F0DCC4"/>
+    ${olho(41, 36, 7)}${olho(59, 36, 7)}
+    <ellipse cx="45" cy="48" rx="2.3" ry="1.8" fill="${C.tinta}"/>
+    <ellipse cx="55" cy="48" rx="2.3" ry="1.8" fill="${C.tinta}"/>
+    ${sorriso(50, 54, 5)}`);
 }
 
 /* TUCANO -- Capitólio, Minas. O bico é metade do bicho. */
 function tucano() {
   return svg(`
-    <ellipse cx="46" cy="62" rx="24" ry="27" fill="#1C2B23"/>
-    <ellipse cx="42" cy="56" rx="15" ry="16" fill="#FFF8EE"/>
-    <path d="M58 44 Q92 36 94 50 Q90 62 58 58 Z" fill="${C.laranja}"/>
-    <path d="M58 48 Q84 44 90 51" stroke="${C.amarelo}" stroke-width="4" fill="none"/>
-    <path d="M58 44 Q92 36 94 50" stroke="${C.vermelho}" stroke-width="3" fill="none"/>
-    <circle cx="51" cy="40" r="15" fill="#1C2B23"/>
-    ${olho(54, 38, 6.5, 1)}
-    <rect x="38" y="84" width="6" height="12" rx="3" fill="${C.laranja}"/>
-    <rect x="52" y="84" width="6" height="12" rx="3" fill="${C.laranja}"/>
-    <path d="M22 60 Q10 70 18 82 Q26 74 30 66 Z" fill="#2B3D33"/>`);
+    <ellipse cx="44" cy="64" rx="26" ry="28" fill="#20202A"/>
+    <path d="M26 54 Q20 70 26 84 Q34 76 36 62 Z" fill="#3A3A48"/>
+    <ellipse cx="44" cy="68" rx="17" ry="19" fill="#FFF8EE"/>
+    <path d="M44 50 Q58 46 62 56 Q56 58 48 56 Z" fill="${C.amarelo}"/>
+    ${pernas({ x: [38, 52], y: 88, alt: 8, w: 8,
+               cor: C.laranja, pe: C.amarelo })}
+    <circle cx="48" cy="38" r="19" fill="#20202A"/>
+    <path d="M62 30 Q94 26 96 42 Q92 56 62 50 Q58 40 62 30 Z" fill="${C.laranja}"/>
+    <path d="M62 34 Q86 32 93 40" stroke="${C.amarelo}" stroke-width="5"
+      fill="none" stroke-linecap="round"/>
+    <path d="M70 48 Q84 50 93 45" stroke="#C2410C" stroke-width="3.5"
+      fill="none" stroke-linecap="round"/>
+    <ellipse cx="52" cy="34" rx="11" ry="10" fill="#7DD3FC"/>
+    ${olho(53, 34, 7, 1)}`);
 }
 
 /* CARANGUEJO -- Boa Viagem, Recife. */
@@ -147,8 +198,9 @@ function caranguejo() {
     <circle cx="80" cy="34" r="9" fill="#FB7185"/>
     <path d="M20 34 L14 26 M20 34 L26 26" stroke="#FB7185" stroke-width="7" stroke-linecap="round"/>
     <path d="M80 34 L74 26 M80 34 L86 26" stroke="#FB7185" stroke-width="7" stroke-linecap="round"/>
-    <path d="M24 72 L14 84 M38 78 L32 92 M62 78 L68 92 M76 72 L86 84"
-      stroke="#FB7185" stroke-width="6" stroke-linecap="round"/>
+    <path d="M26 70 Q16 78 15 88 M40 76 Q34 86 33 94
+             M60 76 Q66 86 67 94 M74 70 Q84 78 85 88"
+      stroke="#FB7185" stroke-width="6.5" fill="none" stroke-linecap="round"/>
     ${olho(40, 48, 7)}${olho(60, 48, 7)}
     ${sorriso(50, 62, 7)}`);
 }
@@ -174,17 +226,26 @@ function raposa() {
 /* ELEFANTE -- Bangkok, Tailândia. */
 function elefante() {
   return svg(`
-    <ellipse cx="50" cy="70" rx="27" ry="22" fill="#A5B4CB"/>
-    <rect x="30" y="84" width="11" height="13" rx="5" fill="#94A3B8"/>
-    <rect x="59" y="84" width="11" height="13" rx="5" fill="#94A3B8"/>
-    <ellipse cx="20" cy="44" rx="14" ry="17" fill="#8FA0B8"/>
-    <ellipse cx="80" cy="44" rx="14" ry="17" fill="#8FA0B8"/>
-    <circle cx="50" cy="44" r="26" fill="#A5B4CB"/>
-    <path d="M44 62 Q40 84 52 88 Q62 86 58 76" stroke="#A5B4CB" stroke-width="11"
+    <ellipse cx="50" cy="72" rx="27" ry="21" fill="#A5B4CB"/>
+    ${pernas({ x: [36, 64], y: 85, alt: 10, w: 15,
+               cor: "#94A3B8", pe: "#8294AB" })}
+    <ellipse cx="19" cy="42" rx="15" ry="18" fill="#8294AB"/>
+    <ellipse cx="81" cy="42" rx="15" ry="18" fill="#8294AB"/>
+    <ellipse cx="19" cy="43" rx="8" ry="11" fill="#C3A0AF"/>
+    <ellipse cx="81" cy="43" rx="8" ry="11" fill="#C3A0AF"/>
+    <circle cx="50" cy="42" r="26" fill="#A5B4CB"/>
+    <path d="M50 58 Q46 78 54 88 Q64 92 66 80" stroke="#7E90A8"
+      stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M45 66 H55 M45.5 73 H56 M48 80 H59" stroke="#6B7D96"
+      stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <path d="M38 62 Q34 70 36 76" stroke="#FFF8EE" stroke-width="5"
       fill="none" stroke-linecap="round"/>
-    ${olho(40, 40, 6.5)}${olho(60, 40, 6.5)}
-    <path d="M22 26 Q50 16 78 26" stroke="${C.amarelo}" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <circle cx="50" cy="18" r="5" fill="${C.laranja}"/>`);
+    <path d="M62 62 Q66 70 64 76" stroke="#FFF8EE" stroke-width="5"
+      fill="none" stroke-linecap="round"/>
+    ${olho(40, 38, 7)}${olho(60, 38, 7)}
+    <path d="M24 24 Q50 14 76 24" stroke="${C.amarelo}" stroke-width="5.5"
+      fill="none" stroke-linecap="round"/>
+    <circle cx="50" cy="16" r="5.5" fill="${C.laranja}"/>`);
 }
 
 /* LOBO-GUARÁ -- Ouro Preto. O sagui é o GUIA: ele viaja com a pessoa e
@@ -193,23 +254,24 @@ function elefante() {
    Minas: pelo vermelho, pernas pretas compridas, orelhas enormes. */
 function guara() {
   return svg(`
-    <ellipse cx="50" cy="62" rx="21" ry="15" fill="#C2410C"/>
-    <rect x="30" y="70" width="8" height="26" rx="4" fill="#2B2420"/>
-    <rect x="44" y="72" width="8" height="24" rx="4" fill="#2B2420"/>
-    <rect x="60" y="70" width="8" height="26" rx="4" fill="#2B2420"/>
-    <path d="M70 58 Q88 54 90 40" stroke="#C2410C" stroke-width="9"
+    <path d="M72 78 Q92 76 94 60" stroke="#C2410C" stroke-width="11"
       fill="none" stroke-linecap="round"/>
-    <path d="M88 36 Q92 28 88 24" stroke="#FFF1E4" stroke-width="8"
+    <path d="M94 64 Q96 56 92 50" stroke="#FFF1E4" stroke-width="9"
       fill="none" stroke-linecap="round"/>
-    <ellipse cx="27" cy="16" rx="9" ry="17" fill="#C2410C" transform="rotate(-12 27 16)"/>
-    <ellipse cx="73" cy="16" rx="9" ry="17" fill="#C2410C" transform="rotate(12 73 16)"/>
-    <ellipse cx="27" cy="18" rx="4.5" ry="11" fill="#2B2420" transform="rotate(-12 27 18)"/>
-    <ellipse cx="73" cy="18" rx="4.5" ry="11" fill="#2B2420" transform="rotate(12 73 18)"/>
-    <ellipse cx="50" cy="40" rx="22" ry="24" fill="#C2410C"/>
-    <ellipse cx="50" cy="52" rx="13" ry="12" fill="#FFF1E4"/>
-    ${olho(42, 37, 6.5)}${olho(58, 37, 6.5)}
-    <ellipse cx="50" cy="51" rx="3.4" ry="2.6" fill="${C.tinta}"/>
-    ${sorriso(50, 56, 5)}`);
+    <ellipse cx="50" cy="68" rx="25" ry="21" fill="#C2410C"/>
+    ${pernas({ x: [41, 59], y: 82, alt: 13, w: 11,
+               cor: "#2B2420", pe: "#3D342E" })}
+    <ellipse cx="50" cy="72" rx="15" ry="13" fill="#F6C9A8"/>
+    <ellipse cx="29" cy="18" rx="9" ry="14" fill="#C2410C" transform="rotate(-16 29 18)"/>
+    <ellipse cx="71" cy="18" rx="9" ry="14" fill="#C2410C" transform="rotate(16 71 18)"/>
+    <ellipse cx="29" cy="20" rx="4.6" ry="8.6" fill="#F6C9A8" transform="rotate(-16 29 20)"/>
+    <ellipse cx="71" cy="20" rx="4.6" ry="8.6" fill="#F6C9A8" transform="rotate(16 71 20)"/>
+    <ellipse cx="50" cy="38" rx="24" ry="23" fill="#C2410C"/>
+    <path d="M38 24 Q50 18 62 24 Q50 22 38 24 Z" fill="#2B2420" opacity=".35"/>
+    <ellipse cx="50" cy="52" rx="14" ry="12" fill="#FFF1E4"/>
+    ${olho(41, 36, 7)}${olho(59, 36, 7)}
+    <ellipse cx="50" cy="49" rx="3.8" ry="3" fill="${C.tinta}"/>
+    ${sorriso(50, 55, 5.5)}`);
 }
 
 /* ONÇA, para Mariana e o quadrilátero. */
@@ -248,23 +310,57 @@ function pinguim() {
 /* CAMELO -- Marrakech, Marrocos. */
 function camelo() {
   return svg(`
-    <ellipse cx="44" cy="68" rx="26" ry="18" fill="#D9A760"/>
-    <ellipse cx="34" cy="54" rx="11" ry="10" fill="#D9A760"/>
-    <ellipse cx="54" cy="54" rx="11" ry="10" fill="#D9A760"/>
-    <rect x="26" y="80" width="7" height="16" rx="3.5" fill="#C4934D"/>
-    <rect x="55" y="80" width="7" height="16" rx="3.5" fill="#C4934D"/>
-    <rect x="64" y="34" width="12" height="34" rx="6" fill="#D9A760"/>
-    <ellipse cx="74" cy="30" rx="15" ry="13" fill="#E8C089"/>
-    <ellipse cx="80" cy="37" rx="9" ry="7" fill="#D9A760"/>
-    <ellipse cx="66" cy="18" rx="5" ry="7" fill="#D9A760" transform="rotate(-20 66 18)"/>
-    ${olho(70, 27, 5.5, 1)}${olho(82, 27, 5)}
-    <ellipse cx="81" cy="36" rx="2.4" ry="1.8" fill="${C.tinta}"/>
-    <path d="M22 58 Q44 52 62 58 L62 66 Q44 72 22 66 Z" fill="${C.vermelho}"/>
-    <path d="M22 62 H62" stroke="${C.amarelo}" stroke-width="3"/>`);
+    <ellipse cx="44" cy="72" rx="28" ry="19" fill="#D9A760"/>
+    <path d="M18 66 Q24 40 36 44 Q42 48 44 62 Z" fill="#E8C089"/>
+    <path d="M42 64 Q50 38 62 44 Q68 50 68 64 Z" fill="#E8C089"/>
+    ${pernas({ x: [29, 56], y: 86, alt: 11, w: 11,
+               cor: "#C4934D", pe: "#AD7F3E" })}
+    <path d="M64 66 Q72 48 72 38" stroke="#D9A760" stroke-width="16"
+      fill="none" stroke-linecap="round"/>
+    <path d="M24 64 Q42 58 58 64 L58 76 Q42 82 24 76 Z" fill="${C.vermelho}"/>
+    <path d="M24 69 H58" stroke="${C.amarelo}" stroke-width="3.5"/>
+    <ellipse cx="63" cy="22" rx="5.5" ry="8" fill="#C4934D" transform="rotate(-24 63 22)"/>
+    <ellipse cx="89" cy="25" rx="5" ry="7" fill="#C4934D" transform="rotate(20 89 25)"/>
+    <ellipse cx="76" cy="31" rx="20" ry="18" fill="#E8C089"/>
+    <ellipse cx="82" cy="41" rx="11" ry="8.5" fill="#D9A760"/>
+    ${olho(68, 26, 6.5)}${olho(85, 26, 6)}
+    <ellipse cx="78" cy="39" rx="2.3" ry="1.8" fill="${C.tinta}"/>
+    <ellipse cx="86" cy="39" rx="2.3" ry="1.8" fill="${C.tinta}"/>
+    ${sorriso(82, 45, 4.5)}`);
+}
+
+/* GATO PRETO -- Paris. O chat noir de Montmartre, que saiu do cabaré da
+   rue Victor-Massé e virou cartaz: é da cidade mesmo, não é boina
+   pendurada num bicho qualquer. Olho verde porque preto sobre preto
+   some. */
+function gato() {
+  return svg(`
+    <path d="M74 76 Q92 74 90 56" stroke="#2B2B33" stroke-width="10"
+      fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="70" rx="24" ry="22" fill="#2B2B33"/>
+    ${pernas({ x: [39, 61], y: 84, alt: 10, w: 11,
+               cor: "#2B2B33", pe: "#1A1A22" })}
+    <path d="M27 60 Q50 54 73 60 L73 70 Q50 76 27 70 Z" fill="${C.vermelho}"/>
+    <path d="M30 20 L25 3 L45 15 Z" fill="#2B2B33"/>
+    <path d="M70 20 L75 3 L55 15 Z" fill="#2B2B33"/>
+    <path d="M32 19 L29 9 L40 17 Z" fill="#6E4B5C"/>
+    <path d="M68 19 L71 9 L60 17 Z" fill="#6E4B5C"/>
+    <ellipse cx="50" cy="38" rx="25" ry="23" fill="#2B2B33"/>
+    <ellipse cx="41" cy="35" r="8" rx="8" ry="8.5" fill="#86EFAC"/>
+    <ellipse cx="59" cy="35" r="8" rx="8" ry="8.5" fill="#86EFAC"/>
+    <ellipse cx="41" cy="36" rx="3.4" ry="7" fill="${C.tinta}"/>
+    <ellipse cx="59" cy="36" rx="3.4" ry="7" fill="${C.tinta}"/>
+    <circle cx="38.6" cy="31.5" r="2.1" fill="#fff"/>
+    <circle cx="56.6" cy="31.5" r="2.1" fill="#fff"/>
+    <path d="M46 48 L50 52 L54 48 Z" fill="#F9A8D4"/>
+    <path d="M50 52 V55 M50 55 Q45 59 41 55 M50 55 Q55 59 59 55"
+      stroke="#8E8E9B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M24 44 H12 M24 49 H13 M76 44 H88 M76 49 H87"
+      stroke="#8E8E9B" stroke-width="2" stroke-linecap="round"/>`);
 }
 
 module.exports = {
-  C, olho, sorriso,
+  C, olho, sorriso, pernas, mao,
   guia: { normal: saguiNormal, casaco: saguiCasaco,
           aponta: saguiAponta, pensa: saguiPensa },
   /* um por lugar: o selo que entra na estante */
@@ -278,6 +374,7 @@ module.exports = {
     "Bangkok": { f: elefante, pais: "Tailândia", bicho: "elefante" },
     "Ushuaia": { f: pinguim, pais: "Argentina", bicho: "pinguim" },
     "Marrakech": { f: camelo, pais: "Marrocos", bicho: "camelo" },
+  "Paris": { f: gato, pais: "França", bicho: "gato preto" },
   },
 };
 
@@ -325,6 +422,12 @@ const ICONES = {
     stroke-width="2.3" fill="none" stroke-linecap="round"/>
     <path d="M2 15 Q6 11.5 10 15 T18 15 Q20 16.5 22 15" stroke="#fff"
     stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+  /* posto de saúde de bairro: casa com cruz. Antes eu reusava o casaco
+     aqui, e o mapa ficou com camisetas espalhadas pela cidade. */
+  posto: `<path d="M12 2.6 L21.5 10 V21 Q21.5 21.6 20.9 21.6 H3.1
+    Q2.5 21.6 2.5 21 V10 Z" fill="#fff"/>
+    <rect x="10.6" y="12" width="2.8" height="7.6" rx="1" fill="#1E40AF"/>
+    <rect x="8.2" y="14.4" width="7.6" height="2.8" rx="1" fill="#1E40AF"/>`,
   estrela: `<path d="M12 2.5 L14.9 9 L22 9.6 L16.6 14.3 L18.3 21.2 L12 17.4
     L5.7 21.2 L7.4 14.3 L2 9.6 L9.1 9 Z" fill="#fff"/>`,
 };

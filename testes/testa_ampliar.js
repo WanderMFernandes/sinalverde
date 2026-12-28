@@ -27,7 +27,17 @@ const fs = require("fs");
 
 const RAIZ = path.resolve(__dirname, "..");
 const SITE = path.join(RAIZ, "site");
-const PAGINAS = ["index.html", "apresentacao.html", "maquete/index.html"];
+const QUE_E_TELA = (() => {
+  const fonte = fs.readFileSync(
+    path.join(__dirname, "..", "site", "ampliar.js"), "utf8");
+  const m = fonte.match(/var TELAS = (\/.+\/[a-z]*);/);
+  if (!m) throw new Error("não achei a regra TELAS em site/ampliar.js");
+  return new RegExp(m[1].slice(1, m[1].lastIndexOf("/")),
+                    m[1].slice(m[1].lastIndexOf("/") + 1));
+})();
+
+const PAGINAS = ["index.html", "apresentacao.html", "maquete/index.html",
+                 "maquete/redesenho.html"];
 
 let ok = 0, falhas = [];
 const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
@@ -64,14 +74,15 @@ const rola = async p => {
     await rola(p);
 
     /* [2] toda tela da página é tocável */
-    const contas = await p.evaluate(() => {
+    const contas = await p.evaluate(regra => {
+      const QUE_E_TELA = new RegExp(regra.fonte, regra.marcas);
       const telas = [...document.images].filter(i =>
         !i.closest(".sv-amp") &&
-        /(^|\/)telas\//.test(i.getAttribute("src") || ""));
+        QUE_E_TELA.test(i.getAttribute("src") || ""));
       return { telas: telas.length,
                tocaveis: telas.filter(i => i.style.cursor === "zoom-in").length,
                comTeclado: telas.filter(i => i.tabIndex === 0).length };
-    });
+    }, { fonte: QUE_E_TELA.source, marcas: QUE_E_TELA.flags });
     c(contas.telas > 0, `[2] ${pag} não mostra nenhuma tela`);
     c(contas.tocaveis === contas.telas,
       `[2] ${pag}: ${contas.telas} telas e só ${contas.tocaveis} abrem — ` +
@@ -106,11 +117,13 @@ const rola = async p => {
     if (m) {
       /* sem a imagem da própria caixa, que depois de aberta também
          carrega o caminho de uma tela */
-      const unicas = await p.evaluate(() => new Set(
-        [...document.images]
+      const unicas = await p.evaluate(regra => {
+        const QUE_E_TELA = new RegExp(regra.fonte, regra.marcas);
+        return new Set([...document.images]
           .filter(i => !i.closest(".sv-amp") &&
-                  /(^|\/)telas\//.test(i.getAttribute("src") || ""))
-          .map(i => i.getAttribute("src"))).size);
+                  QUE_E_TELA.test(i.getAttribute("src") || ""))
+          .map(i => i.getAttribute("src"))).size;
+      }, { fonte: QUE_E_TELA.source, marcas: QUE_E_TELA.flags });
       c(+m[2] === unicas,
         `[4] ${pag}: a caixa diz "de ${m[2]}" e a página tem ${unicas} ` +
         "telas diferentes — está contando repetida");

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sinal Verde · o redesenho</title>
+<!--
+  O REDESENHO, LADO A LADO COM O QUE EXISTE HOJE.
+
+  A crítica que começou isto, nas palavras de quem manda no projeto:
+  "estou achando o app nas representações visuais muito sem sal, pouco
+  atrativo, cores e design muito mais de um app informativo do que um app
+  divertido que me interessaria usar".
+
+  Ele tinha razão, e a causa é rastreável: o visual de hoje foi desenhado
+  sob a regra "INFORMAR PARA ACALMAR, nunca para assustar", e eu li
+  "acalmar" como "ser sóbrio". São coisas diferentes. O Duolingo ensina
+  conjugação de verbo, que é mais chato que risco de viagem, e ninguém
+  acha o Duolingo chato.
+
+  Esta página é só imagem: as telas de antes e as de depois, uma do lado
+  da outra, e nada para ler que não caiba em duas linhas.
+-->
+<link rel="stylesheet" href="../ampliar.css">
+<script src="../ampliar.js" defer></script>
+<style>
+@font-face{font-family:Nunito; src:url("../fontes/nunito.woff2") format("woff2");
+  font-weight:200 1000; font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FFFDF8;font-family:Nunito,system-ui,sans-serif;
+  color:#1C2B23;-webkit-font-smoothing:antialiased}
+.pag{max-width:1120px;margin:0 auto;padding:36px 22px 70px}
+
+.topo{background:#15803D;border-radius:30px;padding:34px 30px;
+  margin-bottom:34px;color:#fff}
+.topo .et{font-size:12px;font-weight:900;letter-spacing:.2em;
+  text-transform:uppercase;color:#86EFAC;margin-bottom:12px}
+.topo h1{font-size:clamp(30px,5vw,48px);font-weight:900;line-height:1.03;
+  letter-spacing:-.03em;max-width:17ch}
+.topo p{font-size:17px;font-weight:600;line-height:1.4;color:#BBF7D0;
+  margin-top:14px;max-width:46ch}
+
+h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
+  color:#4B5F54;margin:38px 0 16px}
+
+/* o par: antes e depois */
+.par{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:740px;
+  margin-bottom:30px}
+.par figure{margin:0}
+.par img{width:100%;display:block;border-radius:22px;background:#fff;
+  box-shadow:0 10px 30px -14px rgba(20,61,43,.5)}
+.par figcaption{font-size:12px;font-weight:900;letter-spacing:.11em;
+  text-transform:uppercase;margin-top:10px;color:#94A89C}
+.par .dps figcaption{color:#15803D}
+.par .dps img{box-shadow:0 14px 40px -14px rgba(21,128,61,.6)}
+
+/* a fileira das telas novas */
+.rolo{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;
+  scroll-snap-type:x mandatory;margin:0 -22px;padding-left:22px;
+  padding-right:22px}
+.rolo figure{margin:0;flex:0 0 auto;width:196px;scroll-snap-align:start}
+.rolo img{width:100%;display:block;border-radius:19px;background:#fff;
+  box-shadow:0 10px 28px -14px rgba(20,61,43,.5)}
+.rolo figcaption{font-size:13px;font-weight:800;margin-top:9px;
+  line-height:1.25}
+.rolo figcaption span{display:block;font-size:11.5px;font-weight:700;
+  color:#94A89C}
+
+/* os bichos */
+.bichos{display:flex;flex-wrap:wrap;gap:12px}
+.bichos figure{margin:0;width:118px;text-align:center}
+.bichos .q{background:#FEF3C7;border:3px solid #FACC15;border-radius:22px;
+  padding:9px}
+.bichos .q svg{width:100%;height:auto;display:block}
+.bichos figcaption{font-size:12.5px;font-weight:900;margin-top:7px}
+.bichos figcaption span{display:block;font-size:11px;font-weight:700;
+  color:#94A89C}
+
+/* as regras, em cartões curtos */
+.regras{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));
+  gap:13px}
+.regras div{border-radius:20px;padding:16px 17px}
+.regras b{display:block;font-size:16px;font-weight:900;line-height:1.2;
+  margin-bottom:5px}
+.regras p{font-size:14px;font-weight:600;line-height:1.35}
+.regras .v{background:#DCFCE7} .regras .v b{color:#14532D} .regras .v p{color:#2F6B45}
+.regras .a{background:#E0F2FE} .regras .a b{color:#075985} .regras .a p{color:#0C6E9B}
+.regras .m{background:#FEF9C3} .regras .m b{color:#854D0E} .regras .m p{color:#9A6B10}
+.regras .r{background:#FFE4E6} .regras .r b{color:#9F1239} .regras .r p{color:#BE123C}
+
+.volta{display:inline-block;margin-top:34px;font-size:14px;font-weight:800;
+  text-decoration:none;color:#15803D;background:#DCFCE7;border-radius:22px;
+  padding:11px 20px}
+@media (max-width:620px){
+  .par{grid-template-columns:1fr 1fr;gap:10px}
+  .topo{padding:26px 22px}
+}
+</style>
+</head>
+<body>
+<div class="pag">
+
+<div class="topo">
+  <div class="et">O redesenho</div>
+  <h1>Informar para acalmar não é o mesmo que ser sem graça.</h1>
+  <p>O visual de hoje foi desenhado para não assustar — e saiu com cara de
+    folheto. Isto é a mesma informação, com a mesma fonte em cada número,
+    numa roupa que dá vontade de abrir.</p>
+</div>
+
+<h2>O mesmo lugar, antes e depois</h2>
+<div class="par">
+  <figure><img src="telas/03-cartao-ouro-preto.png"
+    alt="Ouro Preto, como é hoje: cartões brancos, verde escuro, tipografia pequena.">
+    <figcaption>hoje</figcaption></figure>
+  <figure class="dps"><img src="telas-novas/n2-ouro-preto.png"
+    alt="Ouro Preto, redesenhado: o sagui de casaco falando, cartões coloridos e ícones grandes.">
+    <figcaption>o redesenho</figcaption></figure>
+</div>
+
+<h2>As cinco telas novas</h2>
+<div class="rolo">
+  <figure><img src="telas-novas/n1-seus-bichos.png"
+    alt="A estante de bichos: os que você já ganhou, coloridos, e os que faltam, apagados.">
+    <figcaption>Seus bichos<span>o selo de cada lugar é um bicho de lá</span></figcaption></figure>
+  <figure><img src="telas-novas/n2-ouro-preto.png"
+    alt="Ouro Preto redesenhado, com o guia de casaco e três cartões coloridos.">
+    <figcaption>Ouro Preto<span>o guia diz, o cartão prova</span></figcaption></figure>
+  <figure><img src="telas-novas/n3-cusco.png"
+    alt="Cusco, no Peru: altitude, tremores do USGS e hospital, tudo com fonte.">
+    <figcaption>Cusco, Peru<span>dado real, fora do Brasil</span></figcaption></figure>
+  <figure><img src="telas-novas/n4-as-lacunas.png"
+    alt="A barra cheia abre as lacunas: você viu tudo que existe, e o que existe não é tudo.">
+    <figcaption>A barra cheia<span>completar abre o que falta</span></figcaption></figure>
+  <figure><img src="telas-novas/n5-emergencia.png"
+    alt="A tela de emergência: sem bicho, sem cor alegre, texto grande e um botão só.">
+    <figcaption>A emergência<span>aqui o app para de brincar</span></figcaption></figure>
+</div>
+
+<h2>Colecionar bicho é colecionar lugar</h2>
+<div class="bichos" id="bichos"></div>
+
+<h2>As quatro regras do redesenho</h2>
+<div class="regras">
+  <div class="v"><b>O bicho fala, o cartão prova</b>
+    <p>O guia dá a dica em uma frase. O número e a fonte ficam no cartão
+      logo abaixo.</p></div>
+  <div class="a"><b>Azul continua sendo lacuna</b>
+    <p>As cores ficaram vivas, mas cada uma quer dizer o mesmo de antes.</p></div>
+  <div class="m"><b>Completar abre o que falta</b>
+    <p>A barra cheia nunca diz "seguro": diz que você viu tudo que existe.</p></div>
+  <div class="r"><b>Na emergência, o app para de brincar</b>
+    <p>O bicho sai, a cor muda, sobra um botão. O corpo aprende que agora
+      é a sério.</p></div>
+</div>
+
+<a class="volta" href="index.html">&#8249; As 30 telas de hoje</a>
+</div>
+
+<script src="dados/bichos.js"></script>
+<script>
+/* Os bichos vêm do mesmo arquivo que desenha as telas: se um mudar lá,
+   muda aqui, e não há uma segunda cópia para envelhecer sozinha. */
+(function () {
+  "use strict";
+  var el = document.getElementById("bichos");
+  var S = window.BICHOS_SELOS;
+  if (!el || !S) return;
+  el.innerHTML = Object.keys(S).map(function (lugar) {
+    return '<figure><div class="q">' + S[lugar].svg + "</div>" +
+      "<figcaption>" + lugar + "<span>" + S[lugar].pais + " &middot; " +
+      S[lugar].bicho + "</span></figcaption></figure>";
+  }).join("");
+})();
+</script>
+</body>
+</html>

@@ -24,8 +24,10 @@
 "use strict";
 
 /* "maquete/telas/01.png" na porta de entrada, "telas/01.png" dentro da
-   galeria: o caminho muda com a pasta de onde a página é servida. */
-var TELAS = /(^|\/)telas\/[^/]+\.(png|jpg|jpeg|webp)(\?.*)?$/i;
+   galeria: o caminho muda com a pasta de onde a página é servida.
+   "telas-novas/" é a pasta do redesenho; sem ela, seis das sete telas
+   daquela página não abriam. */
+var TELAS = /(^|\/)telas(-novas)?\/[^/]+\.(png|jpg|jpeg|webp)(\?.*)?$/i;
 var alvo = null, atual = -1, lista = [], caixa = null, voltarPara = null;
 
 function ampliaveis() {

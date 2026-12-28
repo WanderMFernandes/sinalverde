@@ -1,0 +1,37 @@
+NUNITO
+======
+
+Arquivo:   nunito.woff2  (fonte variável, eixo wght 200–1000, 39 KB)
+Família:   Nunito
+Licença:   SIL Open Font License, versão 1.1
+           https://scripts.sil.org/OFL
+Copyright: Copyright 2014 The Nunito Project Authors
+           (https://github.com/googlefonts/nunito)
+Baixado:   2026-12-28, de fonts.gstatic.com, pelo CSS que
+           fonts.googleapis.com/css2?family=Nunito serve.
+
+COMO A LICENÇA FOI CONFERIDA
+----------------------------
+Não pela página do Google Fonts, que é montada por JavaScript e não
+abriu aqui: pelos METADADOS DO PRÓPRIO ARQUIVO, que são a origem mais
+primária que existe para isto. O binário declara, nos campos de nome
+da tabela `name` (padrão OpenType):
+
+  nameID 14 (License URL)  https://scripts.sil.org/OFL
+  nameID  0 (Copyright)    Copyright 2014 The Nunito Project Authors
+
+Lido com fontTools:
+  python3 -I -c "from fontTools.ttLib.woff2 import decompress; \
+    decompress('nunito.woff2','n.ttf')"
+
+O QUE A OFL EXIGE DE NÓS
+------------------------
+ - este aviso de copyright e esta licença acompanham a fonte, inclusive
+   quando ela é servida junto do site: é por isso que este arquivo
+   existe aqui ao lado dela;
+ - a fonte não é vendida sozinha (não é o caso);
+ - se algum dia a gente MODIFICAR o arquivo, a versão modificada não
+   pode se chamar "Nunito" nem usar nenhum Reserved Font Name.
+
+Nada disso impede o uso comercial, nem exige que o nosso código seja
+aberto: a OFL vale para a fonte, não para o que ela escreve.

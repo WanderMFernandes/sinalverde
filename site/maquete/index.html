@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sinal Verde · a maquete</title>
+<title>A maquete do app</title>
 <link rel="stylesheet" href="base.css">
 <!-- Pelo <script>, e nao por fetch(): esta pagina e aberta com duplo
      clique, de pendrive, e por file:// o navegador bloqueia fetch(). -->
 <script src="dados/telas.js"></script>
+<!--folha--><link rel="stylesheet" href="../app.css"><!--/folha-->
 <style>
 /* ===========================================================================
    A GALERIA
@@ -28,32 +29,32 @@
    aparecer digitado neste arquivo, é bug.
    =========================================================================== */
 
-body{background:#DDE8DF; font-family:var(--body); color:var(--ink);
+body{background:#E0E2E5; font-family:var(--body); color:var(--ink);
   -webkit-font-smoothing:antialiased}
 .larg{max-width:1180px; margin:0 auto; padding:0 28px}
 section{padding:58px 0}
 h2{font-family:var(--display); font-size:30px; line-height:1.14;
-  letter-spacing:-.015em; color:var(--verde-escuro)}
-h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
-.lead{font-size:16px; line-height:1.45; color:#2C4435; max-width:660px;
+  letter-spacing:-.015em; color:var(--marca-esc)}
+h3{font-family:var(--display); font-size:21px; color:var(--marca-esc)}
+.lead{font-size:16px; line-height:1.45; color:#33373D; max-width:660px;
   margin-top:9px}
 
 /* --- a abertura ---------------------------------------------------------- */
 /* Três telas em leque, e uma frase. Quem chega vê um app, não um relatório. */
-.topo{background:linear-gradient(170deg,#143D2B 0%,#1B5536 58%,#1B7A43 100%);
+.topo{background:linear-gradient(170deg,#1E293B 0%,#B45309 58%,#B45309 100%);
   color:#fff; padding:60px 0 0; overflow:hidden}
 .topo .larg{display:grid; grid-template-columns:1fr auto; gap:40px;
   align-items:end}
 .marca{display:flex; align-items:center; gap:9px; margin-bottom:22px}
-.marca i{width:11px; height:11px; border-radius:50%; background:var(--verde-claro);
+.marca i{width:11px; height:11px; border-radius:50%; background:var(--marca);
   display:block}
 .marca span{font-family:var(--display); font-size:13px; letter-spacing:.17em;
-  text-transform:uppercase; color:#A8D8BC}
+  text-transform:uppercase; color:#B6BECA}
 .topo h1{font-family:var(--display); font-size:52px; line-height:1.04;
   letter-spacing:-.025em; max-width:11em}
-.topo p{font-size:17.5px; line-height:1.45; color:#CBE5D5; max-width:30em;
+.topo p{font-size:17.5px; line-height:1.45; color:#D3D7DD; max-width:30em;
   margin-top:16px}
-.topo .nota{font-size:13px; color:#8FC3A6; margin:22px 0 54px}
+.topo .nota{font-size:13px; color:#9EA7B4; margin:22px 0 54px}
 .leque{display:flex; align-items:flex-end; padding-bottom:0; flex:0 0 auto}
 .leque img{width:174px; height:auto; border-radius:20px; display:block;
   box-shadow:0 26px 54px -22px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.12)}
@@ -62,13 +63,13 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
 .leque img:nth-child(3){transform:rotate(5deg) translateY(16px); z-index:1}
 
 /* --- a barra de números -------------------------------------------------- */
-.barra{background:var(--verde-escuro); color:#fff; padding:0}
+.barra{background:var(--base, #1E293B); color:#fff; padding:0}
 .barra .larg{display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
   background:rgba(255,255,255,.1); padding:0}
-.barra div{background:var(--verde-escuro); padding:24px 20px}
+.barra div{background:var(--base, #1E293B); padding:24px 20px}
 .barra b{display:block; font-family:var(--display); font-size:34px;
   line-height:1; letter-spacing:-.02em}
-.barra span{display:block; font-size:12.5px; color:#9FCFB4; margin-top:6px;
+.barra span{display:block; font-size:12.5px; color:#ADB5C1; margin-top:6px;
   line-height:1.3}
 
 /* --- os cinco lugares ---------------------------------------------------- */
@@ -77,12 +78,12 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
 .lug{background:#fff; border-radius:var(--r); padding:17px 16px 15px;
   box-shadow:var(--sombra)}
 .lug .ic{width:40px; height:40px; border-radius:50%; display:grid;
-  place-items:center; background:var(--verde-fundo); margin-bottom:11px}
+  place-items:center; background:var(--marca-fundo); margin-bottom:11px}
 .lug.atencao .ic{background:#FDF2D9}
 .lug .nm{font-family:var(--display); font-size:14.5px; color:var(--ink);
   line-height:1.2}
 .lug .uf{font-size:11.5px; color:var(--ink-3); margin-top:1px}
-.lug .vl{font-family:var(--display); font-size:19px; color:var(--verde);
+.lug .vl{font-family:var(--display); font-size:19px; color:var(--marca-esc, #B45309);
   margin-top:10px; line-height:1.1}
 .lug.atencao .vl{color:#9A6B06}
 .lug .de{font-size:11.5px; color:var(--ink-2); line-height:1.32; margin-top:3px}
@@ -92,23 +93,23 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
    quatro palavras; quem quiser mais abre a tela. */
 .jornada{margin-top:30px}
 .cab-j{display:flex; align-items:baseline; gap:13px; flex-wrap:wrap;
-  padding-bottom:3px; border-bottom:2px solid #C3D8C9; margin-bottom:18px}
+  padding-bottom:3px; border-bottom:2px solid #C9CDD2; margin-bottom:18px}
 .cab-j h3{letter-spacing:-.01em}
-.cab-j .prova{font-size:14px; color:#4B6555; flex:1 1 320px}
-.cab-j .conta{font-family:var(--display); font-size:12px; color:#7E9A89;
+.cab-j .prova{font-size:14px; color:#53575D; flex:1 1 320px}
+.cab-j .conta{font-family:var(--display); font-size:12px; color:#4F5967;
   letter-spacing:.04em; text-transform:uppercase}
 .tira{display:flex; gap:18px; overflow-x:auto; padding:4px 0 18px;
   scroll-snap-type:x proximity; scrollbar-width:thin}
 .tira::-webkit-scrollbar{height:8px}
-.tira::-webkit-scrollbar-thumb{background:#B3CBBA; border-radius:4px}
+.tira::-webkit-scrollbar-thumb{background:#BABEC4; border-radius:4px}
 .cel{flex:0 0 auto; width:216px; scroll-snap-align:start}
 .cel img{width:100%; height:auto; display:block; border-radius:21px;
   box-shadow:0 2px 5px rgba(20,61,43,.12), 0 20px 40px -22px rgba(20,61,43,.5);
-  background:#1A2420}
-.cel figcaption{font-family:var(--display); font-size:12.5px; color:#3B5544;
+  background:#1D1F21}
+.cel figcaption{font-family:var(--display); font-size:12.5px; color:#475569;
   margin-top:9px; line-height:1.3}
 .cel figcaption i{display:block; font-style:normal; font-size:11px;
-  color:#7E9A89; letter-spacing:.05em; margin-bottom:2px}
+  color:#4F5967; letter-spacing:.05em; margin-bottom:2px}
 
 /* --- o que nenhum concorrente faz ---------------------------------------- */
 /* Os três blocos são DESENHADOS, não recortados de imagem: é a mesma peça de
@@ -137,25 +138,25 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
 .amostra-tag i{font-style:normal; font-family:var(--display); font-size:10.5px;
   letter-spacing:.03em; text-transform:uppercase; border-radius:5px;
   padding:4px 8px; background:var(--surface-2); color:var(--ink-2)}
-.amostra-tag i.a{background:var(--azul-fundo); color:var(--azul)}
-.amostra-tag i.v{background:var(--verde-fundo); color:var(--verde)}
+.amostra-tag i.a{background:var(--azul-fundo); color:#1B5FAC}
+.amostra-tag i.v{background:var(--marca-fundo); color:var(--marca-esc, #B45309)}
 .amostra-tag .end{flex:1 0 100%; font-size:12px; color:var(--ink-2);
   line-height:1.35; margin-top:3px}
 
 /* --- o que isto não é ---------------------------------------------------- */
-.naoe{background:var(--verde-escuro); color:#fff; border-radius:var(--r);
+.naoe{background:var(--base, #1E293B); color:#fff; border-radius:var(--r);
   padding:30px 32px; margin-top:26px}
 .naoe h3{color:#fff; margin-bottom:4px}
-.naoe .sub{font-size:14px; color:#9FCFB4; margin-bottom:19px}
+.naoe .sub{font-size:14px; color:#ADB5C1; margin-bottom:19px}
 .naoe ul{list-style:none; display:grid; grid-template-columns:repeat(2,1fr);
   gap:11px 26px}
 .naoe li{display:flex; gap:10px; align-items:flex-start; font-size:14px;
-  line-height:1.4; color:#D7EBDF}
+  line-height:1.4; color:#DDE0E5}
 .naoe li svg{flex:0 0 auto; margin-top:2px}
 .naoe li b{color:#fff}
 
-.pe{padding:34px 0 60px; font-size:13px; color:#5B7566; line-height:1.55}
-.pe a{color:var(--verde); text-decoration:none; border-bottom:1px solid #A9C9B6}
+.pe{padding:34px 0 60px; font-size:13px; color:#63676D; line-height:1.55}
+.pe a{color:var(--marca-esc, #B45309); text-decoration:none; border-bottom:1px solid #B2B8C0}
 
 @media (max-width:1000px){
   .topo .larg{grid-template-columns:1fr}
@@ -170,15 +171,15 @@ h3{font-family:var(--display); font-size:21px; color:var(--verde-escuro)}
 /* A BARRA DA MAQUETE. As seis páginas foram escritas uma de cada vez e
    nenhuma linkava para as outras: quem abria a galeria não chegava aos
    mapas nem aos manuais, que é metade do que existe. */
-.navmaq{background:var(--verde-escuro); position:sticky; top:0; z-index:90}
+.navmaq{background:var(--base, #1E293B); position:sticky; top:0; z-index:90}
 .navmaq .larg{display:flex; gap:3px; align-items:center; flex-wrap:wrap;
   padding-top:7px; padding-bottom:7px; max-width:1180px; margin:0 auto}
 .navmaq a, .navmaq span.aqui{font-family:var(--display); font-size:13px;
   letter-spacing:.01em; text-decoration:none; padding:6px 13px;
-  border-radius:16px; color:#BFD6C6; white-space:nowrap}
+  border-radius:16px; color:#C6CACF; white-space:nowrap}
 .navmaq a:hover{background:rgba(255,255,255,.1); color:#fff}
-.navmaq span.aqui{background:var(--verde-claro); color:var(--verde-escuro)}
-.navmaq .volta{margin-left:auto; color:#8AA092; font-size:12px}
+.navmaq span.aqui{background:var(--marca); color:var(--sobre-marca, #452006)}
+.navmaq .volta{margin-left:auto; color:#90949A; font-size:12px}
 @media (max-width:700px){ .navmaq a, .navmaq span.aqui{font-size:12px;
   padding:5px 9px} .navmaq .volta{margin-left:0} }
 
@@ -193,6 +194,9 @@ img{height:auto}
 <script src="../ampliar.js" defer></script>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="../index.html">Safe<i>Trip</i></a><nav><a href="../index.html">O app</a><a href="../maquete/redesenho.html">As telas</a><a href="../mapa.html">O mapa de verdade</a><a href="../ficha.html">A ficha</a><a href="../lacunas.html">O que falta</a><a href="../escuta.html">O que perguntam</a><a href="../relatorio.html">O relatório</a><a href="../maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 
 <nav class="navmaq"><a href="redesenho.html">O redesenho</a><div class="larg">
   <span class="aqui">A galeria</span>
@@ -207,16 +211,16 @@ img{height:auto}
 <header class="topo">
   <div class="larg">
     <div>
-      <div class="marca"><i></i><span>Sinal Verde</span></div>
+      <div class="marca"><i></i><span>SafeTrip</span></div>
       <h1>O que você precisa saber antes de chegar.</h1>
-      <p>Mapa de risco e ficha de lugar, com fonte em cada número — e com o
-         que ninguém sabe dito na tela, em vez de escondido.</p>
+      <p>Mapa e ficha, com fonte em cada número — e a lacuna dita na
+         tela.</p>
       <p class="nota" id="nota"></p>
     </div>
     <div class="leque">
-      <img src="telas/16-onde-estao-as-barragens.png" alt="A tela que mostra as três barragens de Antônio Pereira, a mancha de cada uma em cor própria, e onde você está." loading="eager">
-      <img src="telas/03-cartao-ouro-preto.png" alt="O cartão de Ouro Preto: o selo verde que acalma e cinco riscos, cada um com a sua resposta." loading="eager">
-      <img src="telas/13-manual-cobra.png" alt="O manual de picada de cobra, com os passos do Ministério da Saúde e o bloco vermelho do que nunca fazer." loading="eager">
+      <img src="telas-novas/n25-as-barragens.png" alt="A tela que mostra as três barragens de Antônio Pereira, a mancha de cada uma em cor própria, e onde você está." loading="eager">
+      <img src="telas-novas/n2-ouro-preto.png" alt="O cartão de Ouro Preto: o selo do bicho e cinco riscos, cada um com a sua resposta." loading="eager">
+      <img src="telas-novas/n20-manual-cobra.png" alt="O manual de picada de cobra, com os passos do Ministério da Saúde e o bloco vermelho do que nunca fazer." loading="eager">
     </div>
   </div>
 </header>
@@ -249,24 +253,24 @@ img{height:auto}
       <span class="n">01</span>
       <h4>A lacuna é parte do produto</h4>
       <div class="ex"><div class="amostra-lac" id="ex-lacuna"></div></div>
-      <p>Azul, calmo, e sempre visível. Um app que sabe o tamanho da própria
-         ignorância é o único em que dá para confiar no resto.</p>
+      <p>Azul, calmo e sempre visível. Quem sabe o tamanho da própria
+         ignorância merece confiança.</p>
     </article>
 
     <article class="prova-c">
       <span class="n">02</span>
       <h4>O número traz a frase de onde saiu</h4>
       <div class="ex"><div class="amostra-cit" id="ex-citacao"></div></div>
-      <p>Na tela de emergência, a citação literal da página oficial. Quem
-         desconfia confere palavra por palavra, sem sair do app.</p>
+      <p>Na emergência, a citação literal do documento. Dá para conferir
+         palavra por palavra.</p>
     </article>
 
     <article class="prova-c">
       <span class="n">03</span>
       <h4>Quando o ponto é ruim, não há alfinete</h4>
       <div class="ex"><div class="amostra-tag" id="ex-tag"></div></div>
-      <p>O cadastro do Ministério erra a coordenada de quatro unidades em Boa
-         Viagem. A tela dá o endereço, que ele acerta.</p>
+      <p>O cadastro erra a coordenada de quatro unidades. A tela dá o
+         endereço.</p>
     </article>
 
   </div>
@@ -278,22 +282,22 @@ img{height:auto}
     <p class="sub">A disciplina é tão importante quanto o que entra.</p>
     <ul>
       <li>
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#C7AD7F" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
         <span><b>Não é mapa de crime.</b> Dado de roubo é por município e por
         mês; pintar um bairro com ele é estigma com cara de dado.</span>
       </li>
       <li>
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#C7AD7F" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
         <span><b>Não emite alerta de evacuação.</b> Quem aciona sirene é a
         empresa e a Defesa Civil. Nós explicamos o plano delas.</span>
       </li>
       <li>
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#C7AD7F" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
         <span><b>Nenhum manual de saúde inventa passo.</b> Cada um sai de fonte
         oficial citada — o que não sair, não entra.</span>
       </li>
       <li>
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#7FC79B" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#C7AD7F" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M6.4 6.4l7.2 7.2"/></svg>
         <span><b>Barragem não carrega jogo.</b> Nem ponto, nem conquista, nem
         ranking. Há coisa que não se gamifica.</span>
       </li>
@@ -434,7 +438,7 @@ document.getElementById("jornadas").innerHTML = JORNADAS.map(function(j){
 
   /* Os cinco lugares saem da MESMA lista que alimenta a busca do app: a
      galeria não pode mostrar um lugar que a busca não sugere. */
-  var COR = {dica: "#1B7A43", atencao: "#B5820A"};
+  var COR = {dica: "#B45309", atencao: "#B5820A"};
   document.getElementById("lugares").innerHTML = D.busca.sugestoes.map(function(s){
     return '<div class="lug ' + s.nivel + '">'
       + '<span class="ic">' + sinal(s.sinal, COR[s.nivel]) + '</span>'

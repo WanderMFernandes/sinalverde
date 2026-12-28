@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-23",
+ "gerado_em": "2026-12-28",
  "total_lacunas": 198,
  "total_lugares": 25,
  "tipos": [
@@ -1894,7 +1894,7 @@
  "fechadas": [
   {
    "chave": "crime",
-   "porque": "Mapa de crime em grão fino estigmatiza bairro e não protege ninguém: quem lê não muda de rota, muda de opinião sobre quem mora ali."
+   "porque": "Mapa de crime fino estigmatiza bairro e não protege: muda a opinião, não a rota."
   },
   {
    "chave": "dificuldade_locomocao",
@@ -1902,7 +1902,7 @@
   },
   {
    "chave": "alerta",
-   "porque": "Alerta é competência da Defesa Civil e do Corpo de Bombeiros. Nós repassamos o aviso oficial deles, atribuído a eles, e não emitimos nenhum."
+   "porque": "Alerta é da Defesa Civil e dos Bombeiros. Repassamos o deles, com o nome deles."
   }
  ],
  "regras": [

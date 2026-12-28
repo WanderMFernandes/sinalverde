@@ -18,12 +18,16 @@ desce quando a camada dele acende. O arquivo unico continua existindo e
 continua sendo o certo para pendrive e sala sem WiFi -- sao dois alvos
 diferentes, nao duas versoes do mesmo.
 
-A UNICA DIFERENCA PARA O site/
-------------------------------
-O artefato precisa que a porta de entrada se chame index.html, e no
-repositorio esse nome e da ficha. Entao aqui o mapa vira index.html, a
-ficha vira ficha.html, e os links entre as duas sao reescritos. Nada mais
-e tocado: e o mesmo HTML, o mesmo CSS, os mesmos dados.
+A DIFERENCA PARA O site/
+------------------------
+Nenhuma, hoje: a pasta vai inteira, menos o arquivo unico de pendrive.
+
+Ate 28/12/2026 havia uma: o artefato precisa que a porta se chame
+index.html, e no repositorio esse nome era da FICHA -- entao o mapa
+virava index.html e a ficha virava ficha.html, com os links reescritos.
+A porta do site passou a ser o app demonstrativo, a ficha ganhou o
+nome ficha.html de verdade, e a renomeacao virou estrago: publicava o
+MAPA como porta e quebrava os links da ficha.
 
     python3 -I dados/publica_artefato.py
 """
@@ -51,8 +55,6 @@ FORA = {
     # o arquivo unico de 2 MB e para pendrive e sala sem WiFi; no artefato
     # ele so pesaria, porque la a carga sob demanda funciona
     "sinal-verde-offline.html",
-    # trocam de nome na publicacao e sao escritos a mao mais abaixo
-    "index.html", "mapa.html",
 }
 FORA_PASTAS = {"__pycache__"}
 
@@ -72,31 +74,9 @@ def principal():
     if os.path.isdir(SAIDA):
         shutil.rmtree(SAIDA)
 
-    # 1. o mapa vira a porta de entrada.
-    #    A troca passa por um marcador porque os dois nomes se cruzam: a
-    #    aba "Ficha" aponta para index.html e tem de virar ficha.html; a
-    #    aba "Mapa" aponta para mapa.html e tem de virar index.html.
-    #    Trocando um depois do outro, a primeira troca vira entrada da
-    #    segunda e as duas abas acabam no mesmo lugar.
-    def renomeia(texto):
-        texto = texto.replace('href="index.html', 'href="\x00FICHA\x00')
-        texto = texto.replace('href="mapa.html', 'href="index.html')
-        return texto.replace('\x00FICHA\x00', 'ficha.html')
-
-    escreve(os.path.join(SAIDA, "index.html"),
-            renomeia(le(os.path.join(SITE, "mapa.html"))))
-
-    # 2. a ficha passa a se chamar ficha.html. Alem dos links escritos no
-    #    HTML, lugares.js monta links para o mapa em tempo de execucao: a
-    #    pagina declara o nome do arquivo e ele usa.
-    ficha = renomeia(le(os.path.join(SITE, "index.html")))
-    ficha = ficha.replace(
-        '<script src="lugares.js"></script>',
-        '<script>window.__MAPA__ = "index.html";</script>\n'
-        '<script src="lugares.js"></script>')
-    escreve(os.path.join(SAIDA, "ficha.html"), ficha)
-
-    # 3. o resto da pasta site/ vai inteiro, com as subpastas
+    # A pasta site/ vai inteira: index.html ja e a porta do app e
+    # ficha.html ja e a ficha. Nada a renomear.
+    # a pasta site/ inteira, com as subpastas
     for raiz, pastas, arquivos in os.walk(SITE):
         pastas[:] = [d for d in sorted(pastas) if d not in FORA_PASTAS]
         rel = os.path.relpath(raiz, SITE)

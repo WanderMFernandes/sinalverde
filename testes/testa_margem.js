@@ -179,7 +179,7 @@ function ok(cond, nome, extra) {
   const pg = await nav.newPage({ viewport: { width: 900, height: 1400 } });
   const erros = [];
   pg.on('pageerror', e => erros.push(e.message));
-  await pg.goto(RAIZ + 'index.html', { waitUntil: 'load' });
+  await pg.goto(RAIZ + 'ficha.html', { waitUntil: 'load' });
   await pg.waitForTimeout(3000);
 
   const vistos = [];

@@ -75,7 +75,7 @@ function telaMapaBarragem() {
       .res span{display:block;font-size:9px;font-weight:800;margin-top:3px;
         line-height:1.15}
       .r1{background:#FFEDD5} .r1 b{color:#9A3412} .r1 span{color:#B45309}
-      .r2{background:${C.verdeFundo}} .r2 b{color:#14532D} .r2 span{color:#2F6B45}
+      .r2{background:${C.marcaFundo}} .r2 b{color:#78350F} .r2 span{color:#92400E}
       .r3{background:#FEF9C3} .r3 b{color:#854D0E} .r3 span{color:#9A6B10}`,
     miolo: `
       <div class="mp">
@@ -83,12 +83,12 @@ function telaMapaBarragem() {
           janela: { x: 40, y: 150, w: 310, h: 318 }, forcaMancha: .36 })}
         ${camadas([["mancha", G.CORMANCHA.doutor, true],
                    ["sirenes", C.amarelo, true],
-                   ["encontro", C.verde, true],
+                   ["encontro", C.marca, true],
                    ["ruas", null, false]])}
       </div>
       ${legenda([["at&eacute; onde a simula&ccedil;&atilde;o chegou", G.CORMANCHA.doutor],
                  ["sirene", C.amarelo, true],
-                 ["ponto p&uacute;blico", C.verde, true]])}
+                 ["ponto p&uacute;blico", C.marca, true]])}
       <div class="res">
         <div class="r1"><b>${b.barragens.length}</b><span>BARRAGENS</span></div>
         <div class="r2"><b>${m.metros} m</b><span>ACIMA DA MANCHA</span></div>
@@ -120,9 +120,9 @@ function telaMapaCidade() {
                    ["postos", null, false],
                    ["chuva", null, false]])}
       </div>
-      ${legenda([["at&eacute; 10%", C.verde], ["10 a 20%", C.laranja],
+      ${legenda([["at&eacute; 10%", C.marca], ["10 a 20%", C.laranja],
                  ["mais de 20%", "#EA580C"],
-                 ["onde se situar", "#94A89C", true]])}
+                 ["onde se situar", "#94A3B8", true]])}
       <div class="ct azul"><div class="ic">${B.icone("cruz")}</div>
       <div class="tx">
         <div class="tt">${s.nome}</div>
@@ -149,7 +149,7 @@ function telaMapaPraia() {
       .res b{display:block;font-size:18px;font-weight:900;line-height:1}
       .res span{display:block;font-size:9px;font-weight:800;margin-top:3px;
         line-height:1.15}
-      .r1{background:${C.verdeFundo}} .r1 b{color:#14532D} .r1 span{color:#2F6B45}
+      .r1{background:${C.marcaFundo}} .r1 b{color:#78350F} .r1 span{color:#92400E}
       .r2{background:#FFEDD5} .r2 b{color:#9A3412} .r2 span{color:#B45309}
       .r3{background:${C.azulFundo}} .r3 b{color:#075985} .r3 span{color:#0C6E9B}`,
     miolo: `
@@ -173,7 +173,7 @@ function telaMapaPraia() {
             >trecho com registro</text>
           ${[[66, 62, "posto"], [78, 196, "posto"], [58, 262, "cruz"]]
             .map(([x, y, ic]) => `<g transform="translate(${x} ${y})">
-              <circle r="12.5" fill="${C.verde}" stroke="#fff" stroke-width="2.6"/>
+              <circle r="12.5" fill="${C.marca}" stroke="#fff" stroke-width="2.6"/>
               ${B.icone(ic).replace('width="25" height="25"',
                 'x="-8.5" y="-8.5" width="17" height="17"')}
             </g>`).join("")}
@@ -188,11 +188,11 @@ function telaMapaPraia() {
           </g>
         </svg>
         ${camadas([["trecho", C.vermelho, true],
-                   ["sa&uacute;de", C.verde, true],
+                   ["sa&uacute;de", C.marca, true],
                    ["mar&eacute;", null, false]])}
       </div>
       ${legenda([["trecho com registro", C.vermelho],
-                 ["posto de sa&uacute;de", C.verde, true],
+                 ["posto de sa&uacute;de", C.marca, true],
                  ["areia", "#F6F0E2"]])}
       <div class="res">
         <div class="r1"><b>${t.anos_sem_incidente.length}</b>
@@ -232,18 +232,18 @@ function telaMapaTrilhaTudo() {
           janela: { x: 52, y: 0, w: 286, h: 230 } })}
         ${camadas([["trilha", C.vermelho, true],
                    ["relevo", "#C9B998", true],
-                   ["parque", C.verdeEscuro, true],
+                   ["parque", C.marcaEsc, true],
                    ["soro", null, false]])}
       </div>
       ${legenda([["o tra&ccedil;ado", C.vermelho],
                  ["curva de n&iacute;vel", "#C9B998"],
-                 ["limite do parque", C.verdeEscuro],
+                 ["limite do parque", C.marcaEsc],
                  ["mirante", C.amarelo, true]])}
       <div class="av"><div class="ic">${B.icone("bota")}</div>
         <div><b>${t.publicado_km ? virg(t.publicado_km) + " km publicados pelo IEF" : "Percurso"}</b>
           <p>${t.lacuna}</p></div></div>
-      <div class="av" style="background:${C.verdeFundo}">
-        <div class="ic" style="background:${C.verde}">${B.icone("cruz")}</div>
+      <div class="av" style="background:${C.marcaFundo}">
+        <div class="ic" style="background:${C.marca}">${B.icone("cruz")}</div>
         <div><b>Soro a ${virg(s.km_em_linha_reta)} km</b>
           <p>${s.nome}, a mais pr&oacute;xima com os 6 soros.</p></div></div>`,
   });

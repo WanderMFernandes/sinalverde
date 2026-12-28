@@ -46,9 +46,9 @@ function ok(cond, nome, extra) {
      páginas, e exatamente uma marcada -- e a lista está escrita por extenso
      de propósito: uma aba nova é decisão, não acidente. */
   const ABAS = ['Ficha', 'Mapa', 'A maquete'];
-  const DESTINOS = 'index.html,mapa.html,maquete/index.html';
+  const DESTINOS = 'ficha.html,mapa.html,maquete/index.html';
   console.log('\n[1] as três abas, iguais nas duas páginas');
-  for (const [arq, atual] of [['index.html', 'Ficha'], ['mapa.html', 'Mapa']]) {
+  for (const [arq, atual] of [['ficha.html', 'Ficha'], ['mapa.html', 'Mapa']]) {
     await pg.goto(RAIZ + arq, { waitUntil: 'load' });
     await pg.waitForTimeout(900);
     const abas = await pg.evaluate(() =>
@@ -68,7 +68,7 @@ function ok(cond, nome, extra) {
 
   /* --------------------------------------------------- [2] os lugares */
   console.log('\n[2] os lugares oficiais, e cada ficha de pé');
-  await pg.goto(RAIZ + 'index.html', { waitUntil: 'load' });
+  await pg.goto(RAIZ + 'ficha.html', { waitUntil: 'load' });
   await pg.waitForTimeout(1000);
   const lugares = await pg.evaluate(() =>
     [...document.querySelectorAll('#seletor-lugar button')]
@@ -87,7 +87,7 @@ function ok(cond, nome, extra) {
      campo cru que vazou para a tela. */
   let semAviso = [], cru = [], vazias = [];
   for (const chave of lugares) {
-    await pg.goto(RAIZ + 'index.html#lugar=' + chave, { waitUntil: 'load' });
+    await pg.goto(RAIZ + 'ficha.html#lugar=' + chave, { waitUntil: 'load' });
     await pg.waitForTimeout(450);
     const r = await pg.evaluate(() => {
       const g = document.getElementById('ficha-gerada');
@@ -114,7 +114,7 @@ function ok(cond, nome, extra) {
 
   /* ---------------------------------------- [3] a ficha diz o que não tem */
   console.log('\n[3] a ausência dita em voz alta');
-  await pg.goto(RAIZ + 'index.html#lugar=mariana', { waitUntil: 'load' });
+  await pg.goto(RAIZ + 'ficha.html#lugar=mariana', { waitUntil: 'load' });
   await pg.waitForTimeout(500);
   const mar = await pg.evaluate(() =>
     document.getElementById('ficha-gerada').innerText);
@@ -126,7 +126,7 @@ function ok(cond, nome, extra) {
   ok(/Não temos:/.test(mar),
      'e lista o que não temos sobre o lugar');
 
-  await pg.goto(RAIZ + 'index.html#lugar=antonio-pereira', { waitUntil: 'load' });
+  await pg.goto(RAIZ + 'ficha.html#lugar=antonio-pereira', { waitUntil: 'load' });
   await pg.waitForTimeout(500);
   const ap = await pg.evaluate(() =>
     document.getElementById('ficha-gerada').innerText);
@@ -167,7 +167,7 @@ function ok(cond, nome, extra) {
 
   /* ------------- [4b] a tira da ficha e a tira da HUD, o mesmo lugar */
   /* Ouro Preto tem DUAS tiras de frio e chuva no produto: a da ficha, um
-     array escrito a mao em site/index.html, e a da HUD, calculada de dez
+     array escrito a mao em site/ficha.html, e a da HUD, calculada de dez
      anos de ERA5. Duas derivacoes independentes da mesma afirmacao sobre o
      mesmo lugar -- e nada, antes deste teste, obrigava as duas a concordar.
      Divergiram de verdade: quatro meses, porque o nivel saia da media
@@ -181,7 +181,7 @@ function ok(cond, nome, extra) {
     frio: +(/--frio(\d)/.exec(c.getAttribute('style') || '') || [0, -1])[1],
     chuva: c.querySelectorAll('i').length }));
 
-  await pg.goto(RAIZ + 'index.html', { waitUntil: 'load' });
+  await pg.goto(RAIZ + 'ficha.html', { waitUntil: 'load' });
   await pg.waitForTimeout(900);
   const daFicha = await pg.evaluate(leTira, '#strip .mes');
 
@@ -454,7 +454,7 @@ function ok(cond, nome, extra) {
   console.log('\n[9] a previsão se cala quando a captura envelhece');
 
   const fich = await nav.newPage({ viewport: { width: 1100, height: 1000 } });
-  await fich.goto(RAIZ + 'index.html');
+  await fich.goto(RAIZ + 'ficha.html');
   await fich.waitForTimeout(3000);
 
   const vivo = await fich.evaluate(() => {
@@ -530,7 +530,7 @@ function ok(cond, nome, extra) {
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   const fich10 = await nav.newPage({ viewport: { width: 900, height: 1200 } });
-  await fich10.goto(RAIZ + 'index.html');
+  await fich10.goto(RAIZ + 'ficha.html');
   await fich10.waitForTimeout(3500);
 
   const promessas = [];

@@ -11,7 +11,7 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
   pg.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
   pg.on('pageerror', e => erros.push('PAGEERROR: ' + e.message));
 
-  await pg.goto(RAIZ + 'site/index.html', { waitUntil: 'load' });
+  await pg.goto(RAIZ + 'site/ficha.html', { waitUntil: 'load' });
   await pg.waitForTimeout(600);
 
   const botoes = await pg.$$eval('.vermapa', els =>
@@ -40,7 +40,7 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
 
   // e o caminho de volta, pela aba "Ficha" (antes era um link .voltar
   // solto no cabecalho; virou aba quando o site passou a ter duas)
-  await pg.click('header #paginas a[href="index.html"]');
+  await pg.click('header #paginas a[href="ficha.html"]');
   await pg.waitForTimeout(700);
   const volta = await pg.evaluate(() => ({
     url: location.pathname.split('/').pop(),

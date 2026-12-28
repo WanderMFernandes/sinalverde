@@ -64,7 +64,7 @@ function telaBarragens() {
         <span><s style="background:${G.CORMANCHA.doutor};opacity:.6"></s>at&eacute;
           onde a simula&ccedil;&atilde;o chegou</span>
         <span><s class="r" style="background:${C.amarelo}"></s>sirene</span>
-        <span><s class="r" style="background:${C.verde}"></s>ponto de encontro</span>
+        <span><s class="r" style="background:${C.marca}"></s>ponto de encontro</span>
       </div>
       <div class="dist">
         ${bp.estruturas.slice(0, 4).map(e => `<div><b>${virg(e.km)}</b>
@@ -193,11 +193,11 @@ function telaPonto() {
     css: `
       .m{border-radius:22px;overflow:hidden;height:272px;margin-bottom:11px;
         border:3px solid #E9EFE9}
-      .card{background:${C.verdeFundo};border-radius:21px;padding:14px 16px;
+      .card{background:${C.marcaFundo};border-radius:21px;padding:14px 16px;
         margin-bottom:10px}
-      .card .km{display:inline-block;background:${C.verde};color:#fff;
+      .card .km{display:inline-block;background:${C.marca};color:${C.sobreMarca};
         font-size:13px;font-weight:900;border-radius:11px;padding:4px 11px}
-      .card b{display:block;font-size:14.5px;font-weight:900;color:#14532D;
+      .card b{display:block;font-size:14.5px;font-weight:900;color:#78350F;
         line-height:1.25;margin-top:8px}
       .av{font-size:11.5px;font-weight:800;color:${C.tinta3};
         line-height:1.35;text-align:center}`,
@@ -334,7 +334,7 @@ function telaMar() {
 function telaProcuram() {
   const l = T.lacunas;
   const estados = [
-    ["no_mapa", l.situacoes.desenhado, l.no_mapa, C.verde],
+    ["no_mapa", l.situacoes.desenhado, l.no_mapa, C.marca],
     ["esperando", l.situacoes.desenhavel_sem_dado, l.esperando_dado, C.azul],
     ["relato", l.situacoes.so_relato, l.so_relato, C.roxo],
     ["ninguem", l.situacoes.lacuna, l.ninguem_registra, C.tinta3],
@@ -360,7 +360,7 @@ function telaProcuram() {
       .n2 b{display:block;font-size:23px;font-weight:900;line-height:1}
       .n2 span{display:block;font-size:9.5px;font-weight:800;margin-top:4px;
         line-height:1.2}
-      .a{background:${C.verdeFundo}} .a b{color:#14532D} .a span{color:#2F6B45}
+      .a{background:${C.marcaFundo}} .a b{color:#78350F} .a span{color:#92400E}
       .d{background:${C.azulFundo}} .d b{color:#075985} .d span{color:#0C6E9B}`,
     miolo: `
       <div class="n2">
@@ -396,7 +396,7 @@ function telaFalta() {
         color:${C.azulEscuro};text-transform:uppercase}
       .lc .fr{font-size:13px;font-weight:800;color:#0C4A6E;line-height:1.28;
         margin-top:2px}
-      .cv{background:${C.verde};border-radius:19px;padding:14px 16px;
+      .cv{background:${C.marca};border-radius:19px;padding:14px 16px;
         text-align:center;margin-top:3px}
       .cv b{display:block;font-size:15.5px;font-weight:900;color:#fff;
         line-height:1.25}`,

@@ -12,14 +12,14 @@
   box-shadow:0 30px 80px rgba(0,0,0,.6); background:#fff}
 .sv-amp figcaption{text-align:center; max-width:46ch;
   font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
-  "Helvetica Neue",Arial,sans-serif; color:#BFD6C6}
+  "Helvetica Neue",Arial,sans-serif; color:#5B6676}
 .sv-amp .sv-amp-cont{display:block; margin-top:5px; font-size:12px;
-  color:#7E9A8A}
+  color:#868B92}
 .sv-amp button{position:absolute; background:rgba(255,255,255,.12);
   color:#fff; border:0; cursor:pointer; border-radius:50%;
   display:grid; place-items:center; font-family:inherit}
 .sv-amp button:hover{background:rgba(255,255,255,.25)}
-.sv-amp button:focus-visible{outline:2px solid #4FBF7F; outline-offset:3px}
+.sv-amp button:focus-visible{outline:2px solid #F59E0B; outline-offset:3px}
 .sv-amp-x{top:18px; right:18px; width:44px; height:44px; font-size:30px;
   line-height:1}
 .sv-amp-a{top:50%; transform:translateY(-50%); width:52px; height:52px;

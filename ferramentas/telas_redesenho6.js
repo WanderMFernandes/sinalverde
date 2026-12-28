@@ -88,7 +88,7 @@ function telaMapaDeslizamento() {
         <span><s style="background:#DC2626"></s>muito alto (${n["Muito alto"]})</span>
         <span><s style="background:${C.laranja}"></s>alto (${n["Alto"]})</span>
         <span><s style="background:#FCD34D"></s>m&eacute;dio (${n["Médio"]})</span>
-        <span><s style="background:#A7C4AC"></s>baixo (${n["Baixo"]})</span>
+        <span><s style="background:#CBD5E1"></s>baixo (${n["Baixo"]})</span>
       </div>
       <p class="av">${DESL.ressalva}</p>` +
       M.fala(`A ladeira que cansa e a encosta que cede ` +
@@ -102,7 +102,7 @@ function telaNumerosDeslizamento() {
   const maior = Math.max(...Object.values(n));
   const ordem = ["Muito alto", "Alto", "Médio", "Baixo"];
   const cor = { "Muito alto": "#DC2626", "Alto": C.laranja,
-                "Médio": "#FCD34D", "Baixo": "#A7C4AC" };
+                "Médio": "#FCD34D", "Baixo": "#CBD5E1" };
   const procs = Object.entries(porProcesso).sort((a, b) => b[1] - a[1]);
   return M.tela({
     lugar: "Ouro Preto",

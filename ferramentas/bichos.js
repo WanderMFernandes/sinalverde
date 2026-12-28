@@ -23,15 +23,26 @@
  */
 "use strict";
 
-/* A paleta nova: a mesma semântica de sempre (verde = a gente sabe e tem
+/* A paleta nova: a mesma semântica de sempre (marca = a gente sabe e tem
    resposta, azul = lacuna declarada, âmbar = atenção, vermelho = SÓ
    urgente), com saturação de app e não de relatório. */
 const C = {
-  verde: "#22C55E", verdeEscuro: "#15803D", verdeFundo: "#DCFCE7",
+  // A MARCA: ardosia e ambar. O verde saiu em 28/12/2026, a pedido do
+  // dono do projeto -- saiu de onde era identidade, nao de onde era
+  // significado. O azul continua sendo a lacuna e o vermelho continua
+  // sendo so a emergencia: sao a chave de leitura do app inteiro, e a
+  // cor da marca tem de ficar longe das duas. O ambar fica.
+  marca: "#F59E0B",        // preenchimento: selo, aba ativa, botao
+  marcaEsc: "#B45309",     // a cor que ESCREVE -- 5,02:1 no branco
+  marcaFundo: "#FEF3C7",   // fundo do cartao de dado
+  sobreMarca: "#452006",   // a tinta por cima do ambar -- 6,69:1
+  // o fundo escuro: barra do app, cartaz de abertura, tela de noite
+  base: "#1E293B", baseClara: "#334155", claro: "#FDE68A",
+
   azul: "#38BDF8", azulEscuro: "#0369A1", azulFundo: "#E0F2FE",
   amarelo: "#FACC15", laranja: "#FB923C", vermelho: "#F43F5E",
   roxo: "#A78BFA", rosa: "#FB7185",
-  tinta: "#1C2B23", tinta2: "#4B5F54", tinta3: "#94A89C",
+  tinta: "#0F172A", tinta2: "#475569", tinta3: "#5B6676",
   branco: "#FFFFFF", creme: "#FFF7E6",
 };
 
@@ -228,7 +239,7 @@ function elefante() {
   return svg(`
     <ellipse cx="50" cy="72" rx="27" ry="21" fill="#A5B4CB"/>
     ${pernas({ x: [36, 64], y: 85, alt: 10, w: 15,
-               cor: "#94A3B8", pe: "#8294AB" })}
+               cor: "#64748B", pe: "#8294AB" })}
     <ellipse cx="19" cy="42" rx="15" ry="18" fill="#8294AB"/>
     <ellipse cx="81" cy="42" rx="15" ry="18" fill="#8294AB"/>
     <ellipse cx="19" cy="43" rx="8" ry="11" fill="#C3A0AF"/>
@@ -297,10 +308,10 @@ function onca() {
 /* PINGUIM -- Ushuaia / Patagônia, para mostrar o outro extremo do mapa. */
 function pinguim() {
   return svg(`
-    <ellipse cx="50" cy="58" rx="26" ry="33" fill="#1C2B23"/>
+    <ellipse cx="50" cy="58" rx="26" ry="33" fill="#0F172A"/>
     <ellipse cx="50" cy="63" rx="17" ry="26" fill="#FFF8EE"/>
-    <ellipse cx="21" cy="58" rx="7" ry="18" fill="#1C2B23" transform="rotate(12 21 58)"/>
-    <ellipse cx="79" cy="58" rx="7" ry="18" fill="#1C2B23" transform="rotate(-12 79 58)"/>
+    <ellipse cx="21" cy="58" rx="7" ry="18" fill="#0F172A" transform="rotate(12 21 58)"/>
+    <ellipse cx="79" cy="58" rx="7" ry="18" fill="#0F172A" transform="rotate(-12 79 58)"/>
     <ellipse cx="38" cy="94" rx="10" ry="5" fill="${C.laranja}"/>
     <ellipse cx="62" cy="94" rx="10" ry="5" fill="${C.laranja}"/>
     ${olho(41, 40, 7)}${olho(59, 40, 7)}
@@ -331,7 +342,7 @@ function camelo() {
 
 /* GATO PRETO -- Paris. O chat noir de Montmartre, que saiu do cabaré da
    rue Victor-Massé e virou cartaz: é da cidade mesmo, não é boina
-   pendurada num bicho qualquer. Olho verde porque preto sobre preto
+   pendurada num bicho qualquer. Olho marca porque preto sobre preto
    some. */
 function gato() {
   return svg(`
@@ -346,8 +357,8 @@ function gato() {
     <path d="M32 19 L29 9 L40 17 Z" fill="#6E4B5C"/>
     <path d="M68 19 L71 9 L60 17 Z" fill="#6E4B5C"/>
     <ellipse cx="50" cy="38" rx="25" ry="23" fill="#2B2B33"/>
-    <ellipse cx="41" cy="35" r="8" rx="8" ry="8.5" fill="#86EFAC"/>
-    <ellipse cx="59" cy="35" r="8" rx="8" ry="8.5" fill="#86EFAC"/>
+    <ellipse cx="41" cy="35" r="8" rx="8" ry="8.5" fill="#FCD34D"/>
+    <ellipse cx="59" cy="35" r="8" rx="8" ry="8.5" fill="#FCD34D"/>
     <ellipse cx="41" cy="36" rx="3.4" ry="7" fill="${C.tinta}"/>
     <ellipse cx="59" cy="36" rx="3.4" ry="7" fill="${C.tinta}"/>
     <circle cx="38.6" cy="31.5" r="2.1" fill="#fff"/>
@@ -523,8 +534,8 @@ const ICONES = {
     L19.4 14.6 Q21.4 15.6 21.4 17.8 V18.2 H6.4 Q5.8 18.2 5.8 17.6 V3.2
     Q5.8 2.6 6.4 2.6 Z" fill="#fff"/>
     <rect x="4.4" y="18.4" width="18.2" height="3.2" rx="1.6" fill="#fff"/>
-    <path d="M4.4 20 H22.6" stroke="#1C2B23" stroke-width=".9" opacity=".22"/>
-    <path d="M6 6.4 H12.8 M6 9.2 H12.8" stroke="#1C2B23" stroke-width="1"
+    <path d="M4.4 20 H22.6" stroke="#0F172A" stroke-width=".9" opacity=".22"/>
+    <path d="M6 6.4 H12.8 M6 9.2 H12.8" stroke="#0F172A" stroke-width="1"
       opacity=".2"/>`,
   lupa: `<circle cx="10.5" cy="10.5" r="7" stroke="#fff" stroke-width="2.4" fill="none"/>
     <path d="M15.8 15.8 L21 21" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
@@ -559,3 +570,6 @@ function icone(nome) {
 
 module.exports.ICONES = ICONES;
 module.exports.icone = icone;
+/* Os nomes dos ícones, para quem precisa gerar todos sem conhecer a
+   tabela por dentro -- o gerador do site, por exemplo. */
+module.exports.nomesDosIcones = () => Object.keys(ICONES);

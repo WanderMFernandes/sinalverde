@@ -5,7 +5,7 @@
  *
  *   antigo                         novo
  *   ---------------------------    ---------------------------------
- *   verde #1B7A43, sóbrio          verde #22C55E, de app
+ *   marca #B45309, sóbrio          marca #F59E0B, de app
  *   cartão branco com borda fina   cartão com fundo de cor e sem borda
  *   ícone pequeno de traço         ícone grande, redondo, com fundo
  *   texto explicando               bicho dizendo
@@ -48,7 +48,7 @@ const CSS = `
   src:url(data:font/woff2;base64,${FONTE_B64}) format("woff2");
   font-weight:200 1000; font-display:block}
 *{box-sizing:border-box;margin:0;padding:0}
-body{margin:0;background:#8FD4A5;display:flex;align-items:center;
+body{margin:0;background:#FCD34D;display:flex;align-items:center;
   justify-content:center;height:844px;
   font-family:Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .fone{width:390px;height:844px;background:#FFFDF8;position:relative;
@@ -59,7 +59,7 @@ body{margin:0;background:#8FD4A5;display:flex;align-items:center;
   justify-content:space-between;padding:0 26px;font-size:15px;
   font-weight:800;position:relative;z-index:3}
 .st .ilha{position:absolute;left:50%;transform:translateX(-50%);top:9px;
-  width:104px;height:30px;background:#1C2B23;border-radius:16px}
+  width:104px;height:30px;background:#0F172A;border-radius:16px}
 .st .dir{display:flex;gap:5px;align-items:center}
 .st .dir i{display:block;width:3.5px;border-radius:2px;background:${C.tinta}}
 .st .bat{width:23px;height:12px;border:2px solid ${C.tinta};border-radius:4px;
@@ -87,7 +87,7 @@ h1{font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
 .fala .b{flex:1;background:#fff;border:3px solid #E9EFE9;border-radius:20px;
   border-bottom-left-radius:5px;padding:12px 15px;font-size:15.5px;
   font-weight:700;line-height:1.32;position:relative}
-.fala .b u{text-decoration:none;color:${C.verdeEscuro};font-weight:900}
+.fala .b u{text-decoration:none;color:${C.marcaEsc};font-weight:900}
 
 /* cartões coloridos */
 .ct{border-radius:22px;padding:15px 16px;margin-bottom:11px;
@@ -98,8 +98,8 @@ h1{font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
 .ct .tt{font-size:16.5px;font-weight:900;line-height:1.2}
 .ct .ds{font-size:14px;font-weight:600;line-height:1.35;margin-top:3px}
 .ct .fo{font-size:11px;font-weight:700;margin-top:7px;opacity:.62}
-.ct.verde{background:${C.verdeFundo}} .ct.verde .ic{background:${C.verde}}
-.ct.verde .tt{color:#14532D} .ct.verde .ds{color:#2F6B45}
+.ct.marca{background:${C.marcaFundo}} .ct.marca .ic{background:${C.marca}}
+.ct.marca .tt{color:#78350F} .ct.marca .ds{color:#92400E}
 .ct.azul{background:${C.azulFundo}} .ct.azul .ic{background:${C.azul}}
 .ct.azul .tt{color:#075985} .ct.azul .ds{color:#0C6E9B}
 .ct.amarelo{background:#FEF9C3} .ct.amarelo .ic{background:${C.amarelo}}
@@ -115,7 +115,7 @@ h1{font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
 .barra .top{display:flex;justify-content:space-between;align-items:baseline;
   margin-bottom:9px}
 .barra .top b{font-size:15px;font-weight:900}
-.barra .top span{font-size:13px;font-weight:800;color:${C.verdeEscuro}}
+.barra .top span{font-size:13px;font-weight:800;color:${C.marcaEsc}}
 .barra .tr{height:14px;border-radius:7px;background:#E9EFE9;overflow:hidden;
   display:flex}
 .barra .tr i{display:block;height:100%}
@@ -126,7 +126,7 @@ h1{font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
 
 /* botão grande, com a base grossa que dá o toque de jogo */
 .bt{display:block;width:100%;border:0;border-radius:18px;
-  background:${C.verde};box-shadow:0 5px 0 #16A34A;color:#fff;
+  background:${C.marca};box-shadow:0 5px 0 #B45309;color:${C.sobreMarca};
   font-family:inherit;font-size:16.5px;font-weight:900;padding:15px;
   text-align:center;letter-spacing:.01em;margin-top:4px}
 .bt.azul{background:${C.azul};box-shadow:0 5px 0 #0284C7}
@@ -137,7 +137,7 @@ h1{font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
 .ab a{flex:1;text-align:center;text-decoration:none}
 .ab svg{width:25px;height:25px;display:block;margin:0 auto 3px}
 .ab span{font-size:10.5px;font-weight:800;color:${C.tinta3}}
-.ab .on span{color:${C.verdeEscuro}}
+.ab .on span{color:${C.marcaEsc}}
 
 /* -------- o molde SEVERO, para a emergência. Tudo muda de propósito. */
 .fone.serio{background:#FFF8F8}
@@ -156,7 +156,7 @@ function tela(o) {
   const abas = ABAS.map(([k, rot, d]) =>
     `<a class="${o.aba === k ? "on" : ""}">` +
     `<svg viewBox="0 0 24 24"><path d="${d}" fill="${
-      o.aba === k ? (o.serio ? "#B91C1C" : C.verdeEscuro) : C.tinta3}"/></svg>` +
+      o.aba === k ? (o.serio ? "#B91C1C" : C.marcaEsc) : C.tinta3}"/></svg>` +
     `<span>${rot}</span></a>`).join("");
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <style>${CSS}${o.css || ""}</style></head><body><div class="fone${

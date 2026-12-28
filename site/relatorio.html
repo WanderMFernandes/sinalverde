@@ -6,13 +6,14 @@
 <title>Relatório de lugar — protótipo</title>
 <meta name="description" content="Protótipo do relatório de risco de um lugar:
 número medido, fonte, nível de cobertura e o que ainda não sabemos.">
+<!--folha--><link rel="stylesheet" href="app.css"><!--/folha-->
 <style>
 :root{
-  --verde:#1B7A43; --verde-claro:#4FBF7F;
+  --marca:#B45309; --marca-claro:#F59E0B;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
-  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#E9F1EA;
-  --ink:#143D2B; --ink-2:#44604F; --ink-3:#7A9183;
-  --rule:#D6E4DA; --rule-strong:#B4CDBA;
+  --bg:#F3F4F6; --surface:#FFFFFF; --surface-2:#EBEDEF;
+  --ink:#1E293B; --ink-2:#475569; --ink-3:#5B6676;
+  --rule:#DADDE0; --rule-strong:#BBC0C6;
   --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold",
            "Helvetica Neue","Arial Black",system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
@@ -23,9 +24,9 @@ número medido, fonte, nível de cobertura e o que ainda não sabemos.">
   color-scheme:light;
 }
 :root:not([data-theme="light"]){
-  --bg:#0B120E; --surface:#111A14; --surface-2:#19241B;
-  --ink:#EAF2EC; --ink-2:#AEC2B5; --ink-3:#7E9486;
-  --rule:#243528; --rule-strong:#354A3A; --verde:#46B472;
+  --bg:#0D0E10; --surface:#141517; --surface-2:#1C1E21;
+  --ink:#ECEEF0; --ink-2:#B4B7BC; --ink-3:#84888E;
+  --rule:#292C30; --rule-strong:#3B3F44; --marca:#F59E0B;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.6);
   color-scheme:dark;
 }
@@ -43,17 +44,17 @@ p{margin:0 0 var(--s3)}
   color:var(--ink-3)}
 .barra{display:flex; flex-wrap:wrap; gap:var(--s2); align-items:center;
   margin:var(--s4) 0 var(--s5)}
-.barra label{font-size:.8rem; color:var(--ink-3); margin-right:var(--s1)}
+.barra label{font-size:.8rem; color:#C6CACF; margin-right:var(--s1)}
 select,button{font:inherit; font-size:.9rem; color:var(--ink);
   background:var(--surface); border:1px solid var(--rule-strong);
   border-radius:var(--r-sm); padding:6px 10px}
 button{cursor:pointer}
-button[aria-pressed="true"]{background:var(--verde); border-color:var(--verde);
+button[aria-pressed="true"]{background:var(--marca); border-color:var(--marca-esc, #B45309);
   color:#fff; font-weight:700}
 .cartao{background:var(--surface); border:1px solid var(--rule);
   border-radius:var(--r); padding:var(--s4); box-shadow:var(--shadow);
   margin:0 0 var(--s3)}
-.cartao.destaque{border-color:var(--verde); border-width:2px}
+.cartao.destaque{border-color:var(--marca-esc, #B45309); border-width:2px}
 .cartao.alerta{border-color:var(--vermelho); border-width:2px}
 .frase{font-size:1.05rem; margin:0}
 .frase b{font-family:var(--display); font-weight:800}
@@ -72,7 +73,7 @@ ul.lista li:first-child{border-top:0}
 .nivel{display:flex; gap:var(--s2); align-items:baseline;
   margin:var(--s5) 0 var(--s2)}
 .nivel .n{font-family:var(--display); font-weight:800; font-size:.8rem;
-  color:var(--verde)}
+  color:var(--marca-esc, #B45309)}
 .nivel .q{font-size:.76rem; color:var(--ink-3)}
 .lacuna{background:var(--surface-2); border:1px dashed var(--rule-strong);
   border-radius:var(--r-sm); padding:var(--s3); margin:0 0 var(--s2);
@@ -89,6 +90,9 @@ footer b{color:var(--ink-2)}
 </style>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="index.html">Safe<i>Trip</i></a><nav><a href="index.html">O app</a><a href="maquete/redesenho.html">As telas</a><a href="mapa.html">O mapa de verdade</a><a href="ficha.html">A ficha</a><a href="lacunas.html">O que falta</a><a href="escuta.html">O que perguntam</a><a href="relatorio.html" aria-current="page">O relatório</a><a href="maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 <div class="wrap">
 
   <span class="selo">protótipo · sem marca ainda</span>
@@ -110,7 +114,7 @@ footer b{color:var(--ink-2)}
        quatro folhas que imprimem e funcionam sem internet -- e é a que se
        vende. O link fica no fim, depois de a pessoa ver o que tem, não
        antes. -->
-  <div class="cartao" style="border-color:var(--verde);border-width:2px;
+  <div class="cartao" style="border-color:var(--marca-esc, #B45309);border-width:2px;
        margin-top:var(--s6)">
     <p class="frase"><b>Vai para lá?</b> A <b>ficha de viagem</b> são quatro
     folhas que imprimem e funcionam sem sinal, com o que só o nosso banco

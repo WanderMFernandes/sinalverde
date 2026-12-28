@@ -61,11 +61,11 @@ body{font-family:var(--body);color:var(--ink);background:#111;
 .status .dir{display:flex;gap:5px;align-items:center}
 .status .dir svg{display:block}
 .cab{padding:10px 22px 0;flex:0 0 auto}
-.volta{display:flex;align-items:center;gap:6px;color:var(--verde);
+.volta{display:flex;align-items:center;gap:6px;color:var(--marca);
   font-size:15px;font-family:var(--display);margin-bottom:7px}
 .volta svg{width:13px;height:13px}
 h1{font-family:var(--display);font-size:27px;line-height:1.1;
-  letter-spacing:-.025em;color:var(--verde-escuro)}
+  letter-spacing:-.025em;color:var(--marca-escuro)}
 .sub{font-size:14.5px;color:var(--ink-2);margin-top:5px;line-height:1.35}
 .miolo{flex:1 1 auto;overflow:hidden;padding:14px 0 0}
 .abas{flex:0 0 auto;display:flex;border-top:1px solid var(--rule);
@@ -73,7 +73,7 @@ h1{font-family:var(--display);font-size:27px;line-height:1.1;
 .abas div{flex:1;text-align:center;font-size:10.5px;color:var(--ink-3);
   font-family:var(--display)}
 .abas div svg{width:21px;height:21px;margin:0 auto 3px;display:block}
-.abas div.on{color:var(--verde)}
+.abas div.on{color:var(--marca)}
 ${css}
 </style></head><body>
 <div class="fone">
@@ -100,7 +100,7 @@ ${css}
   <div class="miolo">${miolo}</div>
   <div class="abas">${ABAS.map(([id, nome, d]) =>
     '<div class="' + (id === aba ? "on" : "") + '">' +
-    icone(d, id === aba ? "#1B7A43" : "#8AA092") + nome + "</div>").join("")}</div>
+    icone(d, id === aba ? "#B45309" : "#8AA092") + nome + "</div>").join("")}</div>
 </div></body></html>`;
 }
 

@@ -59,14 +59,12 @@ FONTES = ("relatorios.json", "relatorios-semente.json")
 # Não é desconfiança de quem escreve: é que estes três assuntos fazem dano
 # mesmo quando a informação é verdadeira.
 FECHADAS = {
-    "crime": ("Mapa de crime em grão fino estigmatiza bairro e não protege "
-              "ninguém: quem lê não muda de rota, muda de opinião sobre quem "
-              "mora ali."),
+    "crime": ("Mapa de crime fino estigmatiza bairro e não protege: "
+              "muda a opinião, não a rota."),
     "dificuldade_locomocao": ("É dado sensível sobre pessoas, e nunca é "
                               "público neste projeto."),
-    "alerta": ("Alerta é competência da Defesa Civil e do Corpo de "
-               "Bombeiros. Nós repassamos o aviso oficial deles, atribuído "
-               "a eles, e não emitimos nenhum."),
+    "alerta": ("Alerta é da Defesa Civil e dos Bombeiros. Repassamos o "
+               "deles, com o nome deles."),
 }
 
 # A PERGUNTA CURTA, por tipo de lacuna.

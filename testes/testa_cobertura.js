@@ -60,7 +60,7 @@ const CB = JSON.parse(fs.readFileSync(
 
   for (const [nome, url, sel] of [
       ['mapa',     URL_RAIZ + 'site/mapa.html#cidade',          '#painel'],
-      ['ficha',    URL_RAIZ + 'site/index.html',                '#cobertura-ficha'],
+      ['ficha',    URL_RAIZ + 'site/ficha.html',                '#cobertura-ficha'],
       ['pendrive', URL_RAIZ + 'site/sinal-verde-offline.html',  '#cobertura-ficha']]) {
     console.log(`\n[2] ${nome}`);
     const pag = await navegador.newPage({ viewport: { width: 1280, height: 900 } });

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Maquete · os manuais</title>
 <link rel="stylesheet" href="base.css">
+<!--folha--><link rel="stylesheet" href="../app.css"><!--/folha-->
 <style>
 /* O rodapé do manual. Duas coisas que NUNCA podem faltar, num bloco só para
    caberem na tela: de onde o passo veio, e que isto não substitui médico. */
@@ -16,12 +17,12 @@
   padding-top:6px; border-top:1px solid #EFE2BE}
 .resp .src b{color:#7A5E12}
 /* a tira do telefone: grande, porque é para ser usada de verdade */
-.tira{display:flex; align-items:center; gap:13px; background:var(--verde-fundo);
+.tira{display:flex; align-items:center; gap:13px; background:var(--marca-fundo);
   border-radius:var(--r-sm); padding:12px 14px; margin-top:11px}
 /* A tira azul: o que NAO sabemos, dito na propria tela de emergencia.
    E o lugar onde mais importa dizer -- confianca se ganha admitindo o limite. */
-.tira .num{font-family:var(--display); font-size:27px; color:var(--verde); line-height:1}
-.tira .qq{font-size:12.5px; color:#1E5B38; line-height:1.3}
+.tira .num{font-family:var(--display); font-size:27px; color:var(--marca-esc, #B45309); line-height:1}
+.tira .qq{font-size:12.5px; color:#B45309; line-height:1.3}
 .topo h1.m{font-size:22.5px}
 .topo.curto{padding-bottom:11px}
 .passos{display:flex; flex-direction:column; gap:11px}
@@ -50,25 +51,28 @@
 .mare .cab span{font-size:11.5px; color:var(--ink-3)}
 .mare .pes{display:flex; justify-content:space-between; margin-top:3px;
   font-size:10.5px; color:var(--ink-3)}
-.mare .pes b{font-family:var(--display); color:var(--verde); font-size:11px}
+.mare .pes b{font-family:var(--display); color:var(--marca-esc, #B45309); font-size:11px}
 
 /* A BARRA DA MAQUETE. As seis páginas foram escritas uma de cada vez e
    nenhuma linkava para as outras: quem abria a galeria não chegava aos
    mapas nem aos manuais, que é metade do que existe. */
-.navmaq{background:var(--verde-escuro); position:sticky; top:0; z-index:90}
+.navmaq{background:var(--base, #1E293B); position:sticky; top:0; z-index:90}
 .navmaq .larg{display:flex; gap:3px; align-items:center; flex-wrap:wrap;
   padding-top:7px; padding-bottom:7px; max-width:1180px; margin:0 auto}
 .navmaq a, .navmaq span.aqui{font-family:var(--display); font-size:13px;
   letter-spacing:.01em; text-decoration:none; padding:6px 13px;
-  border-radius:16px; color:#BFD6C6; white-space:nowrap}
+  border-radius:16px; color:#C6CACF; white-space:nowrap}
 .navmaq a:hover{background:rgba(255,255,255,.1); color:#fff}
-.navmaq span.aqui{background:var(--verde-claro); color:var(--verde-escuro)}
-.navmaq .volta{margin-left:auto; color:#8AA092; font-size:12px}
+.navmaq span.aqui{background:var(--marca); color:var(--sobre-marca, #452006)}
+.navmaq .volta{margin-left:auto; color:#90949A; font-size:12px}
 @media (max-width:700px){ .navmaq a, .navmaq span.aqui{font-size:12px;
   padding:5px 9px} .navmaq .volta{margin-left:0} }
 </style>
 </head>
 <body class="galeria">
+<!--barra-->
+<header class="barra"><a class="nome" href="../index.html">Safe<i>Trip</i></a><nav><a href="../index.html">O app</a><a href="../maquete/redesenho.html">As telas</a><a href="../mapa.html">O mapa de verdade</a><a href="../ficha.html">A ficha</a><a href="../lacunas.html">O que falta</a><a href="../escuta.html">O que perguntam</a><a href="../relatorio.html">O relatório</a><a href="../maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 
 <nav class="navmaq"><a href="redesenho.html">O redesenho</a><div class="larg">
   <a href="index.html">A galeria</a>
@@ -134,7 +138,7 @@
         <div class="qq"><b>SAMU.</b> Aqui o soro fica na <b>Santa Casa de Ouro Preto</b>.</div>
       </div>
       <div class="naosei">
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#1B5FAC" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
         <div class="tx"><b>Não sabemos quantos acidentes</b> há nesta trilha. Sabemos onde tem soro — e é isso que decide.</div>
       </div>
     </div>
@@ -147,7 +151,7 @@
       <div class="src">Fonte: <b>Ministério da Saúde</b> · “Animais peçonhentos — primeiros socorros”, gov.br/saude. Cada passo acima foi conferido na origem.</div>
     </div>
   </div></div>
-  <p class="rot"><b>13 · Picada de cobra</b>Cada passo saiu literal do Ministério da Saúde. O bloco vermelho é o que mais importa: é tudo que a sabedoria popular manda fazer e que machuca.</p>
+  <p class="rot"><b>13 · Picada de cobra</b>Cada passo saiu literal do Ministério da Saúde. <a href="../../docs/45-por-que-cada-tela-e-assim.md" class="porque">por qu&ecirc; &rarr;</a></p>
 </div>
 
 
@@ -194,13 +198,13 @@
       </div>
 
       <div class="tira">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">
           <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>
         </svg>
         <div class="qq"><b>Praça principal, a 0,6 km.</b> É o ponto <b>público</b> mais perto — os de dentro da mina não contam.</div>
       </div>
       <div class="naosei">
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#1B5FAC" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
         <div class="tx"><b>Não sabemos se esta rua está transitável hoje.</b> Confira a placa na esquina — ela manda mais que esta tela.</div>
       </div>
     </div>
@@ -213,7 +217,7 @@
       <div class="src">Fonte: <b>PAEBM / Vale S.A.</b>, consolidado por nós. A rota e o ponto são <b>do plano oficial</b> — não são nossos e não foram caminhados por nós.</div>
     </div>
   </div></div>
-  <p class="rot"><b>18 · Se a sirene tocar</b>A tela de maior responsabilidade. Mostra a rota do plano oficial e diz, na própria tela, que ela é do plano e não nossa.</p>
+  <p class="rot"><b>18 · Se a sirene tocar</b>A tela de maior responsabilidade. <a href="../../docs/45-por-que-cada-tela-e-assim.md" class="porque">por qu&ecirc; &rarr;</a></p>
 </div>
 
 <!-- ===================================================================== -->
@@ -243,14 +247,14 @@
       <div class="mare">
         <div class="cab"><b>A maré decide</b><span>15 de novembro</span></div>
         <svg width="100%" viewBox="0 0 346 62" fill="none" style="display:block">
-          <rect x="128" y="6" width="62" height="52" rx="6" fill="#E6F2EA"/>
-          <line x1="0" y1="58" x2="346" y2="58" stroke="#DCE9DF" stroke-width="1"/>
+          <rect x="128" y="6" width="62" height="52" rx="6" fill="#E9ECEF"/>
+          <line x1="0" y1="58" x2="346" y2="58" stroke="#E0E2E5" stroke-width="1"/>
           <path d="M0 31 C 25 22, 45 16, 69 16 C 95 16, 130 51, 157 51 C 185 51, 220 16, 245 16 C 272 16, 310 52, 335 52 L346 50"
                 stroke="#7FC0E3" stroke-width="2.6" stroke-linecap="round"/>
           <circle cx="69"  cy="16" r="3.6" fill="#4A9ECD"/>
-          <circle cx="157" cy="51" r="4.6" fill="#1B7A43"/>
+          <circle cx="157" cy="51" r="4.6" fill="#B45309"/>
           <circle cx="245" cy="16" r="3.6" fill="#4A9ECD"/>
-          <text x="157" y="40" font-size="11" font-weight="700" fill="#1B7A43" text-anchor="middle" font-family="sans-serif">0,4 m</text>
+          <text x="157" y="40" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle" font-family="sans-serif">0,4 m</text>
         </svg>
         <div class="pes"><span>04h47 · 2,3 m</span><b>10h53 · hora de entrar</b><span>17h00 · 2,3 m</span></div>
       </div>
@@ -268,7 +272,7 @@
       </div>
 
       <div class="naosei">
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#1B5FAC" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
         <div class="tx"><b>Não sabemos onde a piscina se forma hoje</b> — muda com a maré. Na maré baixa, onde o recife aparece, a proteção existe.</div>
       </div>
     </div>
@@ -281,7 +285,7 @@
       <div class="src">Fonte: <b>Cemit</b> — Comitê Estadual de Monitoramento dos Incidentes com Tubarões, comunicado publicado pela <b>Semas-PE</b>. A lista acima é a dele, item por item.</div>
     </div>
   </div></div>
-  <p class="rot"><b>9 · Antes de entrar no mar</b>O herói é a faixa verde: dá para entrar. A maré diz quando. A lista vermelha é do Cemit, item por item — nada foi escrito de memória.</p>
+  <p class="rot"><b>9 · Antes de entrar no mar</b>O herói é a faixa verde: dá para entrar. A maré diz quando. <a href="../../docs/45-por-que-cada-tela-e-assim.md" class="porque">por qu&ecirc; &rarr;</a></p>
 </div>
 
 <!-- ===================================================================== -->
@@ -332,12 +336,12 @@
       </div>
 
       <div class="naosei">
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#257de0" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#1B5FAC" stroke-width="1.9" style="flex:0 0 auto; margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 2.9 3.1v1.1" stroke-linecap="round"/><path d="M10.4 15v.1" stroke-linecap="round"/></svg>
         <div class="tx"><b>Não há distância mínima publicada</b> entre barco e paredão. Preferimos dizer isso a inventar um número.</div>
       </div>
 
       <div class="tira">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">
           <path d="M12 2.6 4 6v6.2c0 4.6 3.4 8 8 9.2 4.6-1.2 8-4.6 8-9.2V6l-8-3.4Z"/><path d="m9 12 2.2 2.2L15.4 10"/>
         </svg>
         <div class="qq"><b>Rede Integrada de Proteção ao Turismo:</b> PM, Bombeiros, Marinha e Defesa Civil, nos três municípios do lago.</div>
@@ -352,7 +356,7 @@
       <div class="src">Fontes: <b>Agência Minas / Secult-MG</b>, plano “Reviva Capitólio — Viva o Mar de Minas” · aviso meteorológico do <b>INMET</b>.</div>
     </div>
   </div></div>
-  <p class="rot"><b>22 · Antes do passeio de lancha</b>Era para ser “se o tempo virar no lago”. Não existe orientação oficial publicada disso — então a tela mostra o que o Estado pôs em pé e declara a lacuna, em vez de inventar passo.</p>
+  <p class="rot"><b>22 · Antes do passeio de lancha</b>Era para ser “se o tempo virar no lago”. <a href="../../docs/45-por-que-cada-tela-e-assim.md" class="porque">por qu&ecirc; &rarr;</a></p>
 </div>
 
 </div>

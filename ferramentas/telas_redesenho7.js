@@ -92,7 +92,7 @@ const CSS = `
   .n2 b{display:block;font-size:20px;font-weight:900;line-height:1}
   .n2 span{display:block;font-size:9px;font-weight:800;margin-top:4px;
     line-height:1.15}
-  .a{background:${C.verdeFundo}} .a b{color:#14532D} .a span{color:#2F6B45}
+  .a{background:${C.marcaFundo}} .a b{color:#78350F} .a span{color:#92400E}
   .d{background:${C.azulFundo}} .d b{color:#075985} .d span{color:#0C6E9B}
   .m{background:#FEF3C7} .m b{color:#854D0E} .m span{color:#9A6B10}
   .lac{background:${C.azulFundo};border-radius:19px;padding:12px 14px;
@@ -349,7 +349,7 @@ function telaComparacao() {
       .l .tr{flex:1;height:13px;background:#F0F4F1;border-radius:6.5px;
         overflow:hidden}
       .l .tr i{display:block;height:100%;border-radius:6.5px;min-width:4px;
-        background:${C.verde}}
+        background:${C.marca}}
       .l .v{flex:0 0 48px;font-size:11.5px;font-weight:900;text-align:right;
         color:${C.tinta2}}
       /* NUNCA .cab, .sub, .mi, .ab, .fala ou h1: são do molde. Chamar

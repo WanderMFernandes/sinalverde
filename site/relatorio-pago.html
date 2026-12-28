@@ -59,7 +59,7 @@ quem disse, quando, o que fazer e o que ainda não sabemos.">
    uma prova de impressão; no papel, as margens são da @page e a sombra
    some. As duas visões leem do mesmo HTML -- nenhuma versão "para
    imprimir" separada, que é como uma das duas sempre fica desatualizada. */
-body{background:#DDE8DF; margin:0; padding:28px 16px}
+body{background:#E0E2E5; margin:0; padding:28px 16px}
 .folha{
   width:210mm; min-height:297mm; margin:0 auto 28px; background:var(--surface);
   box-shadow:0 2px 4px rgba(20,61,43,.08), 0 18px 46px -22px rgba(20,61,43,.4);
@@ -87,7 +87,7 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
 .topo-folha{display:flex; justify-content:space-between; align-items:baseline;
   border-bottom:1px solid var(--rule); padding-bottom:7px; margin-bottom:14px}
 .topo-folha b{font-size:.76rem; letter-spacing:.09em; text-transform:uppercase;
-  color:var(--verde)}
+  color:var(--marca-esc, #B45309)}
 .topo-folha span{font-size:.72rem; color:var(--ink-3)}
 .pe{margin-top:auto; padding-top:12px; border-top:1px solid var(--rule);
   display:flex; justify-content:space-between; align-items:flex-end; gap:16px}
@@ -104,25 +104,25 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
   margin-bottom:6mm}
 .col{border:1px solid var(--rule); border-radius:var(--r-sm); padding:4mm;
   text-align:center; background:var(--surface-2)}
-.col.sabe{border-color:var(--verde); background:var(--verde-fundo)}
+.col.sabe{border-color:var(--marca-esc, #B45309); background:var(--marca-fundo)}
 .col.calc{border-color:var(--rule-forte)}
-.col.falta{border-color:var(--azul); background:var(--azul-fundo)}
+.col.falta{border-color:#1B5FAC; background:var(--azul-fundo)}
 .col .n{font-family:var(--display); font-weight:800; font-size:2.6rem;
   line-height:1; letter-spacing:-.03em; display:block}
-.col.sabe .n{color:var(--verde)}
-.col.falta .n{color:var(--azul)}
+.col.sabe .n{color:var(--marca-esc, #B45309)}
+.col.falta .n{color:#1B5FAC}
 .col .q{display:block; font-size:.72rem; line-height:1.35; margin-top:2.5mm;
   color:var(--ink-2)}
 .col .q b{display:block; font-size:.78rem; color:var(--ink);
   font-family:var(--display); font-weight:700}
 
 /* ---- o achado: o número que a pessoa veio buscar ----------------------- */
-.achado{border:2px solid var(--verde); border-radius:var(--r);
+.achado{border:2px solid var(--marca); border-radius:var(--r);
   padding:4mm 5.5mm; margin-bottom:4mm; background:var(--surface)}
-.achado.grave{border-color:var(--laranja)}
+.achado.grave{border-color:#9A4607}
 .achado .et{font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
-  color:var(--verde); font-weight:700; display:block; margin-bottom:2mm}
-.achado.grave .et{color:var(--laranja)}
+  color:#9A4607; font-weight:700; display:block; margin-bottom:2mm}
+.achado.grave .et{color:#4F5967}
 .achado h2{font-family:var(--display); font-weight:800; font-size:1.3rem;
   line-height:1.2; margin:0; letter-spacing:-.01em}
 .achado .cit{margin:3mm 0 0; font-size:.78rem; color:var(--ink-2);
@@ -133,25 +133,25 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
    resposta". Na primeira versão desta peça o achado aparecia sozinho no
    alto da capa -- alerta nu, sem o que fazer. Isso é assustar, e o
    cabeçalho do projeto diz o contrário: INFORMAR PARA ACALMAR. */
-.resposta-col{border:2px solid var(--verde); border-top:none;
-  border-radius:0 0 var(--r) var(--r); background:var(--verde-fundo);
+.resposta-col{border:2px solid var(--marca); border-top:none;
+  border-radius:0 0 var(--r) var(--r); background:var(--marca-fundo);
   padding:3.5mm 5.5mm 3.5mm; margin:-2mm 0 0}
 .achado.tem-resposta{border-radius:var(--r) var(--r) 0 0; margin-bottom:0}
 .resposta-col .et{font-size:.68rem; letter-spacing:.1em;
-  text-transform:uppercase; color:var(--verde); font-weight:700;
+  text-transform:uppercase; color:#9A4607; font-weight:700;
   display:block; margin-bottom:2.5mm}
 .rl{display:flex; align-items:baseline; gap:2.5mm; margin-bottom:1.5mm}
 .rl b{font-family:var(--display); font-weight:800; font-size:1.25rem;
-  letter-spacing:-.02em; color:var(--verde-escuro); white-space:nowrap}
+  letter-spacing:-.02em; color:var(--marca-esc); white-space:nowrap}
 .rl span{font-size:.82rem; color:var(--ink-2)}
 .lema{text-align:center; font-size:.66rem; letter-spacing:.11em;
   text-transform:uppercase; color:var(--ink-3); font-weight:700;
   margin:0 0 4mm}
-.lema b{color:var(--verde)}
+.lema b{color:var(--marca-esc, #B45309)}
 .corte{border:1px solid var(--rule-forte); border-radius:var(--r-sm);
   padding:3.5mm 4.5mm; margin:4mm 0 3mm; background:var(--surface-2)}
 .corte .et{font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
-  color:var(--verde); font-weight:700; display:block; margin-bottom:3mm}
+  color:var(--marca-esc, #B45309); font-weight:700; display:block; margin-bottom:3mm}
 .corte .cap{margin:2.5mm 0 0; font-size:.74rem; line-height:1.5;
   color:var(--ink-2)}
 .corte .cap b{font-family:var(--display); color:var(--ink)}
@@ -161,10 +161,10 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
   border:1px solid var(--rule-forte); margin:0 0 2.5mm}
 .cob div{display:flex; align-items:center; justify-content:center;
   font-size:.68rem; font-weight:700; color:#fff; min-width:0}
-.cob .c3{background:var(--verde-escuro)}
-.cob .c2{background:var(--verde)}
-.cob .c1{background:var(--verde-claro); color:var(--verde-escuro)}
-.cob .c0{background:var(--azul)}
+.cob .c3{background:var(--marca-esc)}
+.cob .c2{background:var(--marca)}
+.cob .c1{background:var(--marca); color:var(--marca-esc)}
+.cob .c0{background:var(--azul-botao, #1B5FAC)}
 .leg{display:flex; flex-wrap:wrap; gap:3mm 5mm; font-size:.68rem;
   color:var(--ink-2)}
 .leg i{display:inline-block; width:9px; height:9px; border-radius:2px;
@@ -180,9 +180,9 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
 .grade{display:grid; grid-template-columns:1fr 1fr 1fr; gap:2.5mm}
 .fic{border:1px solid var(--rule); border-radius:var(--r-sm); padding:3.5mm;
   break-inside:avoid; display:flex; flex-direction:column; min-height:25mm}
-.fic.n3{border-left:3px solid var(--verde-escuro)}
-.fic.n2{border-left:3px solid var(--verde)}
-.fic.n1{border-left:3px solid var(--verde-claro)}
+.fic.n3{border-left:3px solid var(--marca-esc)}
+.fic.n2{border-left:3px solid var(--marca)}
+.fic.n1{border-left:3px solid var(--marca)}
 .fic .cab{display:flex; align-items:center; gap:2mm; margin-bottom:2mm}
 .fic .cat{font-size:.6rem; letter-spacing:.08em; text-transform:uppercase;
   color:var(--ink-3); font-weight:700}
@@ -201,10 +201,10 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
 /* ---- o que fazer ------------------------------------------------------- */
 .passo{display:flex; gap:4mm; border:1px solid var(--rule);
   border-radius:var(--r-sm); padding:4mm; margin-bottom:3mm;
-  break-inside:avoid; background:var(--verde-fundo);
-  border-color:var(--verde-claro)}
-.passo .ord{flex:0 0 9mm; height:9mm; border-radius:50%; background:var(--verde);
-  color:#fff; font-family:var(--display); font-weight:800; font-size:1rem;
+  break-inside:avoid; background:var(--marca-fundo);
+  border-color:var(--marca-esc, #B45309)}
+.passo .ord{flex:0 0 9mm; height:9mm; border-radius:50%; background:var(--marca);
+  color:var(--sobre-marca, #452006); font-family:var(--display); font-weight:800; font-size:1rem;
   display:flex; align-items:center; justify-content:center}
 .passo h3{margin:0 0 1.5mm; font-family:var(--display); font-weight:700;
   font-size:.92rem}
@@ -214,7 +214,7 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
 .tel div{border:1px solid var(--rule-forte); border-radius:var(--r-sm);
   padding:3mm; text-align:center}
 .tel b{display:block; font-family:var(--display); font-weight:800;
-  font-size:1.7rem; line-height:1; letter-spacing:-.02em; color:var(--verde)}
+  font-size:1.7rem; line-height:1; letter-spacing:-.02em; color:var(--marca-esc, #B45309)}
 .tel span{display:block; font-size:.66rem; color:var(--ink-3); margin-top:1.5mm}
 
 /* ---- o que não sabemos ------------------------------------------------- */
@@ -239,7 +239,7 @@ body{background:#DDE8DF; margin:0; padding:28px 16px}
 .ctl select,.ctl button{font:inherit; font-size:.86rem; padding:6px 11px;
   border:1px solid var(--rule-forte); border-radius:var(--r-xs);
   background:var(--surface); color:var(--ink); cursor:pointer}
-.ctl button{background:var(--verde); border-color:var(--verde); color:#fff;
+.ctl button{background:var(--marca); border-color:var(--marca-esc, #B45309); color:#452006;
   font-weight:700}
 .ctl .obs{font-size:.74rem; color:var(--ink-3); margin-left:auto}
 h2.sec{font-family:var(--display); font-weight:800; font-size:1.06rem;
@@ -249,8 +249,10 @@ h2.sec span{font-weight:400; color:var(--ink-3); font-size:.82rem;
 .vazio{border:1px dashed var(--rule-forte); border-radius:var(--r-sm);
   padding:5mm; text-align:center; color:var(--ink-3); font-size:.82rem}
 </style>
+<!--folha--><!--/folha-->
 </head>
 <body>
+<!--barra--><!--/barra-->
 
 <div class="ctl naoimprime">
   <label for="qual">Lugar</label>
@@ -346,7 +348,7 @@ var SINAL = {
 function sim(cat, cor, tam){
   var d = SINAL[cat] || SINAL.terreno;
   return '<svg class="sim" width="' + (tam||20) + '" height="' + (tam||20) +
-         '" viewBox="0 0 24 24" fill="none" stroke="' + (cor||"#44604F") +
+         '" viewBox="0 0 24 24" fill="none" stroke="' + (cor||"#475569") +
          '" stroke-width="1.7">' + d + "</svg>";
 }
 
@@ -396,7 +398,7 @@ function curto(a){
 /* A ficha visual de UMA afirmação: número grande em cima, o que ele é
    embaixo, fonte no pé. Sem número, o estado vira a linha grande. */
 function ficha(a){
-  var cor = a.nivel === 3 ? "#143D2B" : a.nivel === 2 ? "#1B7A43" : "#4FBF7F";
+  var cor = a.nivel === 3 ? "#1E293B" : a.nivel === 2 ? "#B45309" : "#F59E0B";
   var c = curto(a), temN = a.numero !== null && a.numero !== undefined;
   var cabeca = temN
     ? '<div class="num">' + esc(fmtNum(a.numero)) +
@@ -459,24 +461,24 @@ function corte(ditas){
     "lugar está a " + ct + " metros, " + m.numero + ' metros acima.">';
   /* a água, à esquerda; o terreno, à direita, mais alto */
   sv += '<path d="M0 ' + base + "L0 " + yA + "L250 " + yA + "L300 " + yT +
-    "L" + W + " " + yT + "L" + W + " " + base + 'Z" fill="#EDF4EE"/>';
+    "L" + W + " " + yT + "L" + W + " " + base + 'Z" fill="#EFF0F2"/>';
   sv += '<path d="M0 ' + yA + "L250 " + yA + "L300 " + yT + "L" + W + " " +
-    yT + '" fill="none" stroke="#44604F" stroke-width="1.6"/>';
+    yT + '" fill="none" stroke="#475569" stroke-width="1.6"/>';
   sv += '<rect x="0" y="' + yA + '" width="250" height="' + hAgua +
     '" fill="#D4722E" opacity=".22"/>';
   sv += '<path d="M0 ' + yA + "H250" + '" stroke="#B4571B" ' +
     'stroke-width="1.6"/>';
   /* a faixa da margem, entre as duas cotas */
   sv += '<path d="M330 ' + yA + "H" + (W - 58) + "M330 " + yT + "H" +
-    (W - 58) + '" stroke="#1B7A43" stroke-width="1" stroke-dasharray="3 3"/>';
-  sv += '<path d="M' + (W - 66) + " " + yT + "V" + yA + '" stroke="#1B7A43" ' +
+    (W - 58) + '" stroke="#B45309" stroke-width="1" stroke-dasharray="3 3"/>';
+  sv += '<path d="M' + (W - 66) + " " + yT + "V" + yA + '" stroke="#B45309" ' +
     'stroke-width="1.6"/>';
   sv += '<text x="' + (W - 54) + '" y="' + ((yA + yT) / 2 + 5) +
-    '" font-size="15" font-weight="800" fill="#1B7A43">' +
+    '" font-size="15" font-weight="800" fill="#B45309">' +
     esc(fmtNum(m.numero)) + " m</text>";
   sv += '<text x="6" y="' + (yA - 7) + '" font-size="11" fill="#B4571B" ' +
     'font-weight="700">a água chegou a ' + esc(ca) + " m</text>";
-  sv += '<text x="306" y="' + (yT - 7) + '" font-size="11" fill="#143D2B" ' +
+  sv += '<text x="306" y="' + (yT - 7) + '" font-size="11" fill="#1E293B" ' +
     'font-weight="700">o chão daqui está a ' + esc(ct) + " m</text>";
   sv += "</svg>";
   return '<div class="corte"><span class="et">' +
@@ -571,10 +573,10 @@ function monta(r){
         "a uma, na folha 4</span></div>" +
     "</div>" + cob +
     '<div class="leg">' +
-      '<span><i style="background:#143D2B"></i>campo nosso</span>' +
-      '<span><i style="background:#1B7A43"></i>oficial nacional</span>' +
-      '<span><i style="background:#4FBF7F"></i>calculado</span>' +
-      '<span><i style="background:#257de0"></i>lacuna declarada</span>' +
+      '<span><i style="background:#1E293B"></i>campo nosso</span>' +
+      '<span><i style="background:#B45309"></i>oficial nacional</span>' +
+      '<span><i style="background:#F59E0B"></i>calculado</span>' +
+      '<span><i style="background:#1B5FAC"></i>lacuna declarada</span>' +
     "</div>", RODAPE));
 
   /* ------------------------------------------- folha 2, o que existe aqui */

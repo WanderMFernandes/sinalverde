@@ -27,15 +27,17 @@
 
   Os números vêm de dados/decisoes.py, medidos do banco.
 -->
+<!--folha--><link rel="stylesheet" href="app.css"><!--/folha-->
 <style>
 :root{
-  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
-  --verde-fundo:#E6F2EA;
+  --marca:#F59E0B; --marca-esc:#B45309; --base:#1E293B;
+  --sobre-marca:#452006;
+  --marca-fundo:#E9ECEF;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
-  --azul:#257de0; --azul-escuro:#174f91; --azul-fundo:#E4EFFB;
-  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
-  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
-  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --azul:#1B5FAC; --azul-escuro:#174f91; --azul-fundo:#E4EFFB;
+  --bg:#F3F4F6; --surface:#FFFFFF; --surface-2:#EFF0F2;
+  --ink:#1E293B; --ink-2:#475569; --ink-3:#5B6676;
+  --rule:#E0E2E5; --rule-forte:#C6CACF;
   --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --r:18px; --r-sm:12px;
@@ -46,7 +48,7 @@ body{background:var(--bg); font-family:var(--body); color:var(--ink);
 .faixa{max-width:1040px; margin:0 auto; padding:0 26px}
 header{padding:54px 0 6px}
 .selo{font-family:var(--display); font-size:.78rem; font-weight:800;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--verde)}
+  letter-spacing:.14em; text-transform:uppercase; color:var(--marca-esc)}
 h1{font-family:var(--display); font-size:3rem; line-height:1.06;
   letter-spacing:-.03em; font-weight:800; margin:10px 0 10px}
 h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
@@ -68,7 +70,7 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
   background:var(--ink-3); border-radius:20px; padding:3px 11px}
 .gcab.reuniao .q{background:var(--laranja)}
 .gcab.vender .q{background:var(--ink-3)}
-.gcab.crescer .q{background:var(--azul)}
+.gcab.crescer .q{background:var(--azul-botao, #1B5FAC)}
 .gcab .s{font-size:.9rem; color:var(--ink-2)}
 
 .dec{background:var(--surface); border:1px solid var(--rule);
@@ -81,33 +83,33 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
 .ops{display:grid; gap:10px; grid-template-columns:1fr 1fr}
 .op{border:1px solid var(--rule); border-radius:var(--r-sm);
   padding:13px 16px; background:var(--surface-2)}
-.op.rec{background:var(--verde-fundo); border:2px solid var(--verde)}
+.op.rec{background:var(--marca-fundo); border:2px solid var(--marca-esc)}
 .op .t{font-family:var(--display); font-size:.97rem; line-height:1.25;
   margin-bottom:3px}
-.op.rec .t{color:var(--verde-escuro)}
+.op.rec .t{color:var(--base)}
 .op .c{font-size:.78rem; color:var(--ink-3); line-height:1.35;
   margin-bottom:6px}
 .op .p{font-size:.84rem; color:var(--ink-2); line-height:1.42}
 .op .marca{font-family:var(--display); font-size:.7rem; font-weight:800;
-  letter-spacing:.1em; text-transform:uppercase; color:#fff;
-  background:var(--verde); border-radius:20px; padding:2px 9px;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--sobre-marca, #452006);
+  background:var(--marca); border-radius:20px; padding:2px 9px;
   display:inline-block; margin-bottom:6px}
 /* SE NINGUÉM DECIDIR. Vermelho é para o que é urgente, e quase nada aqui
    é: pintar de vermelho uma linha que diz "não acontece nada" é alarme
    falso, e é a mesma norma que proíbe caveira e sirene no mapa. Verde
    quando nada acontece, âmbar quando o produto fica menor. */
 .sd{margin-top:13px; font-size:.86rem; color:var(--ink-2);
-  background:var(--verde-fundo); border-radius:var(--r-sm); padding:10px 14px}
-.sd b{font-family:var(--display); color:var(--verde)}
+  background:var(--marca-fundo); border-radius:var(--r-sm); padding:10px 14px}
+.sd b{font-family:var(--display); color:#9A4607}
 .sd.custa{background:#FCF4E0}
-.sd.custa b{color:#9A6B10}
+.sd.custa b{color:#7D5608}
 
 /* a barra de cobertura */
 .cob{display:flex; gap:2px; align-items:flex-end; height:92px;
   margin:18px 0 8px}
-.cob i{flex:1 1 0; background:var(--azul); border-radius:3px 3px 0 0;
+.cob i{flex:1 1 0; background:var(--azul-botao, #1B5FAC); border-radius:3px 3px 0 0;
   display:block; position:relative}
-.cob i.pior{background:var(--vermelho)} .cob i.melhor{background:var(--verde)}
+.cob i.pior{background:var(--vermelho)} .cob i.melhor{background:var(--marca-esc)}
 .cobleg{display:flex; justify-content:space-between; font-size:.78rem;
   color:var(--ink-2)}
 .cobleg b{font-family:var(--display)}
@@ -115,14 +117,15 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
 </style>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="index.html">Safe<i>Trip</i></a><nav><a href="index.html">O app</a><a href="maquete/redesenho.html">As telas</a><a href="mapa.html">O mapa de verdade</a><a href="ficha.html">A ficha</a><a href="lacunas.html">O que falta</a><a href="escuta.html">O que perguntam</a><a href="relatorio.html">O relatório</a><a href="maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 <div class="faixa">
 
 <header>
   <div class="selo">O que falta, e não é código</div>
   <h1>Treze decisões. Nenhuma trava o protótipo.</h1>
-  <p class="sub">Os catorze marcos de construção estão fechados. O que
-  sobrou não é uma lista de pendências atrasadas — é uma pauta de reunião,
-  e uma fila que só começa quando houver venda.</p>
+  <p class="sub">Os catorze marcos estão fechados. O que sobrou não é atraso: é pauta de reunião, e fila que começa na venda.</p>
   <div class="placar" id="placar"></div>
 </header>
 
@@ -145,7 +148,7 @@ h2{font-family:var(--display); font-size:1.55rem; line-height:1.16;
   <p style="font-size:.97rem; color:var(--ink-2); margin:7px 0 13px"
      id="ponte-p"></p>
   <a href="pauta.html" style="font-family:var(--display); font-size:.9rem;
-    text-decoration:none; color:#fff; background:var(--laranja);
+    text-decoration:none; color:#452006; background:var(--laranja);
     border-radius:20px; padding:8px 17px; display:inline-block">Ver a pauta
     da reuni&atilde;o &rarr;</a>
 </section>
@@ -171,7 +174,7 @@ var porGrupo = function(g){
    mais importante da página, e é contado, não digitado. */
 $("placar").innerHTML = [
   [D.decisoes.filter(function(d){ return d.grupo === "agora"; }).length,
-   "travam o prot&oacute;tipo hoje", "var(--verde)"],
+   "travam o prot&oacute;tipo hoje", "var(--marca-esc)"],
   [porGrupo("reuniao").length, "valem levar ao F&aacute;bio em janeiro",
    "var(--laranja)"],
   [D.decisoes.length - porGrupo("reuniao").length,

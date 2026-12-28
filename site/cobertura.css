@@ -13,7 +13,7 @@
 .cobertura .cabeca:hover{background:rgba(0,0,0,.03)}
 .cobertura .nome{font-weight:650; text-transform:capitalize; font-size:.86rem}
 .cobertura .prop{font-size:.73rem; color:var(--ink-3); white-space:nowrap}
-.cobertura .prop.tem{color:var(--verde); font-weight:650}
+.cobertura .prop.tem{color:#9A4607; font-weight:650}  /* 5,50:1 sobre o cinza da cobertura; var(--marca-esc) dava 4,28 */
 /* Fechado por omissão: 43 linhas abertas afogam o painel. A conta
    n/total fica visível mesmo fechado — é ela que carrega o argumento. */
 .cobertura .corpo{display:none; padding:0 .6rem .5rem}
@@ -28,10 +28,10 @@
 .cobertura .chip{display:inline-block; font-size:.62rem; text-transform:uppercase;
   letter-spacing:.04em; font-weight:700; padding:.1rem .33rem; border-radius:4px;
   margin-right:.35rem; vertical-align:1px; white-space:nowrap}
-.cobertura .chip.ok{background:var(--verde); color:#fff}
+.cobertura .chip.ok{background:var(--marca); color:var(--sobre-marca, #452006)}
 .cobertura .chip.falta{background:#fde9c8; color:#8a5a00}
 .cobertura .chip.relato{background:#e3e9f5; color:#30457a}
-.cobertura .chip.grao{background:#eceee9; color:var(--ink-2)}
+.cobertura .chip.grao{background:#EAEBED; color:var(--ink-2)}
 .cobertura .chip.nunca{background:#f6dcdc; color:#8c2b2b}
-.cobertura .chip.lacuna{background:#eceee9; color:var(--ink-2)}
-.cobertura .chip.na{background:#eceee9; color:var(--ink-3)}
+.cobertura .chip.lacuna{background:#EAEBED; color:var(--ink-2)}
+.cobertura .chip.na{background:#EAEBED; color:var(--ink-3)}

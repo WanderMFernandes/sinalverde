@@ -67,7 +67,7 @@ function telaInicio() {
       .conta div{flex:1;background:#fff;border:3px solid #E9EFE9;
         border-radius:17px;padding:10px;text-align:center}
       .conta b{display:block;font-size:24px;font-weight:900;line-height:1;
-        color:${M.C.verdeEscuro}}
+        color:${M.C.marcaEsc}}
       .conta span{display:block;font-size:11px;font-weight:800;
         color:${M.C.tinta2};margin-top:4px}
       .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -111,7 +111,7 @@ function telaOuroPreto() {
           String(jul.minima_media).replace(".", ",")}&nbsp;&deg;C.</div>
         <div class="fo">Open-Meteo &middot; normal de 2015&ndash;2024</div>
       </div></div>
-      <div class="ct verde"><div class="ic">${B.icone("bota")}</div><div class="tx">
+      <div class="ct marca"><div class="ic">${B.icone("bota")}</div><div class="tx">
         <div class="tt">Cal&ccedil;ado de sola de borracha</div>
         <div class="ds">P&eacute;-de-moleque o tempo todo, e escorrega de manh&atilde;.</div>
         <div class="fo">IPHAN &middot; per&iacute;metro tombado</div>
@@ -122,7 +122,7 @@ function telaOuroPreto() {
         <div class="fo">CNES &middot; Minist&eacute;rio da Sa&uacute;de</div>
       </div></div>
       <button class="bt">Ver tudo de Ouro Preto</button>
-      <div class="ct verde" style="margin-top:11px"><div class="ic">${
+      <div class="ct marca" style="margin-top:11px"><div class="ic">${
         B.icone("cruz")}</div><div class="tx">
         <div class="tt">Hospital 24 horas a 2,5 km</div>
         <div class="ds">Santa Casa de Miseric&oacute;rdia, da Pra&ccedil;a Tiradentes.</div>
@@ -167,13 +167,13 @@ function telaCusco() {
           sis.valores.raio}&nbsp;km.</div>
         <div class="fo">${nomeFonte(sis.fonte)} &middot; ${br(sis.fonte.data)}</div>
       </div></div>
-      <div class="ct verde"><div class="ic">${B.icone("cruz")}</div><div class="tx">
+      <div class="ct marca"><div class="ic">${B.icone("cruz")}</div><div class="tx">
         <div class="tt">Hospital a ${hosp.numero}&nbsp;${hosp.unidade}</div>
         <div class="ds">Pol&iacute;cia: <b>${pol.valores.telefone}</b>. Em linha reta &mdash; a subida muda a conta.</div>
         <div class="fo">${nomeFonte(hosp.fonte)}</div>
       </div></div>
       <button class="bt azul">As ${res.lacunas} coisas que faltam daqui</button>
-      <div class="ct verde" style="margin-top:11px"><div class="ic">${
+      <div class="ct marca" style="margin-top:11px"><div class="ic">${
         B.icone("onda")}</div><div class="tx">
         <div class="tt">${inc.numero}&deg; de inclina&ccedil;&atilde;o no centro</div>
         <div class="ds">Terreno quase plano onde voc&ecirc; fica.</div>
@@ -202,8 +202,8 @@ function telaLacunas() {
     miolo: `
       <div class="barra">
         <div class="top"><b>O que a gente tem daqui</b><span>5 de 5</span></div>
-        <div class="tr"><i style="width:100%;background:${M.C.verde}"></i></div>
-        <div class="leg"><span><s style="background:${M.C.verde}"></s>visto</span>
+        <div class="tr"><i style="width:100%;background:${M.C.marca}"></i></div>
+        <div class="leg"><span><s style="background:${M.C.marca}"></s>visto</span>
           <span><s style="background:${M.C.azul}"></s>lacuna declarada</span></div>
       </div>` +
       M.fala(`Completou. E <u>n&atilde;o quer dizer seguro</u> &mdash; ` +

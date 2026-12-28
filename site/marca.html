@@ -23,15 +23,17 @@
   "seguro" exceto sendo negada. A regra central está sendo quebrada pelo
   próprio nome do produto.
 -->
+<!--folha--><link rel="stylesheet" href="app.css"><!--/folha-->
 <style>
 :root{
-  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
-  --verde-fundo:#E6F2EA;
+  --marca:#F59E0B; --marca-esc:#B45309; --base:#1E293B;
+  --sobre-marca:#452006;
+  --marca-fundo:#E9ECEF;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
-  --azul:#257de0; --azul-fundo:#E4EFFB;
-  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
-  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
-  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --azul:#1B5FAC; --azul-fundo:#E4EFFB;
+  --bg:#F3F4F6; --surface:#FFFFFF; --surface-2:#EFF0F2;
+  --ink:#1E293B; --ink-2:#475569; --ink-3:#5B6676;
+  --rule:#E0E2E5; --rule-forte:#C6CACF;
   --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
@@ -43,7 +45,7 @@ body{background:var(--bg); font-family:var(--body); color:var(--ink);
 .faixa{max-width:1120px; margin:0 auto; padding:0 28px}
 header{padding:52px 0 26px}
 .selo{font-family:var(--display); font-size:.78rem; font-weight:800;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--verde)}
+  letter-spacing:.14em; text-transform:uppercase; color:var(--marca-esc)}
 h1{font-family:var(--display); font-size:2.9rem; line-height:1.07;
   letter-spacing:-.028em; font-weight:800; margin:10px 0 8px}
 h2{font-family:var(--display); font-size:1.75rem; line-height:1.14;
@@ -73,7 +75,7 @@ section{margin-top:46px}
 .crit{background:var(--surface); border:1px solid var(--rule);
   border-radius:var(--r-sm); padding:15px 17px}
 .crit .k{font-family:var(--display); font-size:1.5rem; font-weight:800;
-  color:var(--verde-claro); line-height:1}
+  color:var(--marca-esc, #B45309); line-height:1}
 .crit h3{margin:7px 0 3px; font-size:.97rem}
 .crit p{font-size:.83rem; color:var(--ink-2); line-height:1.38}
 
@@ -81,14 +83,14 @@ section{margin-top:46px}
 .props{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
 .prop{background:var(--surface); border:1px solid var(--rule);
   border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column}
-.prop.rec{border:2px solid var(--verde); box-shadow:0 14px 34px -22px rgba(20,61,43,.5)}
+.prop.rec{border:2px solid var(--marca-esc); box-shadow:0 14px 34px -22px rgba(20,61,43,.5)}
 .prop .topo{padding:26px 22px 20px; border-bottom:1px solid var(--rule);
   display:flex; align-items:center; justify-content:center; min-height:132px;
   background:var(--surface)}
 .prop .corpo{padding:17px 20px 20px; flex:1 1 auto; display:flex;
   flex-direction:column; gap:9px}
 .prop .sig,.prop>.corpo>p{flex:0 0 auto}
-.prop .fita{background:var(--verde); color:#fff; font-family:var(--display);
+.prop .fita{background:var(--marca); color:#FFFFFF; font-family:var(--display);
   font-size:.7rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase;
   padding:5px 20px; text-align:center}
 .prop p{font-size:.86rem; line-height:1.45; color:var(--ink-2)}
@@ -101,7 +103,7 @@ section{margin-top:46px}
 .linhas .s{flex:0 0 auto; width:15px; height:15px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:.69rem;
   font-weight:800; color:#fff; margin-top:1px; font-family:var(--display)}
-.linhas .ok .s{background:var(--verde)}
+.linhas .ok .s{background:var(--marca-esc)}
 .linhas .nao .s{background:var(--laranja)}
 
 /* o sistema: onde mora o número */
@@ -135,6 +137,9 @@ section{margin-top:46px}
 </style>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="index.html">Safe<i>Trip</i></a><nav><a href="index.html">O app</a><a href="maquete/redesenho.html">As telas</a><a href="mapa.html">O mapa de verdade</a><a href="ficha.html">A ficha</a><a href="lacunas.html">O que falta</a><a href="escuta.html">O que perguntam</a><a href="relatorio.html">O relatório</a><a href="maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 <div class="faixa">
 
 <div style="background:#FBEAEA;border-bottom:2px solid var(--vermelho);
@@ -174,17 +179,14 @@ section{margin-top:46px}
   que elimina quase tudo.</p>
   <div class="crits">
     <div class="crit"><div class="k">1</div><h3>Uma palavra</h3>
-      <p>Que não quebre em espanhol nem em inglês. Frase não vira logo nem
-      vira aplicativo.</p></div>
+      <p>Que não quebre em espanhol nem em inglês.</p></div>
     <div class="crit"><div class="k">2</div><h3>Não descritiva</h3>
       <p>“Safe Trip” descreve, e por isso é fraca e difícil de registrar no
       INPI.</p></div>
     <div class="crit"><div class="k">3</div><h3>Serve os três compradores</h3>
-      <p>Não pode soar frívola numa licitação de Defesa Civil nem técnica
-      demais para o turista.</p></div>
+      <p>Nem frívola na licitação, nem técnica demais para o turista.</p></div>
     <div class="crit"><div class="k">4</div><h3>Tem lugar para o número</h3>
-      <p>O produto <i>é</i> o número com fonte. Se a marca não o abriga, ela
-      briga com ele.</p></div>
+      <p>O produto <i>é</i> o número com fonte. A marca tem de abrigá-lo.</p></div>
   </div>
 </section>
 
@@ -235,7 +237,7 @@ section{margin-top:46px}
    -- e porque não promete nada: uma cota não diz se é bom ou ruim, diz onde
    está. */
 function cota(tam, cor){
-  var c = cor || "var(--verde)";
+  var c = cor || "var(--marca-esc)";
   // O TRIÂNGULO APONTA PARA BAIXO, e isso não é gosto: é a diferença entre
   // a marca de cota e o sinal de perigo.
   //
@@ -260,7 +262,7 @@ function cota(tam, cor){
 /* MARCO: o marco geodésico, o disco de bronze chumbado na pedra cuja
    posição e altitude são publicadas. O desenho é o disco visto de cima. */
 function marco(tam, cor){
-  var c = cor || "var(--verde)";
+  var c = cor || "var(--marca-esc)";
   return '<svg width="' + tam + '" height="' + (tam * 0.72) + '" ' +
     'viewBox="0 0 100 72" fill="none" aria-label="marco geodésico">' +
     '<circle cx="50" cy="33" r="26" stroke="' + c + '" stroke-width="7"/>' +
@@ -274,7 +276,7 @@ function marco(tam, cor){
 /* MIRA: a régua graduada que o topógrafo lê para achar a cota. O
    instrumento, em vez do resultado. */
 function mira(tam, cor){
-  var c = cor || "var(--verde)", h = "";
+  var c = cor || "var(--marca-esc)", h = "";
   for(var i = 0; i < 5; i++)
     h += '<path d="M30 ' + (13 + i * 11) + ' H' + (i % 2 ? 52 : 62) +
          '" stroke="' + c + '" stroke-width="6" stroke-linecap="round"/>';
@@ -292,7 +294,7 @@ function assina(nome, desenho, tam, cor){
     'px"><div style="display:flex">' + desenho(tam, cor) + '</div>' +
     '<div style="font-family:var(--display);font-weight:800;font-size:' +
     (tam * 0.46) + 'px;letter-spacing:-.045em;line-height:1;color:' +
-    (cor || "var(--verde-escuro)") + '">' + nome + '</div></div>';
+    (cor || "var(--base)") + '">' + nome + '</div></div>';
 }
 
 var PROPOSTAS = [
@@ -300,8 +302,8 @@ var PROPOSTAS = [
    sig: "<b>Cota</b> é a altura de um ponto em relação a uma referência. " +
         "É a palavra que o produto já usa no dado mais valioso que tem: " +
         "<i>o terreno está 4 m acima do que a simulação alcançou</i>.",
-   p: "Mesma palavra e mesmo sentido técnico em português e espanhol. Em " +
-      "inglês não significa nada — o que, para registro, é vantagem.",
+   p: "Mesmo sentido técnico em português e espanhol. Em inglês não " +
+      "significa nada.",
    pros: ["Quatro letras, uma palavra, nenhum som difícil",
           "Não julga: cota é medida, não veredito",
           "Soa séria em licitação e neutra para turista",
@@ -312,8 +314,8 @@ var PROPOSTAS = [
    sig: "<b>Marco</b> geodésico é o ponto cuja posição e altitude foram " +
         "medidas e <i>publicadas</i>. É exatamente o que o projeto faz com " +
         "um lugar.",
-   p: "Idêntico em português e espanhol; em inglês ecoa <i>landmark</i> e " +
-      "<i>benchmark</i> — que é o nome inglês desse mesmo marco.",
+   p: "Igual em português e espanhol; em inglês ecoa <i>landmark</i> " +
+      "e <i>benchmark</i>.",
    pros: ["Institucional sem ser frio: serve prefeitura",
           "Carrega a ideia de referência pública",
           "Som fácil nos três idiomas"],
@@ -323,8 +325,7 @@ var PROPOSTAS = [
    sig: "<b>Mira</b> é a régua graduada que o topógrafo lê para achar a " +
         "cota. O instrumento, em vez do resultado — e, em espanhol, também " +
         "o imperativo de <i>olhar</i>.",
-   p: "Quatro letras, vogal no fim, nenhum som que quebre em espanhol. Em " +
-      "inglês é pronunciável e vazio de sentido.",
+   p: "Quatro letras, vogal no fim, não quebra em espanhol.",
    pros: ["A mais curta e a mais fácil de falar",
           "Duplo sentido bom em espanhol: mira = olhe",
           "Visual forte e inconfundível"],
@@ -350,13 +351,13 @@ document.getElementById("props").innerHTML = PROPOSTAS.map(function(p){
    número que ela abriga -- que é a tese do sistema visual. */
 var USOS = [
   {rot: "no aplicativo", html:
-    '<div style="width:186px;border:9px solid #1A2420;border-radius:26px;' +
+    '<div style="width:186px;border:9px solid #1D1F21;border-radius:26px;' +
     'overflow:hidden;background:var(--bg)">' +
     '<div style="padding:13px 13px 9px">' + assina("COTA", cota, 34) + '</div>' +
-    '<div style="background:var(--verde-fundo);border-top:1px solid var(--rule);' +
+    '<div style="background:var(--marca-fundo);border-top:1px solid var(--rule);' +
     'padding:13px">' +
     '<div style="font-family:var(--display);font-size:2.1rem;font-weight:800;' +
-    'color:var(--verde-escuro);line-height:1">+4 m</div>' +
+    'color:var(--base);line-height:1">+4 m</div>' +
     '<div style="font-size:.68rem;color:var(--ink-2);line-height:1.3;' +
     'margin-top:3px">acima do ponto mais próximo que a simulação oficial ' +
     'alcançou</div></div>' +
@@ -374,11 +375,11 @@ var USOS = [
     'font-weight:800;line-height:1.2;margin-bottom:7px">Antônio Pereira</div>' +
     '<div style="display:flex;gap:11px">' +
     '<div><div style="font-family:var(--display);font-size:1.3rem;' +
-    'font-weight:800;color:var(--verde-escuro);line-height:1">15</div>' +
+    'font-weight:800;color:var(--base);line-height:1">15</div>' +
     '<div style="font-size:.69rem;color:var(--ink-2);line-height:1.25">' +
     'oficial e de campo</div></div>' +
     '<div><div style="font-family:var(--display);font-size:1.3rem;' +
-    'font-weight:800;color:var(--azul);line-height:1">8</div>' +
+    'font-weight:800;color:#1B5FAC;line-height:1">8</div>' +
     '<div style="font-size:.69rem;color:var(--ink-2);line-height:1.25">' +
     'ainda não sabemos</div></div></div></div>'},
 
@@ -386,14 +387,14 @@ var USOS = [
     '<div style="width:196px;background:#fff;border:1px solid var(--rule);' +
     'border-radius:4px;padding:16px 15px;font-size:.69rem;color:var(--ink-2);' +
     'box-shadow:0 10px 24px -16px rgba(20,61,43,.5)">' +
-    '<div style="border-bottom:2px solid var(--verde-escuro);' +
+    '<div style="border-bottom:2px solid var(--base);' +
     'padding-bottom:9px;margin-bottom:10px">' +
-    assina("COTA", cota, 23, "var(--verde-escuro)") + '</div>' +
+    assina("COTA", cota, 23, "var(--base)") + '</div>' +
     '<div style="font-family:var(--display);font-size:.68rem;' +
     'color:var(--ink);margin-bottom:7px">LEVANTAMENTO DE LACUNAS</div>' +
     '<div style="line-height:1.55">Município de Mariana — MG<br>' +
     'Categorias avaliadas: 10<br>Afirmações com fonte: 15<br>' +
-    '<b style="color:var(--azul)">Lacunas declaradas: 8</b></div>' +
+    '<b style="color:#1B5FAC">Lacunas declaradas: 8</b></div>' +
     '<div style="margin-top:10px;padding-top:8px;border-top:1px solid ' +
     'var(--rule);font-size:.69rem;color:var(--ink-3)">Cada item traz órgão, ' +
     'documento e data de leitura.</div></div>'}
@@ -403,8 +404,8 @@ document.getElementById("sistema").innerHTML = USOS.map(function(u){
     '<div class="quadro">' + u.html + '</div></div>'; }).join("");
 
 var CORES = [
-  ["#1B7A43", "Verde", "sabido e endereçado", 0],
-  ["#257de0", "Azul", "a lacuna — calmo de propósito", 0],
+  ["#B45309", "Verde", "sabido e endereçado", 0],
+  ["#1B5FAC", "Azul", "a lacuna — calmo de propósito", 0],
   ["#F5C542", "Âmbar", "atenção na hora, não medo antes", 1],
   ["#E03131", "Vermelho", "só o genuinamente urgente", 0]
 ];

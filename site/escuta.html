@@ -31,15 +31,17 @@
   autocomplete: sondando "mariana mg é", a terceira sugestão é "mariana mg
   desastre". A escuta achou a pergunta; a captação já tinha a resposta.
 -->
+<!--folha--><link rel="stylesheet" href="app.css"><!--/folha-->
 <style>
 :root{
-  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
-  --verde-fundo:#E6F2EA;
+  --marca:#F59E0B; --marca-esc:#B45309; --base:#1E293B;
+  --sobre-marca:#452006;
+  --marca-fundo:#E9ECEF;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
-  --azul:#257de0; --azul-escuro:#174f91; --azul-fundo:#E4EFFB;
-  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
-  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
-  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --azul:#1B5FAC; --azul-escuro:#174f91; --azul-fundo:#E4EFFB;
+  --bg:#F3F4F6; --surface:#FFFFFF; --surface-2:#EFF0F2;
+  --ink:#1E293B; --ink-2:#475569; --ink-3:#5B6676;
+  --rule:#E0E2E5; --rule-forte:#C6CACF;
   --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
@@ -51,7 +53,7 @@ body{background:var(--bg); font-family:var(--body); color:var(--ink);
 .faixa{max-width:1080px; margin:0 auto; padding:0 26px}
 header{padding:54px 0 6px}
 .selo{font-family:var(--display); font-size:.78rem; font-weight:800;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--laranja)}
+  letter-spacing:.14em; text-transform:uppercase; color:#9A4607}
 h1{font-family:var(--display); font-size:3rem; line-height:1.06;
   letter-spacing:-.03em; font-weight:800; margin:10px 0 10px}
 h2{font-family:var(--display); font-size:1.7rem; line-height:1.14;
@@ -62,8 +64,8 @@ section{margin-top:44px}
 
 .placar{display:flex; gap:38px; flex-wrap:wrap; margin:26px 0 8px}
 .placar .n{font-family:var(--display); font-size:3.4rem; font-weight:800;
-  line-height:.95; letter-spacing:-.035em; color:var(--laranja)}
-.placar .n.v{color:var(--verde)} .placar .n.a{color:var(--azul)}
+  line-height:.95; letter-spacing:-.035em; color:#9A4607}
+.placar .n.v{color:var(--marca-esc)} .placar .n.a{color:#1B5FAC}
 .placar .r{font-size:.9rem; color:var(--ink-2); max-width:20ch; margin-top:5px;
   line-height:1.32}
 
@@ -75,11 +77,11 @@ section{margin-top:44px}
 .par.sem{grid-template-columns:1fr 1fr}
 .lado{padding:18px 22px}
 .lado.p{border-right:1px solid var(--rule); background:#FFFBF2}
-.lado.r{background:var(--verde-fundo)}
+.lado.r{background:var(--marca-fundo)}
 .lado.r.vazio{background:var(--azul-fundo)}
 .et{font-family:var(--display); font-size:.68rem; font-weight:800;
   letter-spacing:.11em; text-transform:uppercase; margin-bottom:8px}
-.lado.p .et{color:#8A5A12} .lado.r .et{color:var(--verde-escuro)}
+.lado.p .et{color:#8A5A12} .lado.r .et{color:var(--base)}
 .lado.r.vazio .et{color:var(--azul-escuro)}
 .frase{font-family:var(--display); font-size:1.18rem; line-height:1.28;
   letter-spacing:-.015em}
@@ -93,7 +95,7 @@ section{margin-top:44px}
   font-weight:800; letter-spacing:.08em; text-transform:uppercase;
   padding:2px 8px; border-radius:20px; background:var(--surface-2);
   color:var(--ink-2); margin-left:7px; vertical-align:middle}
-.tag.d{background:var(--laranja); color:#fff}
+.tag.d{background:var(--laranja); color:#452006}
 
 /* a fila de lugares */
 .fila{display:grid; grid-template-columns:repeat(3,1fr); gap:13px}
@@ -104,7 +106,7 @@ section{margin-top:44px}
 .lug .bar{height:8px; border-radius:4px; background:var(--surface-2);
   margin:10px 0 7px; overflow:hidden; display:flex}
 .lug .bar i{display:block; height:100%}
-.lug .bar .ok{background:var(--verde)} .lug .bar .no{background:var(--azul)}
+.lug .bar .ok{background:var(--marca-esc)} .lug .bar .no{background:var(--azul-botao, #1B5FAC)}
 .lug p{font-size:.78rem; color:var(--ink-2); line-height:1.4}
 
 /* o que não se faz */
@@ -115,12 +117,12 @@ section{margin-top:44px}
 .nao .c b{font-family:var(--display); font-size:.9rem}
 .nao .c p{font-size:.8rem; color:var(--ink-2); line-height:1.4; margin-top:3px}
 
-.trava{background:var(--surface); border:2px solid var(--verde);
+.trava{background:var(--surface); border:2px solid var(--marca-esc);
   border-radius:var(--r); padding:21px 25px}
-.trava h3{color:var(--verde-escuro); margin-bottom:6px}
+.trava h3{color:var(--base); margin-bottom:6px}
 .trava p{font-size:.94rem; line-height:1.5; color:var(--ink-2)}
 .trava code{font-family:var(--mono); font-size:.85rem;
-  background:var(--verde-fundo); padding:1px 6px; border-radius:5px}
+  background:var(--marca-fundo); padding:1px 6px; border-radius:5px}
 @media (max-width:860px){
   .par, .nao{grid-template-columns:1fr}
   .lado.p{border-right:0; border-bottom:1px solid var(--rule)}
@@ -130,6 +132,9 @@ section{margin-top:44px}
 </style>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="index.html">Safe<i>Trip</i></a><nav><a href="index.html">O app</a><a href="maquete/redesenho.html">As telas</a><a href="mapa.html">O mapa de verdade</a><a href="ficha.html">A ficha</a><a href="lacunas.html">O que falta</a><a href="escuta.html" aria-current="page">O que perguntam</a><a href="relatorio.html">O relatório</a><a href="maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 <div class="faixa">
 
 <header>
@@ -162,10 +167,8 @@ section{margin-top:44px}
     <code>nivel</code>. Ela escreve <code>nota</code> e cria
     <code>lacuna</code> — e o script <b>para</b> se algum dia alguém
     acrescentar o campo proibido.</p>
-    <p style="margin-top:9px">O motivo não é pudor: um feed sobre segurança
-    de bairro <b>é um mapa de crime construído por boato</b>. Publicar “a rua
-    X é perigosa porque três pessoas postaram” seria virar exatamente o
-    problema que este projeto nasceu para resolver. Rede social é fonte de
+    <p style="margin-top:9px">Um feed sobre segurança de bairro
+    <b>é mapa de crime feito de boato</b>. Rede social é fonte de
     <b>pergunta</b>, nunca de resposta.</p>
   </div>
 </section>
@@ -176,18 +179,15 @@ section{margin-top:44px}
   “varrer as redes” não é alcançável de forma legítima. Dizemos quais.</p>
   <div class="nao" id="fechadas"></div>
   <p class="sub" style="margin-top:15px">Os canais fechados entram por outra
-  porta: a <a href="lacunas.html" style="color:var(--azul)">caixa de
+  porta: a <a href="lacunas.html" style="color:#1B5FAC">caixa de
   contribuição</a>, onde quem sabe nos conta. O canal fechado vira motivo
   para a pessoa falar com a gente.</p>
 </section>
 
 <section>
   <h2>Descoberta contra confirmação</h2>
-  <p class="sub">Sondar <i>“mariana rompimento”</i> e receber <i>“rompimento
-  da barragem de mariana”</i> não descobre medo nenhum — <b>confirma o
-  meu</b>. Só o prefixo que não carrega palavra de risco traz o que as
-  pessoas realmente perguntam. As pautas marcadas
-  <span class="tag d">descoberta</span> vieram desses.</p>
+  <p class="sub">Sondar <i>“mariana rompimento”</i> e receber <i>“rompimento da barragem de mariana”</i> não descobre medo: <b>confirma o meu</b>. Só o prefixo sem risco traz as
+  <span class="tag d">descoberta</span>.</p>
 </section>
 
 </div>

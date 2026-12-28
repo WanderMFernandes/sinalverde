@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sinal Verde · a ideia</title>
+<title>A ideia, em dez telas</title>
 <!--
   A APRESENTAÇÃO, REFEITA EM TELAS.
 
@@ -23,10 +23,11 @@
   NENHUM NÚMERO DIGITADO: tudo vem de dados/placar.js e dados/decisoes.js.
 -->
 <link rel="stylesheet" href="maquete/base.css">
+<!--folha--><link rel="stylesheet" href="app.css"><!--/folha-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:#0E2B1D;font-family:var(--body);color:#fff;
+body{background:#1E293B;font-family:var(--body);color:#fff;
   -webkit-font-smoothing:antialiased}
 
 /* Cada bloco é uma tela: altura cheia, uma ideia. */
@@ -38,12 +39,12 @@ body{background:#0E2B1D;font-family:var(--body);color:#fff;
 .t.so > .in{grid-template-columns:1fr;max-width:860px}
 
 .num{font-family:var(--display);font-size:12px;letter-spacing:.22em;
-  text-transform:uppercase;color:#4FBF7F;margin-bottom:14px}
+  text-transform:uppercase;color:#FBBF24;margin-bottom:14px}
 h1{font-family:var(--display);font-size:clamp(34px,5.6vw,62px);
   line-height:1.03;letter-spacing:-.035em}
 h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
   line-height:1.07;letter-spacing:-.03em}
-.diz{font-size:clamp(16px,1.6vw,20px);line-height:1.45;color:#BFD6C6;
+.diz{font-size:clamp(16px,1.6vw,20px);line-height:1.45;color:#C6CACF;
   margin-top:16px;max-width:30ch}
 .t.so .diz{max-width:46ch;margin-left:auto;margin-right:auto}
 
@@ -62,8 +63,8 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 .t.so .nums{justify-content:center}
 .nums div b{display:block;font-family:var(--display);
   font-size:clamp(40px,5.4vw,66px);line-height:.92;letter-spacing:-.04em;
-  color:#4FBF7F}
-.nums div span{display:block;font-size:13px;color:#8FB49D;margin-top:7px;
+  color:#B45309}
+.nums div span{display:block;font-size:13px;color:#5B6676;margin-top:7px;
   max-width:15ch;line-height:1.3}
 
 /* a barra dos três níveis */
@@ -71,12 +72,12 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 .niveis div{display:flex;align-items:center;gap:14px;margin-bottom:11px}
 .niveis i{flex:0 0 auto;width:44px;height:44px;border-radius:12px;
   display:flex;align-items:center;justify-content:center;font-style:normal;
-  font-family:var(--display);font-size:19px;color:#0E2B1D}
+  font-family:var(--display);font-size:19px;color:#452006}
 .niveis div:nth-child(1) i{background:#BFE0F2}
-.niveis div:nth-child(2) i{background:#4FBF7F}
+.niveis div:nth-child(2) i{background:#F59E0B}
 .niveis div:nth-child(3) i{background:#F5C542}
 .niveis b{font-family:var(--display);font-size:17px;display:block}
-.niveis span{font-size:13.5px;color:#8FB49D;display:block;margin-top:2px}
+.niveis span{font-size:13.5px;color:#C6CACF;display:block;margin-top:2px}
 
 /* a tabela de concorrentes, visual */
 /* As quatro colunas de texto não encolhem abaixo de 343px, e num
@@ -90,31 +91,31 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 .conc{width:100%;min-width:330px;border-collapse:collapse;font-size:14px}
 .conc th,.conc td{padding:11px 10px;text-align:left;
   border-bottom:1px solid rgba(255,255,255,.1)}
-.conc th{font-family:var(--display);font-size:12px;color:#8FB49D;
+.conc th{font-family:var(--display);font-size:12px;color:#C6CACF;
   text-transform:uppercase;letter-spacing:.07em}
-.conc .sim{color:#4FBF7F;font-weight:700}
-.conc .nao{color:#5A7A66}
+.conc .sim{color:#FBBF24;font-weight:700}
+.conc .nao{color:#C6CACF}
 .conc tr.nos{background:rgba(79,191,127,.13)}
 .conc tr.nos td{color:#fff;font-weight:600}
 
-.claro{background:#F2F7F2;color:var(--ink)}
-.claro h2{color:var(--verde-escuro)}
+.claro{background:#F3F4F6;color:var(--ink)}
+.claro h2{color:var(--marca-esc)}
 .claro .diz{color:var(--ink-2)}
-.claro .num{color:var(--verde)}
-.claro .nums div b{color:var(--verde)}
+.claro .num{color:var(--marca-esc, #B45309)}
+.claro .nums div b{color:var(--marca-esc, #B45309)}
 .claro .nums div span{color:var(--ink-2)}
 
 .bt{display:inline-block;margin-top:26px;font-family:var(--display);
-  font-size:15px;text-decoration:none;color:#0E2B1D;background:#4FBF7F;
+  font-size:15px;text-decoration:none;color:#452006;background:#F59E0B;
   border-radius:24px;padding:12px 24px}
-.bt.g{background:#143D2B;color:#fff}
+.bt.g{background:#1E293B;color:#fff}
 .links{display:flex;gap:11px;flex-wrap:wrap;margin-top:24px}
 .t.so .links{justify-content:center}
 .links a{font-family:var(--display);font-size:14px;text-decoration:none;
-  color:#BFD6C6;border:1px solid rgba(255,255,255,.25);border-radius:22px;
+  color:#D7DBE0;border:1px solid rgba(255,255,255,.25);border-radius:22px;
   padding:9px 17px}
 .links a:hover{background:rgba(255,255,255,.1);color:#fff}
-.claro .links a{color:var(--verde-escuro);border-color:var(--rule-forte)}
+.claro .links a{color:var(--marca-esc);border-color:var(--rule-forte)}
 
 @media (max-width:860px){
   .t > .in{grid-template-columns:1fr;gap:30px}
@@ -135,14 +136,17 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 <script src="ampliar.js" defer></script>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="index.html">Safe<i>Trip</i></a><nav><a href="index.html">O app</a><a href="maquete/redesenho.html">As telas</a><a href="mapa.html">O mapa de verdade</a><a href="ficha.html">A ficha</a><a href="lacunas.html">O que falta</a><a href="escuta.html">O que perguntam</a><a href="relatorio.html">O relatório</a><a href="maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 
 <!-- 1 ............................................... a capa -->
 <section class="t">
   <div class="in">
     <div>
-      <div class="num">Sinal Verde</div>
+      <div class="num">O app</div>
       <h1>O que você precisa saber antes de chegar.</h1>
-      <p class="diz">Mapa de risco e ficha de lugar, com <b>fonte em cada
+      <p class="diz">Com <b>fonte em cada
         número</b> — e com o que ninguém sabe dito na tela.</p>
       <div class="links">
         <a href="maquete/index.html">Ver as telas &rarr;</a>
@@ -150,8 +154,8 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
       </div>
     </div>
     <div class="duo">
-      <img class="fone" src="maquete/telas/03-cartao-ouro-preto.png" alt="O cartão de Ouro Preto: o selo verde e cinco riscos, cada um com a sua resposta.">
-      <img class="fone" src="maquete/telas/16-onde-estao-as-barragens.png" alt="As três barragens de Antônio Pereira, cada mancha na sua cor, e onde você está.">
+      <img class="fone" src="maquete/telas-novas/n2-ouro-preto.png" alt="O cartão de Ouro Preto: o selo do bicho e cinco riscos, cada um com a sua resposta.">
+      <img class="fone" src="maquete/telas-novas/n25-as-barragens.png" alt="As três barragens de Antônio Pereira, cada mancha na sua cor, e onde você está.">
     </div>
   </div>
 </section>
@@ -162,22 +166,21 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
     <div>
       <div class="num">O problema</div>
       <h2>A informação existe. Está numa placa na areia.</h2>
-      <p class="diz">Oficial, pública, e no lugar errado: numa planilha da
-        ANM, num PDF de 300 páginas, numa placa que ninguém lê.</p>
+      <p class="diz">Oficial, pública e no lugar errado: planilha, PDF de 300 páginas, placa.</p>
     </div>
-    <img class="fone" src="maquete/telas/08-mapa-praia-boa-viagem.png" alt="Mapa da praia de Boa Viagem: a faixa protegida pelos recifes e a área além deles.">
+    <img class="fone" src="maquete/telas-novas/n36-mapa-praia.png" alt="Mapa da praia de Boa Viagem: a faixa protegida pelos recifes e a área além deles.">
   </div>
 </section>
 
 <!-- 3 ............................................... a resposta -->
 <section class="t">
   <div class="in">
-    <img class="fone" src="maquete/telas/13-manual-cobra.png" alt="Manual de picada de cobra: os passos do Ministério da Saúde e o bloco do que nunca fazer.">
+    <img class="fone" src="maquete/telas-novas/n20-manual-cobra.png" alt="Manual de picada de cobra: os passos do Ministério da Saúde e o bloco do que nunca fazer.">
     <div>
       <div class="num">A resposta</div>
       <h2>Todo risco na tela carrega o que fazer.</h2>
-      <p class="diz">Risco sem resposta é susto. Cada passo sai de fonte
-        oficial, citada ali mesmo.</p>
+      <p class="diz">Risco sem resposta é susto. Cada passo sai de
+        fonte oficial, citada.</p>
     </div>
   </div>
 </section>
@@ -193,8 +196,8 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
       <div class="nums" id="n-lacuna"></div>
     </div>
     <div class="duo">
-      <img class="fone" src="maquete/telas/29-o-que-falta.png" alt="A tela que lista o que não sabemos do lugar e quem, ali, poderia responder.">
-      <img class="fone" src="maquete/telas/28-o-que-procuram.png" alt="O que as pessoas procuram sobre o lugar, e o que o banco responde com fonte.">
+      <img class="fone" src="maquete/telas-novas/n33-o-que-falta.png" alt="A tela que lista o que não sabemos do lugar e quem, ali, poderia responder.">
+      <img class="fone" src="maquete/telas-novas/n32-o-que-perguntam.png" alt="O que as pessoas procuram sobre o lugar, e o que o banco responde com fonte.">
     </div>
   </div>
 </section>
@@ -216,7 +219,7 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
           <span>o que a gente foi lá conferir, ou alguém dali respondeu</span></div></div>
       </div>
     </div>
-    <img class="fone" src="maquete/telas/17-o-que-sabemos-daqui.png" alt="A tela que mostra o que sabemos do lugar, separado por nível de cobertura.">
+    <img class="fone" src="maquete/telas-novas/n24-o-que-sabemos.png" alt="A tela que mostra o que sabemos do lugar, separado por nível de cobertura.">
   </div>
 </section>
 
@@ -261,12 +264,12 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 <!-- 8 ............................................... o que se vende -->
 <section class="t claro">
   <div class="in">
-    <img class="fone" src="maquete/telas/30-a-ficha-impressa.png" alt="A ficha de viagem que imprime em quatro folhas e funciona sem internet.">
+    <img class="fone" src="maquete/telas-novas/n12-ficha-papel.png" alt="A ficha de viagem que imprime em quatro folhas e funciona sem internet.">
     <div>
       <div class="num">O modelo</div>
       <h2>Grátis para quem lê.<br>Pago por quem é obrigado a informar.</h2>
-      <p class="diz">A ficha de viagem imprime e funciona sem internet. E
-        <b>recusa a venda</b> onde a gente sabe pouco demais.</p>
+      <p class="diz">Imprime e funciona sem internet. E <b>recusa a
+        venda</b> onde sabemos pouco.</p>
       <a class="bt g" href="relatorio-pago.html">Ver a ficha &rarr;</a>
     </div>
   </div>
@@ -278,11 +281,10 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
     <div>
       <div class="num">O outro comprador</div>
       <h2>A mesma informação vira aula.</h2>
-      <p class="diz">Desmonta um boato real passo a passo, com a norma do
-        Ministério da Saúde em cada elo.</p>
+      <p class="diz">Desmonta um boato real, com a norma do Ministério em cada elo.</p>
       <a class="bt" href="aula/esquistossomose.html">Ver a aula &rarr;</a>
     </div>
-    <img class="fone" src="maquete/telas/26-a-aula.png" alt="A tela da aula, que desmonta um boato com a norma do Ministério da Saúde.">
+    <img class="fone" src="maquete/telas-novas/n11-aula.png" alt="A tela da aula, que desmonta um boato com a norma do Ministério da Saúde.">
   </div>
 </section>
 

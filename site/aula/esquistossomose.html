@@ -31,23 +31,25 @@
   seria ensinar a criança a reconhecer o animal errado, e é o tipo de erro
   que uma aula espalha em vez de corrigir.
 -->
+<!--folha--><link rel="stylesheet" href="../app.css"><!--/folha-->
 <style>
 :root{
-  --verde:#1B7A43; --verde-escuro:#143D2B; --verde-claro:#4FBF7F;
-  --verde-fundo:#E6F2EA;
+  --marca:#F59E0B; --marca-esc:#B45309; --base:#1E293B;
+  --sobre-marca:#452006;
+  --marca-fundo:#FEF6E4;
   --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
-  --azul:#257de0; --azul-fundo:#E4EFFB;
+  --azul:#1B5FAC; --azul-fundo:#E4EFFB;
   --areia:#F2E3C6; --agua:#BFE0F2; --agua-funda:#7FC0E3;
-  --bg:#F2F7F2; --surface:#FFFFFF; --surface-2:#EDF4EE;
-  --ink:#143D2B; --ink-2:#44604F; --ink-3:#8AA092;
-  --rule:#DCE9DF; --rule-forte:#BFD6C6;
+  --bg:#F3F4F6; --surface:#FFFFFF; --surface-2:#EFF0F2;
+  --ink:#1E293B; --ink-2:#475569; --ink-3:#5B6676;
+  --rule:#E0E2E5; --rule-forte:#C6CACF;
   --display:"Segoe UI Semibold",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --serif:Georgia,"Times New Roman",serif;
   --r:18px; --r-sm:12px;
 }
 *{box-sizing:border-box; margin:0; padding:0}
-body{background:#0E1A14; font-family:var(--body); color:var(--ink);
+body{background:#111417; font-family:var(--body); color:var(--ink);
   min-height:100vh; display:flex; flex-direction:column; align-items:center;
   justify-content:center; padding:18px; gap:14px}
 
@@ -59,7 +61,7 @@ body{background:#0E1A14; font-family:var(--body); color:var(--ink);
   flex-direction:column}
 .tela.on{display:flex}
 .selo{font-family:var(--display); font-size:.82rem; font-weight:800;
-  letter-spacing:.13em; text-transform:uppercase; color:var(--verde);
+  letter-spacing:.13em; text-transform:uppercase; color:var(--marca-esc);
   margin-bottom:14px; flex:0 0 auto}
 .selo.azul{color:var(--azul)}
 h1{font-family:var(--display); font-size:3.1rem; line-height:1.08;
@@ -74,7 +76,7 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
 .cita{font-family:var(--serif); font-style:italic; font-size:.95rem;
   line-height:1.5; color:var(--ink-2); border-left:3px solid var(--rule-forte);
   padding-left:14px; max-width:78ch}
-.cita b{font-style:normal; font-family:var(--display); color:var(--verde)}
+.cita b{font-style:normal; font-family:var(--display); color:var(--marca-esc)}
 .de{font-size:.76rem; color:var(--ink-3); margin-top:5px;
   font-family:var(--display); letter-spacing:.02em}
 
@@ -86,7 +88,7 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
 
 /* TELA 2 -- a palavra que desarma */
 .palavrao{font-family:var(--display); font-size:4.4rem; font-weight:800;
-  color:var(--verde); letter-spacing:-.03em; line-height:1}
+  color:var(--marca-esc); letter-spacing:-.03em; line-height:1}
 
 /* TELA 3 e 4 -- a corrente */
 .corrente{display:flex; align-items:stretch; gap:0; width:100%}
@@ -95,8 +97,8 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
   position:relative; transition:opacity .25s, filter .25s, border-color .25s;
   display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0}
 .elo .n{position:absolute; top:-11px; left:50%; transform:translateX(-50%);
-  width:23px; height:23px; border-radius:50%; background:var(--verde);
-  color:#fff; font-family:var(--display); font-size:.76rem; font-weight:800;
+  width:23px; height:23px; border-radius:50%; background:var(--marca);
+  color:var(--sobre-marca, #452006); font-family:var(--display); font-size:.76rem; font-weight:800;
   display:flex; align-items:center; justify-content:center}
 .elo h3{font-family:var(--display); font-size:.93rem; line-height:1.22;
   font-weight:800}
@@ -104,19 +106,19 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
 .liga{flex:0 0 26px; display:flex; align-items:center; justify-content:center;
   color:var(--rule-forte)}
 .clicavel .elo{cursor:pointer}
-.clicavel .elo:hover{border-color:var(--verde)}
+.clicavel .elo:hover{border-color:var(--marca-esc)}
 /* o elo quebrado, e tudo o que vem depois dele, apaga */
 .elo.morto{opacity:.26; filter:grayscale(1)}
 .elo.morto .n{background:var(--ink-3)}
 .liga.morta{opacity:.2}
 .veredito{margin-top:18px; min-height:76px; display:flex; align-items:center;
   justify-content:center}
-.veredito .caixa{background:var(--verde-fundo); border:2px solid var(--verde);
+.veredito .caixa{background:var(--marca-fundo); border:2px solid var(--marca-esc);
   border-radius:var(--r-sm); padding:13px 22px; max-width:74ch;
   display:flex; gap:14px; align-items:center}
 .veredito .caixa.neutro{background:var(--surface-2); border-color:var(--rule-forte)}
-.veredito b{font-family:var(--display); font-size:1.12rem; color:var(--verde-escuro)}
-.veredito .cita{border-left-color:var(--verde-claro); font-size:.84rem;
+.veredito b{font-family:var(--display); font-size:1.12rem; color:var(--base)}
+.veredito .cita{border-left-color:var(--marca-esc, #B45309); font-size:.84rem;
   padding-left:11px; max-width:52ch}
 
 /* TELA 6 -- as barras */
@@ -124,16 +126,16 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
   max-height:300px; width:100%}
 .bcol{flex:1 1 0; display:flex; flex-direction:column; align-items:center;
   gap:5px; min-width:0}
-.bcol .b{width:100%; background:var(--verde); border-radius:4px 4px 0 0;
+.bcol .b{width:100%; background:var(--marca-esc); border-radius:4px 4px 0 0;
   min-height:2px; position:relative}
 .bcol .b.zero{background:var(--rule); min-height:3px}
 .bcol .v{font-family:var(--display); font-size:.78rem; font-weight:800;
-  color:var(--verde-escuro)}
+  color:var(--base)}
 .bcol .a{font-size:.66rem; color:var(--ink-3); writing-mode:vertical-rl;
   letter-spacing:.02em}
 .placar{display:flex; gap:34px; margin-bottom:6px; align-items:flex-end}
 .placar .n{font-family:var(--display); font-size:3rem; font-weight:800;
-  line-height:1; color:var(--verde-escuro)}
+  line-height:1; color:var(--base)}
 .placar .n.cinza{color:var(--ink-3)}
 .placar .r{font-size:.84rem; color:var(--ink-2); line-height:1.3; max-width:22ch}
 
@@ -144,15 +146,15 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
 .potes{display:flex; gap:22px; align-items:stretch; width:100%}
 .pote{flex:1 1 0; border-radius:var(--r); padding:20px 22px; display:flex;
   flex-direction:column; gap:9px; border:2px solid}
-.pote.lido{background:var(--verde-fundo); border-color:var(--verde)}
+.pote.lido{background:var(--marca-fundo); border-color:var(--marca-esc)}
 .pote.naolido{background:var(--azul-fundo); border-color:var(--azul)}
 .pote .et{font-family:var(--display); font-size:.74rem; font-weight:800;
   letter-spacing:.12em; text-transform:uppercase}
-.pote.lido .et{color:var(--verde)}
+.pote.lido .et{color:var(--marca-esc)}
 .pote.naolido .et{color:var(--azul)}
 .pote .gr{font-family:var(--display); font-size:3.4rem; font-weight:800;
   line-height:1; letter-spacing:-.03em}
-.pote.lido .gr{color:var(--verde-escuro)}
+.pote.lido .gr{color:var(--base)}
 .pote.naolido .gr{color:#174f91}
 .pote h3{font-family:var(--display); font-size:1.12rem; line-height:1.25}
 .pote p{font-size:.88rem; line-height:1.4; color:var(--ink-2)}
@@ -166,7 +168,7 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
   border-radius:var(--r-sm); padding:15px 17px; display:flex; gap:14px;
   align-items:flex-start}
 .passo .ic{flex:0 0 auto; width:46px; height:46px; border-radius:11px;
-  background:var(--verde-fundo); display:flex; align-items:center;
+  background:var(--marca-fundo); display:flex; align-items:center;
   justify-content:center}
 .passo h3{font-family:var(--display); font-size:1.02rem; line-height:1.22;
   margin-bottom:3px}
@@ -177,27 +179,27 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
 /* TELA 9 -- as fontes */
 .fontes{font-size:.88rem; line-height:1.6; color:var(--ink-2)}
 .fontes b{font-family:var(--display); color:var(--ink)}
-.fontes a{color:var(--verde); word-break:break-all}
+.fontes a{color:var(--marca-esc); word-break:break-all}
 
 /* o rodapé que toda peça de saúde carrega (docs/44) */
 .rodape{position:absolute; left:54px; right:54px; bottom:15px;
   font-size:.74rem; color:var(--ink-3); display:flex;
   justify-content:space-between; align-items:center; gap:14px;
   border-top:1px solid var(--rule); padding-top:9px}
-.rodape b{color:var(--verde); font-family:var(--display)}
+.rodape b{color:var(--marca-esc); font-family:var(--display)}
 .tela{padding-bottom:62px}
 
 /* a navegação */
 #barra{width:min(1180px,100%); display:flex; align-items:center; gap:13px;
-  color:#CFE0D4; font-size:.84rem; font-family:var(--display)}
+  color:#D4D7DB; font-size:.84rem; font-family:var(--display)}
 #pontos{display:flex; gap:6px; flex:1 1 auto}
-#pontos i{flex:1 1 0; height:4px; background:#2C4036; border-radius:2px;
+#pontos i{flex:1 1 0; height:4px; background:#32353A; border-radius:2px;
   cursor:pointer; transition:background .2s}
-#pontos i.on{background:var(--verde-claro)}
-.bt{background:#1C2E25; border:1px solid #2C4036; color:#CFE0D4;
+#pontos i.on{background:var(--marca)}
+.bt{background:#212429; border:1px solid #32353A; color:#D4D7DB;
   border-radius:9px; padding:7px 15px; cursor:pointer; font:inherit;
   font-size:.84rem}
-.bt:hover{background:#26382E}
+.bt:hover{background:#2B2E33}
 @media print{body{background:#fff}#barra{display:none}
   #palco{box-shadow:none; aspect-ratio:auto}
   .tela{display:flex!important; position:relative; page-break-after:always;
@@ -205,6 +207,9 @@ h2{font-family:var(--display); font-size:2.15rem; line-height:1.12;
 </style>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="../index.html">Safe<i>Trip</i></a><nav><a href="../index.html">O app</a><a href="../maquete/redesenho.html">As telas</a><a href="../mapa.html">O mapa de verdade</a><a href="../ficha.html">A ficha</a><a href="../lacunas.html">O que falta</a><a href="../escuta.html">O que perguntam</a><a href="../relatorio.html">O relatório</a><a href="../maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 
 <div id="palco"><div id="telas"></div></div>
 
@@ -276,7 +281,7 @@ var ICONES = {
 };
 function ic(nome, tam, cor){
   return '<svg width="'+tam+'" height="'+tam+'" viewBox="0 0 42 42" fill="none" '+
-    'stroke="'+(cor||"var(--verde)")+'" stroke-width="2.6" '+
+    'stroke="'+(cor||"var(--marca-esc)")+'" stroke-width="2.6" '+
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     (ICONES[nome]||"") + '</svg>';
 }
@@ -333,7 +338,7 @@ function(){ return '<div class="selo">A pergunta que alguém fez</div>' +
 /* 2 · o caramujo sozinho não faz nada. A tela que desarma o medo. */
 function(){ var s = A.sozinho;
   var frase = esc(s.frase).replace(esc(s.palavra),
-    '<b style="font-family:var(--display);font-style:normal;color:var(--verde)">' +
+    '<b style="font-family:var(--display);font-style:normal;color:var(--marca-esc)">' +
     esc(s.palavra) + '</b>');
   return '<div class="selo">Primeiro, o animal</div>' +
   '<div class="meio" style="gap:48px"><div style="flex:0 0 auto">' +

@@ -81,7 +81,7 @@ function sirenes(lista, limite) {
 function pontosEncontro(lista) {
   return (lista || []).filter(p => p.publico === true).map(p =>
     `<g transform="translate(${p.x} ${p.y})">
-      <circle r="9" fill="${C.verde}" stroke="#fff" stroke-width="2.6"/>
+      <circle r="9" fill="${C.marca}" stroke="#fff" stroke-width="2.6"/>
       <path d="M-4.2 0.4 L-1.2 3.4 L4.4 -2.8" stroke="#fff"
         stroke-width="2.4" fill="none" stroke-linecap="round"
         stroke-linejoin="round"/>
@@ -137,7 +137,7 @@ function escala(metrosPorPx, largura, altura) {
 function ladeiras(lista) {
   const faixa = i => i >= 20 ? ["#EA580C", 3.4]
                   : i >= 10 ? [C.laranja, 2.8]
-                  : [C.verde, 2.0];
+                  : [C.marca, 2.0];
   /* as mais íngremes por último, para ficarem POR CIMA das suaves */
   return (lista || []).slice().sort((a, b) => a.i - b.i).map(t => {
     const [cor, w] = faixa(t.i);
@@ -164,7 +164,7 @@ function trilhas(t, qual) {
   if (!t) return "";
   const nomeada = (t.nomeadas || []).filter(n => !qual || n.nome === qual);
   return `<g>
-    ${(t.limite || []).map(d => `<path d="${d}" stroke="${C.verdeEscuro}"
+    ${(t.limite || []).map(d => `<path d="${d}" stroke="${C.marcaEsc}"
       stroke-width="1.8" fill="none" stroke-dasharray="6 4" opacity=".5"/>`).join("")}
     ${(t.sem_nome || []).map(g => (Array.isArray(g) ? g : [g]).map(d =>
       `<path d="${d}" stroke="#A98D6B" stroke-width="1.5" fill="none"
@@ -210,7 +210,7 @@ function municipios(lista) {
    mais perto" pode ser a decisão errada. */
 function soro(s) {
   if (!s) return "";
-  const cor = { trata: C.verde, parcial: C.amarelo, nenhuma: "#E4EBE5" };
+  const cor = { trata: C.marca, parcial: C.amarelo, nenhuma: "#E4EBE5" };
   const m = s.municipios || {};
   const camada = Object.keys(cor).map(k =>
     `<g fill="${cor[k]}" fill-opacity="${k === "nenhuma" ? ".9" : ".8"}"
@@ -232,7 +232,7 @@ function soro(s) {
  * alto saltam, que é onde a decisão muda. */
 const PERIGO = {
   "Muito alto": ["#DC2626", .5], "Alto": [C.laranja, .42],
-  "Médio": ["#FCD34D", .3], "Baixo": ["#A7C4AC", .22],
+  "Médio": ["#FCD34D", .3], "Baixo": ["#CBD5E1", .22],
 };
 
 function deslizamento(camada, so) {
@@ -251,8 +251,8 @@ function deslizamento(camada, so) {
 /* OS PONTOS DA CIDADE: rodoviária, praça, igreja, mirante. Não são risco
    -- são âncora. Um mapa sem um lugar que a pessoa reconheça não ajuda
    ninguém a se situar, e situar-se é metade de decidir. */
-const PONTO = { servico: ["#A78BFA", "posto"], praca: ["#4ADE80", "estrela"],
-                igreja: ["#94A89C", "estrela"], turismo: ["#38BDF8", "montanha"] };
+const PONTO = { servico: ["#A78BFA", "posto"], praca: ["#FBBF24", "estrela"],
+                igreja: ["#94A3B8", "estrela"], turismo: ["#38BDF8", "montanha"] };
 
 function pontosCidade(camada, so, evitar, janela) {
   /* O ponto fica sempre; o RÓTULO cai quando esbarra em outro ou no
@@ -264,7 +264,7 @@ function pontosCidade(camada, so, evitar, janela) {
   const itens = (camada && camada.itens) || [];
   const postos = evitar ? [[evitar.x, evitar.y, 30]] : [];
   return itens.filter(p => !so || so.includes(p.tipo)).map(p => {
-    const [cor] = PONTO[p.tipo] || ["#94A89C"];
+    const [cor] = PONTO[p.tipo] || ["#94A3B8"];
     const largura = Math.max(26, (p.curto || "").length * 4.6);
     /* e o rótulo também não pode estourar a moldura: meio nome cortado
        na borda lê como mapa quebrado, não como mapa cheio */

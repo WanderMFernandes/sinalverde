@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A ficha do lugar &mdash; protótipo</title>
+<meta name="description" content="O que é bom saber antes de chegar em Ouro Preto: o frio, a chuva, as ladeiras e os riscos do lugar. Em frases, não em planilha.">
+<!--folha--><link rel="stylesheet" href="app.css"><!--/folha-->
+<style>
+/* ---------------------------------------------------------------------------
+   Ficha de Lugar · Sinal Verde
+   Premissa: o banco de dados e interno. O visitante le FRASES, nao numeros.
+   Layout: coluna unica de avisos, cada um uma frase util, com tarja de cor
+   pela regra de semaforo da marca (docs/17-marca.md).
+   Zero requisicao externa: funciona em modo aviao depois de aberta.
+   --------------------------------------------------------------------------- */
+:root{
+  /* #B45309 media 4,38:1 sobre branco e 4,04:1 sobre o fundo tingido --
+     reprova no minimo de 4,5 para texto pequeno, e e justamente como
+     texto pequeno que ele aparece (a marca, .78rem). #B45309 da 5,37:1
+     sobre branco e 4,95:1 sobre o fundo. O tema escuro ja passava
+     (#F59E0B sobre #0D0E10 = 7,25:1) e nao muda. */
+  --marca:#F59E0B; --marca-esc:#B45309; --base:#1E293B;
+  --sobre-marca:#452006;
+  --amarelo:#F5C542; --laranja:#F08C2E; --vermelho:#E03131;
+
+  --bg:#F3F4F6; --surface:#FFFFFF; --surface-2:#EBEDEF;
+  --ink:#1E293B; --ink-2:#475569; --ink-3:#5B6676;
+  --rule:#DADDE0; --rule-strong:#BBC0C6;
+
+  --frio0:#EBEDEF; --frio1:#84b9f3; --frio2:#1B5FAC; --frio3:#0f4a96;
+  --frio0-ink:#5B6676; --frio1-ink:#0B2545;
+  --frio2-ink:#FFFFFF;  --frio3-ink:#FFFFFF;
+
+  --display:-apple-system,BlinkMacSystemFont,"Segoe UI Semibold","Helvetica Neue",
+           "Arial Black",system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",
+         Arial,system-ui,sans-serif;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px; --s7:56px;
+  --r:16px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(20,61,43,.05),0 10px 30px -16px rgba(20,61,43,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D0E10; --surface:#141517; --surface-2:#1C1E21;
+    --ink:#ECEEF0; --ink-2:#B4B7BC; --ink-3:#84888E;
+    --rule:#292B2F; --rule-strong:#3C3F44;
+    --marca:#F59E0B; --marca-claro:#FBBF24;
+    --frio0:#1C1E21; --frio1:#0f4a96; --frio2:#1B5FAC; --frio3:#84b9f3;
+    --frio0-ink:#84888E; --frio1-ink:#FFFFFF;
+    --frio2-ink:#FFFFFF; --frio3-ink:#07203D;
+    --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 30px -16px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D0E10; --surface:#141517; --surface-2:#1C1E21;
+  --ink:#ECEEF0; --ink-2:#B4B7BC; --ink-3:#84888E;
+  --rule:#292B2F; --rule-strong:#3C3F44;
+  --marca:#F59E0B; --marca-claro:#FBBF24;
+  --frio0:#1C1E21; --frio1:#0f4a96; --frio2:#1B5FAC; --frio3:#84b9f3;
+  --frio0-ink:#84888E; --frio1-ink:#FFFFFF;
+  --frio2-ink:#FFFFFF; --frio3-ink:#07203D;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 30px -16px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--body); font-size:17px; line-height:1.55}
+.wrap{max-width:660px; margin:0 auto; padding:var(--s4) var(--s4) var(--s7)}
+@media (min-width:620px){ .wrap{padding:var(--s6) var(--s5) var(--s7)} }
+h1,h2,h3{margin:0; font-family:var(--display); text-wrap:balance;
+  letter-spacing:-.02em}
+h1{font-size:clamp(2.4rem,9vw,3.6rem); font-weight:800; line-height:1}
+h2{font-size:.78rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-3)}
+h3{font-size:clamp(1.12rem,3.4vw,1.3rem); font-weight:750; line-height:1.25}
+p{margin:0}
+a{color:var(--marca-esc); text-underline-offset:2px}
+:focus-visible{outline:2.5px solid var(--marca-esc); outline-offset:3px; border-radius:4px}
+
+/* ---- marca ---- */
+.brand{display:flex; align-items:center; gap:var(--s2); margin-bottom:var(--s6);
+  flex-wrap:wrap}
+.brand b{font-family:var(--display); font-weight:800; font-size:.78rem;
+  letter-spacing:.15em; text-transform:uppercase; color:var(--marca-esc)}
+/* A frase que diz do que o site trata, igual a da barra do mapa. Quem cai
+   na ficha via "SINAL VERDE" e, logo abaixo, "Ouro Preto" -- e podia sair
+   achando que era guia de turismo. */
+.brand .lema{font-size:.8rem; color:var(--ink-2); margin:0;
+  padding-left:var(--s2); border-left:1px solid var(--rule)}
+.brand .lema b{font-family:var(--body); font-weight:600; font-size:.8rem;
+  letter-spacing:0; text-transform:none; color:var(--ink)}
+@media (max-width:520px){
+  .brand .lema{width:100%; padding-left:0; border-left:0; margin-top:2px}
+}
+
+/* ---- cabecalho ---- */
+.kicker{font-size:.76rem; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-3); font-weight:800; margin-bottom:var(--s2)}
+.lead{margin-top:var(--s4); font-size:1.22rem; line-height:1.45; color:var(--ink);
+  max-width:38ch; font-weight:450}
+
+/* ---- primeira tela: nome + simbolos ----
+   Dimensionado pelo conteudo, nao por 100vh: no celular ocupa quase a tela toda
+   e deixa a proxima secao espiar, que e o convite para descer. */
+.hero h1{margin-bottom:var(--s2)}
+.hero .resumo{font-size:1.1rem; line-height:1.4; color:var(--ink-2); max-width:34ch}
+.sinais{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2);
+  margin-top:var(--s5)}
+@media (min-width:620px){ .sinais{grid-template-columns:repeat(6,1fr)} }
+.sinal{appearance:none; font:inherit; cursor:pointer; text-align:center;
+  background:var(--surface); border:1px solid var(--rule); border-top:4px solid var(--marca);
+  border-radius:var(--r-sm); padding:var(--s3) var(--s1) var(--s2);
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  box-shadow:var(--shadow); color:var(--ink); transition:transform .08s}
+.sinal:active{transform:translateY(1px)}
+.sinal svg{width:30px; height:30px; display:block}
+.sinal .rot{font-size:.7rem; font-weight:750; line-height:1.15; letter-spacing:-.01em}
+.sinal .nivel{font-size:.56rem; font-weight:800; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink-3)}
+.sinal.dica{border-top-color:var(--marca-esc)} .sinal.dica svg{color:var(--marca-esc)}
+.sinal.atencao{border-top-color:var(--amarelo)} .sinal.atencao svg{color:#B88700}
+.sinal.atencao .nivel{color:#8A6600}
+.sinal.perigo{border-top-color:var(--vermelho)} .sinal.perigo svg{color:var(--vermelho)}
+.sinal.perigo .nivel{color:var(--vermelho)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .sinal.atencao svg,
+  :root:not([data-theme="light"]) .sinal.atencao .nivel{color:var(--amarelo)}
+}
+:root[data-theme="dark"] .sinal.atencao svg,
+:root[data-theme="dark"] .sinal.atencao .nivel{color:var(--amarelo)}
+.dica-rolar{margin-top:var(--s3); font-size:.78rem; color:var(--ink-3); text-align:center}
+
+/* ---------------------------------------------------------------- abas
+   Duas abas, e so duas: a ficha e o mapa. Nao sao filtros nem secoes --
+   sao as duas coisas que o projeto entrega, e a pessoa precisa saber que
+   as duas existem sem ter de descobrir um link no meio do texto. O mesmo
+   bloco esta identico em mapa.html; mudar um pede mudar o outro. */
+#paginas{display:flex; gap:var(--s1); margin:var(--s4) 0 0;
+  background:var(--surface-2); border:1px solid var(--rule);
+  border-radius:999px; padding:3px; width:max-content}
+#paginas a{display:block; padding:.42rem 1.1rem; border-radius:999px;
+  font-size:.92rem; font-weight:700; color:var(--ink-2); text-decoration:none}
+#paginas a.atual{background:var(--base); color:#fff}
+#paginas a:not(.atual):hover{background:var(--surface)}
+
+/* ------------------------------------------------------- seletor de lugar
+   Os 23 distritos oficiais dos dois municipios. Nao e menu de navegacao: e
+   a pergunta "de que lugar voce quer a ficha?", que e a pergunta que o
+   projeto inteiro responde. */
+#seletor-lugar{margin:var(--s4) 0 0}
+.linha-municipios{display:flex; flex-wrap:wrap; gap:var(--s2)}
+#seletor-lugar button{font:inherit; cursor:pointer; background:var(--surface);
+  color:var(--ink); border:1px solid var(--rule); border-radius:999px}
+#seletor-lugar button:hover{border-color:var(--rule-strong)}
+#seletor-lugar button.atual{background:var(--marca-esc);
+  border-color:var(--marca-esc); color:#fff}
+button.municipio{font-size:1rem; font-weight:750; padding:.4rem 1.1rem}
+/* Os tres "os outros N distritos de X" ficavam um por linha e comiam tres
+   linhas inteiras da primeira tela do celular -- navegacao antes de uma
+   palavra sobre o que o site e. Em linha, cabem em uma ou duas. */
+.grupos-lugar{display:flex; flex-wrap:wrap; gap:var(--s2) var(--s4);
+  margin-top:var(--s3)}
+.grupo-lugar{margin-top:0}
+.grupo-lugar[open]{width:100%}
+.grupo-lugar > summary{font-size:.8rem; color:var(--ink-3); cursor:pointer;
+  list-style:none; display:inline-flex; align-items:center; gap:.3rem}
+.grupo-lugar > summary::before{content:"▸"; font-size:.7em}
+.grupo-lugar[open] > summary::before{content:"▾"}
+.grupo-lugar > summary::-webkit-details-marker{display:none}
+.grupo-lugar > div{display:flex; flex-wrap:wrap; gap:var(--s1);
+  margin-top:var(--s2)}
+.grupo-lugar button{font-size:.86rem; padding:.26rem .7rem}
+#ficha-gerada ul{margin:var(--s2) 0 0 1.1rem; line-height:1.5}
+#ficha-gerada ul ul{margin-top:var(--s1); color:var(--ink-2);
+  font-size:.92rem}
+#ficha-gerada .fonte{font-size:.8rem; color:var(--ink-3); margin-top:var(--s2)}
+.c[id]{scroll-margin-top:var(--s4)}
+section[id]{scroll-margin-top:var(--s4)}
+.c:target{box-shadow:0 0 0 3px var(--marca),var(--shadow)}
+
+/* ---- aviso de demonstracao ---- */
+.demo{display:flex; gap:var(--s3); margin:var(--s5) 0 0;
+  padding:var(--s3) var(--s4); border-radius:var(--r-sm);
+  background:color-mix(in srgb,var(--amarelo) 16%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--amarelo) 50%,var(--rule));
+  font-size:.84rem; line-height:1.45}
+.demo b{font-weight:750}
+
+/* ---- o tempo de hoje, e o aviso oficial ----
+   Fica entre o seletor e a ficha, e e a unica parte da pagina que fala do
+   AGORA. Por isso carrega sempre a hora da captura, e por isso o modulo
+   que a desenha some sozinho depois da validade (ver site/previsao.js):
+   o estilo aqui nunca precisa de um estado "dado velho", porque dado velho
+   nao chega a ser desenhado. */
+.previsao{margin-top:var(--s4)}
+.aviso-inmet{border-left:4px solid var(--amarelo);
+  background:var(--surface); border-radius:var(--r-sm);
+  padding:var(--s3) var(--s4); margin-bottom:var(--s3);
+  box-shadow:0 1px 2px rgba(0,0,0,.05); font-size:.88rem; line-height:1.5}
+.aviso-topo{font-size:.95rem; margin:0 0 var(--s2)}
+.aviso-dia{float:right; font-size:.76rem; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink-3); font-weight:800}
+.aviso-inmet p{margin:0 0 var(--s2)}
+.aviso-inmet p:last-child{margin-bottom:0}
+.aviso-faca{font-weight:600}
+.aviso-inmet details{margin:0 0 var(--s2)}
+.aviso-inmet summary{cursor:pointer; font-weight:700; font-size:.82rem;
+  color:var(--ink-2); padding:2px 0}
+.aviso-inmet details p{margin-top:var(--s2); font-size:.84rem}
+.aviso-depois{font-size:.84rem; color:var(--ink-2); margin:0 0 var(--s2)}
+.previsao .hoje{font-size:1rem; margin:0 0 var(--s2)}
+.previsao .fonte{font-size:.76rem; color:var(--ink-3); margin:0}
+
+/* ---- grupos ---- */
+section{margin-top:var(--s7)}
+section > h2{margin-bottom:var(--s4)}
+.cards{display:grid; gap:var(--s3)}
+
+/* ---- cartao de aviso ---- */
+.c{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r);
+  padding:var(--s5); box-shadow:var(--shadow); border-left:6px solid var(--marca);
+  display:grid; gap:var(--s2)}
+@media (max-width:420px){ .c{padding:var(--s4)} }
+.c .tag{font-size:.66rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3)}
+.c p{color:var(--ink-2); font-size:.98rem; line-height:1.55}
+.c.atencao{border-left-color:var(--amarelo)}
+.c.atencao .tag{color:#8A6600}
+.c.perigo{border-left-color:var(--vermelho)}
+.c.perigo .tag{color:var(--vermelho)}
+/* Botao que liga a ficha ao mapa. O plano (doc 31) pedia: cada risco geral
+   da ficha vira botao que abre o mapa no lugar certo. */
+.c .vermapa{justify-self:start; display:inline-flex; align-items:center; gap:.4rem;
+  font:inherit; font-size:.84rem; font-weight:700; text-decoration:none;
+  padding:.42rem .8rem; border-radius:999px; margin-top:.15rem;
+  background:var(--marca); color:var(--sobre-marca, #452006); border:1px solid var(--marca-esc)}
+.c .vermapa:hover{background:var(--base); border-color:var(--base)}
+.c .vermapa::after{content:"\203A"; font-weight:800; font-size:1.05em; line-height:1}
+.c.atencao .vermapa{background:transparent; color:var(--ink); border-color:var(--rule-strong)}
+.c.aberto{border-left-color:var(--rule-strong); background:var(--surface-2);
+  box-shadow:none}
+.c.aberto h3{color:var(--ink-2)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .c.atencao .tag{color:var(--amarelo)}
+}
+:root[data-theme="dark"] .c.atencao .tag{color:var(--amarelo)}
+
+/* ---- o ano em um olhar ---- */
+.ano{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r);
+  padding:var(--s5); box-shadow:var(--shadow)}
+@media (max-width:420px){ .ano{padding:var(--s4)} }
+.ano h3{margin-bottom:var(--s1)}
+.ano .sub{color:var(--ink-2); font-size:.94rem; margin-bottom:var(--s4)}
+.strip{display:grid; grid-template-columns:repeat(12,1fr); gap:3px}
+.mes{aspect-ratio:1/1.5; border-radius:var(--r-sm); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:5px; min-width:0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.mes .nome{font-size:clamp(.52rem,1.6vw,.68rem); font-weight:800; text-transform:uppercase;
+  letter-spacing:.03em; opacity:.9}
+.mes .pingos{display:flex; gap:2px; height:5px; align-items:center}
+.mes .pingos i{width:4px; height:4px; border-radius:50%; background:currentColor;
+  display:block; opacity:.85}
+.chaves{display:grid; gap:var(--s2); margin-top:var(--s4); font-size:.82rem;
+  color:var(--ink-2)}
+.chave{display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap}
+.chave .amostra{display:flex; gap:2px}
+.chave .amostra i{width:20px; height:11px; border-radius:3px; display:block;
+  box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.amostra-chuva{display:flex; gap:2px}
+.amostra-chuva i{width:20px; height:11px; border-radius:3px; display:flex; gap:2px;
+  align-items:center; justify-content:center; background:var(--surface-2);
+  box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.amostra-chuva b{width:3px; height:3px; border-radius:50%; background:var(--ink-2);
+  display:block}
+
+/* ---- contribuicao ---- */
+.perg{background:var(--surface); border:1px solid var(--rule); border-radius:var(--r);
+  padding:var(--s4) var(--s5); display:grid; gap:var(--s3); box-shadow:var(--shadow)}
+@media (max-width:420px){ .perg{padding:var(--s4)} }
+.perg q{quotes:none; font-size:1.04rem; font-weight:650; line-height:1.35}
+button.b,a.b{font:inherit; font-size:.9rem; font-weight:700; cursor:pointer;
+  border-radius:999px; padding:9px 18px; border:1px solid transparent;
+  background:var(--marca); color:var(--sobre-marca, #452006); text-decoration:none; display:inline-block;
+  width:fit-content; transition:transform .06s}
+button.b:active{transform:translateY(1px)}
+button.b.done{background:var(--marca); color:var(--base)}
+.convite{margin-top:var(--s4); padding:var(--s5); border-radius:var(--r);
+  background:var(--surface-2); color:var(--ink-2); font-size:.94rem; line-height:1.55}
+.convite b{color:var(--ink)}
+
+/* ---- rodape ---- */
+details.fontes{margin-top:var(--s6); border-top:1px solid var(--rule);
+  padding-top:var(--s4)}
+details.fontes summary{font-size:.86rem; font-weight:700; color:var(--ink-2);
+  cursor:pointer}
+details.fontes ul{margin:var(--s3) 0 0; padding-left:1.1em; color:var(--ink-3);
+  font-size:.82rem; line-height:1.7}
+footer{margin-top:var(--s6); padding-top:var(--s4); border-top:1px solid var(--rule);
+  font-size:.8rem; color:var(--ink-3); display:grid; gap:var(--s3)}
+footer b{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+
+/* o convite para a aula, no fim da porta de entrada */
+.aula-link{border:2px solid var(--marca-esc, #B45309); border-radius:14px;
+  padding:16px 20px; margin:28px 0 8px; background:var(--marca-fundo,#E9ECEF)}
+.aula-link p{margin:0 0 6px; line-height:1.5}
+.aula-link p:last-child{margin:0}
+.aula-link a{font-weight:700; color:#9A4607}
+
+/* A FAIXA DA MAQUETE. Ela vem antes da ficha porque é o que vende: quem
+   abre o site vê telas, não parágrafos. Rola na horizontal para caber
+   sete telas sem empurrar a página inteira para baixo. */
+/* dentro deste bloco o fundo e ardosia: quem escreve e a
+   ponta CLARA da marca, #FBBF24 (8,76:1). A escura da 2,91. */
+.faixa-maquete a{color:#FBBF24}
+.faixa-maquete{display:block; background:#1E293B;
+  border-radius:18px; padding:16px 0 4px; margin:0 0 22px; overflow:hidden}
+.faixa-maquete .fm-cab{text-decoration:none; display:flex; align-items:center; gap:14px;
+  padding:0 20px 13px; justify-content:space-between}
+/* o <b> do número fica na linha, não vira título como o <b> de cima */
+.faixa-maquete span b{display:inline; color:inherit; font-size:inherit}
+/* fora do <a class="fm-cab">: dentro dele o clique iria para a galeria */
+.fm-novo{display:block; margin-top:5px; position:relative; z-index:2}
+.fm-novo a{display:inline-block; background:#FEF3C7; color:#B45309;
+  font-weight:800; font-size:.78rem; text-decoration:none;
+  border-radius:14px; padding:4px 11px}
+.faixa-maquete b{display:block; color:#fff; font-size:1.15rem;
+  letter-spacing:-.015em}
+.faixa-maquete span{display:block; color:#C6CACF; font-size:.86rem;
+  margin-top:2px}
+.faixa-maquete i{color:#1E293B; background:#F59E0B; border-radius:20px;
+  padding:6px 15px; font-style:normal; font-weight:700; font-size:.85rem;
+  white-space:nowrap}
+.faixa-maquete .fm-rolo{display:flex; gap:12px; overflow-x:auto;
+  padding:0 20px 16px; scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch}
+.faixa-maquete .fm-rolo img{height:330px; width:auto; border-radius:13px;
+  flex:0 0 auto; scroll-snap-align:start; background:#fff;
+  box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.faixa-maquete:hover i{background:#fff}
+@media (max-width:620px){ .faixa-maquete .fm-rolo img{height:250px} }
+</style>
+<link rel="stylesheet" href="ampliar.css">
+<script src="dados/placar.js"></script>
+<script src="ampliar.js" defer></script>
+</head>
+<body>
+<!--barra-->
+<header class="barra"><a class="nome" href="index.html">Safe<i>Trip</i></a><nav><a href="index.html">O app</a><a href="maquete/redesenho.html">As telas</a><a href="mapa.html">O mapa de verdade</a><a href="ficha.html" aria-current="page">A ficha</a><a href="lacunas.html">O que falta</a><a href="escuta.html">O que perguntam</a><a href="relatorio.html">O relatório</a><a href="maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
+<div class="wrap">
+
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="SafeTrip">
+      <rect x="1" y="1" width="24" height="24" rx="7" fill="#1E293B"/>
+      <circle cx="13" cy="6.6" r="2.5" fill="#E03131" opacity=".3"/>
+      <circle cx="13" cy="13" r="2.5" fill="#F5C542" opacity=".3"/>
+      <circle cx="13" cy="19.4" r="3.4" fill="#F59E0B"/>
+    </svg>
+    <b>SafeTrip</b>
+    <p class="lema">Onde está o risco em <b>Ouro Preto, Mariana e Catas Altas</b></p>
+  </div>
+
+  <nav id="paginas" aria-label="Seções do site">
+    <a href="ficha.html" class="atual" aria-current="page">Ficha</a>
+    <a href="mapa.html">Mapa</a>
+    <a href="maquete/index.html">A maquete</a>
+  </nav>
+
+<!-- ===================== AS TELAS, ANTES DE TUDO =====================
+     A maquete estava num link de texto no meio da página. Ela é a peça
+     mais vendável do projeto: 27 telas desenhadas, do mapa da praia ao
+     manual de picada de cobra. Aqui ela entra como IMAGEM, no topo, e
+     rola na horizontal -- quem passa os olhos entende sem ler nada. -->
+<div class="faixa-maquete">
+  <a class="fm-cab" href="maquete/index.html">
+    <div>
+      <b>A maquete</b>
+      <span><b id="fm-n">30</b> telas do aplicativo, desenhadas. Toque numa para ver grande.</span>
+      <span class="fm-novo"><a href="maquete/redesenho.html">Novo: o redesenho,
+        com bichos e cor &rarr;</a></span>
+    </div>
+    <i>ver &rarr;</i>
+  </a>
+  <div class="fm-rolo">
+    <img src="maquete/telas-novas/n36-mapa-praia.png" alt="Mapa da praia de Boa Viagem: a faixa protegida pelos recifes, onde dá para entrar, e a área além deles." loading="eager">
+    <img src="maquete/telas-novas/n25-as-barragens.png" alt="As três barragens de Antônio Pereira, cada mancha em sua cor, e onde você está." loading="eager">
+    <img src="maquete/telas-novas/n20-manual-cobra.png" alt="Manual de picada de cobra: os passos do Ministério da Saúde e o que nunca fazer." loading="eager">
+    <img src="maquete/telas-novas/n29-mapa-canion.png" alt="Mapa do cânion de Capitólio." loading="lazy">
+    <img src="maquete/telas-novas/n18-mapa-ladeiras.png" alt="Mapa das ladeiras de Ouro Preto, por inclinação." loading="lazy">
+    <img src="maquete/telas-novas/n28-ponto-de-encontro.png" alt="O ponto de encontro, e como chegar nele." loading="lazy">
+    <img src="maquete/telas-novas/n4-as-lacunas.png" alt="A tela que diz o que não sabemos sobre o lugar." loading="lazy">
+    <img src="maquete/telas-novas/n32-o-que-perguntam.png" alt="O que as pessoas procuram sobre o lugar, e o que o banco responde com fonte." loading="lazy">
+    <img src="maquete/telas-novas/n12-ficha-papel.png" alt="A ficha de viagem que imprime em quatro folhas e funciona sem internet." loading="lazy">
+  </div>
+</div>
+
+  <nav id="seletor-lugar" aria-label="Escolha o lugar"></nav>
+  <!-- Fica FORA das duas fichas (a escrita e a gerada) porque vale
+       para as duas, e some sozinha quando a captura envelhece. -->
+  <div id="previsao-hoje" hidden></div>
+
+  <!-- A ficha de Ouro Preto e ESCRITA: oito frases, uma a uma, com fonte
+       para cada. As outras 22 sao CALCULADAS (ver site/lugares.js). Uma nao
+       substitui a outra, e por isso as duas vivem lado a lado em vez de a
+       segunda tentar imitar a primeira. -->
+  <div id="ficha-ouro-preto">
+  <header class="hero">
+    <p class="kicker">Minas Gerais</p>
+    <h1>Ouro Preto</h1>
+    <p class="resumo">Cidade de montanha: fria, íngreme e de encosta instável.</p>
+
+    <div class="sinais" id="sinais"></div>
+    <p class="dica-rolar">Toque num símbolo — ou role para ler tudo.</p>
+  </header>
+
+  <div class="demo">
+    <p><b>Protótipo.</b> Orientações de risco ainda não validadas pela Defesa Civil.
+      Em emergência real, siga a sirene e as placas oficiais.</p>
+  </div>
+
+  <!-- ===================== antes de arrumar a mala ===================== -->
+  <section>
+    <h2>Antes de arrumar a mala</h2>
+    <div class="cards">
+
+      <article class="c" id="frio">
+        <span class="tag">leve isso</span>
+        <h3>Traga casaco. Até em janeiro.</h3>
+        <p>Ouro Preto fica a quase 1.200 metros de altitude e esfria quase metade
+          das noites do ano. O dia pode ser de camiseta e a noite pedir blusa de
+          verdade — é o erro mais comum de quem vem pela primeira vez.</p>
+      </article>
+
+      <article class="c" id="ladeira">
+        <span class="tag">leve isso</span>
+        <h3>Sapato baixo, com solado firme.</h3>
+        <p>A cidade inteira é ladeira de pedra irregular. Salto não funciona, e
+          solado liso escorrega na pedra, principalmente quando ela está molhada.</p>
+      </article>
+
+      <article class="c atencao" id="chuva">
+        <span class="tag">atenção</span>
+        <h3>De outubro a março, chove forte.</h3>
+        <p>É a estação das chuvas, e aqui ela é pesada. Leve capa de chuva em vez
+          de guarda-chuva: você vai precisar das duas mãos para subir ladeira.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== o ano em um olhar ===================== -->
+  <section>
+    <h2>Quando vir</h2>
+    <div class="ano">
+      <h3>O ano em um olhar</h3>
+      <p class="sub">Quanto mais escuro o mês, mais noite fria ele tem. As bolinhas
+        são a chuva.</p>
+      <div class="strip" id="strip"></div>
+      <div class="chaves">
+        <div class="chave">
+          <span class="amostra" aria-hidden="true">
+            <i style="background:var(--frio0)"></i><i style="background:var(--frio1)"></i>
+            <i style="background:var(--frio2)"></i><i style="background:var(--frio3)"></i>
+          </span>
+          <span>de <b>noite quente</b> a <b>noite fria quase todo dia</b></span>
+        </div>
+        <div class="chave">
+          <span class="amostra-chuva" aria-hidden="true">
+            <i></i><i><b></b></i><i><b></b><b></b><b></b></i>
+          </span>
+          <span>de <b>mês seco</b> a <b>chuva pesada</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== andando por aí ===================== -->
+  <section>
+    <h2>Andando por aí</h2>
+    <div class="cards">
+
+      <article class="c">
+        <span class="tag">tempo</span>
+        <h3>Tudo é mais longe do que parece no mapa.</h3>
+        <p>Dois quarteirões aqui podem ser dez minutos de subida. Se você tem pouco
+          tempo, escolha um lado da cidade por vez em vez de cruzar o centro.</p>
+      </article>
+
+      <article class="c atencao">
+        <span class="tag">atenção</span>
+        <h3>Confira o horário antes de subir até a igreja.</h3>
+        <p>Muitas igrejas abrem em horário curto e fecham na hora do almoço. Subir
+          a ladeira e encontrar a porta fechada é o arrependimento mais citado por
+          quem visita.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== riscos do lugar ===================== -->
+  <section>
+    <h2>Riscos deste lugar</h2>
+    <div class="cards">
+
+      <article class="c perigo" id="deslizamento">
+        <span class="tag">perigo</span>
+        <h3>Esta cidade tem risco de deslizamento de encosta.</h3>
+        <p>É o risco mais presente aqui, e ele cresce na época de chuva — justamente
+          de outubro a março. Se você for se hospedar em casa de morro, repare em
+          rachadura nova em parede ou muro, em árvore ou poste inclinado e em água
+          brotando no meio do barranco. Qualquer um desses sinais: saia e avise a
+          Defesa Civil, no 199.</p>
+        <a class="vermapa" href="mapa.html?camada=deslizamento#cidade">Ver os setores no mapa</a>
+      </article>
+
+      <article class="c atencao" id="cobra">
+        <span class="tag">atenção</span>
+        <h3>Tem cobra na região, principalmente jararaca.</h3>
+        <p>Não é bicho de calçada — aparece em mato alto, quintal e trilha. Se você
+          for caminhar fora da cidade, use calçado fechado, olhe onde pisa e não
+          ponha a mão em buraco ou embaixo de pedra.</p>
+      </article>
+
+      <article class="c perigo" id="barragem">
+        <span class="tag">perigo</span>
+        <h3>Tem barragem de mineração acima de parte da cidade.</h3>
+        <p>Nove estruturas ficam em Ouro Preto e nos municípios vizinhos, e hoje
+          seis delas estão em alerta ou em emergência. Isso não quer dizer que vão
+          romper: quer dizer que estão sendo acompanhadas de perto e que já existe
+          plano de evacuação, com sirene, rota de fuga e ponto de encontro
+          definidos. O que falta é alguém te contar onde ficam — principalmente se
+          você for ao distrito de Antônio Pereira ou a uma trilha da região.</p>
+        <a class="vermapa" href="mapa.html#regiao">Ver no mapa onde elas estão</a>
+      </article>
+
+      <article class="c perigo" id="sirene">
+        <span class="tag">em emergência</span>
+        <h3>Se tocar sirene ou alarme, suba.</h3>
+        <p>A regra vale para enchente e para rompimento de barragem: vá para o ponto
+          mais alto que você alcançar a pé, sem pegar o carro e sem voltar para
+          buscar nada. Em Antônio Pereira, as rotas de fuga e os pontos de encontro
+          do plano oficial já estão no mapa desta página — com o endereço que o
+          documento escreveu, palavra por palavra.</p>
+        <a class="vermapa" href="mapa.html#antonio">Ver as rotas e os pontos de encontro</a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== conhecimento local ===================== -->
+  <section>
+    <h2>Quem mora aqui sabe melhor</h2>
+    <p class="lead" style="font-size:1.05rem; max-width:46ch; margin-bottom:var(--s4)">
+      Tem coisa que nenhum levantamento alcança. Se você é de Ouro Preto, responda
+      uma — leva dez segundos e entra na ficha com o seu nome.</p>
+    <div class="cards" id="perguntas"></div>
+    <div class="convite">
+      <p><b>Como funciona:</b> você responde pelo WhatsApp, a gente confere e publica
+        aqui, dizendo quem contou. Nada de cadastro, nada de login. Quem responde
+        entra na lista de quem construiu esta ficha.</p>
+    </div>
+  </section>
+
+  <!-- ============== o inventario inteiro, com as lacunas ============== -->
+  <section id="inventario">
+    <h2>Tudo que a gente cataloga</h2>
+    <p class="lead" style="font-size:1.05rem; max-width:50ch; margin-bottom:var(--s4)">
+      Os avisos acima são os que já têm dado. Mas o risco de uma cidade não é só
+      o que cabe numa ficha bonita — então aqui está o <b>inventário inteiro</b>,
+      com o que falta e por quê.</p>
+    <div id="cobertura-ficha" class="carregando-cob">carregando o inventário…</div>
+  </section>
+
+  <details class="fontes">
+    <summary>De onde vem o que está escrito aqui</summary>
+    <ul>
+      <li>Frio e chuva: dez anos de dados de clima para este ponto do mapa, em vez
+        da média do estado.</li>
+      <li>Risco de encosta: levantamento do Serviço Geológico do Brasil e plano
+        municipal de redução de riscos.</li>
+      <li>Cobras: registros de ocorrência de espécies na região.</li>
+      <li>Ladeiras, horários e pavimento: observação e relato de quem visita — é
+        a parte que estamos conferindo em campo.</li>
+      <li>Nenhuma rota de evacuação é publicada sem validação da Defesa Civil.</li>
+    </ul>
+  </details>
+  </div><!-- /ficha-ouro-preto -->
+
+  <div id="ficha-gerada" hidden></div>
+
+  <!-- A ESCUTA. Vem antes das lacunas porque é ela que as descobre: o medo
+       que não está em documento oficial vira pergunta, e a pergunta vira
+       lacuna publicada (docs/42 H.3). -->
+  <div class="aula-link" style="border-color:var(--laranja,#F08C2E)">
+    <p><b>O que as pessoas realmente perguntam:</b> ouvimos o que se busca e
+    o que os jornais noticiam sobre cada lugar — e respondemos com o número
+    que já temos, ou admitimos que ainda não sabemos.</p>
+    <p><a href="escuta.html" style="color:#9A4607">Ver a
+    escuta &rarr;</a></p>
+  </div>
+
+  <!-- A WIKIPÉDIA DAS LACUNAS. Fica antes da aula de propósito: é a única
+       peça do projeto que pede algo de volta de quem lê, e pedir vem antes
+       de vender. Sem número aqui: o número está lá, vindo do banco. -->
+  <div class="aula-link" style="border-color:var(--azul,#1B5FAC)">
+    <p><b>Para quem mora nesses lugares:</b> publicamos também o que
+    <i>não</i> sabemos — pergunta por pergunta, lugar por lugar. Se você
+    sabe a resposta de alguma, ela é a parte que falta.</p>
+    <p><a href="lacunas.html" style="color:#1B5FAC">Ver o que
+    ainda não sabemos &rarr;</a></p>
+  </div>
+
+  <!-- A AULA. Não é a mesma venda que a ficha: quem compra educação é a
+       Secretaria, não o turista (docs/42 D.2). Por isso o link fica aqui,
+       no fim da porta de entrada, e não entre as abas. -->
+  <div class="aula-link">
+    <p><b>Para escola e prefeitura:</b> a mesma informação vira aula. A
+    primeira responde a um boato real — <i>"dizem que tem um caracol na
+    Cachoeira do Brumado"</i> — com a norma do Ministério da Saúde e com o
+    que está registrado sobre aquele município.</p>
+    <p><a href="aula/esquistossomose.html">Ver a aula &rarr;</a></p>
+  </div>
+
+  <footer>
+    <p><b>Esta página funciona sem internet</b> depois de aberta uma vez. Numa cidade
+      de morro, e ainda mais numa emergência, isso importa.</p>
+    <p>Feito pela <b>Equipe Sinal Verde</b> — Wander, Leyene e Wiliam — a partir do
+      projeto criado no Hackathon de Mineração do II SIMPEI, na UFOP, em Mariana,
+      com Laura e com a mentoria de Fábio.</p>
+    <p>Protótipo, dezembro de 2026. As orientações de risco não substituem a
+      Defesa Civil.</p>
+  </footer>
+</div>
+
+<link rel="stylesheet" href="cobertura.css">
+<script src="dados/taxonomia.js"></script>
+<script src="dados/lugares.js"></script>
+<script src="dados/previsao.js"></script>
+<script src="cobertura.js"></script>
+<script src="previsao.js"></script>
+<script src="lugares.js"></script>
+<script>
+/* O inventário dos 43 riscos, mesmo componente que o mapa usa.
+   Se o pacote da taxonomia não carregar — pendrive sem a pasta dados/ ao
+   lado, por exemplo — a seção se apaga sozinha em vez de ficar um
+   "carregando…" eterno, que é pior do que não ter a seção. */
+(function(){
+  /* Espera o documento terminar de carregar em vez de rodar na hora.
+     No arquivo único de pendrive a ficha é colada ANTES dos scripts do
+     mapa, então rodar na hora encontrava SV ainda indefinido e escondia a
+     seção inteira. Depender da ordem das tags é frágil dos dois lados;
+     esperar o DOM resolve os dois. */
+  function monta(){
+    var alvo = document.getElementById("cobertura-ficha");
+    if(!alvo) return;
+    var cb = window.SV && SV.camadas && SV.camadas.cobertura;
+    if(!cb || !SV.blocoCobertura){
+      var sec = document.getElementById("inventario");
+      if(sec) sec.style.display = "none";   // melhor sumir que ficar "carregando…"
+      return;
+    }
+    alvo.classList.remove("carregando-cob");
+    alvo.innerHTML = SV.blocoCobertura(cb);
+    SV.ligaCobertura(alvo);
+  }
+  if(document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", monta);
+  else monta();
+})();
+</script>
+<script>
+"use strict";
+/* ---------------------------------------------------------------------------
+   O banco de dados e interno. Aqui entram so os NIVEIS que viram desenho:
+   frio 0..3 e chuva 0..3 por mes, derivados em dados/ficha_demo.py.
+   Nenhum numero aparece na tela.
+   --------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------
+   Primeira tela: os seis sinais do lugar.
+   Nivel pela regra de semaforo da marca, e NUNCA so pela cor -- cada simbolo
+   carrega rotulo escrito e o nivel por extenso.
+   --------------------------------------------------------------------------- */
+var GLIFOS = {
+  frio:
+    '<path d="M12 2.5v19M4.2 7.2l15.6 9M19.8 7.2l-15.6 9"/>' +
+    '<path d="M9.4 4.4 12 2.5l2.6 1.9M9.4 19.6 12 21.5l2.6-1.9"/>',
+  chuva:
+    '<path d="M7.4 14.2a3.9 3.9 0 0 1 .7-7.76 5.4 5.4 0 0 1 10.3 1.4 3.4 3.4 0 0 1-.9 6.36Z"/>' +
+    '<path d="M8.6 17.4 7.4 20.8M12 17.4l-1.2 3.4M15.4 17.4l-1.2 3.4"/>',
+  ladeira:
+    '<path d="M2.5 20.5h4.2v-4h4.2v-4h4.2v-4h5.4"/>' +
+    '<path d="M18.2 5.2l3.3 3.3-3.3 3.3"/>',
+  deslizamento:
+    '<path d="M1.6 21h20.8"/>' +
+    '<path d="M2.4 21 10 7.4l3.4 5.6"/>' +
+    '<circle cx="15.6" cy="14.2" r="1.9"/><circle cx="19" cy="17.4" r="1.5"/>' +
+    '<circle cx="21" cy="20" r="1.1"/>',
+  cobra:
+    '<path d="M2.6 19.6q2.7-4.6 5.4 0t5.4 0"/>' +
+    '<path d="M13.4 19.6c1.9 0 2.6-1.7 2.6-3.1"/>' +
+    '<circle cx="16" cy="14.1" r="2.3"/>' +
+    '<path d="M18.1 13.1l2.8-1.1M18.1 15.1l2.8 1.1"/>',
+  sirene:
+    '<path d="M7 18.4a5 5 0 0 1 10 0Z"/><path d="M4.6 20.8h14.8"/>' +
+    '<path d="M12 7.4V4.6M5.2 10.4 3 8.8M18.8 10.4 21 8.8"/>'
+};
+
+var SINAIS = [
+  {k:"frio",         nivel:"dica",    rot:"Frio",           diz:"leve casaco",  alvo:"frio"},
+  {k:"chuva",        nivel:"atencao", rot:"Chuva",          diz:"out a mar",    alvo:"chuva"},
+  {k:"ladeira",      nivel:"dica",    rot:"Ladeira",        diz:"sapato baixo", alvo:"ladeira"},
+  {k:"deslizamento", nivel:"perigo",  rot:"Deslizamento",   diz:"perigo",       alvo:"deslizamento"},
+  {k:"cobra",        nivel:"atencao", rot:"Cobra",          diz:"no mato",      alvo:"cobra"},
+  {k:"sirene",       nivel:"perigo",  rot:"Sirene? Suba",   diz:"emergência",   alvo:"sirene"}
+];
+
+var caixaSinais = document.getElementById("sinais");
+SINAIS.forEach(function(s){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "sinal " + s.nivel;
+  b.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    GLIFOS[s.k] + '</svg>' +
+    '<span class="rot"></span><span class="nivel"></span>';
+  b.querySelector(".rot").textContent = s.rot;
+  b.querySelector(".nivel").textContent = s.diz;
+  b.setAttribute("aria-label", s.rot + " — " + s.diz + ". Toque para ler.");
+  b.addEventListener("click", function(){
+    var alvo = document.getElementById(s.alvo);
+    if(!alvo) return;
+    alvo.scrollIntoView({ behavior:"smooth", block:"center" });
+    /* o :target do CSS so pega com hash; aqui o realce e temporario */
+    alvo.style.boxShadow = "0 0 0 3px var(--marca)";
+    setTimeout(function(){ alvo.style.boxShadow = ""; }, 1800);
+  });
+  caixaSinais.appendChild(b);
+});
+
+var ANO = [
+  {m:"jan", frio:0, chuva:3}, {m:"fev", frio:0, chuva:3},
+  {m:"mar", frio:1, chuva:2}, {m:"abr", frio:2, chuva:1},
+  {m:"mai", frio:3, chuva:0}, {m:"jun", frio:3, chuva:0},
+  {m:"jul", frio:3, chuva:0}, {m:"ago", frio:3, chuva:0},
+  {m:"set", frio:2, chuva:1}, {m:"out", frio:1, chuva:2},
+  {m:"nov", frio:1, chuva:3}, {m:"dez", frio:1, chuva:3}
+];
+var FUNDO = ["var(--frio0)","var(--frio1)","var(--frio2)","var(--frio3)"];
+var TINTA = ["var(--frio0-ink)","var(--frio1-ink)","var(--frio2-ink)","var(--frio3-ink)"];
+var DIZ_FRIO  = ["noites quentes","algumas noites frias","muitas noites frias",
+                 "noite fria quase todo dia"];
+var DIZ_CHUVA = ["mês seco","chuva fraca","chuva média","chuva pesada"];
+
+var strip = document.getElementById("strip");
+ANO.forEach(function(d){
+  var cel = document.createElement("div");
+  cel.className = "mes";
+  cel.style.background = FUNDO[d.frio];
+  cel.style.color = TINTA[d.frio];
+  cel.setAttribute("title", d.m + ": " + DIZ_FRIO[d.frio] + ", " + DIZ_CHUVA[d.chuva]);
+  cel.setAttribute("aria-label", d.m + ": " + DIZ_FRIO[d.frio] + ", " + DIZ_CHUVA[d.chuva]);
+  var nome = document.createElement("span");
+  nome.className = "nome";
+  nome.textContent = d.m;
+  cel.appendChild(nome);
+  var pingos = document.createElement("span");
+  pingos.className = "pingos";
+  pingos.setAttribute("aria-hidden", "true");
+  for(var k = 0; k < d.chuva; k++){ pingos.appendChild(document.createElement("i")); }
+  cel.appendChild(pingos);
+  strip.appendChild(cel);
+});
+
+/* ---------------------------------------------------------------------------
+   Conhecimento local. Sem servidor: a resposta chega no WhatsApp da equipe.
+   Preencha ZAP com o numero em formato internacional (ex. "5531900000000")
+   e os botoes viram link direto. Vazio, o botao copia a mensagem pronta.
+   --------------------------------------------------------------------------- */
+var ZAP = "";
+
+var PERGUNTAS = [
+  "Qual ladeira é a pior de subir com mala ou com criança no colo?",
+  "Tem alguma rua ou esquina que alaga quando chove forte?",
+  "Onde no centro o celular não pega sinal?",
+  "O que você diria para quem chega aqui em julho sem agasalho?"
+];
+
+var caixa = document.getElementById("perguntas");
+PERGUNTAS.forEach(function(q, i){
+  var texto = "Oi! Respondendo a ficha de Ouro Preto.\n\n" +
+              q + "\n\nMinha resposta: ";
+  var el = document.createElement("div");
+  el.className = "perg";
+  var pergunta = document.createElement("q");
+  pergunta.textContent = q;
+  el.appendChild(pergunta);
+
+  if(ZAP){
+    var a = document.createElement("a");
+    a.className = "b";
+    a.setAttribute("role", "button");
+    a.href = "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(texto);
+    a.textContent = "Responder no WhatsApp";
+    el.appendChild(a);
+  } else {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "b";
+    btn.textContent = "Copiar para responder no WhatsApp";
+    btn.addEventListener("click", function(){
+      var antes = btn.textContent;
+      function pronto(){
+        btn.textContent = "Copiado — agora é só colar";
+        btn.classList.add("done");
+        setTimeout(function(){
+          btn.textContent = antes; btn.classList.remove("done");
+        }, 2600);
+      }
+      function falhou(){
+        btn.textContent = "Não deu para copiar neste navegador";
+        setTimeout(function(){ btn.textContent = antes; }, 2600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(texto).then(pronto, falhou);
+      } else { falhou(); }
+    });
+    el.appendChild(btn);
+  }
+  caixa.appendChild(el);
+});
+</script>
+<script>
+/* O número de telas vem do banco. Estava digitado como "27" e a maquete já
+   tinha 30: a primeira frase que a pessoa lê do projeto estava errada, e
+   nada avisou. */
+(function(){ var e = document.getElementById("fm-n");
+  if (e && window.PLACAR && window.PLACAR.telas) e.textContent = window.PLACAR.telas; })();
+</script>
+</body>
+</html>

@@ -100,10 +100,27 @@ const c = (cond, msg) => cond ? ok++ : falhas.push(msg);
   /* [6] as telas são as da maquete, e nenhuma está quebrada */
   const srcs = await pg.evaluate(() =>
     [...document.querySelectorAll("img.fone")].map(i => i.getAttribute("src")));
+  /* as duas pastas: telas/ e o redesenho em telas-novas/. O que a
+     checagem garante nao e o nome da pasta, e que a tela EXISTE. Desde
+     28/12/2026 ela tambem exige a MEDIDA DO MOLDE, 780x1688 -- um
+     celular de 390x844 a dois pixels por ponto. E o que separa uma tela
+     do app de um print ou de um desenho feito so para o slide: a
+     apresentacao mostra o produto, nao uma ilustracao dele. */
+  const larguraPNG = (arq) => {               // IHDR: bytes 16..19
+    const b = fs.readFileSync(arq);
+    return b.length > 24 && b.toString("ascii", 1, 4) === "PNG"
+      ? b.readUInt32BE(16) : 0;
+  };
   srcs.forEach(s => {
-    c(/^maquete\/telas\//.test(s),
+    c(/^maquete\/telas(-novas)?\//.test(s),
       `[6] "${s}" não vem da maquete — a apresentação mostra o que existe`);
-    c(fs.existsSync(path.join(RAIZ, "site", s)), `[6] ${s} não existe`);
+    const arq = path.join(RAIZ, "site", s);
+    c(fs.existsSync(arq), `[6] ${s} não existe`);
+    if (fs.existsSync(arq)) {
+      const w = larguraPNG(arq);
+      c(w === 780, `[6] ${s.split("/").pop()} tem ${w} px de largura, ` +
+                   `não os 780 do molde`);
+    }
   });
   const quebradas = await pg.evaluate(() =>
     [...document.querySelectorAll("img")]

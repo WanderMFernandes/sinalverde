@@ -1,0 +1,241 @@
+/* ---------------------------------------------------------------------
+   O SISTEMA VISUAL DO SITE INTEIRO.
+   Sinal Verde · o site demonstrativo do app
+
+   Antes desta folha o site tinha DOIS visuais. A maquete era chapada,
+   colorida e redonda, do jeito que o dono do projeto pediu ("tipo um
+   Duolingo"); o resto era cinza, quadrado e cheio de texto, do jeito
+   que eu tinha escrito antes de ele pedir. Quem entrava pela porta
+   principal não via o app: via uma ficha.
+
+   Agora é um só. Todas as páginas carregam esta folha, abrem com a
+   mesma barra e seguem as mesmas quatro regras:
+
+     1. O texto corrido tem no máximo DUAS linhas. Passou disso, vira
+        cartão, lista ou imagem.
+     2. Todo número grande vem com a fonte dele embaixo, em letra
+        pequena. Número sem fonte não entra.
+     3. O âmbar é do app; o azul é da lacuna (o que falta); o vermelho
+        é só da emergência e de nada mais. O âmbar preenche e nunca
+        escreve: quem escreve é o --marca-esc.
+     4. Na emergência o desenho fica sóbrio: sem bicho, sem brincadeira.
+
+   As cores são as mesmas de ferramentas/bichos.js, que desenha as
+   telas. Mudou lá, muda aqui.
+   --------------------------------------------------------------------- */
+
+@font-face{font-family:Nunito; /* relativo a ESTA folha, não à página que a carrega: assim a mesma
+     linha serve index.html na raiz e maquete/redesenho.html embaixo,
+     e não depende do site estar na raiz do domínio (no GitHub Pages
+     ele fica em /sinalverde/). */
+  src:url("fontes/nunito.woff2") format("woff2");
+  font-weight:200 1000; font-display:swap}
+
+:root{
+  /* A MARCA: ardosia e ambar (28/12/2026). O verde saiu de onde era
+     identidade. O azul continua sendo a lacuna e o vermelho continua
+     sendo so a emergencia. --marca PREENCHE e nunca escreve: sobre
+     branco da 2,33:1. Quem escreve e --marca-esc, 5,02:1. */
+  --marca:#F59E0B; --marca-esc:#B45309; --marca-fundo:#FEF3C7;
+  --sobre-marca:#452006;
+  --base:#1E293B; --base-clara:#334155; --claro:#FDE68A;
+  --azul:#38BDF8; --azul-escuro:#0369A1; --azul-fundo:#E0F2FE;
+  --amarelo:#FACC15; --laranja:#FB923C; --vermelho:#D11D3C;
+  --roxo:#A78BFA; --rosa:#FB7185;
+  --tinta:#0F172A; --tinta2:#475569; --tinta3:#5B6676;
+  --papel:#FBFAF7; --branco:#FFFFFF; --creme:#FFF7E6;
+  --linha:#E7E5E4;
+  --sombra:0 10px 30px -14px rgba(20,61,43,.5);
+  --sombra-forte:0 14px 40px -14px rgba(21,128,61,.6);
+}
+
+/* O reset vale DENTRO da .pag e na barra, não no site inteiro: zerar a
+   margem de todo elemento de dezoito páginas que já tinham a sua é
+   estragar o que funcionava. */
+.pag *, .barra *{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--papel);font-family:Nunito,system-ui,sans-serif;
+  color:var(--tinta);-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+.pag a{color:inherit}
+
+/* ------------------------------------------------ a barra do site */
+/* Fica no topo de toda página. O nome à esquerda leva à porta; as
+   abas dizem onde a pessoa está. Em tela estreita ela rola na
+   horizontal em vez de empilhar: empilhada, come metade do celular. */
+.barra{position:sticky;top:0;z-index:50;background:var(--base);
+  color:#fff;display:flex;align-items:center;gap:18px;
+  padding:11px 22px;max-width:100%;overflow:hidden}
+/* O color:#fff e obrigatorio e nao herdado: .nome e um <a> com href, e
+   o estilo proprio do navegador pinta todo link de azul (#0000EE) por
+   cima do que a .barra herda. Com a barra verde o azul passava quase
+   despercebido; sobre a ardosia ele gritou. Media rgb(0,0,238). */
+.barra .nome{font-size:17px;font-weight:900;letter-spacing:-.02em;
+  text-decoration:none;flex:0 0 auto;color:#fff}
+.barra .nome i{font-style:normal;color:#FCD34D}
+/* QUEM ROLA É O NAV, não a barra: sticky e overflow no mesmo elemento
+   não contêm nada, e a página inteira passava a arrastar de lado --
+   331 px num celular de 320 px. O min-width:0 é o que deixa um item de
+   flex encolher abaixo da largura do próprio conteúdo; sem ele o nav
+   não encolhe e volta a empurrar a barra. */
+/* background e border explicitos: a barra e carregada por dezenove
+   paginas, e uma delas (mapa.html) tem um `nav{background:...}` sem
+   escopo, escrito quando a pagina era uma ilha. O <nav> da barra
+   herdava o fundo branco e os links cremes ficavam em 1,11:1. Uma
+   peca compartilhada declara o que precisa; nao depende de nenhuma
+   pagina se comportar. */
+.barra nav{display:flex;gap:6px;flex:1 1 auto;min-width:0;
+  overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+  background:transparent;border:0;padding:0}
+.barra nav::-webkit-scrollbar{display:none}
+.barra nav a{font-size:13.5px;font-weight:800;text-decoration:none;
+  color:#FEF3C7;padding:6px 12px;border-radius:12px;flex:0 0 auto}
+.barra nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+.barra nav a[aria-current]{background:var(--marca);color:var(--sobre-marca)}
+
+/* ------------------------------------------------------ a página */
+.pag{max-width:1120px;margin:0 auto;padding:30px 22px 70px}
+
+/* o cartaz de abertura de cada página */
+.pag .topo{background:var(--base);border-radius:30px;
+  padding:34px 30px;margin-bottom:30px;color:#fff}
+.pag .topo .et{font-size:12px;font-weight:900;letter-spacing:.2em;
+  text-transform:uppercase;color:#FCD34D;margin-bottom:12px}
+.pag .topo h1{font-size:clamp(28px,5vw,46px);font-weight:900;line-height:1.03;
+  letter-spacing:-.03em;max-width:18ch}
+.pag .topo p{font-size:17px;font-weight:600;line-height:1.4;color:#FEF3C7;
+  margin-top:13px;max-width:48ch}
+.pag .topo .pq{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pag .topo .pq a{background:rgba(255,255,255,.14);color:#fff;font-size:13.5px;
+  font-weight:800;text-decoration:none;padding:9px 15px;border-radius:14px}
+.pag .topo .pq a:hover{background:rgba(255,255,255,.26)}
+.pag .topo .pq a.forte{background:var(--marca);color:var(--sobre-marca)}
+
+/* DENTRO DE .pag, e nunca solto: esta folha é carregada pelas dezenove
+   páginas, e um `h2` sem escopo alcança títulos que já existiam. Alcançou:
+   pôs em caixa alta de 12 px o "Onde fica a sua casa?" do painel do mapa,
+   que é o título de uma decisão de emergência. */
+.pag h2{font-size:12px;font-weight:900;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--tinta2);margin:38px 0 16px}
+.pag h3{font-size:17px;font-weight:900;line-height:1.2}
+
+/* a linha que situa a seção: duas linhas, nunca mais */
+.pag .intro{font-size:15px;font-weight:600;line-height:1.42;color:var(--tinta2);
+  max-width:620px;margin:-6px 0 14px}
+.pag .intro b{font-weight:900;color:var(--marca-esc)}
+
+/* ------------------------------------------- as telas do aparelho */
+.pag .rolo{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;
+  scroll-snap-type:x mandatory;margin:0 -22px;padding-left:22px;
+  padding-right:22px}
+.pag .rolo figure{margin:0;flex:0 0 auto;width:196px;scroll-snap-align:start}
+.pag .rolo img{width:100%;display:block;border-radius:19px;background:#fff;
+  box-shadow:var(--sombra)}
+.pag .rolo figcaption{font-size:13px;font-weight:800;margin-top:9px;
+  line-height:1.25}
+.pag .rolo figcaption span{display:block;font-size:11.5px;font-weight:700;
+  color:var(--tinta3);margin-top:2px}
+
+/* três telas grandes, lado a lado, para a porta de entrada */
+.pag .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  max-width:760px}
+.pag .trio figure{margin:0}
+.pag .trio img{width:100%;display:block;border-radius:24px;background:#fff;
+  box-shadow:var(--sombra-forte)}
+.pag .trio figcaption{font-size:13.5px;font-weight:800;margin-top:11px;
+  line-height:1.25}
+.pag .trio figcaption span{display:block;font-size:12px;font-weight:700;
+  color:var(--tinta3);margin-top:2px}
+@media (max-width:640px){.trio{grid-template-columns:1fr 1fr;gap:14px}}
+
+/* ------------------------------------------------- os cartões */
+.pag .cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));
+  gap:14px}
+.pag .carta{background:var(--branco);border:3px solid var(--linha);
+  border-radius:22px;padding:17px 18px;text-decoration:none;display:block;
+  color:inherit}
+.pag a.carta:hover{border-color:var(--marca-esc, #B45309);box-shadow:var(--sombra)}
+.pag .carta .n{font-size:34px;font-weight:900;line-height:.98;
+  color:var(--tinta);letter-spacing:-.02em}
+.pag .carta .q{font-size:14px;font-weight:800;line-height:1.26;margin-top:6px;
+  color:#3F4854}
+.pag .carta .f{font-size:10.5px;font-weight:800;color:var(--tinta3);
+  margin-top:8px;line-height:1.25}
+.pag .carta .et{font-size:11px;font-weight:900;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--tinta3);margin-bottom:7px}
+
+/* a cor diz o que a coisa é */
+.pag .carta.marca{background:var(--marca-fundo);border-color:#FCD34D}
+.pag .carta.marca .n{color:#78350F} .pag .carta.marca .q{color:#92400E}
+.pag .carta.azul{background:var(--azul-fundo);border-color:#A5DFF8}
+.pag .carta.azul .n{color:#075985} .pag .carta.azul .q{color:#0C4A6E}
+.pag .carta.atencao{background:#FFEDD5;border-color:#FDBA74}
+.pag .carta.atencao .n{color:#8A2E10} .pag .carta.atencao .q{color:#9A4607}
+.pag .carta.seria{background:#FEE2E2;border-color:#FCA5A5}
+.pag .carta.seria .n{color:#991B1B} .pag .carta.seria .q{color:#7F1D1D}
+
+/* ------------------------------------- a fala do bicho, na página */
+.pag .fala{display:flex;gap:12px;align-items:flex-start;max-width:560px;
+  margin:16px 0}
+.pag .fala .bicho{flex:0 0 auto;width:62px}
+.pag .fala .bicho svg{width:100%;height:auto;display:block}
+.pag .fala .b{background:var(--branco);border:3px solid var(--linha);
+  border-radius:20px;border-bottom-left-radius:7px;padding:13px 16px;
+  font-size:15px;font-weight:700;line-height:1.35;color:var(--tinta)}
+.pag .fala .b u{text-decoration:none;font-weight:900;color:var(--marca-esc)}
+
+/* --------------------------------------------- a lista de passos */
+.pag .passos{display:grid;gap:9px;max-width:620px}
+.pag .passo{display:flex;gap:13px;align-items:flex-start;background:var(--branco);
+  border:3px solid var(--linha);border-radius:19px;padding:13px 16px}
+.pag .passo .q{flex:0 0 auto;width:30px;height:30px;border-radius:15px;
+  background:var(--marca);color:var(--sobre-marca);font-size:15px;font-weight:900;
+  display:grid;place-items:center}
+.pag .passo b{display:block;font-size:15px;font-weight:900;line-height:1.2}
+.pag .passo p{font-size:13.5px;font-weight:700;color:var(--tinta2);
+  line-height:1.3;margin-top:3px}
+
+/* ---------------------------------------------- a lacuna, em azul */
+/* O azul é sempre a mesma coisa no site inteiro: o que a gente ainda
+   não sabe. Nunca use azul para outra coisa. */
+.pag .lacuna{background:var(--azul-fundo);border-radius:20px;padding:14px 17px;
+  display:flex;gap:13px;align-items:flex-start;max-width:620px;margin:12px 0}
+.pag .lacuna .ic{flex:0 0 auto;width:34px;height:34px;border-radius:12px;
+  background:var(--azul-botao, #1B5FAC);display:grid;place-items:center}
+.pag .lacuna .ic svg{width:22px;height:22px;display:block}
+.pag .lacuna b{display:block;font-size:14px;font-weight:900;color:var(--azul-escuro)}
+.pag .lacuna p{font-size:13.5px;font-weight:700;color:#0C4A6E;line-height:1.3;
+  margin-top:3px}
+
+/* ------------------------------------------------ a citação oficial */
+/* Texto de documento oficial vive aqui dentro, em itálico e com o nome
+   de quem publicou embaixo. Nunca sai daqui para o corpo da página. */
+.pag .oficial{background:#F5F5F6;border-left:5px solid var(--tinta3);
+  border-radius:0 16px 16px 0;padding:13px 16px;max-width:620px;margin:12px 0}
+.pag .oficial i{display:block;font-size:14.5px;font-weight:800;line-height:1.32;
+  color:var(--tinta)}
+.pag .oficial u{display:block;font-size:10.5px;font-weight:900;color:var(--tinta3);
+  margin-top:6px;text-decoration:none;letter-spacing:.05em}
+
+/* ------------------------------------------------------- a galeria */
+.pag .bichos{display:flex;flex-wrap:wrap;gap:12px}
+.pag .bichos figure{margin:0;width:118px;text-align:center}
+.pag .bichos .q{background:#FEF3C7;border:3px solid var(--amarelo);
+  border-radius:22px;padding:8px}
+.pag .bichos .q svg{width:100%;height:auto;display:block}
+.pag .bichos figcaption{font-size:12.5px;font-weight:900;margin-top:7px}
+.pag .bichos figcaption span{display:block;font-size:11px;font-weight:700;
+  color:var(--tinta3);margin-top:1px}
+
+/* --------------------------------------------------------- o rodapé */
+.pag .rodape{border-top:3px solid var(--linha);margin-top:44px;padding-top:20px;
+  font-size:12.5px;font-weight:700;color:var(--tinta3);line-height:1.5}
+.pag .rodape b{color:var(--tinta2)}
+.pag .rodape a{color:var(--marca-esc);font-weight:900}
+
+/* a barra de impressão não vai ao papel */
+@media print{.barra{display:none}}
+
+/* o link para a nota longa, que saiu da página e foi para docs/ */
+.pag .porque{font-size:11.5px;font-weight:900;color:var(--tinta3);
+  text-decoration:none;white-space:nowrap}
+.pag .porque:hover{color:var(--marca-esc)}

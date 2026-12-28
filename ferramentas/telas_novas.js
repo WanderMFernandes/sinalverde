@@ -81,10 +81,10 @@ const t28 = tela({
 .busca svg{width:16px;height:16px;flex:0 0 auto}
 .busca span{font-size:14.5px;color:var(--ink-3)}
 .busca b{color:var(--ink);font-weight:700}
-.resp{margin:0 22px;background:var(--verde-fundo);border-radius:13px;
-  padding:14px 16px;border-left:4px solid var(--verde)}
+.resp{margin:0 22px;background:var(--marca-fundo);border-radius:13px;
+  padding:14px 16px;border-left:4px solid var(--marca)}
 .resp .n{font-family:var(--display);font-size:34px;line-height:1;
-  color:var(--verde-escuro);letter-spacing:-.03em}
+  color:var(--marca-escuro);letter-spacing:-.03em}
 .resp .n span{font-size:15px;font-weight:600}
 .resp .t{font-size:14.5px;color:#2C4435;line-height:1.38;margin-top:7px}
 .resp .f{font-size:11.5px;color:var(--ink-3);margin-top:9px;line-height:1.35}
@@ -99,7 +99,7 @@ const t28 = tela({
   padding:12px 15px;margin-bottom:8px;display:flex;align-items:baseline;
   gap:12px}
 .par .um b{flex:0 0 auto;font-family:var(--display);font-size:25px;
-  line-height:1;letter-spacing:-.03em;color:var(--verde)}
+  line-height:1;letter-spacing:-.03em;color:var(--marca)}
 .par .um span{flex:1;font-size:12.5px;color:var(--ink-2);line-height:1.35}
 .par .um span b{display:inline;font-size:inherit;color:var(--azul-escuro)}
 .par .frio{background:var(--azul-fundo);border-color:#C6DCF4}
@@ -154,7 +154,7 @@ const t29 = tela({
   line-height:1;color:var(--azul-escuro);letter-spacing:-.03em}
 .tot span{font-size:11.5px;color:var(--ink-2);line-height:1.3;display:block;
   margin-top:4px}
-.bot{margin:4px 22px 0;background:var(--verde);border-radius:22px;
+.bot{margin:4px 22px 0;background:var(--marca);border-radius:22px;
   padding:12px;text-align:center;font-family:var(--display);font-size:14.5px;
   color:#fff}
 .pe{margin:11px 22px 0;font-size:12px;color:var(--ink-3);line-height:1.4;
@@ -190,7 +190,7 @@ const t30 = tela({
 .folhas i:nth-child(1){height:168px} .folhas i:nth-child(2){height:158px}
 .folhas i:nth-child(3){height:150px} .folhas i:nth-child(4){height:142px}
 .folhas i::before{content:"";position:absolute;left:7px;right:7px;top:9px;
-  height:7px;background:var(--verde);border-radius:2px;opacity:.85}
+  height:7px;background:var(--marca);border-radius:2px;opacity:.85}
 .folhas i::after{content:"";position:absolute;left:7px;right:7px;top:22px;
   bottom:9px;background:repeating-linear-gradient(#DCE9DF 0 2px,
   transparent 2px 7px)}
@@ -199,12 +199,12 @@ const t30 = tela({
   color:var(--ink-2);margin-bottom:7px;line-height:1.35}
 .lista svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px}
 .lista b{color:var(--ink);font-weight:700}
-.preco{margin:13px 22px 0;background:var(--verde-escuro);border-radius:14px;
+.preco{margin:13px 22px 0;background:var(--marca-escuro);border-radius:14px;
   padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
 .preco b{font-family:var(--display);font-size:22px;color:#fff;
   letter-spacing:-.02em}
 .preco span{font-size:12px;color:#BFD6C6;display:block;margin-top:2px}
-.preco i{background:var(--verde-claro);color:var(--verde-escuro);
+.preco i{background:var(--marca-claro);color:var(--marca-escuro);
   border-radius:20px;padding:8px 16px;font-style:normal;font-weight:700;
   font-size:13.5px;font-family:var(--display)}
 /* O aviso é obrigatório (docs/42 C.4) e não vai em rodapé cinza de 8px:
@@ -219,7 +219,7 @@ const t30 = tela({
      ["O ponto de encontro, e quanto tempo at&eacute; ele"],
      ["Os telefones que funcionam aqui"],
      ["O que a gente <b>n&atilde;o</b> sabe deste lugar"]].map(([t]) => `
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="#1B7A43" stroke-width="2.4"
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.4"
     stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg>
     <span>${t}</span></div>`).join("")}
 </div>

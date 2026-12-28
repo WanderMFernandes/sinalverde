@@ -13,7 +13,7 @@ const RAIZ = 'file://' + path.resolve(__dirname, '..') + '/';
   const base = RAIZ + 'site/';
 
   // 1. link da ficha que pede a camada ligada
-  await pg.goto(base + 'index.html', { waitUntil: 'load' });
+  await pg.goto(base + 'ficha.html', { waitUntil: 'load' });
   await pg.click('#deslizamento .vermapa');
   await pg.waitForTimeout(2000);
   let i = await pg.evaluate(() => ({

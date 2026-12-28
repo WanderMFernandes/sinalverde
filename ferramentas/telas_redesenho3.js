@@ -40,19 +40,19 @@ function telaDatas() {
         justify-content:flex-end;align-items:center;gap:3px}
       .bs i{width:100%;min-height:3px;border-radius:4px 4px 0 0;
         display:block;background:${C.azul}}
-      .bs .on i{background:${C.verde}}
+      .bs .on i{background:${C.marca}}
       .bs b{font-size:9px;font-weight:900;color:${C.tinta3};
         text-transform:uppercase}
-      .bs .on b{color:${C.verdeEscuro}}
-      .bs .on i{box-shadow:0 0 0 2.5px ${C.verde}}
+      .bs .on b{color:${C.marcaEsc}}
+      .bs .on i{box-shadow:0 0 0 2.5px ${C.marca}}
       .seta{position:relative;transform:translateX(-50%);display:inline-block;
-        background:${C.verde};color:#fff;font-size:10.5px;font-weight:900;
+        background:${C.marca};color:${C.sobreMarca};font-size:10.5px;font-weight:900;
         border-radius:9px;padding:3px 8px;margin-top:5px;white-space:nowrap}
       .dois{display:flex;gap:9px;margin-top:12px}
       .dois div{flex:1;border-radius:15px;padding:10px;text-align:center}
       .dois b{display:block;font-size:20px;font-weight:900;line-height:1}
       .dois span{display:block;font-size:10px;font-weight:800;margin-top:4px}
-      .sec{background:${C.verdeFundo}} .sec b{color:#14532D} .sec span{color:#2F6B45}
+      .sec{background:${C.marcaFundo}} .sec b{color:#78350F} .sec span{color:#92400E}
       .mol{background:${C.azulFundo}} .mol b{color:#075985} .mol span{color:#0C6E9B}`,
     miolo: `
       <div class="g">
@@ -102,20 +102,20 @@ function telaMala() {
     css: `
       .it{display:flex;gap:11px;align-items:center;border-radius:19px;
         padding:11px 13px;margin-bottom:9px}
-      .it.sim{background:${C.verdeFundo}}
+      .it.sim{background:${C.marcaFundo}}
       .it.nao{background:#F1F5F2}
       .it .ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;
         display:grid;place-items:center}
-      .it.sim .ic{background:${C.verde}}
+      .it.sim .ic{background:${C.marca}}
       .it.nao .ic{background:${C.tinta3}}
       .it .tx{flex:1;min-width:0}
       .it .o{font-size:14.5px;font-weight:900;line-height:1.18}
-      .it.sim .o{color:#14532D} .it.nao .o{color:${C.tinta2}}
+      .it.sim .o{color:#78350F} .it.nao .o{color:${C.tinta2}}
       .it .p{font-size:11.5px;font-weight:700;line-height:1.25;
         color:${C.tinta2};margin-top:2px}
       .it .n{flex:0 0 auto;font-size:11px;font-weight:900;text-align:right;
         max-width:78px;line-height:1.15}
-      .it.sim .n{color:${C.verdeEscuro}} .it.nao .n{color:${C.tinta3}}
+      .it.sim .n{color:${C.marcaEsc}} .it.nao .n{color:${C.tinta3}}
       .et{font-size:11px;font-weight:900;letter-spacing:.13em;
         color:${C.tinta3};margin:3px 0 7px}`,
     miolo: `
@@ -183,7 +183,7 @@ function telaLadeira() {
       .tres b{display:block;font-size:22px;font-weight:900;line-height:1}
       .tres span{display:block;font-size:9.5px;font-weight:800;margin-top:4px;
         line-height:1.2}
-      .t1{background:${C.verdeFundo}} .t1 b{color:#14532D} .t1 span{color:#2F6B45}
+      .t1{background:${C.marcaFundo}} .t1 b{color:#78350F} .t1 span{color:#92400E}
       .t2{background:#FEF3C7} .t2 b{color:#854D0E} .t2 span{color:#9A6B10}
       .t3{background:#FFEDD5} .t3 b{color:#9A3412} .t3 span{color:#B45309}
       .rampa{background:#fff;border:3px solid #E9EFE9;border-radius:21px;
@@ -202,15 +202,15 @@ function telaLadeira() {
           <path d="M10 86 H290" stroke="#DCE9DF" stroke-width="2.5"
             stroke-linecap="round"/>
           <path d="M20 86 L150 86 L150 ${86 - 130 * l.mediana / 100} Z"
-            fill="${C.verde}" fill-opacity=".3"/>
+            fill="${C.marca}" fill-opacity=".3"/>
           <path d="M20 86 L150 ${86 - 130 * l.mediana / 100}"
-            stroke="${C.verde}" stroke-width="3.4" stroke-linecap="round"/>
+            stroke="${C.marca}" stroke-width="3.4" stroke-linecap="round"/>
           <path d="M160 86 L288 86 L288 ${86 - 128 * 0.591} Z"
             fill="${C.laranja}" fill-opacity=".3"/>
           <path d="M160 86 L288 ${86 - 128 * 0.591}"
             stroke="${C.laranja}" stroke-width="3.4" stroke-linecap="round"/>
           <text x="85" y="82" font-size="11" font-weight="900"
-            fill="${C.verdeEscuro}" font-family="Nunito,sans-serif">a mediana</text>
+            fill="${C.marcaEsc}" font-family="Nunito,sans-serif">a mediana</text>
           <text x="196" y="82" font-size="11" font-weight="900"
             fill="#9A3412" font-family="Nunito,sans-serif">a pior</text>
         </svg>
@@ -244,7 +244,7 @@ function telaMapaLadeiras() {
       <div class="m">${G.desenha("op-ladeiras", {
         janela: { x: 92, y: 96, w: 206, h: 206 } })}</div>
       <div class="leg">
-        <span><s style="background:${C.verde}"></s>at&eacute; 10%</span>
+        <span><s style="background:${C.marca}"></s>at&eacute; 10%</span>
         <span><s style="background:${C.laranja}"></s>10 a 20%</span>
         <span><s style="background:#EA580C"></s>mais de 20%</span>
       </div>` +
@@ -275,10 +275,10 @@ function telaMapaTrilha() {
       <div class="perf">
         <svg viewBox="0 0 300 84">
           <path d="M8 76 Q70 70 120 52 Q180 32 292 10 L292 80 L8 80 Z"
-            fill="${C.verde}" fill-opacity=".26"/>
-          <path d="M8 76 Q70 70 120 52 Q180 32 292 10" stroke="${C.verde}"
+            fill="${C.marca}" fill-opacity=".26"/>
+          <path d="M8 76 Q70 70 120 52 Q180 32 292 10" stroke="${C.marca}"
             stroke-width="3.4" fill="none" stroke-linecap="round"/>
-          <circle cx="292" cy="10" r="5.5" fill="${C.verde}"
+          <circle cx="292" cy="10" r="5.5" fill="${C.marca}"
             stroke="#fff" stroke-width="2.2"/>
         </svg>
         <div class="rod"><span>${t.altitude_cume_m - t.subida_m} m</span>
@@ -311,7 +311,7 @@ function telaManualCobra() {
       .p{display:flex;gap:12px;background:#fff;border:3px solid #E9EFE9;
         border-radius:20px;padding:12px 14px;margin-bottom:9px}
       .p .n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;
-        background:${C.verde};color:#fff;font-size:15px;font-weight:900;
+        background:${C.marca};color:${C.sobreMarca};font-size:15px;font-weight:900;
         display:grid;place-items:center}
       .p .tt{font-size:15px;font-weight:900;line-height:1.18}
       .p .ds{font-size:12.5px;font-weight:700;color:${C.tinta2};
@@ -347,7 +347,7 @@ function telaMochila() {
         margin-bottom:9px}
       .it.dest{border-color:${C.amarelo};background:#FEFCE8}
       .it .n{flex:0 0 auto;min-width:56px;text-align:center;font-size:13px;
-        font-weight:900;color:${C.verdeEscuro};line-height:1.15}
+        font-weight:900;color:${C.marcaEsc};line-height:1.15}
       .it.dest .n{color:#854D0E}
       .it .tx{flex:1;min-width:0}
       .it .o{font-size:14.5px;font-weight:900;line-height:1.18}
@@ -380,18 +380,18 @@ function telaSoro() {
         border:2px solid #E9EFE9;border-radius:11px;padding:3px 7px;
         display:flex;align-items:center;gap:4px}
       .leg s{width:11px;height:11px;border-radius:3px;display:block}
-      .card{background:${C.verdeFundo};border-radius:21px;padding:13px 15px;
+      .card{background:${C.marcaFundo};border-radius:21px;padding:13px 15px;
         margin-bottom:10px}
-      .card b{display:block;font-size:16.5px;font-weight:900;color:#14532D;
+      .card b{display:block;font-size:16.5px;font-weight:900;color:#78350F;
         line-height:1.2}
-      .card .e{font-size:12.5px;font-weight:700;color:#2F6B45;margin-top:3px}
-      .card .km{display:inline-block;background:${C.verde};color:#fff;
+      .card .e{font-size:12.5px;font-weight:700;color:#92400E;margin-top:3px}
+      .card .km{display:inline-block;background:${C.marca};color:${C.sobreMarca};
         font-size:12px;font-weight:900;border-radius:11px;padding:3px 10px;
         margin-top:8px}`,
     miolo: `
       <div class="m">${G.desenha("soro-minas", { rotuloVoce: false })}</div>
       <div class="leg">
-        <span><s style="background:${C.verde}"></s>tem soro</span>
+        <span><s style="background:${C.marca}"></s>tem soro</span>
         <span><s style="background:${C.amarelo}"></s>tem parte</span>
         <span><s style="background:#E4EBE5"></s>nenhuma unidade</span>
       </div>
@@ -416,13 +416,13 @@ function telaOffline() {
       .n div{flex:1;background:#fff;border:3px solid #E9EFE9;
         border-radius:18px;padding:13px 9px;text-align:center}
       .n b{display:block;font-size:26px;font-weight:900;line-height:1;
-        color:${C.verdeEscuro}}
+        color:${C.marcaEsc}}
       .n span{display:block;font-size:10.5px;font-weight:800;
         color:${C.tinta2};margin-top:5px;line-height:1.2}
-      .av{background:${C.verdeFundo};border-radius:19px;padding:14px 16px}
+      .av{background:${C.marcaFundo};border-radius:19px;padding:14px 16px}
       .av b{display:block;font-size:11px;font-weight:900;letter-spacing:.12em;
-        color:${C.verdeEscuro};margin-bottom:5px}
-      .av p{font-size:14.5px;font-weight:800;color:#14532D;line-height:1.32}`,
+        color:${C.marcaEsc};margin-bottom:5px}
+      .av p{font-size:14.5px;font-weight:800;color:#78350F;line-height:1.32}`,
     miolo: `
       <div class="n">
         ${(br.numeros || []).slice(0, 3).map(x => `<div><b>${x.numero}</b>
@@ -451,14 +451,14 @@ function telaSabemos() {
       .n3 b{display:block;font-size:21px;font-weight:900;line-height:1}
       .n3 span{display:block;font-size:9px;font-weight:800;margin-top:4px;
         line-height:1.2}
-      .a{background:${C.verdeFundo}} .a b{color:#14532D} .a span{color:#2F6B45}
+      .a{background:${C.marcaFundo}} .a b{color:#78350F} .a span{color:#92400E}
       .c{background:#FEF3C7} .c b{color:#854D0E} .c span{color:#9A6B10}
       .d{background:${C.azulFundo}} .d b{color:#075985} .d span{color:#0C6E9B}
       .fonte{display:flex;align-items:center;gap:10px;background:#fff;
         border:3px solid #E9EFE9;border-radius:17px;padding:10px 13px;
         margin-bottom:8px}
       .fonte .q{flex:0 0 auto;width:30px;height:30px;border-radius:9px;
-        background:${C.verde};display:grid;place-items:center}
+        background:${C.marca};display:grid;place-items:center}
       .fonte .t{flex:1;font-size:13.5px;font-weight:800;line-height:1.2}
       .fonte .y{font-size:10.5px;font-weight:800;color:${C.tinta3}}`,
     miolo: `
@@ -474,7 +474,7 @@ function telaSabemos() {
       <div class="fonte"><div class="q">${B.icone("casaco")}</div>
         <div class="t">Clima e chuva</div><div class="y">Open-Meteo</div></div>
       <div class="fonte"><div class="q">${B.icone("posto")
-        .replace(/#1E40AF/g, "#fff").replace(/fill="#fff"\/>/, 'fill="#15803D"/>')}</div>
+        .replace(/#1E40AF/g, "#fff").replace(/fill="#fff"\/>/, 'fill="#B45309"/>')}</div>
         <div class="t">Quem socorre</div><div class="y">CNES / MS</div></div>` +
       M.fala(`Cada n&uacute;mero tem dono. <u>Nenhum &eacute; nosso palpite.</u>`,
         "normal"),

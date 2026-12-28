@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sinal Verde · o redesenho</title>
+<title>O redesenho &mdash; 49 telas</title>
 <!--
   O REDESENHO, LADO A LADO COM O QUE EXISTE HOJE.
 
@@ -23,39 +23,40 @@
 -->
 <link rel="stylesheet" href="../ampliar.css">
 <script src="../ampliar.js" defer></script>
+<!--folha--><link rel="stylesheet" href="../app.css"><!--/folha-->
 <style>
 @font-face{font-family:Nunito; src:url("../fontes/nunito.woff2") format("woff2");
   font-weight:200 1000; font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#FFFDF8;font-family:Nunito,system-ui,sans-serif;
-  color:#1C2B23;-webkit-font-smoothing:antialiased}
+  color:#202327;-webkit-font-smoothing:antialiased}
 .pag{max-width:1120px;margin:0 auto;padding:36px 22px 70px}
 
-.topo{background:#15803D;border-radius:30px;padding:34px 30px;
+.topo{background:#B45309;border-radius:30px;padding:34px 30px;
   margin-bottom:34px;color:#fff}
 .topo .et{font-size:12px;font-weight:900;letter-spacing:.2em;
-  text-transform:uppercase;color:#86EFAC;margin-bottom:12px}
+  text-transform:uppercase;color:#FDE68A;margin-bottom:12px}
 .topo h1{font-size:clamp(30px,5vw,48px);font-weight:900;line-height:1.03;
   letter-spacing:-.03em;max-width:17ch}
-.topo p{font-size:17px;font-weight:600;line-height:1.4;color:#BBF7D0;
+.topo p{font-size:17px;font-weight:600;line-height:1.4;color:#FEF3C7;
   margin-top:14px;max-width:46ch}
 
 h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
-  color:#4B5F54;margin:38px 0 16px}
+  color:#515459;margin:38px 0 16px}
 
 /* o par: antes e depois */
 /* a linha que situa a seção: duas linhas, nunca mais */
-.intro{font-size:15px;font-weight:600;line-height:1.42;color:#4B5F54;
+.intro{font-size:15px;font-weight:600;line-height:1.42;color:#515459;
   max-width:620px;margin:-6px 0 14px}
-.intro b{font-weight:900;color:#15803D}
+.intro b{font-weight:900;color:#B45309}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:740px;
   margin-bottom:30px}
 .par figure{margin:0}
 .par img{width:100%;display:block;border-radius:22px;background:#fff;
   box-shadow:0 10px 30px -14px rgba(20,61,43,.5)}
 .par figcaption{font-size:12px;font-weight:900;letter-spacing:.11em;
-  text-transform:uppercase;margin-top:10px;color:#94A89C}
-.par .dps figcaption{color:#15803D}
+  text-transform:uppercase;margin-top:10px;color:#4F5967}
+.par .dps figcaption{color:#4F5967}
 .par .dps img{box-shadow:0 14px 40px -14px rgba(21,128,61,.6)}
 
 /* a fileira das telas novas */
@@ -68,7 +69,7 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 .rolo figcaption{font-size:13px;font-weight:800;margin-top:9px;
   line-height:1.25}
 .rolo figcaption span{display:block;font-size:11.5px;font-weight:700;
-  color:#94A89C}
+  color:#9A9DA2}
 
 /* os bichos */
 .bichos{display:flex;flex-wrap:wrap;gap:12px}
@@ -78,7 +79,7 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 .bichos .q svg{width:100%;height:auto;display:block}
 .bichos figcaption{font-size:12.5px;font-weight:900;margin-top:7px}
 .bichos figcaption span{display:block;font-size:11px;font-weight:700;
-  color:#94A89C}
+  color:#9A9DA2}
 
 /* as regras, em cartões curtos */
 .regras{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));
@@ -87,13 +88,13 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 .regras b{display:block;font-size:16px;font-weight:900;line-height:1.2;
   margin-bottom:5px}
 .regras p{font-size:14px;font-weight:600;line-height:1.35}
-.regras .v{background:#DCFCE7} .regras .v b{color:#14532D} .regras .v p{color:#2F6B45}
+.regras .v{background:#FEF3C7} .regras .v b{color:#78350F} .regras .v p{color:#92400E}
 .regras .a{background:#E0F2FE} .regras .a b{color:#075985} .regras .a p{color:#0C6E9B}
-.regras .m{background:#FEF9C3} .regras .m b{color:#854D0E} .regras .m p{color:#9A6B10}
+.regras .m{background:#FEF9C3} .regras .m b{color:#854D0E} .regras .m p{color:#4F5967}
 .regras .r{background:#FFE4E6} .regras .r b{color:#9F1239} .regras .r p{color:#BE123C}
 
 .volta{display:inline-block;margin-top:34px;font-size:14px;font-weight:800;
-  text-decoration:none;color:#15803D;background:#DCFCE7;border-radius:22px;
+  text-decoration:none;color:#B45309;background:#FEF3C7;border-radius:22px;
   padding:11px 20px}
 @media (max-width:620px){
   .par{grid-template-columns:1fr 1fr;gap:10px}
@@ -102,13 +103,15 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 </style>
 </head>
 <body>
+<!--barra-->
+<header class="barra"><a class="nome" href="../index.html">Safe<i>Trip</i></a><nav><a href="../index.html">O app</a><a href="../maquete/redesenho.html" aria-current="page">As telas</a><a href="../mapa.html">O mapa de verdade</a><a href="../ficha.html">A ficha</a><a href="../lacunas.html">O que falta</a><a href="../escuta.html">O que perguntam</a><a href="../relatorio.html">O relatório</a><a href="../maquete/referencia.html">Como é feito</a></nav></header>
+<!--/barra-->
 <div class="pag">
 
 <div class="topo">
   <div class="et">O redesenho</div>
   <h1>Informar para acalmar não é o mesmo que ser sem graça.</h1>
-  <p>O visual de hoje foi desenhado para não assustar — e saiu com cara de
-    folheto. Isto é a mesma informação, com a mesma fonte em cada número,
+  <p>Feito para não assustar, saiu com cara de folheto. Mesma informação,
     numa roupa que dá vontade de abrir.</p>
 </div>
 
@@ -116,7 +119,7 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 <div class="par">
   <figure><img src="telas/03-cartao-ouro-preto.png"
     alt="Ouro Preto, como é hoje: cartões brancos, verde escuro, tipografia pequena.">
-    <figcaption>hoje</figcaption></figure>
+    <figcaption>antes</figcaption></figure>
   <figure class="dps"><img src="telas-novas/n2-ouro-preto.png"
     alt="Ouro Preto, redesenhado: o sagui de casaco falando, cartões coloridos e ícones grandes.">
     <figcaption>o redesenho</figcaption></figure>
@@ -170,9 +173,8 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 </div>
 
 <h2>Um mapa só, com tudo do lugar</h2>
-<p class="intro">Cada tipo de lugar tem a sua camada: a mancha da simulação, a
-  rampa medida, o trecho com registro, o traçado da trilha. O seletor em cima
-  do mapa mostra de que o lugar é feito antes mesmo de você ligar uma camada.</p>
+<p class="intro">Cada lugar tem a sua camada: mancha, rampa, trecho com
+  registro, trilha. O seletor mostra de que o lugar é feito.</p>
 <div class="rolo">
   <figure><img src="telas-novas/n34-mapa-barragem.png"
     alt="Mapa de Antônio Pereira com a mancha da simulação, as sirenes e os pontos de encontro, e os seletores de camada por cima.">
@@ -224,9 +226,7 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 </div>
 
 <h2>Um distrito de barragem</h2>
-<p class="intro">A parte que mais pode errar. A mancha é <b>uma</b> simulação, de
-  <b>um</b> cenário — então o app mostra até onde ela chegou e quantos metros o
-  terreno está acima, e diz com todas as letras o que isso não quer dizer.</p>
+<p class="intro">A parte que mais pode errar. A mancha é <b>uma</b> simulação, de <b>um</b> cenário — e a tela diz o que isso não quer dizer.</p>
 <div class="rolo">
   <figure><img src="telas-novas/n25-as-barragens.png"
     alt="Mapa com a cidade, a mancha de cada barragem, sirenes e pontos de encontro.">
@@ -268,9 +268,7 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 </div>
 
 <h2>A encosta que cede, e o calor que já está aí</h2>
-<p class="intro">Dois riscos que estavam no banco e não estavam em tela nenhuma.
-  O deslizamento é o que mais mata no Brasil; a onda de calor é um aviso
-  <b>em vigor agora</b>, do INMET, para os três municípios.</p>
+<p class="intro">Dois riscos que estavam no banco e em tela nenhuma. Um mata mais que todos no Brasil; o outro está <b>em vigor agora</b>.</p>
 <div class="rolo">
   <figure><img src="telas-novas/n38-mapa-deslizamento.png"
     alt="Mapa do município de Ouro Preto com os setores de perigo de deslizamento em vermelho, laranja, amarelo e verde.">
@@ -322,15 +320,13 @@ h2{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
 <h2>As quatro regras do redesenho</h2>
 <div class="regras">
   <div class="v"><b>O bicho fala, o cartão prova</b>
-    <p>O guia dá a dica em uma frase. O número e a fonte ficam no cartão
-      logo abaixo.</p></div>
+    <p>O guia dá a dica. O número e a fonte ficam no cartão.</p></div>
   <div class="a"><b>Azul continua sendo lacuna</b>
     <p>As cores ficaram vivas, mas cada uma quer dizer o mesmo de antes.</p></div>
   <div class="m"><b>Completar abre o que falta</b>
     <p>A barra cheia nunca diz "seguro": diz que você viu tudo que existe.</p></div>
   <div class="r"><b>Na emergência, o app para de brincar</b>
-    <p>O bicho sai, a cor muda, sobra um botão. O corpo aprende que agora
-      é a sério.</p></div>
+    <p>O bicho sai, a cor muda, sobra um botão.</p></div>
 </div>
 
 <a class="volta" href="index.html">&#8249; As 30 telas de hoje</a>

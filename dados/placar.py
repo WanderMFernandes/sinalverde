@@ -111,6 +111,19 @@ def conta_camadas():
     return fora
 
 
+def _conta_bichos():
+    """Quantos selos de bicho existem. Sai do arquivo que o site carrega,
+    não de uma contagem minha: o dia em que alguém desenhar o décimo
+    quinto, o número muda sozinho."""
+    caminho = os.path.join(SITE, "maquete", "dados", "bichos.js")
+    if not os.path.exists(caminho):
+        return 0
+    texto = io.open(caminho, encoding="utf-8").read()
+    # cada selo traz uma chave "pais": contar por ela não depende de
+    # como o nome do lugar é escrito
+    return texto.count('"pais"')
+
+
 def conta_testes():
     """Checagens que a bateria roda. Sai do que os testes imprimem."""
     pasta = os.path.join(RAIZ, "testes")
@@ -127,7 +140,12 @@ def monta():
     aula = _le(os.path.join(DADOS, "aula-esquistossomose.json")) or {}
     lacunas = _le(os.path.join(DADOS, "lacunas.json")) or {}
     escuta = _le(os.path.join(DADOS, "escuta.json")) or {}
-    paginas = sorted(f for f in os.listdir(SITE) if f.endswith(".html"))
+    # TODAS as páginas do site, não só as da raiz: o número antigo
+    # ignorava a maquete e a aula, que são metade do site, e dizia 11
+    # quando eram 18.
+    paginas = [os.path.join(p, f)
+               for p, _, fs in os.walk(SITE) for f in fs
+               if f.endswith(".html")]
 
     return {
         "gerado_em": datetime.date.today().isoformat(),
@@ -150,10 +168,16 @@ def monta():
         "paginas": len(paginas),
         # Quantas telas a maquete tem. Estava digitado como "27 telas" na
         # porta de entrada e já eram 30: um número à mão envelhece calado
-        # na primeira frase que a pessoa lê do projeto.
-        "telas": len([f for f in sorted(os.listdir(
-            os.path.join(SITE, "maquete", "telas")))
-            if f.endswith(".png")]),
+        # na primeira frase que a pessoa lê do projeto. Hoje conta as
+        # DUAS pastas -- as telas do desenho antigo e as do redesenho --
+        # porque o site mostra as duas, lado a lado.
+        "telas": sum(len([f for f in os.listdir(os.path.join(SITE, "maquete", d))
+                          if f.endswith(".png")])
+                     for d in ("telas", "telas-novas")
+                     if os.path.isdir(os.path.join(SITE, "maquete", d))),
+        "telas_novas": len([f for f in os.listdir(
+            os.path.join(SITE, "maquete", "telas-novas")) if f.endswith(".png")]),
+        "bichos": _conta_bichos(),
     }
 
 

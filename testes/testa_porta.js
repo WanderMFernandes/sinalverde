@@ -59,7 +59,7 @@ const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
      decidir ficar ou sair, porque o painel fica abaixo do mapa. */
   console.log('\n[1] a frase que diz o que é o site, nas duas páginas');
   const LUGARES = ['Ouro Preto', 'Mariana', 'Catas Altas'];
-  for (const [arq, nome] of [['mapa.html', 'mapa'], ['index.html', 'ficha']]) {
+  for (const [arq, nome] of [['mapa.html', 'mapa'], ['ficha.html', 'ficha']]) {
     for (const [tela, w, h] of [['celular', 390, 844], ['desktop', 1280, 800]]) {
       const pg = await nav.newPage({ viewport: { width: w, height: h } });
       pg.on('pageerror', e => erros.push(`${arq} ${tela}: ${e.message}`));
@@ -143,8 +143,16 @@ const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
              acoes: document.querySelectorAll('.acao').length,
              acao: (document.querySelector('.acao') || {}).innerText || '',
              vista: (document.querySelector('.acao') || { dataset: {} }).dataset.vista,
-             verde: getComputedStyle(document.documentElement)
-                      .getPropertyValue('--verde').trim() };
+             marca: getComputedStyle(document.documentElement)
+                      .getPropertyValue('--marca').trim(),
+             marcaTexto: getComputedStyle(document.documentElement)
+                      .getPropertyValue('--marca-esc').trim(),
+             /* a tinta que o desenho põe POR CIMA da cor viva, nos
+                lugares onde ela é preenchimento: aba ativa da barra */
+             sobreMarca: (function () {
+               const a = document.querySelector('.barra nav a[aria-current]');
+               return a ? getComputedStyle(a).color : '';
+             })() };
   });
   ok(porta.tem, 'a porta de entrada está no painel da vista de Minas');
   ok(porta.primeiro, 'e é a PRIMEIRA coisa do painel, não um rodapé');
@@ -377,21 +385,54 @@ const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
      paraFicha ? paraFicha.href : 'não existe');
 
   /* ================================================================
-     [8] O VERDE PASSA NO CONTRASTE
+     [8] A COR DA MARCA PASSA NO CONTRASTE
      ----------------------------------------------------------------
      Medido em 8/12/2026: #1F8A4C sobre branco dava 4,38:1, abaixo do
-     mínimo de 4,5 da WCAG para texto pequeno -- e é como texto pequeno
-     que ele aparece (a marca da ficha, .78rem, e os links de fonte). */
-  console.log('\n[8] o verde da marca passa no contraste');
-  const verde = (porta.verde || '').trim();
-  ok(/^#[0-9a-f]{6}$/i.test(verde), '--verde é um hex legível', verde);
-  if (/^#[0-9a-f]{6}$/i.test(verde)) {
-    const branco = razao(hexRGB(verde), [255, 255, 255]);
-    const papel = razao(hexRGB(verde), hexRGB('#F2F7F2'));
-    ok(branco >= 4.5, `${verde} sobre branco passa de 4,5:1`,
+     mínimo de 4,5 da WCAG para texto pequeno.
+
+     Em 28/12/2026 o redesenho separou as duas funções da cor, e este
+     teste passou a medir as duas. Uma PREENCHE -- pinta selo, aba ativa
+     e botão, e leva tinta escura por cima; a outra ESCREVE. Medir a de
+     preenchimento como cor de texto reprovava 2,28:1, e a pergunta
+     estava certa, só apontada para a cor errada.
+
+     No mesmo dia a marca deixou de ser verde e virou âmbar, a pedido
+     do dono do projeto. O teste não mudou de pergunta: leu as
+     variáveis novas. O âmbar #F59E0B sobre branco dá 2,33:1 e também
+     reprovaria se alguém o pusesse para escrever. */
+  console.log('\n[8] a cor da marca passa no contraste, nas duas funções');
+
+  /* 8a. a cor que ESCREVE */
+  const marcaTexto = (porta.marcaTexto || '').trim();
+  ok(/^#[0-9a-f]{6}$/i.test(marcaTexto),
+     '--marca-esc é um hex legível', marcaTexto);
+  if (/^#[0-9a-f]{6}$/i.test(marcaTexto)) {
+    const branco = razao(hexRGB(marcaTexto), [255, 255, 255]);
+    const papel = razao(hexRGB(marcaTexto), hexRGB('#FBFAF7'));
+    ok(branco >= 4.5, `texto ${marcaTexto} sobre branco passa de 4,5:1`,
        branco.toFixed(2) + ':1');
-    ok(papel >= 4.5, `${verde} sobre o fundo tingido passa de 4,5:1`,
+    ok(papel >= 4.5, `texto ${marcaTexto} sobre o papel passa de 4,5:1`,
        papel.toFixed(2) + ':1');
+  }
+
+  /* 8b. o par que o PREENCHIMENTO forma: tinta sobre a cor viva.
+         Se o desenho puser texto claro sobre ela, cai aqui -- e cairia:
+         branco sobre o âmbar #F59E0B dá 2,15:1. */
+  const verde = (porta.marca || '').trim();
+  const sobre = (porta.sobreMarca || '').trim();
+  const rgbDe = (c) => {
+    const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return m ? [ +m[1], +m[2], +m[3] ] : null;
+  };
+  const tinta = rgbDe(sobre);
+  if (/^#[0-9a-f]{6}$/i.test(verde) && tinta) {
+    const par = razao(tinta, hexRGB(verde));
+    ok(par >= 4.5,
+       `a tinta da aba ativa sobre ${verde} passa de 4,5:1`,
+       par.toFixed(2) + ':1');
+  } else {
+    ok(false, 'dá para medir a tinta que vai sobre o verde vivo',
+       'verde=' + verde + ' tinta=' + sobre);
   }
 
   console.log('\nerros de console: ' +

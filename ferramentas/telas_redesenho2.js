@@ -102,7 +102,7 @@ function telaMapaPraia() {
   const us = (po.unidades || []).slice(0, 5);
   const lugar = [[16, 60], [45, 74], [74, 60], [30, 90], [63, 90]];
   const pino = (u, i) => {
-    const cor = u.urgencia ? M.C.verde : "#93C5FD";
+    const cor = u.urgencia ? M.C.marca : "#93C5FD";
     const curto = { "Hospital": "Hosp.", "CHS": "CHS", "UPA": "UPA",
                     "USF Mais": "USF", "USF": "USF" };
     const m = u.nome.match(/^(Hospital|CHS|UPA|USF Mais|USF) (.+)$/);
@@ -170,7 +170,7 @@ function telaMapaPraia() {
         ${us.map(pino).join("")}
       </div>
       <div class="leg">
-        <span><s style="background:${M.C.verde}"></s>${
+        <span><s style="background:${M.C.marca}"></s>${
           po.com_urgencia} com urg&ecirc;ncia</span>
         <span><s style="background:#93C5FD"></s>posto de fam&iacute;lia</span>
         <span><s style="background:${M.C.vermelho}"></s>faixa da Marinha</span>
@@ -218,8 +218,8 @@ function telaHistorico() {
       .marca span{display:block;font-size:10.5px;font-weight:800;
         margin-top:3px;line-height:1.2}
       .pior{background:#FFEDD5} .pior b{color:#9A3412} .pior span{color:#B45309}
-      .calmo{background:${M.C.verdeFundo}} .calmo b{color:#14532D}
-      .calmo span{color:#2F6B45}`,
+      .calmo{background:${M.C.marcaFundo}} .calmo b{color:#78350F}
+      .calmo span{color:#92400E}`,
     miolo: `
       <div class="graf">
         <div class="barras">${serie.map(barra).join("")}</div>
@@ -261,7 +261,7 @@ function telaParis() {
     miolo:
       M.fala(`Aqui o assunto <u>n&atilde;o</u> &eacute; tremor: ` +
         `${sis.numero} em ${2026 - Number(sis.valores.desde)} anos.`, "pensa") + `
-      <div class="ct verde"><div class="ic">${B.icone("tremor")}</div><div class="tx">
+      <div class="ct marca"><div class="ic">${B.icone("tremor")}</div><div class="tx">
         <div class="tt">${sis.numero} tremores desde ${sis.valores.desde}</div>
         <div class="ds">Em Cusco, no mesmo per&iacute;odo, foram 64.</div>
         <div class="fo">${nomeFonte(sis.fonte)}</div>
@@ -296,7 +296,7 @@ function telaKyoto() {
       .tels div{flex:1;background:#fff;border:3px solid #E9EFE9;
         border-radius:17px;padding:11px;text-align:center}
       .tels b{display:block;font-size:23px;font-weight:900;
-        color:${M.C.verdeEscuro};line-height:1}
+        color:${M.C.marcaEsc};line-height:1}
       .tels span{display:block;font-size:11px;font-weight:800;
         color:${M.C.tinta2};margin-top:4px}`,
     miolo:
@@ -313,7 +313,7 @@ function telaKyoto() {
           sis.valores.raio} km. &Eacute; normal aqui.</div>
         <div class="fo">${nomeFonte(sis.fonte)}</div>
       </div></div>
-      <div class="ct verde"><div class="ic">${B.icone("montanha")}</div><div class="tx">
+      <div class="ct marca"><div class="ic">${B.icone("montanha")}</div><div class="tx">
         <div class="tt">${alt.numero} m de altitude</div>
         <div class="ds">Nada de mal de altura: &eacute; mais baixo que Ouro Preto.</div>
         <div class="fo">${nomeFonte(alt.fonte)}</div>
@@ -338,18 +338,18 @@ function telaAula() {
         border-radius:20px;padding:12px 14px;margin-bottom:10px}
       .pa .n{flex:0 0 auto;width:52px;text-align:center}
       .pa .n b{display:block;font-size:18px;font-weight:900;line-height:1.05;
-        color:${M.C.verdeEscuro}}
+        color:${M.C.marcaEsc}}
       .pa .n span{display:block;font-size:9px;font-weight:800;
         color:${M.C.tinta3};line-height:1.15;margin-top:3px}
       .pa .tx{flex:1;min-width:0}
       .pa .tt{font-size:15.5px;font-weight:900;line-height:1.2}
       .pa .faz{font-size:13px;font-weight:700;color:${M.C.tinta2};
         line-height:1.3;margin-top:3px}
-      .leva{background:${M.C.verdeFundo};border-radius:19px;padding:13px 15px;
+      .leva{background:${M.C.marcaFundo};border-radius:19px;padding:13px 15px;
         margin-top:4px}
       .leva b{display:block;font-size:11px;font-weight:900;letter-spacing:.12em;
-        color:${M.C.verdeEscuro};margin-bottom:4px}
-      .leva p{font-size:14.5px;font-weight:800;color:#14532D;line-height:1.3}`,
+        color:${M.C.marcaEsc};margin-bottom:4px}
+      .leva p{font-size:14.5px;font-weight:800;color:#78350F;line-height:1.3}`,
     miolo:
       passos.map(p => `<div class="pa">
         <div class="n"><b>${p.numero}</b><span>${
@@ -378,15 +378,15 @@ function telaFicha() {
         border-top:2px solid #EDF2EE;padding:7px 0;font-size:13.5px;
         font-weight:700}
       .papel .l b{font-weight:900}
-      .papel .z{margin-top:11px;background:${M.C.verdeFundo};
+      .papel .z{margin-top:11px;background:${M.C.marcaFundo};
         border-radius:12px;padding:9px 11px;font-size:12px;font-weight:800;
-        color:#14532D;line-height:1.3}
+        color:#78350F;line-height:1.3}
       .dois{display:flex;gap:9px}
       .dois .bt{flex:1;font-size:14.5px;padding:13px}`,
     miolo: `
       <div class="papel">
         <h3>Ouro Preto &middot; julho</h3>
-        <div class="s">Sinal Verde &middot; impresso em 28/12/2026</div>
+        <div class="s">SafeTrip &middot; impresso em 28/12/2026</div>
         <div class="l"><span>Bombeiros</span><b>193</b></div>
         <div class="l"><span>SAMU</span><b>192</b></div>
         <div class="l"><span>Defesa Civil</span><b>199</b></div>
@@ -423,7 +423,7 @@ function telaGanhou() {
       .porq{background:#fff;border:3px solid #E9EFE9;border-radius:19px;
         padding:13px 15px;margin:17px 0 15px;font-size:14px;font-weight:700;
         line-height:1.35;color:${M.C.tinta2}}
-      .porq b{color:${M.C.verdeEscuro};font-weight:900}`,
+      .porq b{color:${M.C.marcaEsc};font-weight:900}`,
     miolo: `
       <div class="raios"><div class="halo"></div>
         <div class="q">${B.selos["Cusco"].f()}</div></div>

@@ -39,6 +39,28 @@ informação, não pelo susto.
    grande, e estava escrita por preguiça. A ressalva âmbar e a lacuna azul são as
    primeiras a querer quebrar a regra, e são justamente as que **precisam** ser lidas:
    *lacuna de quatro linhas é lacuna escondida.*
+
+   **Este teste agora é código: `testes/testa_duas_linhas.js`.** Ele abre as 18
+   páginas num navegador de verdade, mede a altura real de cada parágrafo (que é o
+   único jeito de contar linhas: depende da fonte, da largura da caixa e da quebra)
+   e reprova quem passa de duas. Na primeira vez que rodou, **3 das 18 páginas
+   passavam** — a regra estava escrita aqui havia semanas e tinha sido quebrada em
+   quinze páginas sem que nada avisasse. Regra que ninguém mede não é regra, é
+   intenção.
+
+   O teste distingue o texto que **explica** do que o produto **entrega**. Ficam de
+   fora a afirmação do relatório (*"o cadastro registra 13 barragens em Mariana
+   classificadas como de dano potencial alto"* tem três linhas e tem de ter: é o
+   produto), a lacuna declarada, o nome da fonte, a citação de documento oficial, o
+   conteúdo dentro de uma tela do app e o aviso de que nada foi validado pela Defesa
+   Civil — cujo código traz, de uma versão anterior, o comentário *"nao corta
+   nunca"*. Aviso de segurança pela metade é pior que aviso nenhum.
+
+   As notas de desenho que viviam embaixo de cada tela nas cinco páginas de
+   referência eram o maior infrator: parágrafos de quatro, cinco e seis linhas.
+   Foram para `docs/45-por-que-cada-tela-e-assim.md` inteiras, e na página ficou a
+   primeira frase com um link *por quê →*. A tela é o produto; a explicação do
+   desenho é trabalho interno, e trabalho interno mora em `docs/`.
 5. **O teste do mapa anônimo.** Mapa sem um símbolo e sem um nome não é mapa de lugar
    nenhum. Cruz, chapéu de formatura e alfinete são as formas que qualquer pessoa lê
    **sem legenda**, e o pedido sempre foi *“para a pessoa saber se localizar”*. Um quadro
@@ -67,7 +89,7 @@ informação, não pelo susto.
 |---|---|---|
 | 1 | **Busca** | “Pra onde você vai?”, campo, e três lugares sugeridos com miniatura |
 | 2 | **Datas** | calendário curto; ao escolher julho, já aparece o aviso do frio |
-| 3 | **Cartão do lugar** ✅ | o selo verde que acalma, e 5 cartões de risco com resposta |
+| 3 | **Cartão do lugar** ✅ | o selo do bicho que acalma, e 5 cartões de risco com resposta |
 
 ### Ouro Preto — frio e cidade tombada (4)
 
@@ -316,7 +338,7 @@ própria operadora: o teste é no **primeiro sábado do mês, às 10h**, toca **
 instrumental**, e *“antes do toque é emitida uma mensagem reforçando que se trata de um
 teste”* — com a frase explícita de que *“não é necessária nenhuma ação por parte dos
 moradores da região ou por quem escutar o sinal sonoro”*. Isso é exatamente o oposto do
-susto que uma sirene no mapa costuma causar, e virou o selo verde no topo da tela.
+susto que uma sirene no mapa costuma causar, e virou o selo do bicho no topo da tela.
 
 A terceira pergunta **não tem resposta publicada**: como soa o toque de verdade. A
 empresa descreve o comissionamento de sirene nova como *“som real de emergência”* de
@@ -412,10 +434,10 @@ mesmo, foram as que mais exigiram decisão.
 
 | tela | o que mudou, e por quê |
 |---|---|
-| **1 · Pra onde você vai?** | A sugestão não lista nome de cidade: lista o **número** da tela que ela abre, em verde e em fonte de título, com o nome em cinza por cima. Um app que sugere "Ouro Preto, MG" é igual a todos; um que sugere "30 das 31 noites de julho abaixo de 15 °C" já respondeu antes de ser aberto. |
+| **1 · Pra onde você vai?** | A sugestão não lista nome de cidade: lista o **número** da tela que ela abre, na cor da marca e em fonte de título, com o nome em cinza por cima. Um app que sugere "Ouro Preto, MG" é igual a todos; um que sugere "30 das 31 noites de julho abaixo de 15 °C" já respondeu antes de ser aberto. |
 | **2 · Quando você vai?** | As doze colunas **são** o gráfico e o seletor ao mesmo tempo: a altura de cada mês é quantas noites dele ficam abaixo de 15 °C. Escolher a data muda a mala na mesma tela. |
 | **24 · Emergência** | É a única tela que, se estiver errada, mata — e por isso a única que mostra a **citação literal** da página oficial, e não só o nome da fonte. Quem desconfia confere a frase sem sair da tela. |
-| **25 · O que não sabemos** | Uma barra só, com os 43 riscos do catálogo repartidos. O azul (o que falta) ocupa mais que o verde (o que entregamos), e é de propósito. |
+| **25 · O que não sabemos** | Uma barra só, com os 43 riscos do catálogo repartidos. O azul (o que falta) ocupa mais que o âmbar (o que entregamos), e é de propósito. |
 | **26 · A aula** | O que separa isto de uma cartilha é uma coisa só: o mapa é o da cidade do aluno e os números são os dela. |
 
 **O que a etapa derrubou:**
@@ -606,3 +628,185 @@ e marcado como tal no documento** — nunca apresentado ao cliente como medido.
 > O risco desta peça é exatamente o que ela cura: ela faz o produto parecer pronto.
 > Ao mostrar, dizer a frase: **“isto é o que vamos entregar; hoje temos cinco lugares e o
 > motor que gera isso.”**
+
+
+---
+
+## O seletor nu, e por que uma folha única é perigosa
+
+**28/12/2026.** Ao transformar o site inteiro na linguagem da maquete, a folha
+`site/app.css` passou a ser carregada pelas dezenove páginas. Ela trazia esta
+regra:
+
+```css
+h2 { font-size: 12px; letter-spacing: .2em; text-transform: uppercase }
+```
+
+Um seletor de elemento sem escopo, numa folha compartilhada, é uma **afirmação
+sobre páginas que você não leu**. Esta alcançou os `<h2>` que já existiam, e
+transformou
+
+> `<h2>Onde fica a sua casa?</h2>`
+
+— o título da primeira decisão do cenário de emergência de Antônio Pereira —
+num rótulo de 12 px em caixa alta: **ONDE FICA A SUA CASA?**
+
+A página não quebrou. Nada apareceu no console. A olho, num site de dezenove
+páginas, isso passa. Quem pegou foi `testa_cenario.js`, que lê o `innerText` do
+painel e procura a frase — e o `innerText` devolve o texto **já transformado**
+pelo CSS, então o teste viu a caixa alta que o olho deixaria passar.
+
+Dois aprendizados que ficam:
+
+1. **Toda regra da folha compartilhada vive dentro de `.pag`**, que é o corpo
+   das páginas que ela desenha. Os três seletores nus que sobraram — `body`,
+   `img` e `a` — são deliberados e foram conferidos um a um.
+2. **Teste que lê texto renderizado pega erro de CSS.** Não era essa a intenção
+   de `testa_cenario.js`, e foi o que ele fez. Vale mais um teste que abre a
+   página de verdade do que dez que leem o arquivo.
+
+Na mesma passagem, outros três estragos do mesmo tipo:
+
+| o que quebrou | por quê | conserto |
+|---|---|---|
+| duas folhas da ficha paga com 1175 e 1164 px, onde A4 comporta 1123 | o `app.css` troca família e corpo, e a folha era calibrada para papel | páginas de impressão não recebem a folha nem a barra |
+| oito testes abrindo `index.html` à procura da ficha | a porta virou o app e a ficha ficou sem endereço | a ficha voltou como `site/ficha.html`, com aba própria na barra |
+| `#22C55E` reprovado em 2,28:1 contra branco | o teste media `--verde` como cor de texto, e ele virou cor de preenchimento | o teste passou a medir as duas funções: quem escreve (`--verde-escuro`, 5,0:1) e o par tinta-sobre-verde |
+
+
+---
+
+## A troca de paleta: o verde sai, 28/12/2026
+
+O dono do projeto pediu: *"faça um redesign e retire essa estética de cor
+verde"*. Três direções foram montadas na peça de verdade — a barra, o
+cartaz, os três tipos de cartão e os selos — e fotografadas lado a lado,
+porque **descrever cor em texto não decide nada**: a paleta que soa bem
+escrita pode ficar fria na tela. Ele escolheu **ardósia e âmbar**.
+
+### O que a troca não podia mexer
+
+Duas cores do app não são estética, são a chave de leitura:
+
+| cor | o que diz | por que não muda |
+|---|---|---|
+| **azul** `#E0F2FE` | a lacuna — *o que ninguém respondeu* | é o diferencial do produto, e precisa ser reconhecível de longe |
+| **vermelho** `#FEE2E2` | a emergência, e só ela | um vermelho que também significasse outra coisa custaria caro no único momento em que a tela importa |
+
+Por isso a cor nova tinha de ficar **longe das duas**. Foi o que eliminou
+a direção "coral e carvão", que na amostra deixou o cartão de dado
+parecido com o de emergência.
+
+### A paleta
+
+| papel | cor | nota |
+|---|---|---|
+| preenchimento (selo, aba ativa, botão) | `#F59E0B` | **nunca escreve**: 2,33:1 sobre branco |
+| a cor que escreve | `#B45309` | 5,02:1 no branco, 4,81 no papel, 4,51 no creme |
+| fundo do cartão de dado | `#FEF3C7` | |
+| a tinta por cima do âmbar | `#452006` | 6,69:1 — branco sobre âmbar dá 2,15:1 e reprova |
+| base escura (barra, cartaz) | `#1E293B` | branco 14,63:1, âmbar 6,81:1 |
+| o claro que escreve sobre ela | `#FDE68A` | 11,75:1 |
+
+### O método, que é a parte reaproveitável
+
+**A luminosidade foi preservada.** Trocar 456 cores à mão erra, porque o
+que importa não é só o matiz: é quanto a cor contrasta com o que está
+atrás. O conversor mexeu no matiz e na saturação e **deixou a
+luminosidade onde estava** — um texto que passava continua passando, uma
+linha discreta continua discreta. As cores da marca antiga tiveram
+destino escrito à mão, para caírem exatamente nas da nova.
+
+### Dois defeitos que a cor escura revelou
+
+1. **O nome na barra estava azul de link.** `.barra .nome` é um `<a>` com
+   `href` e nunca teve `color` próprio: o estilo do navegador pinta todo
+   link de `#0000EE` por cima do que a barra herda. Medido:
+   `rgb(0, 0, 238)`. Sobre a barra verde passava despercebido; sobre a
+   ardósia gritou. O bug era **anterior** à troca.
+2. **Dois cartões ficaram idênticos.** Com o verde fora, `.carta.verde`
+   herdou o creme `#FEF3C7` — que já era o fundo de `.carta.amarela`.
+   Dois tipos de cartão com o mesmo desenho não são dois tipos. As
+   classes passaram a se chamar pelo que significam: `.carta.marca` (o
+   dado) e `.carta.atencao` (o aviso, agora em laranja `#FFEDD5`).
+
+### E as telas que ninguém tinha regerado
+
+Quatro páginas ainda exibiam telas do **primeiro lote**, feitas em 22/12
+e nunca refeitas — continuavam verdes, no desenho que o próprio dono do
+projeto chamou de *"sem sal"*. Vinte e uma referências passaram para a
+tela nova **do mesmo assunto**, com o `alt` junto: dois deles descreviam
+*"o selo verde"*, que não existe mais. A única que ficou está no par
+**antes e depois** de `redesenho.html`, onde só faz sentido sendo a
+antiga — e o rótulo "hoje" virou "antes", porque hoje já não é.
+
+
+---
+
+## O que a troca de cor descobriu
+
+A paleta nova mudou a aparência do site. O que ela fez de mais útil,
+porém, foi obrigar a **medir** — e a medição achou defeitos que não
+tinham nada a ver com o verde, e que estavam lá havia semanas.
+
+`testes/testa_contraste.js`, escrito no mesmo dia, abre as dezenove
+páginas, lê a cor computada de cada bloco de texto e a do primeiro
+ancestral com fundo opaco, e aplica os limites da WCAG: 4,5:1 para
+texto normal, 3:1 para texto grande. Na primeira execução:
+
+| | |
+|---|---|
+| passaram | 1 322 |
+| **falharam** | **479** |
+
+Depois de consertar, **1 801 passaram e nenhum falhou**.
+
+### Os quatro defeitos que não eram meus
+
+1. **A fonte de cada número era ilegível.** `--tinta3` dava 2,52:1 com o
+   verde e 2,56:1 com o âmbar. É a cor de *"Open-Meteo · normal de
+   2015-2024"*, *"CNES · Ministério da Saúde"* — o crédito que a regra
+   da casa exige embaixo de todo número. **Uma fonte que ninguém
+   consegue ler não cumpre a regra, só parece cumprir.** Agora é
+   `#5B6676`, 5,23:1.
+
+2. **`--marca` significava coisas opostas em dois lugares.** No
+   `app.css` era a cor que PREENCHE; nas páginas, herdado de quando cada
+   uma era uma ilha, era a cor que ESCREVE. As duas folhas chegam na
+   mesma página, e a última a definir ganha. Um elemento que pedia
+   preenchimento recebia a cor de escrever e vice-versa.
+
+3. **O nome na barra estava azul de link.** `.barra .nome` é um `<a>` e
+   nunca teve `color` próprio; o estilo do navegador pinta todo link de
+   `#0000EE` por cima do que a barra herda. Medido: `rgb(0, 0, 238)`.
+
+4. **A folha do sistema vinha por último e ganhava de todas as
+   páginas.** Em `relatorio.html`, que abre em tema escuro, o
+   `body{color:var(--tinta)}` do sistema vencia o `body{color:var(--ink)}`
+   da página: texto quase preto sobre fundo quase preto, **1,02:1**. A
+   página inteira ilegível, e ninguém tinha visto. Uma folha base vai
+   primeiro; cada página especializa.
+
+### A regra que custou quatro tentativas
+
+Quatro vezes nesta sessão eu troquei um "cinza claro demais" por um
+escuro e tive de desfazer, porque o cinza estava sobre fundo escuro e
+funcionava. **Não existe "a cor certa"; existe o par.** A mesma marca
+tem duas pontas:
+
+| | no claro | no escuro |
+|---|---|---|
+| neutro | `#5B6676` | `#C6CACF` |
+| marca | `#B45309` | `#FBBF24` |
+| laranja | `#9A4607` | `#FDBA74` |
+
+E uma cor no meio da escala não serve para nada: o azul `#257DE0`
+levava branco a 4,13:1 e tinta escura a 3,73:1 — **nenhuma das duas
+passa, e não há tinta que resolva**. Foi substituído por `#1B5FAC`.
+
+### Por que isto importa num produto de risco
+
+O texto que estava ilegível não era decoração. Era a fonte de cada
+número — a coisa que separa este app de um boato. Dizer *"4 m acima da
+mancha"* sem que ninguém consiga ler *"PAEBM · classe H5"* embaixo é
+pedir confiança sem mostrar de onde ela vem.

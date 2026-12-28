@@ -39,7 +39,22 @@ SAIDA = os.path.join(RAIZ, "build", "artefato")
 
 # O que o navegador vai pedir. O offline de 2 MB NAO entra: ele e para
 # pendrive, e aqui seria 2 MB baixados para nada.
-AVULSOS = ["cobertura.js", "cobertura.css", "lugares.js", "previsao.js"]
+# O QUE NAO VAI (e nao mais "o que vai")
+#
+# Isto era uma lista de inclusao de quatro nomes, e envelheceu sozinha: a
+# maquete, o ampliador, as aulas, a escuta e as lacunas nasceram depois e
+# ninguem lembrou de inscreve-las, entao o artefato publicado tinha oito
+# links apontando para arquivo que nao foi copiado. Uma lista de inclusao
+# precisa ser lembrada a cada pagina nova; uma lista de exclusao curta
+# nao. Agora vai a pasta site/ inteira, menos o que esta aqui.
+FORA = {
+    # o arquivo unico de 2 MB e para pendrive e sala sem WiFi; no artefato
+    # ele so pesaria, porque la a carga sob demanda funciona
+    "sinal-verde-offline.html",
+    # trocam de nome na publicacao e sao escritos a mao mais abaixo
+    "index.html", "mapa.html",
+}
+FORA_PASTAS = {"__pycache__"}
 
 
 def le(c):
@@ -81,15 +96,17 @@ def principal():
         '<script src="lugares.js"></script>')
     escreve(os.path.join(SAIDA, "ficha.html"), ficha)
 
-    # 3. o resto vai como esta
-    for nome in AVULSOS:
-        shutil.copy2(os.path.join(SITE, nome), os.path.join(SAIDA, nome))
-    dados = os.path.join(SAIDA, "dados")
-    os.makedirs(dados)
-    for nome in sorted(os.listdir(os.path.join(SITE, "dados"))):
-        if nome.endswith(".js"):
-            shutil.copy2(os.path.join(SITE, "dados", nome),
-                         os.path.join(dados, nome))
+    # 3. o resto da pasta site/ vai inteiro, com as subpastas
+    for raiz, pastas, arquivos in os.walk(SITE):
+        pastas[:] = [d for d in sorted(pastas) if d not in FORA_PASTAS]
+        rel = os.path.relpath(raiz, SITE)
+        for nome in sorted(arquivos):
+            caminho = nome if rel == "." else os.path.join(rel, nome)
+            if caminho in FORA or nome in FORA_PASTAS:
+                continue
+            destino = os.path.join(SAIDA, caminho)
+            os.makedirs(os.path.dirname(destino), exist_ok=True)
+            shutil.copy2(os.path.join(raiz, nome), destino)
 
     # 4. a checagem que da sentido ao programa: nenhum link para um arquivo
     #    que nao foi copiado. Um href errado aqui nao levanta erro de

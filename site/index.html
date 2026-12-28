@@ -320,6 +320,11 @@ footer b{color:var(--ink-2)}
   padding:0 20px 13px; justify-content:space-between}
 /* o <b> do número fica na linha, não vira título como o <b> de cima */
 .faixa-maquete span b{display:inline; color:inherit; font-size:inherit}
+/* fora do <a class="fm-cab">: dentro dele o clique iria para a galeria */
+.fm-novo{display:block; margin-top:5px; position:relative; z-index:2}
+.fm-novo a{display:inline-block; background:#DCFCE7; color:#15803D;
+  font-weight:800; font-size:.78rem; text-decoration:none;
+  border-radius:14px; padding:4px 11px}
 .faixa-maquete b{display:block; color:#fff; font-size:1.15rem;
   letter-spacing:-.015em}
 .faixa-maquete span{display:block; color:#BFD6C6; font-size:.86rem;
@@ -370,6 +375,8 @@ footer b{color:var(--ink-2)}
     <div>
       <b>A maquete</b>
       <span><b id="fm-n">30</b> telas do aplicativo, desenhadas. Toque numa para ver grande.</span>
+      <span class="fm-novo"><a href="maquete/redesenho.html">Novo: o redesenho,
+        com bichos e cor &rarr;</a></span>
     </div>
     <i>ver &rarr;</i>
   </a>

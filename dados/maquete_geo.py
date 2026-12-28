@@ -274,6 +274,28 @@ CENAS = {
     # cartao comecando em y=297). Simbolo desenhado fora dela e simbolo
     # que ninguem ve -- e meio simbolo saindo da borda do cartao parece
     # defeito, nao mapa.
+    # O DESLIZAMENTO, que estava no banco e não estava em tela nenhuma.
+    #
+    # 429 setores mapeados em campo pelo SGB-CPRM, e o risco que mais mata
+    # no Brasil.
+    #
+    # A PRIMEIRA VERSÃO DESTA CENA usava o quadro do mapa das ladeiras --
+    # 1250 m em volta da Praça Tiradentes -- e saiu VAZIA, com a legenda
+    # anunciando 429 setores e o mapa mostrando nenhum. Não era bug de
+    # desenho: os setores de perigo não estão no centro histórico, estão
+    # nas encostas, espalhados por 20 km de município. O centro de massa
+    # dos 176 setores de classe Alta e Muito alta fica 14 km a OESTE da
+    # praça.
+    #
+    # Isso é o próprio dado dizendo uma coisa que vale a tela: em Ouro
+    # Preto, a ladeira que cansa o turista e a encosta que mata o morador
+    # não são o mesmo lugar. Daí o quadro passa a ser o município, e o
+    # marcador do "você" aparece lá na borda leste, onde a praça está.
+    "op-deslizamento": {
+        "centro": (-43.5867, -20.3702), "largura_m": 22000, "px": (390, 460),
+        "camadas": ["ruas", "deslizamento"],
+        "voce": OP_CENTRO,
+    },
     "op-ladeiras": {
         "centro": OP_QUADRO, "largura_m": 1250, "px": (390, 642),
         "camadas": ["ruas", "ladeiras", "pontos-cidade"],
@@ -822,6 +844,52 @@ def _pontos_cidade(cena, tela):
             "licenca": base.get("licenca")}
 
 
+def _deslizamento(cena, tela):
+    """Os setores de perigo a movimento de massa do SGB-CPRM.
+
+    O dado e um poligono por setor, com a classe de perigo ja atribuida
+    por quem foi a campo -- nao e calculo nosso, nem estimativa nossa, e
+    por isso vale como Nivel 2: orgao oficial, levantamento publicado.
+
+    DUAS DECISOES DE DESENHO que mudam o que a tela diz:
+
+    1. So "Alto" e "Muito alto" sao pintados fortes. Os 114 setores de
+       classe Baixa existem e estao no dado, mas pintar 429 poligonos
+       com a mesma forca transforma a cidade inteira numa mancha e a
+       tela passa a dizer "tudo perigoso", que e o contrario de
+       informar. Baixo e Medio ficam, so que recessivos.
+
+    2. A classe e do SETOR, nao do lote nem da casa. O mapa do CPRM
+       delimita areas; quem diz se a SUA casa esta dentro e a Defesa
+       Civil do municipio, em visita. A tela nao pode sugerir o
+       contrario, e o texto que a acompanha diz isso.
+    """
+    caminho = os.path.join(AQUI, "mapa",
+                           "perigo-deslizamento-ouro-preto.geojson")
+    if not os.path.exists(caminho):
+        return None
+    with open(caminho, encoding="utf-8") as f:
+        bruto = json.load(f)
+    por_classe, contagem = {}, {}
+    for feicao in bruto.get("features", []):
+        prop = feicao.get("properties") or {}
+        # "Muito alto" e "Muito Alto" vem do MESMO arquivo: normalize
+        classe = (prop.get("classe") or "").strip().capitalize()
+        contagem[classe] = contagem.get(classe, 0) + 1
+        caminhos = _caminhos(feicao.get("geometry") or {}, tela)
+        if caminhos:
+            por_classe.setdefault(classe, []).extend(caminhos)
+    return {
+        "setores": por_classe,
+        "no_quadro": {k: len(v) for k, v in por_classe.items()},
+        "no_municipio": contagem,
+        "fonte": "SGB-CPRM — Carta de perigo a movimentos gravitacionais "
+                 "de massa, Ouro Preto (MG), levantamento 2021",
+        "ressalva": "A classe é do setor, não do lote. Quem confirma a sua "
+                    "casa é a Defesa Civil do município, em visita.",
+    }
+
+
 def _monta(nome, cena):
     larg, alt = cena["px"]
     tela = Tela(cena["centro"][0], cena["centro"][1], cena["largura_m"], larg, alt)
@@ -846,6 +914,11 @@ def _monta(nome, cena):
             "fonte": r.get("fonte"),
             "licenca": r.get("licenca"),
         }
+
+    if "deslizamento" in quer:
+        d = _deslizamento(cena, tela)
+        if d:
+            saida["camadas"]["deslizamento"] = d
 
     b = _le_camadas("barragens")
 

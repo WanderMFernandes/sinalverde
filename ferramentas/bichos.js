@@ -359,11 +359,127 @@ function gato() {
       stroke="#8E8E9B" stroke-width="2" stroke-linecap="round"/>`);
 }
 
+/* QUATI -- Petrópolis, Rio de Janeiro. O bicho que toda família que sobe
+   a serra encontra no estacionamento, e que por isso ninguém tem medo de
+   ver na tela. Marca dele: o focinho comprido virado para cima e o rabo
+   LISTRADO em pé feito antena -- sem o rabo listrado vira furão. */
+function quati() {
+  return svg(`
+    <path d="M78 74 Q92 58 86 34 Q84 24 78 20" stroke="#8A6A4F"
+      stroke-width="9" fill="none" stroke-linecap="round"/>
+    ${[30, 42, 54, 66].map(y =>
+      `<path d="M${84 + (y > 50 ? 1.5 : 0)} ${y} q4.6 -1.4 5.6 -5"
+        stroke="#F3E3CE" stroke-width="5" fill="none"
+        stroke-linecap="round" opacity=".9"/>`).join("")}
+    <ellipse cx="48" cy="68" rx="25" ry="20" fill="#A47C57"/>
+    ${pernas({ x: [34, 60], y: 83, alt: 10, w: 10,
+               cor: "#8A6A4F", pe: "#6E543F" })}
+    <ellipse cx="40" cy="40" rx="20" ry="18" fill="#B98F66"/>
+    <path d="M24 30 Q20 20 28 20 Q34 21 35 29 Z" fill="#8A6A4F"/>
+    <path d="M53 29 Q58 19 62 25 Q64 30 58 35 Z" fill="#8A6A4F"/>
+    <path d="M38 44 Q24 50 16 44 Q14 41 18 39 Q28 36 38 38 Z" fill="#C9A47C"/>
+    <ellipse cx="17" cy="41" rx="3.6" ry="3" fill="${C.tinta}"/>
+    ${olho(34, 36, 6.5)}${olho(49, 36, 6.5)}
+    <path d="M30 29 Q34 26 39 28 M45 28 Q50 26 54 29" stroke="#8A6A4F"
+      stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>`);
+}
+
+/* PAPAGAIO-DO-MAR -- Reykjavík, Islândia. Puffin.
+ *
+ * Duas tentativas antes desta. A primeira saiu idêntica ao pinguim de
+ * Ushuaia, e dois selos iguais arruínam a coleção. A segunda corrigiu o
+ * rosto mas deu ao bico metade da cara, e virou máscara.
+ *
+ * A proporção certa: o rosto branco vai de bochecha a bochecha, o bico
+ * ocupa o terço de BAIXO da cabeça (nunca os olhos) e tem três faixas
+ * VERTICAIS -- cinza na base, amarelo no meio, laranja na ponta. */
+function puffin() {
+  return svg(`
+    <ellipse cx="50" cy="70" rx="22" ry="24" fill="#23262E"/>
+    <ellipse cx="50" cy="75" rx="14" ry="18" fill="#FFFCF5"/>
+    <ellipse cx="25" cy="72" rx="6.5" ry="14" fill="#23262E"
+      transform="rotate(16 25 72)"/>
+    <ellipse cx="75" cy="72" rx="6.5" ry="14" fill="#23262E"
+      transform="rotate(-16 75 72)"/>
+    <ellipse cx="37" cy="96" rx="10" ry="4.6" fill="#F97316"/>
+    <ellipse cx="63" cy="96" rx="10" ry="4.6" fill="#F97316"/>
+    <ellipse cx="50" cy="36" rx="25" ry="23" fill="#23262E"/>
+    <path d="M50 15 Q30 16 28 36 Q28 50 50 52 Q72 50 72 36
+             Q70 16 50 15 Z" fill="#F2EFE6"/>
+    ${olho(39, 31, 5.4)}${olho(61, 31, 5.4)}
+    <path d="M39 37 Q38 43 40 47" stroke="#B9BCC2" stroke-width="2.6"
+      fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M61 37 Q62 43 60 47" stroke="#B9BCC2" stroke-width="2.6"
+      fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M50 42 Q38 43 37 51 Q37 60 50 63 Q63 60 63 51
+             Q62 43 50 42 Z" fill="#FB923C"/>
+    <path d="M50 42 Q38 43 37 51 Q37 57 42 60 Q44 51 44 43 Z"
+      fill="#9AA3AC"/>
+    <path d="M44 43 Q43 52 44 60 L50 62 Q49 52 50 42 Z" fill="#FBBF24"/>
+    <path d="M53 45 Q61 48 61 54" stroke="#DC2626" stroke-width="2.4"
+      fill="none" stroke-linecap="round"/>`);
+}
+
+/* BOTO-COR-DE-ROSA -- Manaus, Amazonas.
+ *
+ * Três tentativas. As duas primeiras saíram peixe, e pela mesma razão:
+ * eu desenhava o bico como peça separada, encostada no corpo, e ele lia
+ * como antena ou espinho. O boto é uma SILHUETA SÓ -- a linha que sobe
+ * pelo dorso faz o melão (a testa redonda e alta), desce na curva da
+ * sobrancelha e segue direto no rostro, aquele bico comprido e fino que
+ * é a cara do bicho. Dorso e bico são o mesmo traço; por isso o path
+ * abaixo é um só, da cauda à ponta e de volta. */
+function boto() {
+  const silhueta =
+    "M14 46 Q20 30 42 27 Q58 25 63 35 Q65 40 69 43 " +
+    "L93 45 Q98 46.5 93 48 L70 51 Q65 57 59 62 " +
+    "Q42 74 25 69 Q15 64 14 46 Z";
+  return svg(`
+    <path d="M16 44 Q8 34 4 38 Q6 48 11 52 Q5 60 7 68
+             Q14 65 19 56 Z" fill="#E79BB5"/>
+    <path d="${silhueta}" fill="#F2A8C0"/>
+    <path d="M26 54 Q34 40 52 38 Q62 38 66 45 L70 47 L69 50
+             Q60 66 42 70 Q29 68 26 54 Z" fill="#F9CBDA"/>
+    <path d="M33 29 Q44 21 56 28 Q45 25 33 30 Z" fill="#DE8FA9"/>
+    <path d="M32 67 Q34 80 44 84 Q38 74 38 66 Z" fill="#E79BB5"/>
+    <path d="M69 43 L93 45 Q98 46.5 93 48 L70 51 Q72 47 69 43 Z"
+      fill="#E79BB5"/>
+    <path d="M74 45.4 L90 46.4" stroke="#F9CBDA" stroke-width="1.3"
+      stroke-linecap="round"/>
+    ${olho(59, 43, 4.4, 1)}
+    <ellipse cx="51" cy="29" rx="3" ry="1.9" fill="#D1799A"/>
+    <path d="M64 47 q4 2.6 7 2" stroke="#D1799A" stroke-width="2.2"
+      fill="none" stroke-linecap="round"/>
+    <path d="M71 49 q6 0.8 10 0.2" stroke="#D1799A" stroke-width="1.6"
+      fill="none" stroke-linecap="round" opacity=".5"/>`);
+}
+
+/* ANDORINHA -- Lisboa, Portugal. A andorinha de louça que está em metade
+   das paredes da cidade. A cauda em V profundo é a assinatura: sem ela,
+   é um passarinho qualquer. */
+function andorinha() {
+  return svg(`
+    <path d="M52 56 L18 84 L34 60 L16 62 Z" fill="#1E3A5F"/>
+    <path d="M50 44 Q74 34 92 44 Q74 54 56 56 Z" fill="#2B5584"/>
+    <ellipse cx="52" cy="52" rx="24" ry="19" fill="#1E3A5F"
+      transform="rotate(-12 52 52)"/>
+    <path d="M40 60 Q52 70 68 62 Q60 50 46 52 Z" fill="#F7F3E8"/>
+    <ellipse cx="38" cy="36" rx="17" ry="15" fill="#2B5584"/>
+    <path d="M30 44 Q38 50 48 46 Q44 38 34 39 Z" fill="#E8694A"/>
+    <path d="M22 36 L6 40 L22 45 Z" fill="${C.amarelo}"/>
+    ${olho(36, 32, 5.6, -1)}
+    <path d="M46 28 Q54 26 58 31" stroke="#1E3A5F" stroke-width="2.6"
+      fill="none" stroke-linecap="round"/>
+    <path d="M58 46 Q68 44 76 46" stroke="#1E3A5F" stroke-width="2"
+      fill="none" stroke-linecap="round" opacity=".5"/>`);
+}
+
 module.exports = {
   C, olho, sorriso, pernas, mao,
   guia: { normal: saguiNormal, casaco: saguiCasaco,
           aponta: saguiAponta, pensa: saguiPensa },
   /* um por lugar: o selo que entra na estante */
+
   selos: {
     "Ouro Preto": { f: guara, pais: "Brasil", bicho: "lobo-guará" },
     "Mariana": { f: onca, pais: "Brasil", bicho: "onça" },
@@ -374,7 +490,11 @@ module.exports = {
     "Bangkok": { f: elefante, pais: "Tailândia", bicho: "elefante" },
     "Ushuaia": { f: pinguim, pais: "Argentina", bicho: "pinguim" },
     "Marrakech": { f: camelo, pais: "Marrocos", bicho: "camelo" },
-  "Paris": { f: gato, pais: "França", bicho: "gato preto" },
+    "Paris": { f: gato, pais: "França", bicho: "gato preto" },
+    "Petrópolis": { f: quati, pais: "Brasil", bicho: "quati" },
+    "Reykjavík": { f: puffin, pais: "Islândia", bicho: "papagaio-do-mar" },
+    "Manaus": { f: boto, pais: "Brasil", bicho: "boto-cor-de-rosa" },
+    "Lisboa": { f: andorinha, pais: "Portugal", bicho: "andorinha" },
   },
 };
 

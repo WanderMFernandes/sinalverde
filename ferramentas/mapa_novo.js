@@ -104,7 +104,15 @@ function voce(v, rotulo) {
 /* A escala. Um mapa sem escala não responde "dá para ir a pé?", que é a
    única pergunta que a pessoa faz de verdade. */
 function escala(metrosPorPx, largura, altura) {
-  const alvoM = 500;
+  /* A barra escolhe o passo, em vez de ser sempre 500 m. No mapa do
+     centro histórico 500 m é meio quadro; no mapa do município inteiro
+     vira uma barra de 9 px com um "500" ilegível ao lado -- e uma escala
+     que não se lê é pior que escala nenhuma, porque ocupa o lugar dela.
+     Escolhe o maior passo redondo que ainda caiba em um terço da
+     largura. */
+  const passos = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+  const maxPx = largura / 3;
+  const alvoM = passos.filter(m => m / metrosPorPx <= maxPx).pop() || passos[0];
   const px = Math.round(alvoM / metrosPorPx);
   const x = largura - px - 14, y = altura - 16;
   return `<g>
@@ -116,7 +124,7 @@ function escala(metrosPorPx, largura, altura) {
       stroke="${C.tinta2}" stroke-width="2.4" stroke-linecap="round"/>
     <text x="${x + px / 2}" y="${y - 4}" text-anchor="middle" font-size="10"
       font-weight="900" fill="${C.tinta2}" font-family="Nunito,sans-serif">
-      ${alvoM} m</text></g>`;
+      ${alvoM >= 1000 ? (alvoM / 1000) + " km" : alvoM + " m"}</text></g>`;
 }
 
 /* AS LADEIRAS.
@@ -215,6 +223,31 @@ function soro(s) {
   </g>` : "");
 }
 
+/* OS SETORES DE PERIGO A MOVIMENTO DE MASSA, do SGB-CPRM.
+ *
+ * Quatro classes, e só duas pintadas forte. Pintar as quatro com a mesma
+ * força transforma a cidade numa mancha só, e um mapa que diz "tudo
+ * perigoso" informa menos que nenhum mapa -- a pessoa fecha e segue a
+ * vida igual. Baixo e Médio ficam visíveis e recessivos; Alto e Muito
+ * alto saltam, que é onde a decisão muda. */
+const PERIGO = {
+  "Muito alto": ["#DC2626", .5], "Alto": [C.laranja, .42],
+  "Médio": ["#FCD34D", .3], "Baixo": ["#A7C4AC", .22],
+};
+
+function deslizamento(camada, so) {
+  const setores = (camada && camada.setores) || {};
+  /* do menos para o mais grave, para o grave ficar POR CIMA */
+  return ["Baixo", "Médio", "Alto", "Muito alto"]
+    .filter(k => setores[k] && (!so || so.includes(k)))
+    .map(k => {
+      const [cor, op] = PERIGO[k];
+      return `<g fill="${cor}" fill-opacity="${op}" stroke="${cor}"
+        stroke-width="1.1" stroke-opacity=".8">` +
+        setores[k].map(d => `<path d="${d}"/>`).join("") + "</g>";
+    }).join("");
+}
+
 /* OS PONTOS DA CIDADE: rodoviária, praça, igreja, mirante. Não são risco
    -- são âncora. Um mapa sem um lugar que a pessoa reconheça não ajuda
    ninguém a se situar, e situar-se é metade de decidir. */
@@ -267,6 +300,7 @@ function desenha(nomeCena, opcoes) {
     (o.mancha === false ? "" : mancha(L.mancha, o.soMancha, o.forcaMancha)) +
     (o.ruas === false ? "" : ruas(L.ruas)) +
     (o.ladeiras === false ? "" : ladeiras(L.ladeiras)) +
+    (o.deslizamento === false ? "" : deslizamento(L.deslizamento, o.soPerigo)) +
     (o.trilhas === false ? "" : trilhas(L.trilhas, o.trilha)) +
     (o.pontosCidade ? pontosCidade(L.pontos_cidade, o.soPontos,
        o.voce === false ? null : c.voce, j) : "") +
@@ -283,6 +317,7 @@ function desenha(nomeCena, opcoes) {
 }
 
 module.exports = { cena, desenha, ruas, mancha, sirenes, ladeiras,
+                   deslizamento, PERIGO,
                    pontosCidade, PONTO,
                    curvas, trilhas, agua, municipios, soro,
                    pontosEncontro, voce, escala, CORMANCHA };

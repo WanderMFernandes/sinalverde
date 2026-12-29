@@ -810,3 +810,44 @@ O texto que estava ilegível não era decoração. Era a fonte de cada
 número — a coisa que separa este app de um boato. Dizer *"4 m acima da
 mancha"* sem que ninguém consiga ler *"PAEBM · classe H5"* embaixo é
 pedir confiança sem mostrar de onde ela vem.
+
+
+---
+
+## A galeria aponta para o redesenho
+
+Abrindo o site depois da troca de paleta, a galeria principal ainda
+mostrava as **30 telas do primeiro lote, em verde**. O site estava
+metade numa cor e metade na outra.
+
+Os programas que desenhavam aquelas telas não existem mais — foram
+substituídos pelos do redesenho (`telas_redesenho*.js`). Não havia como
+regerá-las na paleta nova, e refazê-las seria refazer um desenho que já
+foi refeito.
+
+As 49 do redesenho cobrem tudo o que as antigas mostravam **e mais**:
+oito lugares fora do Brasil, os mapas de cada risco, o deslizamento de
+Petrópolis, a onda de calor de Manaus. Então a galeria passou a apontar
+para elas, em **onze jornadas**:
+
+| jornada | telas |
+|---|---|
+| A porta | 4 |
+| Ouro Preto, MG | 6 |
+| Boa Viagem, Recife | 4 |
+| Pico do Itacolomi | 5 |
+| Antônio Pereira, Ouro Preto | 6 |
+| Capitólio, MG | 2 |
+| Petrópolis, RJ | 4 |
+| Fora do Brasil | 8 |
+| Manaus, AM | 2 |
+| Em qualquer lugar | 5 |
+| O que sustenta tudo isso | 3 |
+
+As 30 antigas ficam no único lugar onde ainda fazem sentido: o par
+**antes e depois** da página do redesenho.
+
+Dois rótulos tiveram de mudar junto, e é um lembrete de como texto
+digitado envelhece: o título dizia *"As 26 telas"* e o contador dizia
+*"jornadas, de cinco lugares"*. O título agora sai da conta
+(`total`), não de um número escrito à mão.

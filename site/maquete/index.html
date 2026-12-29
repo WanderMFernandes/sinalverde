@@ -237,7 +237,7 @@ img{height:auto}
 </section>
 
 <section class="larg" style="padding-top:12px">
-  <h2>As 26 telas, na ordem em que a pessoa as vê</h2>
+  <h2>As <span id="quantas">49</span> telas, na ordem em que a pessoa as vê</h2>
   <p class="lead">Da busca ao que fazer quando a sirene toca. Role cada fileira
      para o lado.</p>
   <div id="jornadas"></div>
@@ -327,59 +327,85 @@ img{height:auto}
 var JORNADAS = [
   {lugar: "A porta", prova: "Antes de escolher o lugar, o app já respondeu.",
    telas: [
-     ["01-busca", "Pra onde você vai"],
-     ["02-datas", "Quando você vai"],
-     ["03-cartao-ouro-preto", "O cartão do lugar"],
-     ["03b-cartao-rolado", "O mesmo cartão, rolado"]]},
+     ["n6-busca", "Pra onde você vai"],
+     ["n49-os-lugares", "Oito cidades, a mesma conta"],
+     ["n14-quando-ir", "Quando você vai"],
+     ["n1-seus-bichos", "Os bichos que você juntou"]]},
 
   {lugar: "Ouro Preto, MG", prova: "Que risco não é só catástrofe — é o casaco que faltou.",
    telas: [
-     ["04-o-que-levar-na-mala", "O que levar na mala"],
-     ["05-o-frio-mes-a-mes", "O frio, mês a mês"],
-     ["06-a-ladeira-em-metros", "A ladeira em metros"],
-     ["07-mapa-das-ladeiras", "O mapa das ladeiras"]]},
+     ["n2-ouro-preto", "O cartão do lugar"],
+     ["n15-a-mala", "O que levar na mala"],
+     ["n16-o-frio", "O frio, mês a mês"],
+     ["n17-a-ladeira", "A ladeira em metros"],
+     ["n18-mapa-ladeiras", "O mapa das ladeiras"],
+     ["n35-mapa-cidade", "A cidade inteira"]]},
 
   {lugar: "Boa Viagem, Recife", prova: "A história que originou o projeto: a placa na areia.",
    telas: [
-     ["08-mapa-praia-boa-viagem", "O mapa da praia"],
-     ["09-manual-entrar-no-mar", "Manual: entrar no mar"],
-     ["10-o-historico-sem-panico", "O histórico, sem pânico"],
-     ["11-postos-boa-viagem", "Se precisar de médico"]]},
+     ["n7-mapa-praia", "Onde dá para entrar"],
+     ["n31-entrar-no-mar", "Manual: entrar no mar"],
+     ["n8-historico", "O histórico, sem pânico"],
+     ["n36-mapa-praia", "A praia inteira"]]},
 
   {lugar: "Pico do Itacolomi", prova: "Risco → resposta, no caso mais claro que existe.",
    telas: [
-     ["12-mapa-da-trilha", "O mapa da trilha"],
-     ["13-manual-cobra", "Manual: picada de cobra"],
-     ["14-o-que-levar-na-trilha", "O que levar na trilha"],
-     ["15-onde-tem-soro", "Onde tem soro"]]},
+     ["n19-mapa-trilha", "O mapa da trilha"],
+     ["n20-manual-cobra", "Manual: picada de cobra"],
+     ["n21-mochila", "O que levar na trilha"],
+     ["n22-onde-tem-soro", "Onde tem soro"],
+     ["n37-mapa-trilha-tudo", "A serra inteira"]]},
 
   {lugar: "Antônio Pereira, Ouro Preto", prova: "O caso grave, tratado com calma e com dado nosso.",
    telas: [
-     ["16-onde-estao-as-barragens", "Onde estão as barragens"],
-     ["17-o-que-sabemos-daqui", "O que sabemos daqui"],
-     ["18-manual-sirene", "Manual: se a sirene tocar"],
-     ["19-ponto-de-encontro", "O ponto de encontro"],
-     ["20-a-sirene", "A sirene"]]},
+     ["n25-as-barragens", "Onde estão as barragens"],
+     ["n24-o-que-sabemos", "O que sabemos daqui"],
+     ["n26-acima-da-mancha", "Quanto acima da mancha"],
+     ["n27-se-a-sirene-tocar", "Manual: se a sirene tocar"],
+     ["n28-ponto-de-encontro", "O ponto de encontro"],
+     ["n34-mapa-barragem", "O distrito e as barragens"]]},
 
   {lugar: "Capitólio, MG", prova: "Risco que muda por hora, não por estação.",
    telas: [
-     ["21-mapa-do-canion", "O mapa do cânion"],
-     ["22-antes-do-passeio-lancha", "Manual: se o tempo virar"],
-     ["23-a-condicao-de-hoje", "A condição de hoje"]]},
+     ["n29-mapa-canion", "O mapa do cânion"],
+     ["n30-antes-da-lancha", "Manual: se o tempo virar"]]},
 
-  {lugar: "Em qualquer lugar", prova: "As três telas que não dependem de onde você está.",
+  {lugar: "Petrópolis, RJ", prova: "A encosta: o risco que mais mata no Brasil.",
    telas: [
-     ["24-emergencia", "Emergência"],
-     ["25-o-que-nao-sabemos", "O que não sabemos"],
-     ["26-a-aula", "A aula"]]},
+     ["n42-petropolis", "O cartão do lugar"],
+     ["n38-mapa-deslizamento", "Onde a encosta cede"],
+     ["n39-os-setores", "Os setores de perigo"],
+     ["n40-o-que-o-geologo-viu", "O que o geólogo viu"]]},
 
-  /* Estas três existiam só como página de texto no site, o que é o oposto
-     do que a maquete faz. Viraram tela em 24/12/2026. */
+  {lugar: "Fora do Brasil", prova: "O mesmo molde, em oito lugares com risco de outro tipo.",
+   telas: [
+     ["n3-cusco", "Cusco, Peru"],
+     ["n9-paris", "Paris, França"],
+     ["n10-kyoto", "Kyoto, Japão"],
+     ["n43-reykjavik", "Reykjavík, Islândia"],
+     ["n44-bangkok", "Bangkok, Tailândia"],
+     ["n45-marrakech", "Marrakech, Marrocos"],
+     ["n46-ushuaia", "Ushuaia, Argentina"],
+     ["n48-lisboa", "Lisboa, Portugal"]]},
+
+  {lugar: "Manaus, AM", prova: "Calor e cheia: dois riscos que a cidade inteira sente.",
+   telas: [
+     ["n47-manaus", "O cartão do lugar"],
+     ["n41-onda-de-calor", "A onda de calor"]]},
+
+  {lugar: "Em qualquer lugar", prova: "As telas que não dependem de onde você está.",
+   telas: [
+     ["n5-emergencia", "Emergência"],
+     ["n4-as-lacunas", "O que não sabemos"],
+     ["n11-aula", "A aula"],
+     ["n23-sem-sinal", "Sem sinal"],
+     ["n13-ganhou-bicho", "Você ganhou um bicho"]]},
+
   {lugar: "O que sustenta tudo isso", prova: "De onde vem o que a gente sabe, e o que a gente vende.",
    telas: [
-     ["28-o-que-procuram", "O que as pessoas procuram"],
-     ["29-o-que-falta", "O que a gente não sabe"],
-     ["30-a-ficha-impressa", "A ficha que imprime"]]}
+     ["n32-o-que-perguntam", "O que as pessoas procuram"],
+     ["n33-o-que-falta", "O que a gente não sabe"],
+     ["n12-ficha-papel", "A ficha que imprime"]]}
 ];
 
 /* O mesmo alfabeto de símbolos das telas: quem viu a fileira de sinais no
@@ -400,14 +426,15 @@ function dataBR(s){ var p = String(s).split("-"); return p[2] + "/" + p[1] + "/"
 
 /* As fileiras não esperam o banco: as imagens já são o conteúdo. O que o
    banco preenche são os números, que não podem ser digitados aqui. */
+var VISTA = 0;
 document.getElementById("jornadas").innerHTML = JORNADAS.map(function(j){
   return '<div class="jornada"><div class="cab-j"><h3>' + j.lugar + '</h3>'
     + '<span class="prova">' + j.prova + '</span>'
     + '<span class="conta">' + j.telas.length + ' telas</span></div>'
     + '<div class="tira">'
     + j.telas.map(function(t){
-        var num = t[0].split("-")[0];
-        return '<figure class="cel"><img src="telas/' + t[0] + '.png" '
+        var num = String(++VISTA);
+        return '<figure class="cel"><img src="telas-novas/' + t[0] + '.png" '
           + 'loading="lazy" width="780" height="1688" alt="Tela ' + num + ': '
           + t[1] + '."><figcaption><i>' + num + '</i>' + t[1]
           + '</figcaption></figure>';
@@ -416,14 +443,17 @@ document.getElementById("jornadas").innerHTML = JORNADAS.map(function(j){
 }).join("");
 
 (function(D){
-  /* São 26 TELAS em 27 imagens: a 3 aparece duas vezes, inteira e rolada,
-     porque é a única que não cabe sem rolar. Contar imagens daria 27 e
-     brigaria com o título da seção, que diz 26. Conta-se o número. */
+  /* Uma tela, uma imagem: as do redesenho nao repetem nenhuma. O numero
+     sai da conta, nunca do titulo -- um titulo digitado envelhece na
+     primeira tela que entra. */
   var vistas = {};
   JORNADAS.forEach(function(j){
-    j.telas.forEach(function(t){ vistas[t[0].match(/^\d+/)[0]] = 1; });
+    j.telas.forEach(function(t){ vistas[t[0]] = 1; });
   });
   var total = Object.keys(vistas).length;
+
+  var q = document.getElementById("quantas");
+  if (q) { q.textContent = total; }
 
   document.getElementById("numeros").innerHTML =
       '<div><b>' + total + '</b><span>telas desenhadas</span></div>'

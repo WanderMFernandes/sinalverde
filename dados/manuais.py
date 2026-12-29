@@ -64,6 +64,9 @@ def manuais():
     return [
         {
             "chave": "praia",
+            "mapa": "praia",
+            "mapa_diz": "O s\u00edmbolo fica sobre a praia inteira: a s\u00e9rie "
+                        "tem ano e atividade, n\u00e3o o ponto de cada caso.",
             "icone": "tubarao",
             "cor": "frio",
             "quando": "Se você for à praia",
@@ -93,6 +96,9 @@ def manuais():
         },
         {
             "chave": "trilha_roupa",
+            "mapa": "trilha",
+            "mapa_diz": "Tra\u00e7ado colaborativo do OpenStreetMap \u2014 n\u00e3o \u00e9 "
+                        "o mapa oficial do parque.",
             "icone": "bota",
             "cor": "marca",
             "quando": "Se você for à trilha",
@@ -122,6 +128,9 @@ def manuais():
         },
         {
             "chave": "picada",
+            "mapa": "picada",
+            "mapa_diz": "Em azul, os 570 munic\u00edpios de Minas sem unidade "
+                        "nenhuma. Apagados, os 172 que tratam.",
             "icone": "cobra",
             "cor": "aviso",
             "quando": "Se você for picado",
@@ -150,6 +159,9 @@ def manuais():
         },
         {
             "chave": "barragem",
+            "mapa": "barragem",
+            "mapa_diz": "A mancha do PAEBM, publicada pela empresa: alcance "
+                        "calculado, n\u00e3o previs\u00e3o.",
             "icone": "sirene",
             "cor": "perigo",
             "quando": "Se a sirene tocar",

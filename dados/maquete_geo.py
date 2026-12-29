@@ -291,6 +291,16 @@ CENAS = {
     # Preto, a ladeira que cansa o turista e a encosta que mata o morador
     # não são o mesmo lugar. Daí o quadro passa a ser o município, e o
     # marcador do "você" aparece lá na borda leste, onde a praça está.
+    # O MINIMAPA DO CARTAO "se voce for a praia", na porta de entrada.
+    #
+    # Quadro de 3,4 km: a orla inteira de Boa Viagem cabe, e a linha da
+    # costa ainda lê como costa e nao como risco reto. O centro e o meio
+    # da praia, nao um ponto de ocorrencia -- a serie do CEMIT nao tem
+    # ponto, e inventar um seria o pior erro possivel neste cartao.
+    "bv-praia": {
+        "centro": (-34.8975, -8.1245), "largura_m": 3400, "px": (300, 190),
+        "camadas": ["bv"],
+    },
     "op-deslizamento": {
         "centro": (-43.5867, -20.3702), "largura_m": 22000, "px": (390, 460),
         "camadas": ["ruas", "deslizamento"],
@@ -336,6 +346,33 @@ CENAS = {
     "itacolomi-trilha": {
         "centro": (-43.48750, -20.43337), "largura_m": 5600, "px": (390, 230),
         "camadas": ["trilhas", "curvas"],
+        "voce": ITACOLOMI,
+    },
+
+    # OS MINIMAPAS DA PORTA DE ENTRADA, 300x190.
+    #
+    # Sao as mesmas cenas de cima em outro quadro, nao desenhos novos:
+    # mesma geometria, mesma projecao, mesmo motor. O que muda e o
+    # tamanho, porque o cartao da porta nao e a tela do celular, e um
+    # mapa recortado por viewBox corta justamente o que importa.
+    #
+    # O enquadramento e mais fechado que o da tela: num retangulo de 300
+    # px, o quadro de 5,2 km de Antonio Pereira vira mancha sem forma. O
+    # minimapa nao e para estudar -- e para a pessoa reconhecer o lugar
+    # em meio segundo e ver onde esta o simbolo.
+    "mini-barragem": {
+        "centro": (-43.4905, -20.2805), "largura_m": 4400, "px": (300, 190),
+        "camadas": ["mancha", "ruas", "sirenes"],
+        "voce": AP,
+    },
+    "mini-trilha": {
+        "centro": (-43.4800, -20.4280), "largura_m": 5000, "px": (300, 190),
+        "camadas": ["trilhas", "curvas"],
+        "voce": ITACOLOMI,
+    },
+    "mini-soro": {
+        "centro": (-45.0, -18.9), "largura_m": 900000, "px": (300, 190),
+        "camadas": ["soro"],
         "voce": ITACOLOMI,
     },
 }
@@ -890,6 +927,102 @@ def _deslizamento(cena, tela):
     }
 
 
+# A costa de Boa Viagem vem do OSM: ver dados/boa_viagem_osm.py para o
+# que o dado e e o que ele nao e. Resumo da regra que importa aqui:
+# NENHUMA ZONA DE ATAQUE E DESENHADA. A serie do CEMIT tem ano e
+# atividade, nao ponto. O simbolo fica sobre a agua da praia inteira.
+BV_BRUTO = os.path.join(AQUI, "..", "dados-brutos", "boa-viagem-osm.json")
+
+
+def _bv(cena, tela):
+    """A costa, a areia e as ruas da orla, em caminho de SVG.
+
+    O mar nao e uma feicao do OSM: o que existe e a LINHA da costa. Para
+    pintar agua eu fecho a linha pela borda do quadro -- do primeiro
+    ponto para fora e de volta -- e o lado que fica cheio e o lado do
+    mar. Em Boa Viagem a costa corre norte-sul e o mar fica a leste, que
+    e a direita do quadro.
+    """
+    if not os.path.exists(BV_BRUTO):
+        return None
+    with io.open(BV_BRUTO, encoding="utf-8") as f:
+        bruto = json.load(f)
+
+    costa, areia, vias = [], [], {}
+    for e in bruto.get("elements", []):
+        g = e.get("geometry") or []
+        if len(g) < 2:
+            continue
+        pontos = [(p["lon"], p["lat"]) for p in g]
+        tags = e.get("tags", {})
+        if tags.get("natural") == "coastline":
+            costa.append(pontos)
+        elif tags.get("natural") == "beach":
+            d = _d(pontos, tela, True)
+            if d:
+                areia.append(d)
+        else:
+            via = tags.get("highway")
+            nivel = {"primary": "1", "secondary": "2",
+                     "tertiary": "3"}.get(via, "4")
+            d = _d(pontos, tela, False)
+            if d:
+                vias.setdefault(nivel, []).append(d)
+
+    # As 25 linhas de costa vem em pedacos e fora de ordem. Emendo pela
+    # ponta: a saida de um pedaco e a entrada do proximo.
+    emendadas, resto = [], list(costa)
+    while resto:
+        atual = resto.pop(0)
+        mudou = True
+        while mudou:
+            mudou = False
+            for i, outro in enumerate(resto):
+                if _perto(atual[-1], outro[0]):
+                    atual = atual + outro[1:]; resto.pop(i); mudou = True; break
+                if _perto(atual[-1], outro[-1]):
+                    atual = atual + outro[::-1][1:]; resto.pop(i); mudou = True; break
+                if _perto(atual[0], outro[-1]):
+                    atual = outro[:-1] + atual; resto.pop(i); mudou = True; break
+                if _perto(atual[0], outro[0]):
+                    atual = outro[::-1][:-1] + atual; resto.pop(i); mudou = True; break
+        emendadas.append(atual)
+
+    # A ESCOLHA E PELO QUE APARECE, NAO PELO QUE E MAIOR.
+    #
+    # A primeira versao pegava a linha mais LONGA, e saiu um quadro sem
+    # mar nenhum: a costa mais longa do recorte corre ao norte do quadro,
+    # em y negativo, fora da tela. O desenho existia e ninguem via.
+    #
+    # Agora conta quantos pontos de cada linha caem dentro do quadro, e
+    # fica com a que mais aparece.
+    def _visiveis(linha):
+        return sum(1 for c in linha if tela.dentro(tela(c[0], c[1]), 20))
+    emendadas.sort(key=_visiveis, reverse=True)
+
+    linha = _d(emendadas[0], tela, False) if emendadas else ""
+    mar = ""
+    if emendadas:
+        pts = [tela(c[0], c[1]) for c in emendadas[0]]
+        dentro = [p for p in pts if tela.dentro(p, 30)]
+        if len(dentro) > 1:
+            larg = tela.larg_px + 160
+            corpo = " ".join("L%.1f %.1f" % p for p in dentro[1:])
+            mar = ("M%.1f %.1f %s L%.1f %.1f L%.1f %.1f Z"
+                   % (dentro[0][0], dentro[0][1], corpo,
+                      larg, dentro[-1][1], larg, dentro[0][1]))
+
+    saida = {"mar": mar, "costa": linha, "areia": areia,
+             "fonte": bruto.get("fonte"), "licenca": bruto.get("licenca")}
+    if vias:
+        saida["ruas"] = {"niveis": vias}
+    return saida
+
+
+def _perto(a, b, tol=1e-6):
+    return abs(a[0] - b[0]) < tol and abs(a[1] - b[1]) < tol
+
+
 def _monta(nome, cena):
     larg, alt = cena["px"]
     tela = Tela(cena["centro"][0], cena["centro"][1], cena["largura_m"], larg, alt)
@@ -914,6 +1047,13 @@ def _monta(nome, cena):
             "fonte": r.get("fonte"),
             "licenca": r.get("licenca"),
         }
+
+    if "bv" in quer:
+        bv = _bv(cena, tela)
+        if bv:
+            if "ruas" in bv:
+                saida["camadas"]["ruas"] = bv.pop("ruas")
+            saida["camadas"]["bv"] = bv
 
     if "deslizamento" in quer:
         d = _deslizamento(cena, tela)

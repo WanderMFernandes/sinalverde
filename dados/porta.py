@@ -31,6 +31,7 @@ sys.path.insert(0, AQUI)
 
 from nome import APP, AVISO
 import manuais as MAN
+import minimapa as MM
 RAIZ = os.path.dirname(AQUI)
 SITE = os.path.join(RAIZ, "site")
 
@@ -183,6 +184,23 @@ def monta():
     }
 
 
+def _esc(s):
+    return (s.replace("&", "&amp;").replace("<", "&lt;")
+             .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def _so_dentro(svg):
+    """O conteúdo de um <svg>, sem o <svg> em volta.
+
+    O pin põe o símbolo dentro de um <svg> aninhado COM viewBox, que é
+    o uso legítimo do aninhamento: ele reposiciona e redimensiona. O
+    erro de ontem foi outro -- envolver um <svg> de tamanho fixo em
+    outro sem dar a ele nenhuma coordenada nova.
+    """
+    corte = svg.find(">")
+    return svg[corte + 1:].rsplit("</svg>", 1)[0] if corte > 0 else svg
+
+
 def manuais_html(ms):
     """Os cartões de "se você for...", um por situação.
 
@@ -224,19 +242,54 @@ def manuais_html(ms):
         rodape = ""
         if m.get("rodape"):
             rodape = ('<p class="mr">%s</p>' % m["rodape"])
+        # O MINIMAPA, e o símbolo plantado nele.
+        #
+        # Pedido: "um minimapa com a cidade ai a praia, ai o simbolo do
+        # tubarao em cima da agua da praia igual como é em video game".
+        #
+        # O símbolo sai do canto do cabeçalho e vai para cima do lugar.
+        # É a diferença entre "este cartão é sobre tubarão" e "o tubarão
+        # é ALI". A segunda é a que informa.
+        mapa, svg = "", None
+        if m.get("mapa"):
+            svg, credito = MM.arquivo(m["mapa"],
+                                      _so_dentro(icones[m["icone"]]),
+                                      m["cor"], m.get("mapa_diz") or "")
+        if svg:
+            nome = "mapas/%s.svg" % m["mapa"]
+            caminho = os.path.join(SITE, "mapas", m["mapa"] + ".svg")
+            os.makedirs(os.path.dirname(caminho), exist_ok=True)
+            with io.open(caminho, "w", encoding="utf-8") as f:
+                f.write(svg)
+            mapa = ('<div class="mm"><img src="%s" width="300" height="190" '
+                    'alt="%s" loading="lazy" decoding="async">'
+                    '<p class="mm-cr">%s</p></div>'
+                    % (nome, _esc(m.get("mapa_diz") or ""),
+                       _esc(credito or "")))
+
         saida.append(
             '<article class="man %(cor)s">'
-            '<header><div class="mi">%(icone)s</div>'
+            '%(mapa)s'
+            '<header>%(selo)s'
             '<div><p class="mq">%(quando)s</p><h3>%(titulo)s</h3>'
             '<p class="mo">%(onde)s</p></div></header>'
             '%(numero)s%(apoio)s<ol>%(passos)s</ol>%(nunca)s%(lacuna)s'
-            '<p class="mf">%(fonte)s</p>%(rodape)s'
+            '%(mapa_diz)s<p class="mf">%(fonte)s</p>%(rodape)s'
             '<a class="mv" href="%(leva_a)s">Ver no app &rarr;</a></article>'
-            % {"cor": m["cor"], "icone": icones[m["icone"]],
+            # O SÍMBOLO APARECE UMA VEZ SÓ.
+            #
+            # Com o pin plantado no mapa, o quadradinho do cabeçalho
+            # virou a mesma figura duas vezes em 2 cm. Onde há mapa,
+            # ele sai; onde não houver cena, ele volta e ancora o
+            # título.
+            % {"cor": m["cor"], "mapa": mapa,
+               "selo": "" if svg else '<div class="mi">%s</div>' % icones[m["icone"]],
                "quando": m["quando"], "titulo": m["titulo"], "onde": m["onde"],
                "numero": numero, "apoio": apoio, "passos": passos,
                "nunca": nunca, "lacuna": lacuna, "fonte": m["fonte"],
-               "rodape": rodape, "leva_a": m["leva_a"]})
+               "rodape": rodape, "leva_a": m["leva_a"],
+               "mapa_diz": ('<p class="mmd">%s</p>' % _esc(m["mapa_diz"])
+                            if svg and m.get("mapa_diz") else "")})
     return "\n".join(saida)
 
 
@@ -309,11 +362,37 @@ TEMPLATE = """<!DOCTYPE html>
 @media (max-width:760px){
   .mans{grid-template-columns:1fr}
   .man .mi{width:54px;height:54px;border-radius:16px;padding:9px}
+  .mm img{height:150px}
 }
 .man{background:#fff;border:3px solid var(--linha);border-radius:24px;
   padding:17px 18px 15px;display:flex;flex-direction:column}
 .man header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
 .man .mi{flex:0 0 auto;width:64px;height:64px;border-radius:19px;padding:11px}
+
+/* Sem o selo no cabeçalho, o texto começa na margem do cartão. */
+.man header:first-child{margin-top:0}
+.mm + header > div{padding-left:2px}
+
+/* O MINIMAPA. Sangra até a borda do cartão: um mapa com margem vira
+   ilustração, um mapa que encosta na borda vira janela. */
+.mm{margin:-17px -17px 14px;border-radius:21px 21px 0 0;overflow:hidden;
+  position:relative;background:#2B3747}
+.mm img{display:block;width:100%%;height:168px;object-fit:cover}
+/* O crédito fica DENTRO do mapa, no canto, como em mapa de verdade --
+   e não some: a geometria é de alguém. */
+/* Fundo SÓLIDO, não translúcido: sobre translúcido a conta de
+   contraste não fecha, e um crédito que ninguém lê não credita. */
+/* 10,5px e não 9: o mínimo que o teste do telefone exige, e tem
+   razão -- um crédito que não se lê não credita ninguém. */
+.mm-cr{position:absolute;right:7px;bottom:6px;font-size:10.5px;
+  color:#D7DBE0;background:#131C28;padding:2.5px 7px;
+  border-radius:6px;max-width:74%%;text-align:right;line-height:1.3}
+/* A legenda do mapa, abaixo do cartão: o que o desenho afirma, e o
+   que ele NÃO afirma. */
+.man .mmd{font-size:11.5px;line-height:1.35;color:var(--tinta3);
+  margin:10px 0 2px;padding-top:9px;border-top:1px solid var(--linha)}
+/* A animação do pin vai dentro do próprio arquivo do mapa: o CSS
+   daqui não alcança o conteúdo de um <img>. */
 /* O SVG vem do banco com width/height fixos em 25: o CSS os anula,
    senão o símbolo fica preso nesse tamanho dentro da caixa. */
 .man .mi svg{width:100%%;height:100%%;display:block}

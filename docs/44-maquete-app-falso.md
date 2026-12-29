@@ -1183,3 +1183,86 @@ Dois dos quatro trazem lacuna, no mesmo tamanho do resto:
 
 E o da barragem traz o aviso que nunca se encurta: *"Nada aqui foi
 validado pela Defesa Civil."*
+
+---
+
+## O replanejamento: mapa de jogo, perigo de verdade
+
+Dois pedidos, no mesmo dia, que são o mesmo pedido:
+
+> *"mas eu quero tipo um minimapa com a cidade ai a praia, ai o simbolo
+> do tubarao em cima da agua da praia igual como é em video game estilo
+> gta 6 sabe os simbolos no mapa"*
+
+> *"faça um replanejamento nesse estilo como se fosse algo de videogame
+> alertando os perigos do game, mas na verdade é na vida real, tem uma
+> cara mais atrativa e realmente informa"*
+
+### O que o mapa de jogo acerta, e que o mapa de órgão público erra
+
+| | mapa de jogo | mapa de órgão público |
+|---|---|---|
+| o símbolo | **maior que o lugar**; salta | menor que a legenda; some |
+| a base | calma, rebaixada, serve de fundo | disputa com o dado |
+| o que diz | **o que fazer ali** | o que existe ali |
+| quem lê | qualquer um, em meio segundo | quem já sabe ler mapa temático |
+
+As três primeiras linhas são de graça e nós não as estávamos usando. A
+quarta é o produto inteiro.
+
+### O que não se pega do jogo
+
+**O jogo pode inventar onde está o perigo. Nós não podemos.**
+
+Isso não é uma ressalva no rodapé — é o que decide cada pin:
+
+- **Tubarão:** fica sobre a água da **praia inteira**, não sobre um
+  ponto. A série do CEMIT tem ano e atividade, não coordenada. Um pin
+  sobre um trecho diria "o ataque foi aqui", e isso nós não sabemos.
+- **Sirene:** fica sobre a **mancha da simulação do PAEBM**, que é dado
+  publicado, e a legenda diz de quem é a simulação e que ela é alcance
+  calculado, não previsão.
+- **Bota:** sobre o traçado da trilha no OSM, com a legenda dizendo que
+  é colaborativo e não é o mapa oficial do parque.
+- **Cobra:** sobre o centro de Minas, onde o azul da falta é mais denso.
+
+E **nenhuma barra de vida, nenhum "nível de perigo 3/5"** — que é
+justamente o que o mercado chama de diferencial e nós decidimos não ter.
+
+### A geometria é real, e foi preciso captar uma
+
+Três das quatro cenas já estavam no banco. Boa Viagem não — então
+`dados/boa_viagem_osm.py` capta a linha de costa, a areia e as vias no
+OSM. Desenhar uma curva que "parece" Boa Viagem seria o que este
+projeto acusa os outros de fazer, e logo no cartão do tubarão, onde a
+posição da água **é** o conteúdo.
+
+### O erro que o próprio mapa denunciou
+
+O mapa do soro passou por três cores, e a segunda foi a lição:
+
+1. **verde** nos 172 municípios que tratam — verde saiu do produto de
+   propósito; "verde" dito de um lugar é a promessa que não fazemos;
+2. **âmbar** nos mesmos 172 — e o mapa passou a dizer *"tem soro em
+   toda Minas"*. Não era mentira do desenho: é armadilha do dado. Os
+   municípios que tratam são os **grandes**, porque é onde há hospital.
+   Em área Minas parece bem servida; em contagem, **570 dos 853 não têm
+   unidade nenhuma**. Mapa coroplético sempre conta área, nunca
+   contagem — e aqui a área mentia na direção perigosa.
+3. **azul nos 570 que não têm.** Azul é a cor da lacuna em todo o
+   produto. O mapa passou a responder a pergunta do cartão — *onde não
+   tem soro?* — em vez de tranquilizar com área.
+
+É o mesmo mapa, a mesma geometria e o mesmo número. Só a cor mudou, e
+a afirmação se inverteu.
+
+### O peso, e por que o mapa saiu do HTML
+
+Os quatro SVG inline levaram a porta de **25 KB para 201 KB**. Numa
+página que é a primeira coisa que alguém vê, isso é tela branca — e o
+mapa não é a primeira coisa a ler, é a quarta.
+
+Em arquivo próprio (`site/mapas/*.svg`, com o pin e a animação dentro)
+eles descem em paralelo, ficam em cache, e o HTML voltou a **23 KB**.
+O ralador de caminhos tirou mais 210 KB antes disso: num retângulo de
+300×190, ponto que não move meio pixel não desenha nada.

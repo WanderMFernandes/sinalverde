@@ -540,6 +540,26 @@ module.exports = {
  * São desenhados brancos, para irem sobre o quadrado colorido do cartão.
  */
 const ICONES = {
+  /* O MAPA DOBRADO, para a trilha do planejamento.
+     Primeira versão: um pino de mapa. Saiu errado -- pino é "um
+     lugar", e este passo é "o mapa inteiro, com as camadas". O mapa
+     dobrado em três painéis diz a coisa certa, e não se confunde com
+     o pino que os minimapas já usam. */
+  mapa: `<path d="M3 6.4 8.5 4 15.5 6.6 21 4.2V17.6L15.5 20 8.5 17.4 3 19.8Z"
+    fill="none" stroke="currentColor" stroke-width="1.9"
+    stroke-linejoin="round"/>
+    <path d="M8.5 4V17.4M15.5 6.6V20" stroke="currentColor"
+    stroke-width="1.6" stroke-linecap="round"/>`,
+
+  /* AS DATAS. A viagem tem dia de ir e dia de voltar, e é o que decide
+     o que entra na mala -- a tela 50 diz isso com todas as letras. */
+  calendario: `<rect x="3.2" y="5" width="17.6" height="16" rx="3"
+    fill="none" stroke="currentColor" stroke-width="1.9"/>
+    <path d="M3.2 10h17.6M8 3v4M16 3v4" stroke="currentColor"
+    stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="8.6" cy="14.6" r="1.5" fill="currentColor"/>
+    <circle cx="15.4" cy="14.6" r="1.5" fill="currentColor"/>`,
+
   /* A BARBATANA NA ÁGUA, não o tubarão.
      Desenhadas três versões do bicho inteiro e todas saíram peixe
      genérico: num quadrado de 24 o corpo some e sobra um golfinho. A

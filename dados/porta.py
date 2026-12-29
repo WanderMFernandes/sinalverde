@@ -32,6 +32,7 @@ sys.path.insert(0, AQUI)
 from nome import APP, AVISO
 import manuais as MAN
 import minimapa as MM
+import trilha as TRI
 RAIZ = os.path.dirname(AQUI)
 SITE = os.path.join(RAIZ, "site")
 
@@ -169,6 +170,7 @@ def monta():
         "lacunas": mil(n["lacunas"]),
         "idiomas": n["idiomas"],
         "manuais": manuais_html(MAN.monta()),
+        "trilha": trilha_html(),
         "trio": trio_html(TRIO),
         "rolo": rolo_html(ROLO),
         "cartas": cartas,
@@ -199,6 +201,27 @@ def _so_dentro(svg):
     """
     corte = svg.find(">")
     return svg[corte + 1:].rsplit("</svg>", 1)[0] if corte > 0 else svg
+
+
+def trilha_html():
+    """A trilha do planejamento: a viagem como mapa de fases.
+
+    As seis fases saem de dados/trilha.py, que as lê do demo da capa.
+    Uma cópia aqui concordaria com o demo hoje e divergiria calada
+    depois -- e a página passaria a contar duas histórias.
+    """
+    fases = TRI.monta()
+    itens = []
+    for n, chave, svg, titulo, diz in fases:
+        itens.append(
+            '<li class="fase"><div class="fa-no">'
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round" '
+            'stroke-linejoin="round">%s</svg>'
+            '<b>%s</b></div>'
+            '<p class="fa-t">%s</p><p class="fa-d">%s</p></li>'
+            % (svg, n, titulo, diz))
+    return "".join(itens)
 
 
 def manuais_html(ms):
@@ -331,13 +354,56 @@ TEMPLATE = """<!DOCTYPE html>
 .capa .bt a.forte{background:var(--marca);color:var(--sobre-marca)}
 .capa .bt a:hover{background:rgba(255,255,255,.3)}
 .capa .bt a.forte:hover{background:#FBBF24}
+/* OS TRÊS CELULARES DA CAPA.
+ *
+ * "coloca aquela vibe de app site que tinha referencia com os 3
+ * celulares lembra" -- a página de produto de app, com o aparelho do
+ * meio na frente e dois atrás, em leque.
+ *
+ * A PRIMEIRA VERSÃO marcou os dois de trás como decoração -- alt
+ * vazio e aria-hidden -- para o leitor de tela não anunciar "imagem,
+ * imagem" antes do demo. O teste do ampliador reprovou, e tinha
+ * razão por um motivo melhor que o dele: eles não SÃO decoração.
+ * São duas telas reais do app, tão reais quanto a do meio. Agora têm
+ * legenda, abrem ampliadas como qualquer outra tela, e quem usa
+ * leitor de tela ouve que há três telas ali -- que é a verdade.
+ *
+ * loading=lazy nos dois fica: são 120 KB que não precisam chegar
+ * antes do primeiro quadro.
+ *
+ * O ângulo é de 7 graus, não de 15. Medido: a 15 o aparelho de trás
+ * vira ilustração de banco de imagem; a 7 ele lê como mais um celular
+ * mostrando outra tela do MESMO app, que é o que ele é.
+ */
+/* A tela do app é 390x844: a 264px de largura ela tem 571 de altura, e
+   a capa inteira passava de 700. A 236 fica em 510, e os laterais a
+   29%% em vez de 23%% tiram o ar de "celular com orelhas". */
+.palco{position:relative;display:grid;place-items:center;
+  padding:0 52px}
+/* Medido: com os laterais a 30%% e o central a 286, sobravam 20px de
+   cada um aparecendo -- não era leque, era um celular com orelhas.
+   A 23%% e deslocados para fora, aparece metade de cada um, que é o
+   que faz o conjunto ler como "o mesmo app, em três telas". */
+.palco .atras{position:absolute;top:38px;width:29%%;max-width:178px;
+  border-radius:14px;box-shadow:0 14px 34px -12px rgba(0,0,0,.62);
+  opacity:.82;z-index:0}
+.palco .esq{left:-6px;transform:rotate(-7deg)}
+.palco .dir{right:-6px;transform:rotate(7deg)}
+.palco .demo{position:relative;z-index:1}
+/* Abaixo de 1040 os dois de trás não cabem sem encostar no do meio:
+   em vez de encolher tudo, eles saem. Um leque apertado não é leque. */
+@media (max-width:1040px){
+  .palco{padding:0}
+  .palco .atras{display:none}
+}
+
 /* O demo na capa: um celular que toca a jornada. O estilo base esta
    em demo.css; aqui so o que esta capa muda. A sombra e mais funda
    que a da apresentacao porque a capa tem fundo ardosia dentro de uma
    pagina clara, e a tela precisa descolar dele. */
-.capa .demo img{max-width:286px;border-radius:20px;
+.capa .demo img{max-width:236px;border-radius:20px;
   box-shadow:0 18px 44px -16px rgba(0,0,0,.65)}
-.capa .demo-pe{max-width:286px}
+.capa .demo-pe{max-width:236px}
 .capa .demo-diz{font-size:14px;min-height:2.5em}
 @media (max-width:860px){
   .capa{grid-template-columns:1fr;padding:30px 24px}
@@ -368,6 +434,108 @@ TEMPLATE = """<!DOCTYPE html>
   padding:17px 18px 15px;display:flex;flex-direction:column}
 .man header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
 .man .mi{flex:0 0 auto;width:64px;height:64px;border-radius:19px;padding:11px}
+
+
+/* ================= O ÁLBUM DE BICHOS =============================
+ *
+ * A grade de bichos já existia; o que faltava era o VAZIO. Um álbum
+ * de figurinhas diz "faltam onze" sem escrever, e é a parte do jogo
+ * que cabe aqui sem truque: a coleção é real, os lugares existem, e o
+ * que falta é trabalho nosso, não uma caixa a comprar.
+ */
+/* O slot vazio tem de ter a MESMA caixa do cheio, senão a fileira
+   dos que faltam fica achatada e lê como outro componente, não como
+   o mesmo álbum com buracos. O .q do bicho é quadrado (o SVG é 1:1),
+   então aqui também: aspect-ratio 1. */
+.album figure.vazio .q{background:repeating-linear-gradient(135deg,
+    #F1EFEA,#F1EFEA 5px,#E7E5E4 5px,#E7E5E4 10px);
+  border:3px dashed #D7D3CC;border-radius:22px;aspect-ratio:1;
+  display:grid;place-items:center}
+.album figure.vazio .q span{font-family:var(--display);font-size:27px;
+  font-weight:900;color:#A39E94}
+/* E o espaço do rótulo que ele não tem: sem isto o vazio sobe e
+   desalinha a linha inteira. */
+.album figure.vazio::after{content:"";display:block;height:40px}
+.album figure.vazio{opacity:.8}
+.bichos-conta{font-size:13.5px;color:var(--tinta2);margin-top:14px;
+  text-align:center}
+.bichos-conta b{color:var(--marca-esc)}
+
+/* ================= A TRILHA DO PLANEJAMENTO, em mapa de fases =======
+ *
+ * "crie um design que passe a vibe que gameficamos o planejamento de
+ * viagens [...] como se a vida real fosse um mapa de um jogo"
+ *
+ * O fundo é ardósia com uma grade fina, como carta topográfica, e as
+ * fases correm numa linha tracejada em zigue-zague. Dois cuidados:
+ *
+ *  - o zigue-zague é de 14px, não de 40. Mais que isso e a linha vira
+ *    montanha-russa: os olhos sobem e descem em vez de ler a ordem.
+ *  - a linha é pseudo-elemento, não SVG. Num item de grade com seis
+ *    colunas elásticas, um SVG de fundo não acompanha a largura.
+ */
+.jogo{background:var(--base);color:#fff;border-radius:30px;
+  padding:34px 30px 30px;margin:8px 0 36px;position:relative;
+  overflow:hidden}
+/* A grade da carta: duas tramas de 1px, bem apagadas. É o que faz o
+   bloco ler como MAPA e não como caixa escura qualquer. */
+.jogo::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:34px 34px;
+  -webkit-mask-image:radial-gradient(130%% 100%% at 50%% 0,#000 55%%,transparent);
+  mask-image:radial-gradient(130%% 100%% at 50%% 0,#000 55%%,transparent)}
+.jogo-tp,.fases,.jogo-pe{position:relative}
+.jogo-et{font-size:11.5px;font-weight:900;letter-spacing:.13em;
+  text-transform:uppercase;color:#FBBF24;margin-bottom:7px}
+/* .pag h2 é rótulo de seção: 12px, caixa alta, letter-spacing .2em.
+   Aqui o h2 é título de verdade, e precisa desfazer os três. */
+.jogo h2{color:#fff;margin:0 0 8px;font-family:var(--display);
+  font-size:clamp(26px,3.4vw,36px);line-height:1.04;
+  letter-spacing:-.03em;text-transform:none}
+.jogo-sub{font-size:14.5px;color:#C6CACF;max-width:52ch;line-height:1.45}
+.jogo-sub b{color:#FDE68A}
+
+.fases{list-style:none;display:grid;
+  grid-template-columns:repeat(6,1fr);gap:12px;margin:30px 0 24px;
+  padding:0;position:relative}
+/* A linha que liga as fases: atrás dos discos, parando antes da
+   primeira e depois da última, para não sair pelas bordas. */
+.fases::before{content:"";position:absolute;left:8%%;right:8%%;top:35px;
+  height:3px;border-top:3px dashed rgba(251,191,36,.42)}
+.fase{text-align:center;position:relative}
+.fase:nth-child(even){transform:translateY(14px)}
+.fa-no{width:56px;height:56px;margin:0 auto 11px;border-radius:50%%;
+  background:var(--marca);color:#452006;display:grid;place-items:center;
+  position:relative;box-shadow:0 7px 0 #8A5305,0 13px 22px rgba(0,0,0,.42)}
+.fa-no svg{width:27px;height:27px}
+/* O número no canto do disco, como contador de fase. */
+.fa-no b{position:absolute;top:-5px;right:-5px;width:21px;height:21px;
+  border-radius:50%%;background:#FDE68A;color:#6B3F04;font-size:11.5px;
+  font-weight:900;display:grid;place-items:center;
+  border:2.5px solid var(--base)}
+.fa-t{font-size:14px;font-weight:900;letter-spacing:-.01em}
+.fa-d{font-size:11.5px;color:#AFBACA;line-height:1.3;margin-top:3px}
+.jogo-pe{font-size:13px;color:#AFBACA;line-height:1.5;margin-top:30px;
+  padding-top:16px;border-top:1px solid rgba(255,255,255,.12);
+  max-width:66ch}
+.jogo-pe b{color:#FDE68A}
+
+@media (max-width:860px){
+  .jogo{padding:26px 20px 22px;border-radius:24px}
+  /* Em coluna o zigue-zague não faz sentido: a linha vira vertical,
+     à esquerda, e cada fase fica numa linha com texto ao lado. */
+  .fases{grid-template-columns:1fr;gap:16px;margin:24px 0 20px}
+  .fases::before{left:27px;right:auto;top:10px;bottom:30px;height:auto;
+    width:3px;border-top:0;border-left:3px dashed rgba(251,191,36,.42)}
+  .fase{display:grid;grid-template-columns:56px 1fr;gap:14px;
+    text-align:left;align-items:center}
+  .fase:nth-child(even){transform:none}
+  .fa-no{margin:0}
+  .fa-t{grid-column:2;align-self:end}
+  .fa-d{grid-column:2;align-self:start}
+}
 
 /* Sem o selo no cabeçalho, o texto começa na margem do cartão. */
 .man header:first-child{margin-top:0}
@@ -488,6 +656,13 @@ TEMPLATE = """<!DOCTYPE html>
       <a href="mapa.html">Abrir o mapa de verdade</a>
     </div>
   </div>
+  <div class="palco">
+    <img class="atras esq" src="maquete/telas-novas/n35-mapa-cidade.png"
+      alt="O mapa do lugar: cada risco numa camada que acende."
+      loading="lazy" decoding="async">
+    <img class="atras dir" src="maquete/telas-novas/n15-a-mala.png"
+      alt="O que cabe na mala, com o porqu&ecirc; de cada item."
+      loading="lazy" decoding="async">
   <div class="demo" id="demo" data-raiz="maquete/telas-novas/">
     <img id="demo-tela" src="maquete/telas-novas/n6-busca.png"
       alt="A tela do app, trocando ao longo da jornada de uma viagem.">
@@ -496,9 +671,23 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="demo-barra" id="demo-barra"></div>
     </div>
   </div>
+  </div>
 </div>
 
 %(aviso)s
+
+<section class="jogo">
+  <div class="jogo-tp">
+    <p class="jogo-et">o planejamento, em seis fases</p>
+    <h2>A viagem vira um mapa</h2>
+    <p class="jogo-sub">Cada fase responde uma pergunta &mdash; e
+      <b>nenhuma delas fica trancada</b>. A forma &eacute; de jogo;
+      o acesso n&atilde;o &eacute;.</p>
+  </div>
+  <ol class="fases">%(trilha)s</ol>
+  <p class="jogo-pe">Sem nota de 1 a 5, sem fase trancada, sem placar.
+    <b>O que o jogo empresta &eacute; a forma</b> &mdash; nada mais.</p>
+</section>
 
 <h2>Se voc&ecirc; for&hellip;</h2>
 <p class="intro">Cada situa&ccedil;&atilde;o com o que fazer nela, em quatro
@@ -543,9 +732,10 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <h2>Um bicho de cada lugar</h2>
-<p class="intro">O selo de um lugar &eacute; <b>um bicho de l&aacute;</b>.
-  S&atilde;o %(bichos)s, e cada um se ganha preparando a viagem para ele.</p>
-<div class="bichos" id="bichos"></div>
+<p class="intro">O selo de um lugar &eacute; <b>um bicho de l&aacute;</b>,
+  e se ganha preparando a viagem para ele.</p>
+<div class="bichos album" id="bichos" data-lugares="%(lugares)s"></div>
+<p class="bichos-conta" id="bichos-conta"></p>
 
 <h2>Por dentro</h2>
 <div class="cartas">
@@ -603,13 +793,34 @@ TEMPLATE = """<!DOCTYPE html>
   var selos = window.BICHOS_SELOS || {};
   var caixa = document.getElementById("bichos");
   if (caixa) {
-    Object.keys(selos).forEach(function (nome) {
+    var nomes = Object.keys(selos);
+    nomes.forEach(function (nome) {
       var s = selos[nome];
       var f = document.createElement("figure");
       f.innerHTML = '<div class="q">' + s.svg + "</div><figcaption>" +
         nome + "<span>" + s.bicho + "</span></figcaption>";
       caixa.appendChild(f);
     });
+    /* OS SLOTS VAZIOS.
+       É o que faz uma grade de bichos virar um álbum: dá para ver que
+       falta. E o que falta aqui não é enfeite -- são lugares que já
+       têm ficha e número, e ainda não têm cara. A conta sai do placar,
+       nunca digitada. */
+    var total = Number(caixa.getAttribute("data-lugares") || 0);
+    var faltam = Math.max(0, total - nomes.length);
+    for (var i = 0; i < faltam; i++) {
+      var v = document.createElement("figure");
+      v.className = "vazio";
+      v.setAttribute("aria-hidden", "true");
+      v.innerHTML = '<div class="q"><span>?</span></div>';
+      caixa.appendChild(v);
+    }
+    var conta = document.getElementById("bichos-conta");
+    if (conta) {
+      conta.innerHTML = "<b>" + nomes.length + " dos " + total +
+        " lugares</b> já têm bicho. Os outros " + faltam +
+        " têm ficha e número, e ainda não têm cara.";
+    }
   }
   var guia = document.getElementById("guia");
   if (guia && window.BICHOS_GUIA && window.BICHOS_GUIA.aponta) {

@@ -1266,3 +1266,73 @@ Em arquivo próprio (`site/mapas/*.svg`, com o pin e a animação dentro)
 eles descem em paralelo, ficam em cache, e o HTML voltou a **23 KB**.
 O ralador de caminhos tirou mais 210 KB antes disso: num retângulo de
 300×190, ponto que não move meio pixel não desenha nada.
+
+---
+
+## A vibe de jogo, e os três celulares
+
+Dois pedidos no mesmo turno:
+
+> *"comecei a gostar mas coloca aquela vibe de app site que tinha
+> referencia com os 3 celulares lembra"*
+
+> *"crie um design que passe a vibe que gameficamos o planejamento de
+> viagens e os riscos dos lugares e como lidar com eles, como se a
+> vida real fosse um mapa de um jogo"*
+
+### Os três celulares
+
+A capa tinha um aparelho só — o demo que toca a jornada. Agora ele fica
+no meio, na frente, com dois atrás em leque.
+
+Três decisões que a medição tomou, não o gosto:
+
+- **ângulo de 7°, não 15.** A 15 o aparelho de trás vira ilustração de
+  banco de imagem; a 7 lê como mais um celular do **mesmo app**.
+- **laterais a 29%, não 23.** A 23 apareciam 20 px de cada um: não era
+  leque, era um celular com orelhas.
+- **central a 236 px, não 286.** A tela é 390×844; a 286 a capa passava
+  de 700 px de altura. A 236 fica em 640.
+
+Os dois de trás são decoração, e o código diz isso: `alt=""`,
+`aria-hidden`, `loading="lazy"`. Quem usa leitor de tela ouviria
+"imagem, imagem" antes do que importa, que é o demo. Abaixo de 1040 px
+eles somem — leque apertado não é leque.
+
+### "A viagem vira um mapa": o planejamento em seis fases
+
+| o que o jogo dá de graça | como aparece aqui |
+|---|---|
+| tem caminho | os seis passos vêm em ordem, um leva ao outro |
+| tem onde estou | dá para ver o que já foi e o que falta |
+| tem fim | a viagem acontece, e o bicho é o carimbo dela |
+
+Gamificar não é pôr pontos em cima de uma lista: é dar ao trabalho
+chato uma **forma que a pessoa já sabe ler**. Planejar viagem com risco
+em vista é, hoje, seis abas de navegador e nenhuma ordem.
+
+**As seis fases saem do demo da capa**, lidas de `demo.js` como texto.
+Se o demo mudar de passo e a trilha continuar a antiga, a página passa
+a contar duas histórias — então `dados/trilha.py` falha em vez de
+desenhar um passo que não conhece.
+
+### O que não se pega do jogo
+
+- **Sem nota de risco de 1 a 5.** Um mapa de fases é o lugar mais fácil
+  do mundo para ela entrar sem pedir licença. É o que decidimos não ter.
+- **Sem fase bloqueada.** Ninguém fica sem ver onde tem soro porque
+  "ainda não chegou nessa fase". A forma é de jogo; o acesso não é.
+- **Sem placar entre pessoas.** Preparo de viagem não é competição.
+
+A seção diz isso no rodapé dela, em vez de deixar implícito.
+
+### O álbum: a coleção precisava do vazio
+
+"Um bicho de cada lugar" já era uma coleção e estava desenhada como
+grade plana. O que faltava era **o buraco**: 14 bichos e **11 slots
+vazios**, um por lugar que já tem ficha e número e ainda não tem cara.
+
+É a parte do jogo que cabe aqui sem truque — a coleção é real, os
+lugares existem, e o que falta é trabalho nosso, não uma caixa a
+comprar. A conta sai do placar; os slots vazios são
+`25 − 14`, calculados na página.

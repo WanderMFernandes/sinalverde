@@ -161,7 +161,16 @@ const MINIMO = 60;    /* caracteres: abaixo disso não é "texto corrido" */
             descontar += filho.getBoundingClientRect().height +
               parseFloat(e.marginBottom || 0) + parseFloat(e.marginTop || 0);
         }
-        const util = el.getBoundingClientRect().height - descontar;
+        /* E o padding e a borda saem da conta: a regra mede o TEXTO
+           que a pessoa lê, não o respiro em volta dele. Sem isto, um
+           parágrafo de duas linhas com 16px de padding-top media 2,9
+           e era reprovado -- e a correção seria tirar o respiro, que
+           não é o que a regra quer. */
+        const extra = parseFloat(estilo.paddingTop || 0)
+          + parseFloat(estilo.paddingBottom || 0)
+          + parseFloat(estilo.borderTopWidth || 0)
+          + parseFloat(estilo.borderBottomWidth || 0);
+        const util = el.getBoundingClientRect().height - descontar - extra;
         const linhas = Math.max(1, Math.round(util / altura));
         if (linhas > limite)
           achados.push({ linhas, trecho: texto.slice(0, 64) });

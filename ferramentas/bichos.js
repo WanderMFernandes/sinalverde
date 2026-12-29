@@ -566,12 +566,29 @@ const ICONES = {
      dorsal rompendo a água lê na hora, até a 40 px -- e diz a coisa
      certa: o app não mostra o animal, mostra a PRESENÇA dele. É um
      aviso, não uma ilustração. */
-  tubarao: `<path d="M12.4 3.2 Q13 2.3 13.5 3.3 L18.8 13.4
-    Q19.1 14 18.4 14 H7.2 Q6.5 14 7 13.4 Z" fill="#fff"/>
-    <path d="M2 17.4 Q5 15.2 8 17.4 T14 17.4 Q17 19.6 20 17.4 T22.4 17"
+  tubarao: `<path d="M6.8 14.6 Q10 9.2 14.4 2.9 Q15.1 2 15.5 3.2
+    Q15.4 8.4 18.2 14.6 Z" fill="#fff"/>
+    <path d="M15 5.6 Q15.1 9.6 16.8 13.4" stroke="#0F172A"
+      stroke-width=".85" fill="none" opacity=".15"/>
+    <path d="M2 17.8 Q5 15.6 8 17.8 T14 17.8 Q17 20 20 17.8 T22.4 17.4"
       stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round"/>
-    <path d="M2 21 Q5 18.8 8 21 T14 21 Q17 23.2 20 21" stroke="#fff"
-      stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".55"/>`,
+    <path d="M2 21.4 Q5 19.2 8 21.4 T14 21.4 Q17 23.6 20 21.4" stroke="#fff"
+      stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".5"/>`,
+  /* A DORSAL, refeita.
+     Um triângulo reto na água é "barbatana"; o que faz o olho dizer
+     TUBARÃO são duas coisas que um triângulo não tem: a borda de
+     trás CÔNCAVA (ela recua, não desce reta) e o ápice jogado para
+     trás, não no meio. Com isso a mesma silhueta serve para golfinho
+     e tubarão -- a diferença é a concavidade.
+     E a base tem de ser ESTREITA. Com base de 13 contra 12 de
+     altura, o triângulo fica isósceles e lê como vela de barco, por
+     mais côncava que seja a borda de trás. A dorsal real é uma foice
+     inclinada: o ápice cai sobre o terço de trás da base, não no
+     meio dela.
+     Tentei pôr uma esteira em V atrás, para dizer "está se movendo".
+     Com a dorsal triangular em cima, o conjunto virou BARCO A VELA
+     -- exatamente o contrário da mensagem. Fora. O que ficou é
+     dorsal e água, e a dorsal faz o trabalho sozinha. */
   /* cobra em ziguezague: três curvas e a cabeça com a língua. O corpo
      reto lia como corda. */
   cobra: `<path d="M18.6 4.6 Q21.6 4.6 21.6 7.2 Q21.6 9.6 18.8 9.6
@@ -602,13 +619,30 @@ const ICONES = {
     <circle cx="12" cy="15.5" r=".9" fill="#fff" opacity=".4"/>`,
   /* bota de perfil: cano, peito do pé e SOLA grossa, que é o que a
      mensagem pede ("sola de borracha"). A primeira versão era um L. */
-  bota: `<path d="M7 2.6 H12.4 Q13 2.6 13 3.2 V9.4 Q13 11.4 14.8 12.3
-    L19.4 14.6 Q21.4 15.6 21.4 17.8 V18.2 H6.4 Q5.8 18.2 5.8 17.6 V3.2
-    Q5.8 2.6 6.4 2.6 Z" fill="#fff"/>
-    <rect x="4.4" y="18.4" width="18.2" height="3.2" rx="1.6" fill="#fff"/>
-    <path d="M4.4 20 H22.6" stroke="#0F172A" stroke-width=".9" opacity=".22"/>
-    <path d="M6 6.4 H12.8 M6 9.2 H12.8" stroke="#0F172A" stroke-width="1"
-      opacity=".2"/>`,
+  bota: `<path d="M6.6 3.4 Q6.6 2.4 7.6 2.4 H12 Q13 2.4 13 3.4 V8.6
+    Q13 10.8 14.9 11.8 L19.6 14.2 Q21.8 15.3 21.8 17.6 H6.6 Z"
+      fill="#fff"/>
+    <path d="M6.4 2.8 Q9.8 1.5 13.2 2.8 L13.2 4.6 Q9.8 3.3 6.4 4.6 Z"
+      fill="#fff"/>
+    <rect x="3.9" y="17.6" width="18.5" height="2.7" rx="1.2" fill="#fff"/>
+    <path d="M5.1 20.3h2.1v1.9H5.1z M8.4 20.3h2.1v1.9H8.4z
+      M11.7 20.3h2.1v1.9h-2.1z M15 20.3h2.1v1.9H15z
+      M18.3 20.3h2.1v1.9h-2.1z" fill="#fff"/>
+    <path d="M7.6 7.2 12.2 9.4 M7.6 9.8 12.2 12 M7.6 12.4 12.2 14.6"
+      stroke="#0F172A" stroke-width="1.05" opacity=".24"
+      stroke-linecap="round"/>
+    <path d="M12.2 7.2 7.6 9.4 M12.2 9.8 7.6 12 M12.2 12.4 7.6 14.6"
+      stroke="#0F172A" stroke-width="1.05" opacity=".24"
+      stroke-linecap="round"/>`,
+  /* A BOTA, refeita.
+     A antiga era um cano reto com uma sola lisa: lia como galocha, e
+     galocha é o contrário do que o manual manda calçar. Três coisas
+     fazem a bota de TRILHA, e nenhuma é o cano:
+       os TACOS na sola -- é a assinatura, e é o que agarra;
+       a GOLA acolchoada no topo, que a galocha não tem;
+       os CADARÇOS em X, que dizem "aperta no tornozelo".
+     Os tacos são cinco dentes de 2,1 de largura: menos que isso
+     vira serrilha, mais vira pente. */
   lupa: `<circle cx="10.5" cy="10.5" r="7" stroke="#fff" stroke-width="2.4" fill="none"/>
     <path d="M15.8 15.8 L21 21" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
     <path d="M8.6 8.4 Q8.6 6.6 10.5 6.6 Q12.4 6.6 12.4 8.3 Q12.4 9.6 10.5 10.3 V11.4"
@@ -631,6 +665,24 @@ const ICONES = {
     Q2.5 21.6 2.5 21 V10 Z" fill="#fff"/>
     <rect x="10.6" y="12" width="2.8" height="7.6" rx="1" fill="#1E40AF"/>
     <rect x="8.2" y="14.4" width="7.6" height="2.8" rx="1" fill="#1E40AF"/>`,
+  /* A GOTA e o SOL, para as prevenções de calor.
+     A gota tem o bico RETO e a barriga redonda: a gota desenhada com
+     o bico curvo vira pera. O sol tem oito raios, não doze: a doze
+     o miolo encolhe e o símbolo some em 30px. */
+  gota:
+    `<path d="M12.5 2.2 Q13.1 2.2 13.5 2.9 Q19.9 11.4 19.9 15.4
+      A7.4 7.4 0 0 1 5.1 15.4 Q5.1 11.4 11.5 2.9 Q11.9 2.2 12.5 2.2 Z"
+      fill="#fff"/>
+    <path d="M9.2 15.8 A3.4 3.4 0 0 0 11.5 19" stroke="#0F172A"
+      stroke-width="1.3" fill="none" opacity=".2"
+      stroke-linecap="round"/>`,
+  sol:
+    `<circle cx="12.5" cy="12.5" r="5.5" fill="#fff"/>
+    <g stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+      <path d="M12.5 1.6V4.4 M12.5 20.6v2.8 M1.6 12.5h2.8
+        M20.6 12.5h2.8 M4.8 4.8l2 2 M18.2 18.2l2 2
+        M20.2 4.8l-2 2 M6.8 18.2l-2 2"/>
+    </g>`,
   estrela: `<path d="M12 2.5 L14.9 9 L22 9.6 L16.6 14.3 L18.3 21.2 L12 17.4
     L5.7 21.2 L7.4 14.3 L2 9.6 L9.1 9 Z" fill="#fff"/>`,
 };

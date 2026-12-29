@@ -20,7 +20,18 @@
 /* o que só esta página tem */
 .capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);
   gap:30px;align-items:center;background:var(--base);
-  border-radius:32px;padding:38px 34px;color:#fff;margin-bottom:16px}
+  border-radius:32px;padding:38px 34px;color:#fff;margin-bottom:16px;
+  position:relative;overflow:hidden;isolation:isolate}
+/* A CARTA TOPOGRÁFICA ATRÁS DA CAPA.
+   Curvas de nível do Itacolomi, as de verdade -- ver textura_capa()
+   em minimapa.py para por que não é um padrão gerado. A 5% é fundo:
+   quem olha de perto vê serra, quem passa o olho vê textura. E a
+   máscara apaga a metade de baixo, senão a textura briga com o texto
+   dos botões. */
+.capa-tex{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:.05;z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 38%,transparent 92%);
+  mask-image:linear-gradient(#000 38%,transparent 92%)}
 .capa .et{font-size:12px;font-weight:900;letter-spacing:.2em;
   text-transform:uppercase;color:#FDE68A;margin-bottom:13px}
 .capa h1{font-size:clamp(30px,4.6vw,50px);font-weight:900;line-height:1.02;
@@ -65,11 +76,20 @@
    cada um aparecendo -- não era leque, era um celular com orelhas.
    A 23% e deslocados para fora, aparece metade de cada um, que é o
    que faz o conjunto ler como "o mesmo app, em três telas". */
+/* A moldura dos dois de trás sai de box-shadow, não de um <div> em
+   volta: três anéis -- o corpo escuro, o brilho da borda, e a sombra
+   no chão. Eles são menores e ficam parcialmente escondidos, então
+   não levam botões: botão de 2px a 178px de largura vira sujeira. */
 .palco .atras{position:absolute;top:38px;width:29%;max-width:178px;
-  border-radius:14px;box-shadow:0 14px 34px -12px rgba(0,0,0,.62);
-  opacity:.82;z-index:0}
-.palco .esq{left:-6px;transform:rotate(-7deg)}
-.palco .dir{right:-6px;transform:rotate(7deg)}
+  border-radius:15px;opacity:.86;z-index:0;
+  box-shadow:0 0 0 6px #171C24,
+             0 0 0 7.2px rgba(255,255,255,.15),
+             0 16px 36px -12px rgba(0,0,0,.66)}
+/* 4px para dentro, não -6: a moldura é box-shadow e estende 7px além
+   da caixa. Medido a 1180/1280/1440: sobravam 5px até a borda da
+   capa, e 5px lê como corte. */
+.palco .esq{left:4px;transform:rotate(-7deg)}
+.palco .dir{right:4px;transform:rotate(7deg)}
 .palco .demo{position:relative;z-index:1}
 /* Abaixo de 1040 os dois de trás não cabem sem encostar no do meio:
    em vez de encolher tudo, eles saem. Um leque apertado não é leque. */
@@ -82,9 +102,10 @@
    em demo.css; aqui so o que esta capa muda. A sombra e mais funda
    que a da apresentacao porque a capa tem fundo ardosia dentro de uma
    pagina clara, e a tela precisa descolar dele. */
-.capa .demo img{max-width:236px;border-radius:20px;
+.capa .demo .caixa{max-width:250px}
+.capa .demo img{border-radius:20px;
   box-shadow:0 18px 44px -16px rgba(0,0,0,.65)}
-.capa .demo-pe{max-width:236px}
+.capa .demo-pe{max-width:250px}
 .capa .demo-diz{font-size:14px;min-height:2.5em}
 @media (max-width:860px){
   .capa{grid-template-columns:1fr;padding:30px 24px}
@@ -305,13 +326,52 @@
 .man.perigo ol li::before{background:#FEE2E2;color:#991B1B}
 .man.perigo .mv{color:#B91C1C}
 
-.agora{background:#FEE2E2;border-radius:20px;padding:14px 18px;
-  margin-bottom:30px;max-width:640px}
-.agora b{font-size:11px;font-weight:900;letter-spacing:.18em;color:#991B1B}
+/* O AVISO, E AO LADO DELE O QUE FAZER.
+   O vermelho é a emergência, e só ela: continua sendo a cor do aviso.
+   As prevenções ficam em papel claro ao lado, DENTRO do mesmo
+   cartão -- se fossem outro bloco mais abaixo, a pessoa que lê o
+   aviso e fecha a página não as veria, que é o caso que importa. */
+.agora{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);
+  gap:0;background:#FEE2E2;border-radius:20px;margin-bottom:30px;
+  max-width:880px;overflow:hidden;align-items:stretch}
+.agora-av{padding:14px 18px;align-self:center}
+.prev{background:#FFF8EC;padding:13px 17px;
+  border-left:1px solid rgba(127,29,29,.14)}
+.prev-t{font-size:10.5px!important;font-weight:900!important;
+  letter-spacing:.17em;text-transform:uppercase;color:#7D5608!important;
+  margin:0 0 9px!important;line-height:1.2!important}
+/* 2x2, não uma coluna de quatro: em coluna única as prevenções
+   ficavam o dobro da altura do aviso ao lado, e o cartão abria um
+   vazio vermelho enorme embaixo. */
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}
+.pv{display:flex;gap:9px;align-items:flex-start}
+.agora .pv-i{flex:0 0 26px;width:26px;height:26px;border-radius:50%;
+  background:#B45309;display:grid;place-items:center;margin-top:1px}
+.agora .pv-i svg{width:15px!important;height:15px!important;
+  display:block}
+.pv div{font-size:12.5px;line-height:1.35;color:#5B4420}
+.pv b{display:block;font-size:12.5px!important;font-weight:800!important;
+  letter-spacing:0!important;color:#7D5608!important}
+.prev-pe{font-size:11.5px!important;font-weight:700!important;
+  color:#8A6A2E!important;line-height:1.4!important;
+  margin:10px 0 0!important;padding-top:9px;
+  border-top:1px solid rgba(125,86,8,.16)}
+/* #9A7B42 dava 3,76:1 sobre o #FFF8EC deste painel -- abaixo do
+   mínimo. #7D5608, que já é cor da paleta, dá 6,14:1. */
+.prev-pe i{font-weight:600;color:#7D5608;font-size:10.5px;opacity:.85}
+@media(max-width:900px){.agora{grid-template-columns:1fr}
+  .prev{border-left:0;border-top:1px solid rgba(127,29,29,.14)}}
+@media(max-width:560px){.pvs{grid-template-columns:1fr}}
+/* > b, não b: a etiqueta é a filha direta. Sem o filho direto, o
+   mesmo espaçamento de caixa-alta caía no <b>repassa</b> da frase
+   logo abaixo e saía como "r e p a s s a". */
+.agora-av>b{font-size:11px;font-weight:900;letter-spacing:.18em;
+  color:#991B1B}
+.agora-av span b{font-weight:900;color:#7F1D1D}
 .agora p{font-size:17px;font-weight:900;color:#7F1D1D;margin-top:3px;
   line-height:1.2}
-.agora span{display:block;font-size:12.5px;font-weight:700;color:#9F3A3A;
-  margin-top:5px;line-height:1.3}
+.agora-av span{display:block;font-size:12.5px;font-weight:700;
+  color:#9F3A3A;margin-top:5px;line-height:1.3}
 
 /* a tira de três números curtos */
 .tira{display:flex;flex-wrap:wrap;gap:26px;margin:4px 0 8px}
@@ -328,7 +388,7 @@
 
 <div class="pag">
 
-<div class="capa">
+<div class="capa"><img class="capa-tex" src="mapas/capa-textura.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
   <div>
     <div class="et">prot&oacute;tipo &middot; dado oficial</div>
     <h1>O risco do lugar,<br><i>em tela e em mapa.</i></h1>
@@ -347,8 +407,10 @@
       alt="O que cabe na mala, com o porqu&ecirc; de cada item."
       loading="lazy" decoding="async">
   <div class="demo" id="demo" data-raiz="maquete/telas-novas/">
+    <div class="caixa">
     <img id="demo-tela" src="maquete/telas-novas/n6-busca.png"
       alt="A tela do app, trocando ao longo da jornada de uma viagem.">
+    </div>
     <div class="demo-pe">
       <p class="demo-diz" id="demo-diz">Voc&ecirc; digita para onde vai.</p>
       <div class="demo-barra" id="demo-barra"></div>
@@ -357,7 +419,24 @@
   </div>
 </div>
 
-<div class="agora"><b>EM VIGOR AGORA</b><p>Onda de Calor &middot; Grande Perigo</p><span>Risco à saúde. Temperatura 5ºC acima da média por período maior do que 5 dias. &mdash; at&eacute; 29/12. Para Catas Altas, Mariana, Ouro Preto.<br>O app <b>repassa</b> o aviso do INMET com o nome dele. N&atilde;o cria alerta nenhum.</span></div>
+<div class="agora"><div class="agora-av"><b>EM VIGOR AGORA</b><p>Onda de Calor &middot; Grande Perigo</p><span>Risco à saúde. Temperatura 5ºC acima da média por período maior do que 5 dias. &mdash; at&eacute; 29/12. Para Catas Altas, Mariana, Ouro Preto.<br>O app <b>repassa</b> o aviso do INMET com o nome dele. N&atilde;o cria alerta nenhum.</span></div><div class="prev"><p class="prev-t">o que fazer hoje</p><div class="pvs"><div class="pv"><span class="pv-i"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M12.5 2.2 Q13.1 2.2 13.5 2.9 Q19.9 11.4 19.9 15.4
+      A7.4 7.4 0 0 1 5.1 15.4 Q5.1 11.4 11.5 2.9 Q11.9 2.2 12.5 2.2 Z"
+      fill="#fff"/>
+    <path d="M9.2 15.8 A3.4 3.4 0 0 0 11.5 19" stroke="#0F172A"
+      stroke-width="1.3" fill="none" opacity=".2"
+      stroke-linecap="round"/></svg></span><div><b>1 copo de água por hora</b> e 2 a 3 litros no dia, sem esperar a sede.</div></div><div class="pv"><span class="pv-i"><svg viewBox="0 0 24 24" width="25" height="25"><circle cx="12.5" cy="12.5" r="5.5" fill="#fff"/>
+    <g stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+      <path d="M12.5 1.6V4.4 M12.5 20.6v2.8 M1.6 12.5h2.8
+        M20.6 12.5h2.8 M4.8 4.8l2 2 M18.2 18.2l2 2
+        M20.2 4.8l-2 2 M6.8 18.2l-2 2"/>
+    </g></svg></span><div><b>Sombra nas horas de pico</b> à sombra dá mais de 10°C a menos no que você sente.</div></div><div class="pv"><span class="pv-i"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M9 3 L12 6.5 L15 3 L19.5 4.8 Q21 5.5 21.3 7 L22 11.5
+    L18.6 12.4 V20.4 Q18.6 21.4 17.6 21.4 H6.4 Q5.4 21.4 5.4 20.4 V12.4
+    L2 11.5 L2.7 7 Q3 5.5 4.5 4.8 Z" fill="#fff"/>
+    <path d="M9 3 L12 6.6 L15 3 L13.4 2.4 L12 4 L10.6 2.4 Z" fill="#fff"/>
+    <path d="M12 7 V21.4" stroke="#fff" stroke-width="1.1" opacity=".4"/>
+    <circle cx="12" cy="11" r=".9" fill="#fff" opacity=".4"/>
+    <circle cx="12" cy="15.5" r=".9" fill="#fff" opacity=".4"/></svg></span><div><b>Roupa leve e folgada</b> clara, que deixa o ar passar. Chapéu de aba larga.</div></div><div class="pv"><span class="pv-i"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M2 20 L9 7 L13 13.5 L15.5 10 L22 20 Z" fill="#fff"/>
+    <path d="M9 7 L11.6 11.8 Q9 10.6 6.4 11.8 Z" fill="#fff" opacity=".45"/></svg></span><div><b>Deixe a subida para cedo</b> nada de esforço na hora mais quente do dia.</div></div></div><p class="prev-pe">Passou mal? <b>192</b>. Sobre o aviso, <b>199</b> — como o próprio INMET diz.<br><i>Organização Mundial da Saúde — «Climate change, heat and health»</i></p></div></div>
 
 <section class="jogo">
   <div class="jogo-tp">

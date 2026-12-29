@@ -297,24 +297,47 @@ PIN_COR = {
 
 
 def pin(x, y, simbolo_svg, cor="marca", r=23):
-    """O marcador. `simbolo_svg` e o conteudo de um <svg> 24x24."""
+    """O marcador. (x, y) e a PONTA: o lugar exato no chao.
+
+    Era um disco com uma sombra oval embaixo, e o disco pairava: dava
+    para ver que estava "por ali", nao ONDE. Agora e a gota de mapa,
+    com a ponta tocando a coordenada -- a forma que todo mundo ja
+    sabe ler, de jogo e de aplicativo de mapa.
+
+    A geometria da ponta nao e chutada. O circulo fica a d = 1,75 r
+    acima dela, e as duas retas saem da ponta TANGENTES ao circulo:
+    com cos(beta) = r/d, os pontos de tangencia caem em
+    (x +- r sen(beta), cy + r cos(beta)). Ligar a ponta a um ponto
+    qualquer do circulo faz um bico com quina, e a quina aparece: e a
+    diferenca entre uma gota e um sorvete.
+    """
+    import math
     fundo, aro = PIN_COR.get(cor, PIN_COR["marca"])
-    lado = r * 1.16
+    d = r * 1.75
+    cy = y - d
+    beta = math.acos(r / d)
+    tx, ty = r * math.sin(beta), cy + r * math.cos(beta)
+    lado = r * 1.12
     return (
         '<g class="mm-pin">'
+        # a sombra fica na PONTA, nao sob o circulo: e ali que o
+        # marcador encosta no chao.
         '<ellipse cx="%(x)s" cy="%(sy).1f" rx="%(sx).1f" ry="%(sry).1f" '
-        'fill="#000" opacity=".3"/>'
-        '<circle cx="%(x)s" cy="%(y)s" r="%(r)s" fill="%(fundo)s" '
-        'stroke="%(aro)s" stroke-width="2.6"/>'
+        'fill="#000" opacity=".34"/>'
+        '<path d="M%(x)s %(y)s L%(ax).1f %(ay).1f '
+        'A%(r)s %(r)s 0 1 1 %(bx).1f %(ay).1f Z" fill="%(fundo)s" '
+        'stroke="%(aro)s" stroke-width="2.6" stroke-linejoin="round"/>'
         '<svg x="%(ix).1f" y="%(iy).1f" width="%(lado).1f" '
         'height="%(lado).1f" viewBox="0 0 24 24" fill="none" '
         'stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" '
         'stroke-linejoin="round">%(simbolo)s</svg>'
         '</g>'
     ) % {"x": x, "y": y, "r": r, "fundo": fundo, "aro": aro,
-         "sy": y + r + 4, "sx": r * .78, "sry": r * .26,
-         "ix": x - lado / 2, "iy": y - lado / 2, "lado": lado,
+         "sy": y + 2.5, "sx": r * .42, "sry": r * .15,
+         "ax": x - tx, "bx": x + tx, "ay": ty,
+         "ix": x - lado / 2, "iy": cy - lado / 2, "lado": lado,
          "simbolo": simbolo_svg}
+
 
 
 # Onde cada pin pousa, em pixel do quadro de 300x190. Cada posicao tem
@@ -365,7 +388,7 @@ def monta(chave):
 
 ANIMA = ("<style>@media (prefers-reduced-motion:no-preference){"
          ".p{animation:s 2.8s ease-in-out infinite;transform-box:fill-box;"
-         "transform-origin:center}"
+         "transform-origin:bottom}"
          "@keyframes s{0%,72%,100%{transform:translateY(0)}"
          "82%{transform:translateY(-3px)}}}</style>")
 
@@ -381,6 +404,38 @@ def arquivo(chave, simbolo_svg, cor, rotulo):
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" '
             'role="img" aria-label="%s">%s<title>%s</title>%s%s</svg>'
             % (esc, ANIMA, esc, corpo, marca)), credito
+
+
+
+# ------------------------------------------- a textura da capa
+#
+# "crie um design que passe a vibe que [...] a vida real fosse um
+# mapa de um jogo". A capa era ardósia chapada. Agora ela é uma
+# CARTA TOPOGRÁFICA -- e as curvas de nível são as de verdade, do
+# Itacolomi, as mesmas que o minimapa da trilha desenha.
+#
+# Podia ser um padrão gerado: ninguém notaria. Mas o projeto inteiro
+# se sustenta em "o desenho não é inventado", e abrir uma exceção na
+# PRIMEIRA COISA QUE A PESSOA VÊ é o pior lugar possível para abrir.
+#
+# Fica em 5% de opacidade: é fundo, não conteúdo. Quem olhar de perto
+# vê serra de verdade; quem passa o olho vê textura.
+
+def textura_capa():
+    """As curvas de nível do Itacolomi, em faixa larga, para a capa."""
+    try:
+        d = _le("mini-trilha")
+    except (IOError, OSError):
+        return None
+    c = (d["camadas"].get("curvas") or {})
+    linhas = _ralados(c.get("mestras"), 1.4) + _ralados(c.get("finas"), 2.2)
+    if not linhas:
+        return None
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" '
+            'preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+            '<g fill="none" stroke="#FFFFFF" stroke-width=".9" '
+            'stroke-linejoin="round">%s</g></svg>'
+            % "".join('<path d="%s"/>' % x for x in linhas))
 
 
 def main():

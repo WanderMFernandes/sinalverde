@@ -9,9 +9,38 @@
  */
 .demo{display:flex;flex-direction:column;align-items:center;gap:14px;
   min-width:0}
-.demo img{display:block;width:100%;max-width:300px;border-radius:26px;
-  box-shadow:0 22px 60px rgba(0,0,0,.45);background:#fff}
-.demo-pe{width:100%;max-width:300px;text-align:center}
+/* A MOLDURA DO APARELHO.
+ *
+ * Antes a tela era só uma imagem com canto arredondado, e ficava
+ * boiando: lia como "print de tela", não como "celular". O que faz um
+ * retângulo virar aparelho são três coisas, nesta ordem de
+ * importância:
+ *
+ *   1. o CORPO escuro em volta, com 9px de bisel. Sem ele não há
+ *      aparelho nenhum, só uma imagem.
+ *   2. o BRILHO na borda -- um filete claro de dentro, que é a luz
+ *      pegando no metal. É o que separa o corpo do fundo escuro da
+ *      capa, onde um preto sobre ardósia some.
+ *   3. os BOTÕES laterais. Pequenos, e só três: volume em cima e
+ *      liga-desliga do outro lado.
+ *
+ * O raio de fora (34) é maior que o de dentro (25) pela espessura do
+ * bisel. Com os dois iguais o canto sai errado e o olho percebe,
+ * mesmo sem saber o porquê. */
+.demo .caixa{position:relative;width:100%;max-width:318px;
+  padding:9px;border-radius:34px;
+  background:linear-gradient(160deg,#39414E,#161B23 42%,#0C1017);
+  box-shadow:0 24px 60px rgba(0,0,0,.5),
+             inset 0 0 0 1.2px rgba(255,255,255,.17)}
+.demo .caixa img{display:block;width:100%;border-radius:25px;
+  background:#fff}
+/* Os botões: pseudo-elementos do corpo, não imagens. */
+.demo .caixa::before,.demo .caixa::after{content:"";position:absolute;
+  width:3px;border-radius:3px;background:linear-gradient(#49515E,#232A34)}
+.demo .caixa::before{left:-3px;top:88px;height:26px;
+  box-shadow:0 38px 0 #333B46}
+.demo .caixa::after{right:-3px;top:104px;height:46px}
+.demo-pe{width:100%;max-width:318px;text-align:center}
 .demo-diz{font-size:15px;line-height:1.35;color:var(--claro);
   font-weight:600;min-height:2.7em;display:flex;align-items:center;
   justify-content:center;transition:opacity .22s}

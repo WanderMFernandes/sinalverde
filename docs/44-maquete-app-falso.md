@@ -1336,3 +1336,91 @@ vazios**, um por lugar que já tem ficha e número e ainda não tem cara.
 lugares existem, e o que falta é trabalho nosso, não uma caixa a
 comprar. A conta sai do placar; os slots vazios são
 `25 − 14`, calculados na página.
+
+## A moldura, a carta topográfica e o que fazer no calor (29/12/2026)
+
+> "mais vibe de jogo e na tela inicial faltou a moldura do celular em
+> volta" · "e no aviso de onda de calor ja coloca do lado as
+> prevenções protetor, beber agua essas coisas ja deixa como lidar" ·
+> "faça uma melhora nos simbolos, do tubarao, da bota, coloque eles
+> de uma forma melhor nos mapas"
+
+### A moldura
+
+A tela era uma imagem com canto arredondado, e boiava: lia como
+*print*, não como celular. Três coisas fazem o aparelho, nesta ordem
+de importância:
+
+1. **o corpo escuro** em volta, com 9px de bisel. Sem ele não há
+   aparelho nenhum.
+2. **o brilho na borda** — um filete claro por dentro, a luz pegando
+   no metal. É o que separa o corpo do fundo escuro da capa, onde um
+   preto sobre ardósia some.
+3. **os botões laterais**, pequenos, e só três.
+
+O raio de fora (34) é maior que o de dentro (25) pela espessura do
+bisel. Com os dois iguais o canto sai errado e o olho percebe, sem
+saber o porquê.
+
+Os dois de trás levam a moldura em `box-shadow`, não em `<div>`: são
+menores e ficam meio escondidos, e botão de 2px a 178px de largura
+vira sujeira.
+
+### A capa virou carta topográfica
+
+E as curvas de nível são as de verdade — do Itacolomi, as mesmas que
+o minimapa da trilha desenha. Podia ser um padrão gerado: ninguém
+notaria. Mas o projeto inteiro se sustenta em *o desenho não é
+inventado*, e abrir exceção na primeira coisa que a pessoa vê é o
+pior lugar possível para abrir. Fica a 5%: quem olha de perto vê
+serra, quem passa o olho vê textura.
+
+### Os símbolos, e como eles pousam
+
+**O tubarão.** Um triângulo reto na água é "barbatana". O que faz o
+olho dizer TUBARÃO são duas coisas que o triângulo não tem: a borda
+de trás **côncava** e o ápice jogado para o terço de trás da base. E
+a base tem de ser **estreita** — com base de 13 contra 12 de altura o
+triângulo fica isósceles e lê como vela de barco, por mais côncava
+que seja a borda. Tentei ainda pôr uma esteira em V atrás, para dizer
+"está se movendo": com a dorsal em cima, virou barco a vela completo.
+Fora.
+
+**A bota.** A antiga era cano reto com sola lisa: lia como galocha, e
+galocha é o contrário do que o manual manda calçar. O que faz a bota
+de trilha não é o cano — são os **tacos** na sola (a assinatura, e o
+que agarra), a **gola** acolchoada e os **cadarços em X**.
+
+**O pin.** Era um disco com sombra oval, e o disco pairava: dava para
+ver que o risco estava "por ali", não ONDE. Agora é a gota de mapa,
+com a ponta na coordenada. A geometria não é chutada: o círculo fica
+a 1,75 r acima da ponta e as duas retas saem **tangentes** a ele —
+ligar a ponta a um ponto qualquer do círculo faz uma quina, e a quina
+aparece: é a diferença entre uma gota e um sorvete.
+
+### O aviso não vem mais sozinho
+
+O app mostrava "Onda de Calor · Grande Perigo · risco à saúde" e
+parava ali. Dizer que há perigo e não dizer o que fazer é a metade
+pior do trabalho: assusta sem ajudar.
+
+O campo `instrucoes` do próprio INMET traz só *"Contate a Defesa
+Civil (telefone: 199)"*. Útil, e não é o que a pessoa precisa às duas
+da tarde. Então as quatro prevenções saem da OMS, da ficha *Climate
+change, heat and health*, cada uma com **a citação no original
+guardada ao lado** em `dados/calor.py` — numero traduzido errado é
+número errado, e "1 cup per hour" só vira "um copo por hora" porque
+alguém conferiu.
+
+Ficam **ao lado** do aviso, no mesmo cartão, não num bloco mais
+abaixo: quem lê o aviso e fecha a página é justamente o caso que
+importa. O vermelho continua sendo só da emergência.
+
+### Quatro defeitos que a medição achou
+
+| | |
+|---|---|
+| ícones fora do disco | `.agora span` (0,1,1) vencia `.pv-i` (0,1,0) e impunha `display:block` — o `place-items:center` nunca rodou |
+| "r e p a s s a" | `.agora b` pegava o `<b>` da frase, não só a etiqueta. Agora é `> b` |
+| crédito da OMS a 3,76:1 | abaixo do mínimo sobre o `#FFF8EC` do painel; `#7D5608` dá 6,14:1 |
+| o teste media o padding | um parágrafo de duas linhas com 16px de `padding-top` media 2,9 e era reprovado. A correção seria tirar o respiro, que não é o que a regra quer — então foi o teste que mudou |

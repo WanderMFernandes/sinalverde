@@ -31,6 +31,7 @@ sys.path.insert(0, AQUI)
 
 from nome import APP, AVISO
 import manuais as MAN
+import calor as CAL
 import minimapa as MM
 import trilha as TRI
 RAIZ = os.path.dirname(AQUI)
@@ -130,29 +131,11 @@ def monta():
         '<div class="q">%s</div><div class="f">%s</div></div>'
         % (cor, num, q, f) for cor, num, q, f in cartoes)
 
-    # O AVISO QUE ESTÁ VALENDO AGORA, se houver.
-    #
-    # Não é enfeite: é o app fazendo, na porta, o que promete fazer
-    # dentro. Por isso tem de vir do arquivo que a captação atualiza
-    # (dados/mapa/previsao.json), e não de telas.json -- lá dentro
-    # mora a previsão de Capitólio captada em 21/12, que a porta
-    # estava mostrando como se fosse de hoje. Um aviso vencido na
-    # primeira dobra é pior que aviso nenhum.
-    aviso = ""
+    # O AVISO QUE ESTÁ VALENDO AGORA, se houver -- montado lá
+    # embaixo, em _aviso(), porque precisa dos ícones.
     prev = _le(os.path.join(RAIZ, "dados", "mapa", "previsao.json"))
     hoje = next((a for a in (prev.get("avisos") or [])
                  if a.get("quando") == "hoje"), None)
-    if hoje:
-        quando = lambda d: (d or "")[8:10] + "/" + (d or "")[5:7]
-        aviso = (
-            '<div class="agora"><b>EM VIGOR AGORA</b>'
-            "<p>%s &middot; %s</p>"
-            "<span>%s &mdash; at&eacute; %s. Para %s.<br>"
-            "O app <b>repassa</b> o aviso do INMET com o nome dele. "
-            "N&atilde;o cria alerta nenhum.</span></div>"
-            % (hoje.get("descricao", ""), hoje.get("severidade", ""),
-               hoje.get("riscos", ""), quando(hoje.get("fim")),
-               ", ".join(hoje.get("municipios") or [])))
 
     lac = t.get("lacunas") or {}
     bar = t.get("barragem") or {}
@@ -170,11 +153,12 @@ def monta():
         "lacunas": mil(n["lacunas"]),
         "idiomas": n["idiomas"],
         "manuais": manuais_html(MAN.monta()),
+        "aviso": _aviso(hoje, _icones()),
         "trilha": trilha_html(),
+        "textura": textura(),
         "trio": trio_html(TRIO),
         "rolo": rolo_html(ROLO),
         "cartas": cartas,
-        "aviso": aviso,
         "catalogadas": lac.get("catalogados", 0),
         "no_mapa": lac.get("no_mapa", 0),
         "margem_m": margem.get("metros", 0),
@@ -201,6 +185,71 @@ def _so_dentro(svg):
     """
     corte = svg.find(">")
     return svg[corte + 1:].rsplit("</svg>", 1)[0] if corte > 0 else svg
+
+
+def _icones():
+    """Os SVG de bichos.js, lidos aqui e não por JavaScript.
+
+    Estes ícones ficam na primeira dobra, e um ícone que aparece só
+    depois de o script carregar pisca na cara de quem chega.
+    """
+    import subprocess
+    return json.loads(subprocess.run(
+        ["/opt/node22/bin/node", "-e",
+         "global.window={};require(process.argv[1]);"
+         "console.log(JSON.stringify(global.window.BICHOS_ICONES))",
+         os.path.join(SITE, "maquete", "dados", "bichos.js")],
+        capture_output=True, text=True, check=True).stdout)
+
+
+def _aviso(hoje, icones):
+    """O aviso em vigor, e ao lado dele o que fazer.
+
+    Não é enfeite: é o app fazendo, na porta, o que promete fazer
+    dentro. Vem do arquivo que a captação atualiza
+    (dados/mapa/previsao.json), e não de telas.json -- lá mora a
+    previsão de Capitólio captada em 21/12, que a porta estava
+    mostrando como se fosse de hoje. Um aviso vencido na primeira
+    dobra é pior que aviso nenhum.
+
+    E o aviso não vem mais sozinho. Dizer que há perigo e parar ali é
+    a metade pior do trabalho: assusta sem ajudar. O INMET só manda
+    ligar 199, então as quatro prevenções saem da OMS, cada uma com a
+    citação guardada -- ver dados/calor.py.
+    """
+    if not hoje:
+        return ""
+    quando = lambda d: (d or "")[8:10] + "/" + (d or "")[5:7]
+    prevs = "".join(
+        '<div class="pv"><span class="pv-i">%s</span>'
+        "<div><b>%s</b> %s</div></div>" % (icones[ic], tit, det)
+        for ic, tit, det, _ in CAL.monta())
+    return (
+        '<div class="agora"><div class="agora-av">'
+        "<b>EM VIGOR AGORA</b><p>%s &middot; %s</p>"
+        "<span>%s &mdash; at&eacute; %s. Para %s.<br>"
+        "O app <b>repassa</b> o aviso do INMET com o nome dele. "
+        "N&atilde;o cria alerta nenhum.</span></div>"
+        '<div class="prev"><p class="prev-t">o que fazer hoje</p>'
+        '<div class="pvs">%s</div>'
+        '<p class="prev-pe">%s<br><i>%s</i></p></div></div>'
+        % (hoje.get("descricao", ""), hoje.get("severidade", ""),
+           hoje.get("riscos", ""), quando(hoje.get("fim")),
+           ", ".join(hoje.get("municipios") or []),
+           prevs, CAL.LIGAR, CAL.FONTE))
+
+
+def textura():
+    """Grava a textura da capa e devolve o <img>, ou "" se não deu."""
+    svg = MM.textura_capa()
+    if not svg:
+        return ""
+    caminho = os.path.join(SITE, "mapas", "capa-textura.svg")
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    with io.open(caminho, "w", encoding="utf-8") as f:
+        f.write(svg)
+    return ('<img class="capa-tex" src="mapas/capa-textura.svg" alt=""'
+            ' aria-hidden="true" loading="lazy" decoding="async">')
 
 
 def trilha_html():
@@ -231,13 +280,7 @@ def manuais_html(ms):
     esta seção é a primeira coisa abaixo da capa, e um ícone que
     aparece depois do script carregar pisca na cara de quem chega.
     """
-    import subprocess
-    icones = json.loads(subprocess.run(
-        ["/opt/node22/bin/node", "-e",
-         "global.window={};require(process.argv[1]);"
-         "console.log(JSON.stringify(global.window.BICHOS_ICONES))",
-         os.path.join(SITE, "maquete", "dados", "bichos.js")],
-        capture_output=True, text=True, check=True).stdout)
+    icones = _icones()
 
     saida = []
     for m in ms:
@@ -339,7 +382,18 @@ TEMPLATE = """<!DOCTYPE html>
 /* o que só esta página tem */
 .capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);
   gap:30px;align-items:center;background:var(--base);
-  border-radius:32px;padding:38px 34px;color:#fff;margin-bottom:16px}
+  border-radius:32px;padding:38px 34px;color:#fff;margin-bottom:16px;
+  position:relative;overflow:hidden;isolation:isolate}
+/* A CARTA TOPOGRÁFICA ATRÁS DA CAPA.
+   Curvas de nível do Itacolomi, as de verdade -- ver textura_capa()
+   em minimapa.py para por que não é um padrão gerado. A 5%% é fundo:
+   quem olha de perto vê serra, quem passa o olho vê textura. E a
+   máscara apaga a metade de baixo, senão a textura briga com o texto
+   dos botões. */
+.capa-tex{position:absolute;inset:0;width:100%%;height:100%%;
+  object-fit:cover;opacity:.05;z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 38%%,transparent 92%%);
+  mask-image:linear-gradient(#000 38%%,transparent 92%%)}
 .capa .et{font-size:12px;font-weight:900;letter-spacing:.2em;
   text-transform:uppercase;color:#FDE68A;margin-bottom:13px}
 .capa h1{font-size:clamp(30px,4.6vw,50px);font-weight:900;line-height:1.02;
@@ -384,11 +438,20 @@ TEMPLATE = """<!DOCTYPE html>
    cada um aparecendo -- não era leque, era um celular com orelhas.
    A 23%% e deslocados para fora, aparece metade de cada um, que é o
    que faz o conjunto ler como "o mesmo app, em três telas". */
+/* A moldura dos dois de trás sai de box-shadow, não de um <div> em
+   volta: três anéis -- o corpo escuro, o brilho da borda, e a sombra
+   no chão. Eles são menores e ficam parcialmente escondidos, então
+   não levam botões: botão de 2px a 178px de largura vira sujeira. */
 .palco .atras{position:absolute;top:38px;width:29%%;max-width:178px;
-  border-radius:14px;box-shadow:0 14px 34px -12px rgba(0,0,0,.62);
-  opacity:.82;z-index:0}
-.palco .esq{left:-6px;transform:rotate(-7deg)}
-.palco .dir{right:-6px;transform:rotate(7deg)}
+  border-radius:15px;opacity:.86;z-index:0;
+  box-shadow:0 0 0 6px #171C24,
+             0 0 0 7.2px rgba(255,255,255,.15),
+             0 16px 36px -12px rgba(0,0,0,.66)}
+/* 4px para dentro, não -6: a moldura é box-shadow e estende 7px além
+   da caixa. Medido a 1180/1280/1440: sobravam 5px até a borda da
+   capa, e 5px lê como corte. */
+.palco .esq{left:4px;transform:rotate(-7deg)}
+.palco .dir{right:4px;transform:rotate(7deg)}
 .palco .demo{position:relative;z-index:1}
 /* Abaixo de 1040 os dois de trás não cabem sem encostar no do meio:
    em vez de encolher tudo, eles saem. Um leque apertado não é leque. */
@@ -401,9 +464,10 @@ TEMPLATE = """<!DOCTYPE html>
    em demo.css; aqui so o que esta capa muda. A sombra e mais funda
    que a da apresentacao porque a capa tem fundo ardosia dentro de uma
    pagina clara, e a tela precisa descolar dele. */
-.capa .demo img{max-width:236px;border-radius:20px;
+.capa .demo .caixa{max-width:250px}
+.capa .demo img{border-radius:20px;
   box-shadow:0 18px 44px -16px rgba(0,0,0,.65)}
-.capa .demo-pe{max-width:236px}
+.capa .demo-pe{max-width:250px}
 .capa .demo-diz{font-size:14px;min-height:2.5em}
 @media (max-width:860px){
   .capa{grid-template-columns:1fr;padding:30px 24px}
@@ -624,13 +688,52 @@ TEMPLATE = """<!DOCTYPE html>
 .man.perigo ol li::before{background:#FEE2E2;color:#991B1B}
 .man.perigo .mv{color:#B91C1C}
 
-.agora{background:#FEE2E2;border-radius:20px;padding:14px 18px;
-  margin-bottom:30px;max-width:640px}
-.agora b{font-size:11px;font-weight:900;letter-spacing:.18em;color:#991B1B}
+/* O AVISO, E AO LADO DELE O QUE FAZER.
+   O vermelho é a emergência, e só ela: continua sendo a cor do aviso.
+   As prevenções ficam em papel claro ao lado, DENTRO do mesmo
+   cartão -- se fossem outro bloco mais abaixo, a pessoa que lê o
+   aviso e fecha a página não as veria, que é o caso que importa. */
+.agora{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);
+  gap:0;background:#FEE2E2;border-radius:20px;margin-bottom:30px;
+  max-width:880px;overflow:hidden;align-items:stretch}
+.agora-av{padding:14px 18px;align-self:center}
+.prev{background:#FFF8EC;padding:13px 17px;
+  border-left:1px solid rgba(127,29,29,.14)}
+.prev-t{font-size:10.5px!important;font-weight:900!important;
+  letter-spacing:.17em;text-transform:uppercase;color:#7D5608!important;
+  margin:0 0 9px!important;line-height:1.2!important}
+/* 2x2, não uma coluna de quatro: em coluna única as prevenções
+   ficavam o dobro da altura do aviso ao lado, e o cartão abria um
+   vazio vermelho enorme embaixo. */
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}
+.pv{display:flex;gap:9px;align-items:flex-start}
+.agora .pv-i{flex:0 0 26px;width:26px;height:26px;border-radius:50%%;
+  background:#B45309;display:grid;place-items:center;margin-top:1px}
+.agora .pv-i svg{width:15px!important;height:15px!important;
+  display:block}
+.pv div{font-size:12.5px;line-height:1.35;color:#5B4420}
+.pv b{display:block;font-size:12.5px!important;font-weight:800!important;
+  letter-spacing:0!important;color:#7D5608!important}
+.prev-pe{font-size:11.5px!important;font-weight:700!important;
+  color:#8A6A2E!important;line-height:1.4!important;
+  margin:10px 0 0!important;padding-top:9px;
+  border-top:1px solid rgba(125,86,8,.16)}
+/* #9A7B42 dava 3,76:1 sobre o #FFF8EC deste painel -- abaixo do
+   mínimo. #7D5608, que já é cor da paleta, dá 6,14:1. */
+.prev-pe i{font-weight:600;color:#7D5608;font-size:10.5px;opacity:.85}
+@media(max-width:900px){.agora{grid-template-columns:1fr}
+  .prev{border-left:0;border-top:1px solid rgba(127,29,29,.14)}}
+@media(max-width:560px){.pvs{grid-template-columns:1fr}}
+/* > b, não b: a etiqueta é a filha direta. Sem o filho direto, o
+   mesmo espaçamento de caixa-alta caía no <b>repassa</b> da frase
+   logo abaixo e saía como "r e p a s s a". */
+.agora-av>b{font-size:11px;font-weight:900;letter-spacing:.18em;
+  color:#991B1B}
+.agora-av span b{font-weight:900;color:#7F1D1D}
 .agora p{font-size:17px;font-weight:900;color:#7F1D1D;margin-top:3px;
   line-height:1.2}
-.agora span{display:block;font-size:12.5px;font-weight:700;color:#9F3A3A;
-  margin-top:5px;line-height:1.3}
+.agora-av span{display:block;font-size:12.5px;font-weight:700;
+  color:#9F3A3A;margin-top:5px;line-height:1.3}
 
 /* a tira de três números curtos */
 .tira{display:flex;flex-wrap:wrap;gap:26px;margin:4px 0 8px}
@@ -645,7 +748,7 @@ TEMPLATE = """<!DOCTYPE html>
 
 <div class="pag">
 
-<div class="capa">
+<div class="capa">%(textura)s
   <div>
     <div class="et">prot&oacute;tipo &middot; dado oficial</div>
     <h1>O risco do lugar,<br><i>em tela e em mapa.</i></h1>
@@ -664,8 +767,10 @@ TEMPLATE = """<!DOCTYPE html>
       alt="O que cabe na mala, com o porqu&ecirc; de cada item."
       loading="lazy" decoding="async">
   <div class="demo" id="demo" data-raiz="maquete/telas-novas/">
+    <div class="caixa">
     <img id="demo-tela" src="maquete/telas-novas/n6-busca.png"
       alt="A tela do app, trocando ao longo da jornada de uma viagem.">
+    </div>
     <div class="demo-pe">
       <p class="demo-diz" id="demo-diz">Voc&ecirc; digita para onde vai.</p>
       <div class="demo-barra" id="demo-barra"></div>

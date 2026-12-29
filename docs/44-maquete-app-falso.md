@@ -888,3 +888,65 @@ reportando o que havia na máquina.** Agora ele sobe o próprio servidor
 numa porta livre, espera subir, e o derruba no fim. Era o único da
 suíte com essa dependência — os outros 26 leem os arquivos ou usam
 `file://`.
+
+
+---
+
+## O papagaio-do-mar, e a viagem que faltava
+
+Dois pedidos do dono do projeto no mesmo dia, e o segundo é o mais
+importante dos dois.
+
+### O bico é o bicho
+
+*"animal papagaio do mar tá estranho, refaça-o"*. Estava. Era a quarta
+tentativa que o bicho exigiu, e cada uma errou uma coisa diferente:
+
+| tentativa | o que saiu |
+|---|---|
+| 1ª | idêntica ao pinguim de Ushuaia |
+| 2ª | o bico com metade da cara: máscara |
+| 3ª | *(a publicada)* remendo colorido colado sob os olhos, com uma diagonal vermelha atravessando |
+| 4ª | esta |
+
+Quatro coisas definem o bico, e eu errei cada uma pelo menos uma vez:
+
+- **alto, não largo.** Desce até o peito; 21 de largura contra 44 de
+  rosto. Largo demais lê como máscara.
+- **anéis curvos.** Acompanham a curva do bico. Faixas retas e
+  horizontais fazem o conjunto ler como **copo**.
+- **laranja domina.** O cinza é só onde encosta na cara, um quarto.
+- **ponta redonda.** Nem agulha nem quadrado.
+
+Sem o bico certo, isto é um pinguim pintado.
+
+### A viagem: a pergunta que o app respondia sem mostrar
+
+*"quero que deixe evidente o 'planejando viagem pra tal lugar',
+demonstrando"*.
+
+O app tinha **vinte telas respondendo a uma viagem e nenhuma mostrando
+a viagem**. O comentário de `datas()` já falava do *"12 a 18 de julho
+das outras telas"*, mas isso nunca foi dado: era combinado entre quem
+desenhava e ele mesmo. Quem abria a maquete via respostas ótimas para
+uma pergunta que não estava na tela.
+
+*"30 das 31 noites abaixo de 15 °C"* é um número bonito.
+*"30 das 31 noites abaixo de 15 °C, e você vai dia 12 de julho"* é uma
+**resposta**.
+
+Duas coisas entraram:
+
+1. **A viagem virou dado**, com `cenario: true` dizendo no próprio
+   registro que as datas são demonstração. O mês **não** é: sai de
+   `mes_mais_frio`, o mesmo que a tela das datas destaca.
+2. **Uma faixa âmbar** entre a barra de status e o título — `✈ Ouro
+   Preto, MG · 12-18 jul` — nas telas que respondem a essa viagem. Não
+   nas gerais (emergência, lacunas, a aula): ali não há viagem, e uma
+   faixa que aparece sempre deixa de dizer coisa alguma.
+3. **A tela `n50-sua-viagem`**, que mostra a viagem montada e o que o
+   app já fez com ela: o que levar, que calçado, onde tem socorro, o
+   que ninguém publica. Os quatro números saem do banco.
+
+A frase que a tela fecha é o produto em uma linha: **a data não é
+filtro de calendário, é o que decide o que vai na mala.**

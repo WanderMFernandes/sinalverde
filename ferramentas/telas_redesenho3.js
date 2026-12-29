@@ -16,6 +16,7 @@ const DEST = path.join(RAIZ, "site", "maquete", "telas-novas");
 global.window = {};
 require(path.join(RAIZ, "site", "maquete", "dados", "telas.js"));
 const T = global.window.TELAS;
+const V = T.viagem;   // a viagem que o app responde
 const C = M.C;
 const virg = n => String(n).replace(".", ",");
 
@@ -95,6 +96,7 @@ function telaMala() {
       <div class="n">${i.numero}</div>
     </div>`;
   return M.tela({
+    viagem: { destino: V.destino + ", " + V.uf, quando: V.periodo_curto },
     lugar: "Ouro Preto",
     titulo: "O que cabe na mala",
     sub: `Para ${m.para} em ${m.mes}`,
@@ -132,6 +134,7 @@ function telaFrio() {
   const ms = f.meses;
   const max = Math.max(...ms.map(m => m.noites_frias));
   return M.tela({
+    viagem: { destino: V.destino + ", " + V.uf, quando: V.periodo_curto },
     lugar: "Ouro Preto",
     titulo: `${f.noites_frias_ano} noites frias por ano`,
     sub: `Abaixo de ${f.limiar_c}&nbsp;&deg;C, em ${f.lugar}`,
@@ -173,6 +176,7 @@ function telaFrio() {
 function telaLadeira() {
   const l = T.ladeiras;
   return M.tela({
+    viagem: { destino: V.destino + ", " + V.uf, quando: V.periodo_curto },
     lugar: "Ouro Preto",
     titulo: "A ladeira, medida",
     sub: `${l.trechos} trechos de rua, de 45 em 45 m`,
@@ -481,8 +485,85 @@ function telaSabemos() {
   });
 }
 
+/* A VIAGEM -- a tela que mostra a pergunta, nao so a resposta.
+ *
+ * Vinte telas respondiam a "Ouro Preto, julho" e nenhuma dizia que
+ * havia uma viagem marcada. Quem abria a maquete via numeros bons sem
+ * saber a que pergunta serviam. Esta tela e a pergunta. */
+function telaViagem() {
+  const prontos = [
+    ["casaco", "O que levar na mala",
+     T.mala.itens.length + " itens, com o porqu&ecirc; de cada um"],
+    ["bota", "Que cal&ccedil;ado usar",
+     T.ladeiras.acima_de_10 + "% das ruas passam de 10% de inclina&ccedil;&atilde;o"],
+    ["cruz", "Onde tem socorro",
+     T.socorro.tipo + " 24 h a " +
+     String(T.socorro.km_em_linha_reta).replace(".", ",") + " km"],
+    ["lupa", "O que ningu&eacute;m publica",
+     T.lacunas.esperando_dado + " coisas, ditas na cara"],
+  ];
+  return M.tela({
+    viagem: { destino: V.destino + ", " + V.uf, quando: V.periodo_curto },
+    lugar: "Seus bichos",
+    titulo: "Sua viagem",
+    sub: `${V.destino}, ${V.uf} &middot; ${V.periodo_longo}`,
+    aba: "lugar",
+    css: `
+      .cart{background:${M.C.base};border-radius:20px;padding:14px 17px 13px;
+        color:#fff;margin-bottom:12px}
+      .cart .de{font-size:11px;font-weight:900;letter-spacing:.17em;
+        text-transform:uppercase;color:${M.C.claro};opacity:.85}
+      .cart .on{font-size:25px;font-weight:900;line-height:1.08;margin-top:5px}
+      .cart .qd{display:flex;align-items:center;gap:8px;margin-top:9px;
+        font-size:14px;font-weight:800;color:#E6E9EE}
+      .cart .qd b{background:${M.C.marca};color:${M.C.sobreMarca};
+        border-radius:9px;padding:3px 9px;font-size:13px;font-weight:900}
+      .gr{display:grid;grid-template-columns:1fr 1fr;gap:9px;
+        margin-bottom:12px}
+      .gr div{background:#fff;border:3px solid #E9ECEF;border-radius:16px;
+        padding:10px 12px}
+      .gr b{display:block;font-size:21px;font-weight:900;line-height:1.05;
+        color:${M.C.marcaEsc}}
+      .gr span{display:block;font-size:11.5px;font-weight:700;
+        color:${M.C.tinta2};margin-top:2px;line-height:1.25}
+      .ja{font-size:11px;font-weight:900;letter-spacing:.15em;
+        text-transform:uppercase;color:${M.C.tinta3};margin-bottom:7px}
+      .pr{display:flex;align-items:center;gap:11px;background:#fff;
+        border:3px solid #E9ECEF;border-radius:16px;padding:7px 12px;
+        margin-bottom:7px}
+      .pr .q{width:35px;height:35px;background:${M.C.marca};
+        border-radius:11px;padding:7px;flex:0 0 auto}
+      .pr .q svg{width:100%;height:100%;display:block}
+      .pr .tx{flex:1;min-width:0}
+      .pr .o{font-size:14.5px;font-weight:900;line-height:1.2}
+      .pr .p{font-size:12px;font-weight:700;color:${M.C.tinta2};
+        margin-top:1px}
+      .pr i{font-size:20px;font-style:normal;color:${M.C.tinta3}}`,
+    miolo: `
+      <div class="cart">
+        <div class="de">voc&ecirc; vai para</div>
+        <div class="on">${V.destino}, ${V.uf}</div>
+        <div class="qd"><b>${V.dia_ini}&ndash;${V.dia_fim} ${V.mes_longo
+          }</b>${V.noites} noites</div>
+      </div>
+      <div class="gr">
+        <div><b>${V.noites_frias}/${V.dias_do_mes}</b><span>noites abaixo de
+          15&nbsp;&deg;C em ${V.mes_longo}</span></div>
+        <div><b>${V.chuva}&nbsp;mm</b><span>de chuva no m&ecirc;s, o mais
+          seco do ano</span></div>
+      </div>
+      <div class="ja">o app j&aacute; respondeu</div>
+      ${prontos.map(([ic, o, p]) => `
+        <div class="pr"><div class="q">${B.icone(ic)}</div>
+          <div class="tx"><div class="o">${o}</div><div class="p">${p}</div></div>
+          <i>&rsaquo;</i></div>`).join("")}` +
+      M.fala(`A data <u>decide o que vai na mala</u>.`, "aponta"),
+  });
+}
+
 (async () => {
   const telas = [
+    ["n50-sua-viagem", telaViagem()],
     ["n14-quando-ir", telaDatas()],
     ["n15-a-mala", telaMala()],
     ["n16-o-frio", telaFrio()],

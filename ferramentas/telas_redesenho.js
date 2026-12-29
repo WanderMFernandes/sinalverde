@@ -23,6 +23,7 @@ const DEST = path.join(RAIZ, "site", "maquete", "telas-novas");
 global.window = {};
 require(path.join(RAIZ, "site", "maquete", "dados", "telas.js"));
 const T = global.window.TELAS;
+const V = T.viagem;   // a viagem que o app responde
 const REL = JSON.parse(fs.readFileSync(
   path.join(RAIZ, "site", "dados", "relatorios.json"), "utf8"));
 const LUGARES = REL.relatorios || REL.lugares || Object.values(REL);
@@ -98,6 +99,7 @@ function telaInicio() {
 function telaOuroPreto() {
   const sug = T.busca.sugestoes.find(s => s.nome === "Ouro Preto");
   return M.tela({
+    viagem: { destino: V.destino + ", " + V.uf, quando: V.periodo_curto },
     lugar: "Seus bichos",
     titulo: "Ouro Preto",
     sub: "Julho &middot; centro hist&oacute;rico",

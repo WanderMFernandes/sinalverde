@@ -44,6 +44,16 @@ const ABAS = [
 ];
 
 const CSS = `
+/* A faixa da viagem. Ambar cheio com a tinta escura por cima (6,69:1):
+   e um estado do app, nao um aviso, entao nao usa o vermelho nem o
+   azul, que tem significado proprio. */
+.vg{display:flex;align-items:center;gap:7px;background:${C.marca};
+  padding:7px 17px 7px 16px;color:${C.sobreMarca}}
+.vg svg{flex:0 0 auto;opacity:.8}
+.vg b{font-size:12.5px;font-weight:900;letter-spacing:.01em}
+.vg i{font-style:normal;font-size:12px;font-weight:800;opacity:.78;
+  margin-left:auto}
+
 @font-face{font-family:Nunito;
   src:url(data:font/woff2;base64,${FONTE_B64}) format("woff2");
   font-weight:200 1000; font-display:block}
@@ -165,6 +175,11 @@ function tela(o) {
     <div class="dir"><i style="height:6px"></i><i style="height:9px"></i>
       <i style="height:12px"></i><i style="height:15px"></i>
       <div class="bat"></div></div></div>
+  ${o.viagem ? `<div class="vg">
+    <svg viewBox="0 0 24 24" width="13" height="13"><path d="M21 16v-2l-8-5V3.5
+      a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19
+      v-5.5z" fill="${C.sobreMarca}"/></svg>
+    <b>${o.viagem.destino}</b><i>${o.viagem.quando}</i></div>` : ""}
   <div class="cab">
     ${o.lugar ? `<div class="volta"><b>&#8249;</b>${o.lugar}</div>` : ""}
     <h1>${o.titulo}</h1>

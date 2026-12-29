@@ -397,38 +397,46 @@ function quati() {
 
 /* PAPAGAIO-DO-MAR -- Reykjavík, Islândia. Puffin.
  *
- * Duas tentativas antes desta. A primeira saiu idêntica ao pinguim de
- * Ushuaia, e dois selos iguais arruínam a coleção. A segunda corrigiu o
- * rosto mas deu ao bico metade da cara, e virou máscara.
+ * Quatro tentativas. A primeira saiu idêntica ao pinguim de Ushuaia. A
+ * segunda deu ao bico metade da cara e virou máscara. A terceira foi
+ * publicada e o dono do projeto disse "tá estranho" -- estava: o bico
+ * era um remendo colorido colado sob os olhos, com uma diagonal
+ * vermelha atravessando.
  *
- * A proporção certa: o rosto branco vai de bochecha a bochecha, o bico
- * ocupa o terço de BAIXO da cabeça (nunca os olhos) e tem três faixas
- * VERTICAIS -- cinza na base, amarelo no meio, laranja na ponta. */
+ * O BICO É O BICHO. Sem ele certo, isto é um pinguim pintado. Quatro
+ * coisas o definem, e cada uma delas eu errei uma vez:
+ *
+ *   alto, não largo   desce até o peito; 21 de largura contra 44 de
+ *                     rosto. Largo demais lê como máscara.
+ *   anéis curvos      acompanham a curva do bico. Faixas retas e
+ *                     horizontais fazem o conjunto ler como copo.
+ *   laranja domina    o cinza é só onde encosta na cara, um quarto.
+ *   ponta redonda     não é agulha nem quadrado. */
 function puffin() {
+  const bico = `
+    <path d="M39.4 47 Q50 44 60.6 47 Q59.8 60 55.6 69
+             Q52.9 73.6 50 74.6 Q47.1 73.6 44.4 69
+             Q40.2 60 39.4 47 Z" fill="#EF6C14"/>
+    <path d="M39.4 47 Q50 44 60.6 47 L60.3 52.3 Q50 49.6 39.7 52.3 Z"
+      fill="#7C8899"/>
+    <path d="M39.7 52.3 Q50 49.6 60.3 52.3 L60 55.8 Q50 53.3 40 55.8 Z"
+      fill="#FBBF24"/>
+    <path d="M44.6 68 Q50 70.4 55.4 68" stroke="#D1560B" stroke-width="1.6"
+      fill="none" stroke-linecap="round" opacity=".55"/>`;
   return svg(`
-    <ellipse cx="50" cy="70" rx="22" ry="24" fill="#23262E"/>
-    <ellipse cx="50" cy="75" rx="14" ry="18" fill="#FFFCF5"/>
-    <ellipse cx="25" cy="72" rx="6.5" ry="14" fill="#23262E"
-      transform="rotate(16 25 72)"/>
-    <ellipse cx="75" cy="72" rx="6.5" ry="14" fill="#23262E"
-      transform="rotate(-16 75 72)"/>
-    <ellipse cx="37" cy="96" rx="10" ry="4.6" fill="#F97316"/>
-    <ellipse cx="63" cy="96" rx="10" ry="4.6" fill="#F97316"/>
-    <ellipse cx="50" cy="36" rx="25" ry="23" fill="#23262E"/>
-    <path d="M50 15 Q30 16 28 36 Q28 50 50 52 Q72 50 72 36
-             Q70 16 50 15 Z" fill="#F2EFE6"/>
-    ${olho(39, 31, 5.4)}${olho(61, 31, 5.4)}
-    <path d="M39 37 Q38 43 40 47" stroke="#B9BCC2" stroke-width="2.6"
-      fill="none" stroke-linecap="round" opacity=".7"/>
-    <path d="M61 37 Q62 43 60 47" stroke="#B9BCC2" stroke-width="2.6"
-      fill="none" stroke-linecap="round" opacity=".7"/>
-    <path d="M50 42 Q38 43 37 51 Q37 60 50 63 Q63 60 63 51
-             Q62 43 50 42 Z" fill="#FB923C"/>
-    <path d="M50 42 Q38 43 37 51 Q37 57 42 60 Q44 51 44 43 Z"
-      fill="#9AA3AC"/>
-    <path d="M44 43 Q43 52 44 60 L50 62 Q49 52 50 42 Z" fill="#FBBF24"/>
-    <path d="M53 45 Q61 48 61 54" stroke="#DC2626" stroke-width="2.4"
-      fill="none" stroke-linecap="round"/>`);
+    <ellipse cx="50" cy="77" rx="21" ry="20" fill="#23262E"/>
+    <ellipse cx="50" cy="80" rx="13.5" ry="15" fill="#FFFCF5"/>
+    <ellipse cx="26.5" cy="75" rx="6" ry="12.5" fill="#23262E"
+      transform="rotate(14 26.5 75)"/>
+    <ellipse cx="73.5" cy="75" rx="6" ry="12.5" fill="#23262E"
+      transform="rotate(-14 73.5 75)"/>
+    <ellipse cx="38" cy="96" rx="9.5" ry="4.4" fill="#F2731A"/>
+    <ellipse cx="62" cy="96" rx="9.5" ry="4.4" fill="#F2731A"/>
+    <ellipse cx="50" cy="38" rx="26" ry="25" fill="#23262E"/>
+    <path d="M50 17.5 Q29.5 18.5 28 38 Q28 51 50 53
+             Q72 51 72 38 Q70.5 18.5 50 17.5 Z" fill="#EFEDE6"/>
+    ${olho(39, 33, 4.8)}${olho(61, 33, 4.8)}
+    ${bico}`);
 }
 
 /* BOTO-COR-DE-ROSA -- Manaus, Amazonas.

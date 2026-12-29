@@ -606,6 +606,38 @@ def busca(doc, clima, fichas):
     }
 
 
+def viagem(f, fichas):
+    """A viagem que a maquete esta respondendo, como dado.
+
+    O destino e o mes NAO sao escolha de quem desenha: o mes sai de
+    `mes_mais_frio`, o mesmo que a tela das datas destaca, e o numero de
+    noites frias sai do clima. O que e cenario -- e esta marcado como
+    tal -- sao os dias do mes e a duracao.
+    """
+    p = f["mes_mais_frio"]
+    ini, fim = 12, 18
+    return {
+        "cenario": True,
+        "nota_cenario": ("As datas são uma demonstração. O mês não é: "
+                         "sai de mes_mais_frio, do clima do lugar."),
+        "destino": "Ouro Preto",
+        "uf": "MG",
+        "mes": p["mes"],
+        "mes_longo": MES_LONGO[p["mes"]],
+        "dia_ini": ini,
+        "dia_fim": fim,
+        "noites": fim - ini,
+        "periodo_curto": "%d-%d %s" % (ini, fim, p["mes"]),
+        "periodo_longo": "%d a %d de %s" % (ini, fim, MES_LONGO[p["mes"]]),
+        "noites_frias": p["noites_frias"],
+        "dias_do_mes": p["dias_do_mes"],
+        "minima": p["minima_media"],
+        "chuva": p["chuva_mm"],
+        "fonte": f["fonte"],
+        "periodo_clima": f["periodo"],
+    }
+
+
 def datas(f):
     """Tela 2 -- as datas. O mes escolhido ja muda a resposta.
 
@@ -940,6 +972,7 @@ def main():
     # telas de Antonio Pereira em ordem de aula. Nenhuma inventa dado.
     doc["busca"] = busca(doc, clima, fichas)
     doc["datas"] = datas(f_op)
+    doc["viagem"] = viagem(f_op, fichas)
     doc["emergencia"] = emergencia_tela()
     doc["lacunas"] = lacunas(doc, le(os.path.join(BANCO, "cobertura-riscos.json")))
     doc["aula"] = aula(doc, le(os.path.join(GEO, "ap-ponto.json")))

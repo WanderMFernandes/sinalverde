@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SafeTrip &middot; o app que mostra o risco do lugar</title>
-<meta name="description" content="O aplicativo que mostra, em mapa e em tela, o risco de onde você vai: barragem, encosta, trilha, mar e calor &mdash; com a fonte de cada número e a lista do que ainda falta.">
+<title>SafeTrip &middot; as precau&ccedil;&otilde;es de cada lugar</title>
+<meta name="description" content="O aplicativo que mostra, em mapa e em tela, as precauções para onde você vai: o que levar, o que fazer e onde &mdash; com a fonte de cada número e a lista do que ainda falta.">
 <!--
   GERADA POR dados/porta.py. NÃO EDITE À MÃO.
   Todo número desta página sai do banco. Para mudar um número, mude o
@@ -18,7 +18,7 @@
 <!--folha--><link rel="stylesheet" href="app.css"><!--/folha-->
 <style>
 /* o que só esta página tem */
-.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);
+.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);
   gap:30px;align-items:center;background:var(--base);
   border-radius:32px;padding:38px 34px;color:#fff;margin-bottom:16px;
   position:relative;overflow:hidden;isolation:isolate}
@@ -28,6 +28,26 @@
    quem olha de perto vê serra, quem passa o olho vê textura. E a
    máscara apaga a metade de baixo, senão a textura briga com o texto
    dos botões. */
+/* A TIRA DE PROVAS, na primeira dobra.
+   Três fatos que a pessoa não sabia, cada um com a fonte. O número
+   grande é o gancho; a linha de baixo, em âmbar claro, é o contexto
+   que impede o gancho de virar pânico. */
+.provas{list-style:none;margin:22px 0 26px;padding:0;
+  display:flex;flex-direction:column;gap:13px;max-width:520px}
+.pr{display:flex;gap:12px;align-items:flex-start}
+.pr-i{flex:0 0 34px;width:34px;height:34px;border-radius:11px;
+  display:grid;place-items:center;margin-top:2px}
+.pr-i svg{width:19px!important;height:19px!important;display:block}
+.pr-frio .pr-i{background:#1B5FAC}
+.pr-marca .pr-i{background:#B45309}
+.pr-perigo .pr-i{background:#A5251A}
+.pr-n{font-size:21px;font-weight:900;color:#FBBF24;letter-spacing:-.01em}
+.pr-q{font-size:14px;font-weight:700;color:#E8ECF2;line-height:1.3}
+.pr-e{font-size:13px;font-weight:600;color:#AFBACA;line-height:1.35;
+  margin-top:1px}
+.pr-e b{color:#FDE68A;font-weight:800}
+.pr-f{font-size:10.5px;font-weight:600;color:#8A96A8;margin-top:3px;
+  letter-spacing:.02em}
 .capa-tex{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;opacity:.05;z-index:-1;pointer-events:none;
   -webkit-mask-image:linear-gradient(#000 38%,transparent 92%);
@@ -80,7 +100,11 @@
    volta: três anéis -- o corpo escuro, o brilho da borda, e a sombra
    no chão. Eles são menores e ficam parcialmente escondidos, então
    não levam botões: botão de 2px a 178px de largura vira sujeira. */
-.palco .atras{position:absolute;top:38px;width:29%;max-width:178px;
+/* 38%, não 29%: medido, os de trás saíam a 66% da tela do central
+   -- não eram outros dois celulares, eram miniaturas. A 38% ficam em
+   84%, que é a diferença que a perspectiva de um leque justifica.
+   Coube porque a coluna da capa foi de 420 para 520. */
+.palco .atras{position:absolute;top:44px;width:38%;max-width:206px;
   border-radius:15px;opacity:.86;z-index:0;
   box-shadow:0 0 0 6px #171C24,
              0 0 0 7.2px rgba(255,255,255,.15),
@@ -390,10 +414,26 @@
 
 <div class="capa"><img class="capa-tex" src="mapas/capa-textura.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
   <div>
-    <div class="et">prot&oacute;tipo &middot; dado oficial</div>
-    <h1>O risco do lugar,<br><i>em tela e em mapa.</i></h1>
-    <p class="sub">Barragem, encosta, trilha, mar e calor &mdash; com a
-      fonte de cada n&uacute;mero, e com a lista do que ainda falta.</p>
+    <div class="et">o que ningu&eacute;m pesquisa antes de viajar</div>
+    <h1>Hotel, passeio, comida.<br><i>E as precau&ccedil;&otilde;es?</i></h1>
+    <p class="sub">O que levar, o que fazer, e onde tem socorro.
+      <b>Com a fonte de cada n&uacute;mero</b> &mdash; e com o que
+      ainda falta.</p>
+    <ol class="provas"><li class="pr pr-frio"><span class="pr-i"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M6.8 14.6 Q10 9.2 14.4 2.9 Q15.1 2 15.5 3.2
+    Q15.4 8.4 18.2 14.6 Z" fill="#fff"/>
+    <path d="M15 5.6 Q15.1 9.6 16.8 13.4" stroke="#0F172A"
+      stroke-width=".85" fill="none" opacity=".15"/>
+    <path d="M2 17.8 Q5 15.6 8 17.8 T14 17.8 Q17 20 20 17.8 T22.4 17.4"
+      stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    <path d="M2 21.4 Q5 19.2 8 21.4 T14 21.4 Q17 23.6 20 21.4" stroke="#fff"
+      stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".5"/></svg></span><div><b class="pr-n">25</b> <span class="pr-q">registros de ataque em Boa Viagem desde 1992</span><p class="pr-e">e <b>12 anos seguidos</b> sem nenhum, de 2014 a 2025</p><p class="pr-f">Cemit — Semas-PE</p></div></li><li class="pr pr-marca"><span class="pr-i"><svg viewBox="0 0 24 24" width="25" height="25"><rect x="9.6" y="3" width="4.8" height="18" rx="1.6" fill="#fff"/>
+    <rect x="3" y="9.6" width="18" height="4.8" rx="1.6" fill="#fff"/></svg></span><div><b class="pr-n">570</b> <span class="pr-q">municípios de Minas sem unidade de soro antiofídico</span><p class="pr-e">e os <b>172 que tratam</b>, no mapa, antes de você subir</p><p class="pr-f">Ministério da Saúde — hospitais de referência</p></div></li><li class="pr pr-perigo"><span class="pr-i"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M12 2.6 Q6.6 2.6 6.6 8.6 V14.4 H17.4 V8.6
+    Q17.4 2.6 12 2.6 Z" fill="#fff"/>
+    <rect x="4.6" y="14.6" width="14.8" height="3.1" rx="1.5" fill="#fff"/>
+    <path d="M12 2.6 V.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M3.2 7.4 L1 6.2 M3 11.6 L.7 12 M20.8 7.4 L23 6.2 M21 11.6 L23.3 12"
+      stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>
+    <rect x="7.4" y="19" width="9.2" height="2.6" rx="1.3" fill="#fff" opacity=".55"/></svg></span><div><b class="pr-n">4 m</b> <span class="pr-q">Antônio Pereira está acima da mancha da barragem</span><p class="pr-e">e a simulação é da <b>própria empresa</b>, classe H5</p><p class="pr-f">PAEBM — Plano de Ação de Emergência</p></div></li></ol>
     <div class="bt">
       <a class="forte" href="maquete/redesenho.html">Ver as 50 telas &rarr;</a>
       <a href="mapa.html">Abrir o mapa de verdade</a>
@@ -401,7 +441,7 @@
   </div>
   <div class="palco">
     <img class="atras esq" src="maquete/telas-novas/n35-mapa-cidade.png"
-      alt="O mapa do lugar: cada risco numa camada que acende."
+      alt="O mapa do lugar: cada cuidado numa camada que acende."
       loading="lazy" decoding="async">
     <img class="atras dir" src="maquete/telas-novas/n15-a-mala.png"
       alt="O que cabe na mala, com o porqu&ecirc; de cada item."
@@ -456,7 +496,7 @@
     stroke-width="1.9" stroke-linecap="round"/>
     <circle cx="8.6" cy="14.6" r="1.5" fill="currentColor"/>
     <circle cx="15.4" cy="14.6" r="1.5" fill="currentColor"/></svg><b>2</b></div><p class="fa-t">As datas</p><p class="fa-d">A data decide o que vai na mala</p></li><li class="fase"><div class="fa-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 L9 7 L13 13.5 L15.5 10 L22 20 Z" fill="#fff"/>
-    <path d="M9 7 L11.6 11.8 Q9 10.6 6.4 11.8 Z" fill="#fff" opacity=".45"/></svg><b>3</b></div><p class="fa-t">Os riscos</p><p class="fa-d">Cada um com a sua resposta</p></li><li class="fase"><div class="fa-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 L12 6.5 L15 3 L19.5 4.8 Q21 5.5 21.3 7 L22 11.5
+    <path d="M9 7 L11.6 11.8 Q9 10.6 6.4 11.8 Z" fill="#fff" opacity=".45"/></svg><b>3</b></div><p class="fa-t">O que cuidar</p><p class="fa-d">Cada um com a sua resposta</p></li><li class="fase"><div class="fa-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 L12 6.5 L15 3 L19.5 4.8 Q21 5.5 21.3 7 L22 11.5
     L18.6 12.4 V20.4 Q18.6 21.4 17.6 21.4 H6.4 Q5.4 21.4 5.4 20.4 V12.4
     L2 11.5 L2.7 7 Q3 5.5 4.5 4.8 Z" fill="#fff"/>
     <path d="M9 3 L12 6.6 L15 3 L13.4 2.4 L12 4 L10.6 2.4 Z" fill="#fff"/>
@@ -466,7 +506,7 @@
     fill="none" stroke="currentColor" stroke-width="1.9"
     stroke-linejoin="round"/>
     <path d="M8.5 4V17.4M15.5 6.6V20" stroke="currentColor"
-    stroke-width="1.6" stroke-linecap="round"/></svg><b>5</b></div><p class="fa-t">O mapa</p><p class="fa-d">Onde é a cidade, onde é o risco</p></li><li class="fase"><div class="fa-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9.6" y="3" width="4.8" height="18" rx="1.6" fill="#fff"/>
+    stroke-width="1.6" stroke-linecap="round"/></svg><b>5</b></div><p class="fa-t">O mapa</p><p class="fa-d">Onde fica a cidade, e onde fica o quê</p></li><li class="fase"><div class="fa-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9.6" y="3" width="4.8" height="18" rx="1.6" fill="#fff"/>
     <rect x="3" y="9.6" width="18" height="4.8" rx="1.6" fill="#fff"/></svg><b>6</b></div><p class="fa-t">O socorro</p><p class="fa-d">E onde tem, se precisar</p></li></ol>
   <p class="jogo-pe">Sem nota de 1 a 5, sem fase trancada, sem placar.
     <b>O que o jogo empresta &eacute; a forma</b> &mdash; nada mais.</p>
@@ -485,7 +525,7 @@
 <p class="intro">Uma mostra <b>onde</b>, outra mostra <b>o que fazer</b>,
   a terceira mostra <b>o que ningu&eacute;m respondeu</b>.</p>
 <div class="trio">
-  <figure><img src="maquete/telas-novas/n35-mapa-cidade.png" alt="O mapa do lugar: cada risco numa camada que acende"><figcaption>O mapa do lugar<span>cada risco numa camada que acende</span></figcaption></figure>
+  <figure><img src="maquete/telas-novas/n35-mapa-cidade.png" alt="O mapa do lugar: cada cuidado numa camada que acende"><figcaption>O mapa do lugar<span>cada cuidado numa camada que acende</span></figcaption></figure>
   <figure><img src="maquete/telas-novas/n27-se-a-sirene-tocar.png" alt="Se a sirene tocar: aqui o app fica sério: sem bicho"><figcaption>Se a sirene tocar<span>aqui o app fica sério: sem bicho</span></figcaption></figure>
   <figure><img src="maquete/telas-novas/n4-as-lacunas.png" alt="O que ninguém respondeu: a pergunta sem dado também aparece"><figcaption>O que ninguém respondeu<span>a pergunta sem dado também aparece</span></figcaption></figure>
 </div>
@@ -498,7 +538,7 @@
   <div class="carta "><div class="n">751</div><div class="q">rotas, pontos de encontro e sirenes no mapa</div><div class="f">dos planos de emergência publicados</div></div>
 </div>
 
-<h2>Cada lugar tem o risco dele</h2>
+<h2>Cada lugar pede uma precau&ccedil;&atilde;o</h2>
 <p class="intro">Nenhuma destas telas foi inventada: o desenho sai do
   banco, e o banco sai de <b>fonte publicada</b>.</p>
 <div class="rolo">
@@ -564,9 +604,9 @@
       fonte.</div></a>
   <a class="carta" href="aula/esquistossomose.html">
     <div class="et">a aula</div>
-    <h3>Uma aula, um risco</h3>
-    <div class="q">Para quem ensina: o risco explicado com o dado do
-      lugar.</div></a>
+    <h3>Uma aula, uma precau&ccedil;&atilde;o</h3>
+    <div class="q">Para quem ensina: o cuidado explicado com o dado
+      do lugar.</div></a>
 </div>
 
 <div class="rodape">

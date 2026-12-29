@@ -59,7 +59,7 @@ def virg(n):
 # concorrente faz). Juntas, dizem o produto inteiro sem uma frase.
 TRIO = [
     ("n35-mapa-cidade.png", "O mapa do lugar",
-     "cada risco numa camada que acende"),
+     "cada cuidado numa camada que acende"),
     ("n27-se-a-sirene-tocar.png", "Se a sirene tocar",
      "aqui o app fica sério: sem bicho"),
     ("n4-as-lacunas.png", "O que ninguém respondeu",
@@ -154,6 +154,7 @@ def monta():
         "idiomas": n["idiomas"],
         "manuais": manuais_html(MAN.monta()),
         "aviso": _aviso(hoje, _icones()),
+        "provas": provas(t, _icones()),
         "trilha": trilha_html(),
         "textura": textura(),
         "trio": trio_html(TRIO),
@@ -200,6 +201,103 @@ def _icones():
          "console.log(JSON.stringify(global.window.BICHOS_ICONES))",
          os.path.join(SITE, "maquete", "dados", "bichos.js")],
         capture_output=True, text=True, check=True).stdout)
+
+
+def _creditada(s):
+    """O nome de uma fonte, nunca o endereço dela.
+
+    Pela segunda vez a fonte do soro saiu como URL crua na tela -- a
+    primeira foi no canto do minimapa. O campo `fonte` daquele pacote
+    guarda o endereço, e endereço não é crédito: ninguém lê
+    "gov.br/saude/pt-br/assuntos/..." e fica sabendo de quem é o
+    número. Então aqui a URL é barrada, e quem a passar tem de
+    escrever o nome.
+    """
+    s = (s or "").strip()
+    # "Cemit -- Comite Estadual de Monitoramento de Incidentes com
+    # Tubaroes, Semas-PE" não cabe num crédito de 10,5px, e cortado
+    # no travessão vira "Cemit", que não diz de quem é. A sigla mais
+    # o órgão -- "Cemit -- Semas-PE" -- diz, e cabe.
+    sigla, _, resto = s.partition("\u2014")
+    sigla = sigla.strip()
+    orgao = resto.rsplit(",", 1)[-1].strip() if "," in resto else ""
+    if sigla and orgao and len(sigla) <= 12:
+        s = "%s \u2014 %s" % (sigla, orgao)
+    elif sigla:
+        s = sigla
+    if s.lower().startswith(("http:", "https:", "www.")):
+        raise SystemExit(
+            "fonte veio como URL (%s): escreva o nome de quem publica"
+            % s[:60])
+    return s
+
+
+def provas(t, icones):
+    """Três fatos reais, na primeira dobra, cada um com a sua fonte.
+
+    "o site precisa ser a primeira impressão [...] convença ele que o
+    app é bom, convença que o app faz sentido pra ele usar"
+
+    "ao inves de falar risco melhor falar 'quais precauções devo
+    tomar ao ir em tal lugar' nosso objetivo nunca é impor medo e sim
+    tranquilizar" -- e ele está certo sobre a gramática da coisa:
+    RISCO nomeia a ameaça, PRECAUÇÃO nomeia o que a pessoa faz. Quem
+    lê a primeira fica com o problema; quem lê a segunda fica com a
+    saída. Trocado em tudo que fala COM a pessoa (título, subtítulo,
+    os dois <h2>) e mantido onde é termo do dado (classe de risco,
+    mancha) ou citação da fonte -- o campo `riscos` do aviso do INMET
+    é dele, e a gente não reescreve o que repassa.
+
+    A capa dizia o que o produto É ("o risco do lugar, em tela e em
+    mapa") e deixava a pessoa descobrir sozinha por que isso importa
+    para ela. Descrição não convence ninguém; um fato que ela não
+    sabia, sim.
+
+    Cada prova é um PAR, e o par é o produto inteiro em miniatura:
+
+      25 registros de ataque em Boa Viagem    e 12 anos seguidos sem
+      570 municípios de Minas sem soro        e os 172 que tratam
+      4 m acima da mancha                     e a classe que a
+                                              própria empresa publicou
+
+    O primeiro número da linha é o que ninguém conta; o segundo é o
+    que impede o primeiro de virar pânico. "não para deixar com medo
+    mas para TRANQUILIZAR AS PESSOAS" -- e o jeito de tranquilizar
+    não é omitir o número, é dar o contexto junto, na mesma linha.
+
+    Nenhum deles é digitado aqui: saem de telas.json e do pacote do
+    mapa, pelas mesmas chaves que as telas usam. Se uma sumir, isto
+    levanta KeyError e a página não é gerada torta.
+    """
+    tub = t["tubarao"]
+    sem = tub["maior_sequencia_sem"]
+    bar = t["barragem"]
+    soro = MM._le("mini-soro")["camadas"]["soro"]
+    mun = soro["municipios"]
+    inicio = tub["ultimo_incidente"]["ano"] - tub["anos_na_serie"] + 1
+    linhas = [
+        ("tubarao", "frio", mil(tub["total"]),
+         "registros de ataque em Boa Viagem desde %d" % inicio,
+         "e <b>%d anos seguidos</b> sem nenhum, de %s a %s"
+         % (sem["anos"], sem["de"], sem["ate"]),
+         _creditada(tub["fonte"])),
+        ("cruz", "marca", mil(len(mun["nenhuma"])),
+         "munic\u00edpios de Minas sem unidade de soro antiof\u00eddico",
+         "e os <b>%d que tratam</b>, no mapa, antes de voc\u00ea subir"
+         % len(mun["trata"]),
+         "Minist\u00e9rio da Sa\u00fade \u2014 hospitais de refer\u00eancia"),
+        ("sirene", "perigo", "%d m" % bar["margem"]["metros"],
+         "%s est\u00e1 acima da mancha da barragem" % bar["lugar"],
+         "e a simula\u00e7\u00e3o \u00e9 da <b>pr\u00f3pria empresa</b>, classe %s"
+         % bar["margem"]["classe"],
+         "PAEBM \u2014 Plano de A\u00e7\u00e3o de Emerg\u00eancia"),
+    ]
+    return "".join(
+        '<li class="pr pr-%s"><span class="pr-i">%s</span>'
+        '<div><b class="pr-n">%s</b> <span class="pr-q">%s</span>'
+        '<p class="pr-e">%s</p><p class="pr-f">%s</p></div></li>'
+        % (cor, icones[ic], num, q, e, _esc(f))
+        for ic, cor, num, q, e, f in linhas)
 
 
 def _aviso(hoje, icones):
@@ -364,9 +462,9 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%(app)s &middot; o app que mostra o risco do lugar</title>
+<title>%(app)s &middot; as precau&ccedil;&otilde;es de cada lugar</title>
 <meta name="description" content="O aplicativo que mostra, em mapa e em\
- tela, o risco de onde você vai: barragem, encosta, trilha, mar e calor\
+ tela, as precauções para onde você vai: o que levar, o que fazer e onde\
  &mdash; com a fonte de cada número e a lista do que ainda falta.">
 <!--
   GERADA POR dados/porta.py. NÃO EDITE À MÃO.
@@ -380,7 +478,7 @@ TEMPLATE = """<!DOCTYPE html>
 <script src="demo.js" defer></script>
 <style>
 /* o que só esta página tem */
-.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);
+.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);
   gap:30px;align-items:center;background:var(--base);
   border-radius:32px;padding:38px 34px;color:#fff;margin-bottom:16px;
   position:relative;overflow:hidden;isolation:isolate}
@@ -390,6 +488,26 @@ TEMPLATE = """<!DOCTYPE html>
    quem olha de perto vê serra, quem passa o olho vê textura. E a
    máscara apaga a metade de baixo, senão a textura briga com o texto
    dos botões. */
+/* A TIRA DE PROVAS, na primeira dobra.
+   Três fatos que a pessoa não sabia, cada um com a fonte. O número
+   grande é o gancho; a linha de baixo, em âmbar claro, é o contexto
+   que impede o gancho de virar pânico. */
+.provas{list-style:none;margin:22px 0 26px;padding:0;
+  display:flex;flex-direction:column;gap:13px;max-width:520px}
+.pr{display:flex;gap:12px;align-items:flex-start}
+.pr-i{flex:0 0 34px;width:34px;height:34px;border-radius:11px;
+  display:grid;place-items:center;margin-top:2px}
+.pr-i svg{width:19px!important;height:19px!important;display:block}
+.pr-frio .pr-i{background:#1B5FAC}
+.pr-marca .pr-i{background:#B45309}
+.pr-perigo .pr-i{background:#A5251A}
+.pr-n{font-size:21px;font-weight:900;color:#FBBF24;letter-spacing:-.01em}
+.pr-q{font-size:14px;font-weight:700;color:#E8ECF2;line-height:1.3}
+.pr-e{font-size:13px;font-weight:600;color:#AFBACA;line-height:1.35;
+  margin-top:1px}
+.pr-e b{color:#FDE68A;font-weight:800}
+.pr-f{font-size:10.5px;font-weight:600;color:#8A96A8;margin-top:3px;
+  letter-spacing:.02em}
 .capa-tex{position:absolute;inset:0;width:100%%;height:100%%;
   object-fit:cover;opacity:.05;z-index:-1;pointer-events:none;
   -webkit-mask-image:linear-gradient(#000 38%%,transparent 92%%);
@@ -442,7 +560,11 @@ TEMPLATE = """<!DOCTYPE html>
    volta: três anéis -- o corpo escuro, o brilho da borda, e a sombra
    no chão. Eles são menores e ficam parcialmente escondidos, então
    não levam botões: botão de 2px a 178px de largura vira sujeira. */
-.palco .atras{position:absolute;top:38px;width:29%%;max-width:178px;
+/* 38%%, não 29%%: medido, os de trás saíam a 66%% da tela do central
+   -- não eram outros dois celulares, eram miniaturas. A 38%% ficam em
+   84%%, que é a diferença que a perspectiva de um leque justifica.
+   Coube porque a coluna da capa foi de 420 para 520. */
+.palco .atras{position:absolute;top:44px;width:38%%;max-width:206px;
   border-radius:15px;opacity:.86;z-index:0;
   box-shadow:0 0 0 6px #171C24,
              0 0 0 7.2px rgba(255,255,255,.15),
@@ -750,10 +872,12 @@ TEMPLATE = """<!DOCTYPE html>
 
 <div class="capa">%(textura)s
   <div>
-    <div class="et">prot&oacute;tipo &middot; dado oficial</div>
-    <h1>O risco do lugar,<br><i>em tela e em mapa.</i></h1>
-    <p class="sub">Barragem, encosta, trilha, mar e calor &mdash; com a
-      fonte de cada n&uacute;mero, e com a lista do que ainda falta.</p>
+    <div class="et">o que ningu&eacute;m pesquisa antes de viajar</div>
+    <h1>Hotel, passeio, comida.<br><i>E as precau&ccedil;&otilde;es?</i></h1>
+    <p class="sub">O que levar, o que fazer, e onde tem socorro.
+      <b>Com a fonte de cada n&uacute;mero</b> &mdash; e com o que
+      ainda falta.</p>
+    <ol class="provas">%(provas)s</ol>
     <div class="bt">
       <a class="forte" href="maquete/redesenho.html">Ver as %(telas_novas)s telas &rarr;</a>
       <a href="mapa.html">Abrir o mapa de verdade</a>
@@ -761,7 +885,7 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
   <div class="palco">
     <img class="atras esq" src="maquete/telas-novas/n35-mapa-cidade.png"
-      alt="O mapa do lugar: cada risco numa camada que acende."
+      alt="O mapa do lugar: cada cuidado numa camada que acende."
       loading="lazy" decoding="async">
     <img class="atras dir" src="maquete/telas-novas/n15-a-mala.png"
       alt="O que cabe na mala, com o porqu&ecirc; de cada item."
@@ -812,7 +936,7 @@ TEMPLATE = """<!DOCTYPE html>
 %(cartas)s
 </div>
 
-<h2>Cada lugar tem o risco dele</h2>
+<h2>Cada lugar pede uma precau&ccedil;&atilde;o</h2>
 <p class="intro">Nenhuma destas telas foi inventada: o desenho sai do
   banco, e o banco sai de <b>fonte publicada</b>.</p>
 <div class="rolo">
@@ -871,9 +995,9 @@ TEMPLATE = """<!DOCTYPE html>
       fonte.</div></a>
   <a class="carta" href="aula/esquistossomose.html">
     <div class="et">a aula</div>
-    <h3>Uma aula, um risco</h3>
-    <div class="q">Para quem ensina: o risco explicado com o dado do
-      lugar.</div></a>
+    <h3>Uma aula, uma precau&ccedil;&atilde;o</h3>
+    <div class="q">Para quem ensina: o cuidado explicado com o dado
+      do lugar.</div></a>
 </div>
 
 <div class="rodape">

@@ -1424,3 +1424,93 @@ importa. O vermelho continua sendo só da emergência.
 | "r e p a s s a" | `.agora b` pegava o `<b>` da frase, não só a etiqueta. Agora é `> b` |
 | crédito da OMS a 3,76:1 | abaixo do mínimo sobre o `#FFF8EC` do painel; `#7D5608` dá 6,14:1 |
 | o teste media o padding | um parágrafo de duas linhas com 16px de `padding-top` media 2,9 e era reprovado. A correção seria tirar o respiro, que não é o que a regra quer — então foi o teste que mudou |
+
+## A primeira dobra que convence (29/12/2026)
+
+> "o site precisa ser a primeira impressão ou seja a primeira pagina
+> ja mostra oq o consumidor vai encontrar, convença ele que o app é
+> bom, convença que o app faz sentido pra ele usar"
+
+A capa dizia **o que o produto é** — *"O risco do lugar, em tela e em
+mapa"* — e deixava a pessoa descobrir sozinha por que isso importa
+para ela. Descrição não convence ninguém. Um fato que ela não sabia,
+sim.
+
+**Agora a capa abre pelo buraco:** *"Hotel, passeio, comida. E se
+acontecer alguma coisa?"* — porque é verdade que ela pesquisa os três
+primeiros e nenhum dos outros.
+
+E logo abaixo, três provas. Cada uma é um **par**, e o par é o
+produto inteiro em miniatura:
+
+| o que ninguém conta | o que impede de virar pânico |
+|---|---|
+| 25 registros de ataque em Boa Viagem desde 1992 | e 12 anos seguidos sem nenhum, de 2014 a 2025 |
+| 570 municípios de Minas sem unidade de soro | e os 172 que tratam, no mapa, antes de você subir |
+| 4 m acima da mancha da barragem | e a simulação é da própria empresa, classe H5 |
+
+O primeiro número é o gancho; o segundo é o contexto. *"não para
+deixar com medo mas para TRANQUILIZAR AS PESSOAS"* — e o jeito de
+tranquilizar não é omitir o número, é dar o contexto junto, **na
+mesma linha**. Cada prova leva a fonte embaixo.
+
+Nenhum dos números é digitado: saem de `telas.json` e do pacote do
+mapa, pelas mesmas chaves que as telas usam. Se uma sumir, a geração
+para.
+
+### A fonte saiu como URL. Outra vez.
+
+O campo `fonte` do pacote do soro guarda o endereço, e **endereço não
+é crédito**: ninguém lê `gov.br/saude/pt-br/assuntos/...` e fica
+sabendo de quem é o número. Já tinha acontecido no canto do minimapa.
+Agora `_creditada()` barra a URL e exige o nome — e de quebra resolve
+o caso oposto: *"Cemit — Comitê Estadual de Monitoramento de
+Incidentes com Tubarões, Semas-PE"* não cabe num crédito de 10,5px, e
+cortado no travessão vira "Cemit", que não diz de quem é. Sigla mais
+órgão — *"Cemit — Semas-PE"* — diz, e cabe.
+
+### Os celulares, outra vez
+
+Duas medições deram razão ao que ele viu:
+
+- **os de trás estavam a 66%** da tela do central. Não eram outros
+  dois celulares, eram miniaturas. Foram para 87%, que é a diferença
+  que a perspectiva de um leque justifica — coube porque a coluna da
+  capa passou de 420 para 520.
+- **a moldura do central tinha o brilho só em `inset`**, então o
+  corpo escuro encostava no fundo escuro da capa sem linha nenhuma
+  entre os dois: via-se a moldura dos dois de trás, que têm o anel
+  por fora, e não a do maior, que está na frente. O anel foi para
+  fora, e o bisel de 9 para 11px.
+
+### "Risco" virou "precaução" — onde fala com a pessoa
+
+> "ao inves de falar risco melhor falar 'quais precauções devo tomar
+> ao ir em tal lugar' nosso objetivo nunca é impor medo e sim
+> tranquilizar"
+
+Ele está certo sobre a gramática da coisa. **Risco nomeia a ameaça;
+precaução nomeia o que a pessoa faz.** Quem lê a primeira fica com o
+problema; quem lê a segunda fica com a saída. É a mesma informação, e
+a diferença entre assustar e preparar.
+
+Trocado em tudo que fala com a pessoa:
+
+| antes | agora |
+|---|---|
+| `<title>` o app que mostra o risco do lugar | as precauções de cada lugar |
+| Hotel, passeio, comida. **E se acontecer alguma coisa?** | **E as precauções?** |
+| Onde é o risco, o que fazer, onde tem socorro | O que levar, o que fazer, e onde tem socorro |
+| Cada lugar tem o risco dele | Cada lugar pede uma precaução |
+| Uma aula, um risco | Uma aula, uma precaução |
+| fase 3: Os riscos | O que cuidar |
+| fase 5: Onde é a cidade, onde é o risco | Onde fica a cidade, e onde fica o quê |
+
+**Mantido onde não é tom, é conteúdo:**
+
+- *"Só se der para fazer sem risco. Não tente pegar."* e *"Ligue 199
+  se estiver em risco"* — conduta de emergência não se reescreve por
+  motivo de estilo.
+- o campo `riscos` do aviso do INMET — é texto dele, e a gente não
+  reescreve o que repassa.
+- classe de risco, mancha, categoria — termo do dado.

@@ -27,11 +27,20 @@
  * O raio de fora (34) é maior que o de dentro (25) pela espessura do
  * bisel. Com os dois iguais o canto sai errado e o olho percebe,
  * mesmo sem saber o porquê. */
+/* O brilho vai por FORA, não só por dentro.
+   Com o filete apenas em `inset`, o corpo do aparelho encostava no
+   fundo escuro da capa sem nenhuma linha entre os dois, e a moldura
+   do celular da frente sumia -- enquanto os dois de trás, que têm o
+   anel por fora, apareciam. Dava para ver as molduras deles e não a
+   dele, que é o maior e está na frente.
+   O bisel subiu de 9 para 11: num aparelho de 232px de tela, 9px é
+   3,9% e lê como borda de imagem, não como corpo. */
 .demo .caixa{position:relative;width:100%;max-width:318px;
-  padding:9px;border-radius:34px;
+  padding:11px;border-radius:36px;
   background:linear-gradient(160deg,#39414E,#161B23 42%,#0C1017);
-  box-shadow:0 24px 60px rgba(0,0,0,.5),
-             inset 0 0 0 1.2px rgba(255,255,255,.17)}
+  box-shadow:0 0 0 1.3px rgba(255,255,255,.17),
+             0 24px 60px rgba(0,0,0,.5),
+             inset 0 0 0 1.2px rgba(255,255,255,.13)}
 .demo .caixa img{display:block;width:100%;border-radius:25px;
   background:#fff}
 /* Os botões: pseudo-elementos do corpo, não imagens. */

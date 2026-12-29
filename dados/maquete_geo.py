@@ -298,7 +298,7 @@ CENAS = {
     # da praia, nao um ponto de ocorrencia -- a serie do CEMIT nao tem
     # ponto, e inventar um seria o pior erro possivel neste cartao.
     "bv-praia": {
-        "centro": (-34.8975, -8.1245), "largura_m": 3400, "px": (300, 190),
+        "centro": (-34.8975, -8.1245), "largura_m": 3400, "px": (360, 120),
         "camadas": ["bv"],
     },
     "op-deslizamento": {
@@ -361,17 +361,17 @@ CENAS = {
     # minimapa nao e para estudar -- e para a pessoa reconhecer o lugar
     # em meio segundo e ver onde esta o simbolo.
     "mini-barragem": {
-        "centro": (-43.4905, -20.2805), "largura_m": 4400, "px": (300, 190),
+        "centro": (-43.4782, -20.2818), "largura_m": 4400, "px": (360, 120),
         "camadas": ["mancha", "ruas", "sirenes"],
         "voce": AP,
     },
     "mini-trilha": {
-        "centro": (-43.4800, -20.4280), "largura_m": 5000, "px": (300, 190),
+        "centro": (-43.4800, -20.4280), "largura_m": 5000, "px": (360, 120),
         "camadas": ["trilhas", "curvas"],
         "voce": ITACOLOMI,
     },
     "mini-soro": {
-        "centro": (-45.0, -18.9), "largura_m": 900000, "px": (300, 190),
+        "centro": (-45.0, -18.9), "largura_m": 900000, "px": (360, 120),
         "camadas": ["soro"],
         "voce": ITACOLOMI,
     },

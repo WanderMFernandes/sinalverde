@@ -1514,3 +1514,37 @@ Trocado em tudo que fala com a pessoa:
 - o campo `riscos` do aviso do INMET — é texto dele, e a gente não
   reescreve o que repassa.
 - classe de risco, mancha, categoria — termo do dado.
+
+### O corte que escondia o tubarão
+
+> "agora n ta dando p ver direit os icones de tubarao e outros"
+
+O SVG estava certo — o pin ia de y=33 a y=98 dentro de um quadro de
+190. **Quem cortava era o CSS**, e o diagnóstico só apareceu medindo:
+
+| | |
+|---|---|
+| o slot | 505 × 168 — proporção 3:1 |
+| o desenho | 300 × 190 — proporção 1,6:1 |
+| `object-fit: cover` | amplia o SVG 1,68× para cobrir a largura… |
+| …e corta | 76px em cima e 76 embaixo, **bem onde fica a cabeça do pin** |
+
+Com o disco antigo, centrado na coordenada, o corte não pegava. A
+gota sobe 40px acima da ponta, e caiu fora.
+
+**Esticar o slot não resolveria**: a escala do `cover` depende da
+largura da janela, então o corte muda de tamanho em cada tela — o
+pin apareceria num monitor e sumiria noutro. O que resolve é o
+desenho ter a mesma forma do lugar onde ele aparece. Os quatro mapas
+passaram a **360 × 120**, e o slot a `aspect-ratio: 3/1`: corte
+medido, zero, em qualquer largura.
+
+A mudança de forma mexeu no enquadramento — o quadro ficou mais
+largo e mais baixo — então as quatro coordenadas de pin foram
+refeitas e o quadro da barragem recentrado 1.281 m a leste, porque a
+mancha tinha ido toda para a direita.
+
+**E a cadeia tem uma ordem que eu errei no meio do caminho**:
+`maquete_geo.py` grava as cenas, `minimapa.py` só calcula e imprime,
+e **quem grava os `.svg` é `porta.py`**. Rodar os dois primeiros e
+conferir a tela mostra o desenho anterior.

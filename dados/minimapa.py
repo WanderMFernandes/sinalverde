@@ -160,7 +160,7 @@ def praia():
     """Boa Viagem: o mar, a areia, a orla. O simbolo vai sobre a agua."""
     d = _le("bv-praia")
     bv = d["camadas"]["bv"]
-    partes = ['<rect width="300" height="190" fill="%s"/>' % TERRA]
+    partes = ['<rect width="360" height="120" fill="%s"/>' % TERRA]
     partes.append(_ruas(d["camadas"].get("ruas"), .9, ate="2"))
     for a in _ralados(bv["areia"], .7):
         partes.append('<path d="%s" fill="%s" opacity=".55"/>' % (a, AREIA))
@@ -178,7 +178,7 @@ def trilha():
     d = _le("mini-trilha")
     t = d["camadas"]["trilhas"]
     c = d["camadas"].get("curvas") or {}
-    partes = ['<rect width="300" height="190" fill="%s"/>' % TERRA]
+    partes = ['<rect width="360" height="120" fill="%s"/>' % TERRA]
     # So as mestras: as 80 finas a cada 20 m viram hachura cinza neste
     # tamanho, e o que a curva tem de dizer aqui e "isto e serra".
     for chave, w, op in (("mestras", .9, .75),):
@@ -212,7 +212,7 @@ def barragem():
     """Antonio Pereira: as ruas, a mancha da simulacao, as sirenes."""
     d = _le("mini-barragem")
     cam = d["camadas"]
-    partes = ['<rect width="300" height="190" fill="%s"/>' % TERRA]
+    partes = ['<rect width="360" height="120" fill="%s"/>' % TERRA]
     for m in cam.get("mancha") or []:
         for x in _ralados(m["d"], .7):
             partes.append('<path d="%s" fill="%s" opacity=".62" stroke="%s" '
@@ -239,7 +239,7 @@ def soro():
     # desenho: 570 sem unidade nenhuma, 111 com unidade mas sem o soro
     # de cobra, 172 que tratam. Nenhuma frase diz isso tao rapido.
     m = s.get("municipios") or {}
-    partes = ['<rect width="300" height="190" fill="#1B2838"/>']
+    partes = ['<rect width="360" height="120" fill="#1B2838"/>']
     # AS CORES AQUI SAO DECISAO DE LEITURA, E ELAS ERRARAM DUAS VEZES.
     #
     # Primeira: pintei de verde os 172 que tratam. Verde foi tirado do
@@ -349,8 +349,21 @@ def pin(x, y, simbolo_svg, cor="marca", r=23):
 #   picada     sobre o centro do quadro de Minas, onde o azul da falta
 #              de soro e mais denso.
 #   barragem   sobre a MANCHA da simulacao publicada.
-ONDE = {"praia": (214, 96), "trilha": (150, 112),
-        "picada": (150, 92), "barragem": (152, 110)}
+#
+# O QUADRO MUDOU DE FORMA, e com ele estas coordenadas.
+#
+# Era 300x190 mostrado num slot de 3:1. Com object-fit:cover o SVG
+# era ampliado 1,68x para cobrir a largura e o navegador cortava 76px
+# em cima e 76 embaixo -- bem onde fica a CABEÇA do pin. Não dava
+# para ver o tubarão. Com o disco antigo, centrado na coordenada, o
+# corte não pegava; a gota, que sobe 40px acima da ponta, caiu fora.
+#
+# Esticar o slot não resolve: a escala do cover depende da largura da
+# janela, então o corte muda de tamanho em cada tela. O que resolve é
+# o desenho ter a MESMA forma do lugar onde ele aparece -- 360x120,
+# 3:1, e cover deixa de cortar seja qual for a largura.
+ONDE = {"praia": (268, 104), "trilha": (180, 108),
+        "picada": (180, 100), "barragem": (186, 106)}
 
 
 MAPAS = {"praia": praia, "trilha": trilha,
@@ -401,7 +414,7 @@ def arquivo(chave, simbolo_svg, cor, rotulo):
     x, y = ONDE[chave]
     marca = pin(x, y, simbolo_svg, cor).replace('class="mm-pin"', 'class="p"')
     esc = (rotulo or "").replace("&", "&amp;").replace("<", "&lt;")
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" '
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" '
             'role="img" aria-label="%s">%s<title>%s</title>%s%s</svg>'
             % (esc, ANIMA, esc, corpo, marca)), credito
 
@@ -431,7 +444,7 @@ def textura_capa():
     linhas = _ralados(c.get("mestras"), 1.4) + _ralados(c.get("finas"), 2.2)
     if not linhas:
         return None
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" '
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" '
             'preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
             '<g fill="none" stroke="#FFFFFF" stroke-width=".9" '
             'stroke-linejoin="round">%s</g></svg>'

@@ -425,7 +425,7 @@ def manuais_html(ms):
             os.makedirs(os.path.dirname(caminho), exist_ok=True)
             with io.open(caminho, "w", encoding="utf-8") as f:
                 f.write(svg)
-            mapa = ('<div class="mm"><img src="%s" width="300" height="190" '
+            mapa = ('<div class="mm"><img src="%s" width="360" height="120" '
                     'alt="%s" loading="lazy" decoding="async">'
                     '<p class="mm-cr">%s</p></div>'
                     % (nome, _esc(m.get("mapa_diz") or ""),
@@ -731,7 +731,11 @@ TEMPLATE = """<!DOCTYPE html>
    ilustração, um mapa que encosta na borda vira janela. */
 .mm{margin:-17px -17px 14px;border-radius:21px 21px 0 0;overflow:hidden;
   position:relative;background:#2B3747}
-.mm img{display:block;width:100%%;height:168px;object-fit:cover}
+/* aspect-ratio, não altura fixa: o SVG é 3:1 e a caixa também, então
+   o cover não tem o que cortar em largura nenhuma. Ver ONDE em
+   minimapa.py para o corte que isto conserta. */
+.mm img{display:block;width:100%%;aspect-ratio:3/1;height:auto;
+  object-fit:cover}
 /* O crédito fica DENTRO do mapa, no canto, como em mapa de verdade --
    e não some: a geometria é de alguém. */
 /* Fundo SÓLIDO, não translúcido: sobre translúcido a conta de

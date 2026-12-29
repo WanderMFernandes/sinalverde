@@ -52,11 +52,11 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 .fone{display:block;width:100%;max-width:310px;border-radius:26px;
   box-shadow:0 22px 60px rgba(0,0,0,.45);background:#fff}
 .duo{display:flex;gap:18px;justify-content:center;align-items:flex-start}
-.duo .fone:nth-child(2){margin-top:46px}
+/* Sem degrau: telas do mesmo app comparam-se pela linha. */
+.duo{align-items:start}
 .trio{display:flex;gap:14px;justify-content:center;align-items:flex-start}
 .trio .fone{max-width:224px}
-.trio .fone:nth-child(2){margin-top:34px}
-.trio .fone:nth-child(3){margin-top:68px}
+.trio{align-items:start}
 
 /* os números, grandes e do banco */
 .nums{display:flex;gap:40px;flex-wrap:wrap;margin-top:26px}
@@ -121,7 +121,6 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
   .t > .in{grid-template-columns:1fr;gap:30px}
   .t{padding:42px 22px;min-height:auto}
   .duo .fone:nth-child(2),.trio .fone:nth-child(2),
-  .trio .fone:nth-child(3){margin-top:0}
   /* Duas telas de 310px lado a lado não cabem em 390: sobravam 124px e a
      página toda arrastava de lado. Em vez de encolher as telas até não dar
      para ver nada, elas deslizam -- do mesmo jeito que a faixa da porta de

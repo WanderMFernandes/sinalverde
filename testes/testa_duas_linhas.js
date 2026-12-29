@@ -37,9 +37,42 @@
  */
 "use strict";
 const { chromium } = require("playwright");
+const { spawn } = require("node:child_process");
+const net = require("node:net");
+const path = require("node:path");
 
-const PORTA = Number(process.env.PORTA || 8742);
-const BASE = "http://localhost:" + PORTA + "/";
+const RAIZ = path.join(__dirname, "..");
+
+/* Sobe o proprio servidor: este teste pedia localhost:8742 e nao subia
+   nada, entao so passava quando alguem tinha deixado um servidor ali.
+   Um teste que depende de estado que ele nao cria reporta a maquina,
+   nao o codigo. */
+function portaLivre() {
+  return new Promise((ok, erro) => {
+    const s = net.createServer();
+    s.on("error", erro);
+    s.listen(0, "127.0.0.1", () => {
+      const { port } = s.address();
+      s.close(() => ok(port));
+    });
+  });
+}
+
+function esperaSubir(base, ate) {
+  return new Promise((ok, erro) => {
+    const tenta = () => {
+      const req = require("node:http").get(base, (r) => {
+        r.resume();
+        ok();
+      });
+      req.on("error", () => {
+        if (Date.now() > ate) { erro(new Error("o servidor de teste nao subiu")); }
+        else { setTimeout(tenta, 120); }
+      });
+    };
+    tenta();
+  });
+}
 
 /* As páginas que a regra alcança: as que a pessoa abre para ver o app.
    sinal-verde-offline.html fica fora porque é a folha para imprimir. */
@@ -56,6 +89,15 @@ const LIMITE = 2;     /* linhas */
 const MINIMO = 60;    /* caracteres: abaixo disso não é "texto corrido" */
 
 (async () => {
+  const PORTA = await portaLivre();
+  const BASE = "http://localhost:" + PORTA + "/";
+  const servidor = spawn("python3",
+    ["-I", "-m", "http.server", String(PORTA), "--bind", "127.0.0.1"],
+    { cwd: path.join(RAIZ, "site"), stdio: "ignore" });
+  const derruba = () => { try { servidor.kill("SIGTERM"); } catch (e) {} };
+  process.on("exit", derruba);
+  await esperaSubir(BASE, Date.now() + 10000);
+
   const navegador = await chromium.launch({
     executablePath: "/opt/pw-browsers/chromium",
     args: ["--headless", "--no-sandbox"],
@@ -140,6 +182,7 @@ const MINIMO = 60;    /* caracteres: abaixo disso não é "texto corrido" */
   }
 
   await navegador.close();
+  derruba();
   console.log("");
   console.log(passou + "/" + PAGINAS.length +
     " paginas dentro da regra das duas linhas");

@@ -217,10 +217,12 @@ TEMPLATE = """<!DOCTYPE html>
 .capa .bt a.forte{background:var(--marca);color:var(--sobre-marca)}
 .capa .bt a:hover{background:rgba(255,255,255,.3)}
 .capa .bt a.forte:hover{background:#FBBF24}
-.capa .lado{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.capa .lado{display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  align-items:start}
+/* Sem degrau: sao duas telas do mesmo app lado a lado, e uma barra de
+   status mais alta que a outra le como erro, nao como estilo. */
 .capa .lado img{width:100%%;display:block;border-radius:20px;
   box-shadow:0 18px 44px -16px rgba(0,0,0,.65)}
-.capa .lado img:nth-child(2){margin-top:26px}
 @media (max-width:860px){
   .capa{grid-template-columns:1fr;padding:30px 24px}
   .capa .lado{max-width:330px}

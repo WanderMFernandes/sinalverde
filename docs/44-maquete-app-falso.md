@@ -851,3 +851,40 @@ Dois rótulos tiveram de mudar junto, e é um lembrete de como texto
 digitado envelhece: o título dizia *"As 26 telas"* e o contador dizia
 *"jornadas, de cinco lugares"*. O título agora sai da conta
 (`total`), não de um número escrito à mão.
+
+
+---
+
+## O degrau, e o teste que mentia
+
+O dono do projeto abriu a porta do site e disse uma palavra:
+**"desalinhado"**. Os dois celulares do cartaz estavam em degrau — o
+segundo 26 px mais baixo que o primeiro.
+
+O degrau era de propósito, para dar profundidade. Mas não funciona
+aqui: são **duas telas do mesmo app, lado a lado, para comparar**. A
+comparação se faz pela linha — a barra de status de uma na altura da
+outra, a barra de abas de uma na altura da outra. O degrau quebra as
+duas linhas de uma vez, e o olho lê erro, não estilo.
+
+Alinhados: topo 129, base 570, nos dois. O mesmo degrau existia em
+`apresentacao.html`, em três regras (46 px, 34 px, 68 px); saiu
+também.
+
+### O teste que passava por acidente
+
+Ao rodar a suíte depois disso, `testa_duas_linhas.js` deu **0/18** com
+`ERR_CONNECTION_REFUSED` em todas as páginas. O relatório dizia
+*"0/18 páginas dentro da regra"*, que soa como dezoito defeitos de
+texto, e era um servidor ausente.
+
+O teste lia `http://localhost:8742` **e não subia nada**. Passava
+porque eu tinha deixado um servidor nessa porta rodando, de uma
+conferência anterior. Em máquina limpa, ou depois de um `pkill`, ele
+sempre falharia.
+
+**Um teste que depende de estado que ele não cria não está testando: está
+reportando o que havia na máquina.** Agora ele sobe o próprio servidor
+numa porta livre, espera subir, e o derruba no fim. Era o único da
+suíte com essa dependência — os outros 26 leem os arquivos ou usam
+`file://`.

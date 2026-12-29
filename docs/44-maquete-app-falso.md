@@ -1033,3 +1033,50 @@ décimo quinto, a frase se corrige sozinha.
 
 Dizer 14 de 25 na cara vale mais que insinuar 25 — é a mesma regra
 que faz o produto declarar lacuna.
+
+### O demo na porta também, e em arquivo próprio
+
+A porta de entrada tinha dois celulares parados lado a lado. Um app
+que não se move na capa parece um folheto, e a capa é a primeira
+coisa que a pessoa vê do produto.
+
+**Um celular, não dois.** Duas telas andando ao mesmo tempo disputam o
+olho e nenhuma é lida.
+
+O rodízio saiu do `<style>`/`<script>` da apresentação e virou
+`site/demo.css` + `site/demo.js`, no mesmo padrão de `ampliar.js`. O
+motivo não é arrumação: **a jornada é conteúdo**. A ordem dos seis
+passos é a ordem real de uso do produto, e as duas páginas que mostram
+o demo têm de contar a mesma história. Com o código em dois lugares,
+elas divergem na primeira vez que um passo muda.
+
+A página que quiser o demo declara a raiz das telas em `data-raiz`,
+porque a porta e a apresentação estão na raiz do site mas uma página
+dentro de `maquete/` precisaria de `../`.
+
+### `testa_demo.js` — 49 checagens
+
+O demo é a primeira coisa que a pessoa vê em duas páginas, e é o tipo
+de peça que quebra calada: um PNG renomeado e a capa passa a mostrar
+um ícone de imagem partida para todo mundo que entra.
+
+O teste lê os passos de `demo.js` **como texto**, não de uma cópia
+escrita nele: uma cópia é uma segunda fonte da verdade, que concorda
+no dia em que é escrita e diverge calada depois.
+
+O que ele garante:
+
+| | por quê |
+|---|---|
+| os seis PNGs existem | um passo apontando para arquivo que sumiu só aparece ao vivo |
+| o rodízio anda sozinho | sem isso o demo é uma foto cara |
+| **clicar PARA o rodízio** | sem isso a pessoa clica para ler e a tela foge |
+| o primeiro passo está no HTML | sem JS a capa mostra o passo 1, não um buraco |
+| movimento reduzido | nada se move, e a legenda diz onde ver o resto |
+| a legenda acompanha a tela | dessincronizada, ela mente sobre o que está à vista |
+| começa na busca, termina no socorro | a ordem é a afirmação que a capa faz |
+
+O último é o que mais importa e o menos óbvio: a capa, ao tocar
+aquela sequência, está afirmando que é assim que se usa o produto.
+Começar pelo mapa e terminar na busca seria uma afirmação diferente,
+e falsa.

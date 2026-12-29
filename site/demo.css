@@ -1,0 +1,39 @@
+/* O DEMO -- a tela do app que anda, em vez de uma foto parada.
+ *
+ * Vive em arquivo proprio porque duas paginas o usam: a porta de
+ * entrada e a apresentacao. Quando a jornada mudar -- e ela muda,
+ * porque e a ordem de uso do produto -- muda num lugar so.
+ *
+ * As cores vem de app.css. Esta folha nao declara nenhuma cor de
+ * marca: so o cinza do trilho, que e neutro nos dois fundos.
+ */
+.demo{display:flex;flex-direction:column;align-items:center;gap:14px;
+  min-width:0}
+.demo img{display:block;width:100%;max-width:300px;border-radius:26px;
+  box-shadow:0 22px 60px rgba(0,0,0,.45);background:#fff}
+.demo-pe{width:100%;max-width:300px;text-align:center}
+.demo-diz{font-size:15px;line-height:1.35;color:var(--claro);
+  font-weight:600;min-height:2.7em;display:flex;align-items:center;
+  justify-content:center;transition:opacity .22s}
+.demo-barra{display:flex;gap:5px;justify-content:center;margin-top:4px}
+
+/* Cada traco e um botao: vai ao passo e PARA o rodizio, porque quem
+   clicou quer olhar, nao ser levado adiante. */
+.demo-barra button{all:unset;cursor:pointer;height:4px;flex:1 1 0;
+  max-width:42px;background:var(--base-clara);border-radius:3px;
+  position:relative;overflow:hidden}
+.demo-barra button:focus-visible{outline:2px solid #FBBF24;
+  outline-offset:3px}
+.demo-barra button i{position:absolute;inset:0 100% 0 0;
+  background:var(--marca);border-radius:3px}
+.demo-barra button.foi i{inset:0}
+.demo-barra button.agora i{animation:demo-enche 2.6s linear forwards}
+@keyframes demo-enche{to{inset:0}}
+.demo.parado .demo-barra button.agora i{animation:none;inset:0}
+
+/* Movimento reduzido: nada troca sozinho, os tracos ficam cheios e a
+   legenda diz onde estao as telas. A pagina continua inteira. */
+@media (prefers-reduced-motion:reduce){
+  .demo-barra button i{animation:none !important}
+  .demo-diz{transition:none}
+}

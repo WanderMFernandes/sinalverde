@@ -41,7 +41,7 @@ window.PLACAR = {
   "sondadas": 224
  },
  "testes": {
-  "arquivos": 27
+  "arquivos": 28
  },
  "paginas": 20,
  "telas": 80,

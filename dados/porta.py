@@ -198,6 +198,8 @@ TEMPLATE = """<!DOCTYPE html>
 -->
 <link rel="stylesheet" href="ampliar.css">
 <script src="ampliar.js" defer></script>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
 <style>
 /* o que só esta página tem */
 .capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);
@@ -217,15 +219,17 @@ TEMPLATE = """<!DOCTYPE html>
 .capa .bt a.forte{background:var(--marca);color:var(--sobre-marca)}
 .capa .bt a:hover{background:rgba(255,255,255,.3)}
 .capa .bt a.forte:hover{background:#FBBF24}
-.capa .lado{display:grid;grid-template-columns:1fr 1fr;gap:12px;
-  align-items:start}
-/* Sem degrau: sao duas telas do mesmo app lado a lado, e uma barra de
-   status mais alta que a outra le como erro, nao como estilo. */
-.capa .lado img{width:100%%;display:block;border-radius:20px;
+/* O demo na capa: um celular que toca a jornada. O estilo base esta
+   em demo.css; aqui so o que esta capa muda. A sombra e mais funda
+   que a da apresentacao porque a capa tem fundo ardosia dentro de uma
+   pagina clara, e a tela precisa descolar dele. */
+.capa .demo img{max-width:286px;border-radius:20px;
   box-shadow:0 18px 44px -16px rgba(0,0,0,.65)}
+.capa .demo-pe{max-width:286px}
+.capa .demo-diz{font-size:14px;min-height:2.5em}
 @media (max-width:860px){
   .capa{grid-template-columns:1fr;padding:30px 24px}
-  .capa .lado{max-width:330px}
+  .capa .demo{max-width:330px;margin:0 auto}
 }
 
 .agora{background:#FEE2E2;border-radius:20px;padding:14px 18px;
@@ -260,11 +264,13 @@ TEMPLATE = """<!DOCTYPE html>
       <a href="mapa.html">Abrir o mapa de verdade</a>
     </div>
   </div>
-  <div class="lado">
-    <img src="maquete/telas-novas/n2-ouro-preto.png"
-      alt="Tela do app para Ouro Preto, com o selo do lobo-guar&aacute;.">
-    <img src="maquete/telas-novas/n26-acima-da-mancha.png"
-      alt="Tela com o corte do terreno e a mancha da barragem.">
+  <div class="demo" id="demo" data-raiz="maquete/telas-novas/">
+    <img id="demo-tela" src="maquete/telas-novas/n6-busca.png"
+      alt="A tela do app, trocando ao longo da jornada de uma viagem.">
+    <div class="demo-pe">
+      <p class="demo-diz" id="demo-diz">Voc&ecirc; digita para onde vai.</p>
+      <div class="demo-barra" id="demo-barra"></div>
+    </div>
   </div>
 </div>
 

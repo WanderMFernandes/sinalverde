@@ -48,77 +48,6 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
   margin-top:16px;max-width:30ch}
 .t.so .diz{max-width:46ch;margin-left:auto;margin-right:auto}
 
-/* O DEMO DO HERO -- uma tela que anda, nao uma foto.
- *
- * Seis passos, 2,6 s cada, a ordem real de uso. A legenda diz o que a
- * pessoa acabou de fazer, nao o que o app "oferece": e a diferenca
- * entre demonstrar e descrever.
- *
- * A barrinha e feita de seis tracos clicaveis. O traco corrente se
- * enche; clicar em qualquer um vai direto ao passo e PARA o rodizio,
- * porque quem clicou quer olhar, nao ser levado.
- */
-.demo{display:flex;flex-direction:column;align-items:center;gap:14px;
-  min-width:0}
-.demo .fone{max-width:300px}
-.demo-pe{width:100%;max-width:300px;text-align:center}
-.demo-diz{font-size:15px;line-height:1.35;color:#FDE68A;font-weight:600;
-  min-height:2.7em;display:flex;align-items:center;justify-content:center;
-  transition:opacity .22s}
-.demo-barra{display:flex;gap:5px;justify-content:center;margin-top:4px}
-.demo-barra button{all:unset;cursor:pointer;height:4px;flex:1 1 0;
-  max-width:42px;background:#475569;border-radius:3px;position:relative;
-  overflow:hidden}
-.demo-barra button:focus-visible{outline:2px solid #FBBF24;
-  outline-offset:3px}
-.demo-barra button i{position:absolute;inset:0 100% 0 0;
-  background:#F59E0B;border-radius:3px}
-.demo-barra button.foi i{inset:0}
-.demo-barra button.agora i{animation:enche 2.6s linear forwards}
-@keyframes enche{to{inset:0}}
-.demo.parado .demo-barra button.agora i{animation:none;inset:0}
-
-/* Movimento reduzido: a tela nao troca sozinha, os tracos ficam todos
-   cheios e a legenda diz que os passos estao na galeria. A pagina
-   continua inteira; so o rodizio sai. */
-@media (prefers-reduced-motion:reduce){
-  .demo-barra button i{animation:none !important}
-  .demo-diz{transition:none}
-}
-
-/* A FILEIRA DE BICHOS -- a prova do numero "lugares".
- *
- * Cada selo e o mesmo SVG que o app desenha, lido de bichos.js: a
- * capa e a maquete nao podem divergir, e um PNG a parte divergiria na
- * primeira vez que um bicho fosse refeito (o papagaio-do-mar foi
- * refeito quatro vezes).
- */
-.bichos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
-  margin:30px auto 0;max-width:720px}
-.bichos figure{margin:0;width:74px}
-.bichos .selo{width:62px;height:62px;margin:0 auto;border-radius:18px;
-  background:#FEF3C7;border:2.5px solid #FCD34D;padding:5px;
-  display:flex;align-items:center;justify-content:center}
-.bichos .selo svg{width:100%;height:100%;display:block}
-/* O par, de novo: esta secao tem fundo claro, e o cinza claro que o
-   resto da pagina usa sobre a ardosia da 1,6:1 aqui. A cor nao e "a
-   certa" -- o par e. Escura por padrao, clara so no fundo escuro. */
-.bichos figcaption{font-size:10.5px;line-height:1.2;color:#475569;
-  margin-top:6px;font-weight:650}
-.t:not(.claro) .bichos figcaption{color:#C6CACF}
-.bichos .falta .selo{background:transparent;border-style:dashed;
-  border-color:#475569}
-.bichos .falta .selo b{font-family:var(--display);font-size:19px;
-  color:#5B6676;font-weight:900}
-.bichos-diz{font-size:14px;color:#475569;margin-top:16px}
-.bichos-diz b{color:#B45309}
-.t:not(.claro) .bichos-diz{color:#C6CACF}
-.t:not(.claro) .bichos-diz b{color:#FBBF24}
-@media (max-width:860px){
-  .bichos figure{width:62px}
-  .bichos .selo{width:52px;height:52px;border-radius:15px}
-}
-
 /* A TIRA DO FECHO -- a prova do numero que a frase promete.
  *
  * O fecho era titulo e quatro links em 900px de altura: 460px de
@@ -236,7 +165,9 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
 }
 </style>
 <link rel="stylesheet" href="ampliar.css">
+<link rel="stylesheet" href="demo.css">
 <script src="ampliar.js" defer></script>
+<script src="demo.js" defer></script>
 </head>
 <body>
 <!--barra-->
@@ -256,7 +187,7 @@ h2{font-family:var(--display);font-size:clamp(28px,4.2vw,46px);
         <a href="index.html">O site</a>
       </div>
     </div>
-    <div class="demo" id="demo">
+    <div class="demo" id="demo" data-raiz="maquete/telas-novas/">
       <img class="fone" id="demo-tela"
         src="maquete/telas-novas/n6-busca.png"
         alt="A tela do app, trocando ao longo da jornada de uma viagem.">
@@ -492,108 +423,5 @@ if(P && P.wikipedia){
 })();
 </script>
 
-<script>
-/* O rodizio do hero.
- *
- * Os seis passos vivem aqui e nao no HTML porque cada um e um par
- * (arquivo, frase) e a ordem e o conteudo: mudar a ordem e mudar a
- * historia que a capa conta.
- *
- * As imagens sao carregadas de uma vez na primeira troca. Sao seis
- * PNGs de ~180 KB: baixa-los no `load` da pagina atrasaria a primeira
- * pintura, e baixa-los na hora faria a tela piscar em branco.
- */
-(function () {
-  var PASSOS = [
-    ["n6-busca",       "Você digita para onde vai."],
-    ["n50-sua-viagem", "O app monta a viagem — e já responde quatro coisas."],
-    ["n2-ouro-preto",  "O cartão do lugar: cada risco com a sua resposta."],
-    ["n15-a-mala",     "O que levar, com o porquê de cada item."],
-    ["n25-as-barragens", "O mapa: onde é a cidade, onde são as barragens."],
-    ["n22-onde-tem-soro", "E onde tem socorro, se precisar."]
-  ];
-  var TEMPO = 2600;
-
-  var caixa = document.getElementById("demo");
-  var tela = document.getElementById("demo-tela");
-  var diz = document.getElementById("demo-diz");
-  var barra = document.getElementById("demo-barra");
-  if (!caixa || !tela || !diz || !barra) return;
-
-  var quieto = window.matchMedia
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var i = 0, relogio = null, carregou = false;
-
-  PASSOS.forEach(function (p, n) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("aria-label", "Passo " + (n + 1) + ": " + p[1]);
-    b.appendChild(document.createElement("i"));
-    b.addEventListener("click", function () { para(); vai(n); });
-    barra.appendChild(b);
-  });
-  var tracos = [].slice.call(barra.children);
-
-  function pinta() {
-    tracos.forEach(function (b, n) {
-      b.classList.toggle("foi", n < i || quieto);
-      b.classList.remove("agora");
-    });
-    if (!quieto) {
-      /* reinicia a animacao do traco: sem o reflow o navegador reusa a
-         que ja terminou e a barrinha nao enche de novo. */
-      var b = tracos[i];
-      void b.offsetWidth;
-      b.classList.add("agora");
-    }
-  }
-
-  function vai(n) {
-    i = (n + PASSOS.length) % PASSOS.length;
-    diz.style.opacity = "0";
-    tela.src = "maquete/telas-novas/" + PASSOS[i][0] + ".png";
-    diz.textContent = PASSOS[i][1];
-    requestAnimationFrame(function () { diz.style.opacity = "1"; });
-    pinta();
-  }
-
-  function para() {
-    caixa.classList.add("parado");
-    if (relogio) { clearInterval(relogio); relogio = null; }
-  }
-
-  function guarda() {
-    if (carregou) return;
-    carregou = true;
-    PASSOS.forEach(function (p) {
-      new Image().src = "maquete/telas-novas/" + p[0] + ".png";
-    });
-  }
-
-  if (quieto) {
-    diz.textContent = PASSOS[0][1] + " As seis telas estão na galeria.";
-    pinta();
-    return;
-  }
-
-  /* So anda enquanto a capa esta na tela: um rodizio que roda atras da
-     rolagem gasta bateria e nao e visto por ninguem. */
-  function anda() {
-    if (relogio || caixa.classList.contains("parado")) return;
-    guarda();
-    relogio = setInterval(function () { vai(i + 1); }, TEMPO);
-    pinta();
-  }
-  function cessa() { if (relogio) { clearInterval(relogio); relogio = null; } }
-
-  if (window.IntersectionObserver) {
-    new IntersectionObserver(function (es) {
-      es[0] && es[0].isIntersecting ? anda() : cessa();
-    }, { threshold: .35 }).observe(caixa);
-  } else {
-    anda();
-  }
-})();
-</script>
 </body>
 </html>

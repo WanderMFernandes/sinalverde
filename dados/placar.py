@@ -175,6 +175,14 @@ def monta():
                           if f.endswith(".png")])
                      for d in ("telas", "telas-novas")
                      if os.path.isdir(os.path.join(SITE, "maquete", d))),
+        # A lista das telas, em ordem, para a tira do fecho da
+        # apresentação. Sai daqui e não do HTML pelo mesmo motivo que
+        # o número: uma tela nova entra na tira sozinha.
+        "tira": sorted(
+            (f[:-4] for f in os.listdir(
+                os.path.join(SITE, "maquete", "telas-novas"))
+             if f.endswith(".png")),
+            key=lambda n: int(n[1:].split("-")[0])),
         "telas_novas": len([f for f in os.listdir(
             os.path.join(SITE, "maquete", "telas-novas")) if f.endswith(".png")]),
         "bichos": _conta_bichos(),

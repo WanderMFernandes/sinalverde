@@ -950,3 +950,86 @@ Duas coisas entraram:
 
 A frase que a tela fecha é o produto em uma linha: **a data não é
 filtro de calendário, é o que decide o que vai na mala.**
+
+---
+
+## A apresentação, revista contra o que o mercado faz (29/12/2026)
+
+Pedido: *"vamos melhorar ainda mais a apresentação desse app, faça uma
+pesquisa sobre similares e o que podemos melhorar"*.
+
+### O que a pesquisa achou
+
+Quatro buscas: apps de risco de viagem, padrões de página de produto
+em 2026, apps de viagem com desenho elogiado, e o caso Duolingo. Quase
+tudo que voltou é material de fornecedor — blogs de agência e páginas
+de venda. Trato os números deles como posicionamento, não evidência.
+Um estudo de caso específico (Vigilo, app que resume 239 países num
+número de risco) não abriu: o domínio não resolve desta máquina.
+
+O que é aproveitável, e o que já fazíamos:
+
+| O que o mercado faz | Nós |
+|---|---|
+| **Manter dado alarmante calmo** — evitar o banner vermelho e a sirene, e escolher o que ganha ênfase | Já era regra: o vermelho é só emergência, o azul só lacuna |
+| **Nota de risco por país** (1–5) | **Não fazemos, e não vamos.** Uma nota de país esconde o risco de rua, e não tem como ser auditada |
+| Crítica recorrente: a nota **esconde o nível de cidade**, e raramente diz **quando foi atualizada** | Cada afirmação carrega fonte e data de leitura |
+| **Demo interativo no hero** — saiu de baixo da dobra para o topo entre 2025 e 2026 | **Faltava.** Entrou agora |
+| **Tela do app em HTML, viva, em vez de foto** | Parcial: imagem que troca, com legenda |
+| Resguardo para **movimento reduzido**, e alternativa estática | Entrou junto |
+| Polarsteps: **mapa primeiro**, pinos que convidam ao toque | Temos o mapa; a capa não mostrava |
+| Duolingo: **mascote com personalidade consistente** | Os bichos; estavam só dentro das telas |
+| Duolingo, a crítica: **culpa tem teto** — a cobrança de um personagem cansa | Nenhum streak, nenhuma notificação de cobrança |
+
+A conclusão que importa: **o que o mercado chama de diferencial —
+a nota de risco — é justamente o que decidimos não ter.** Um número
+de 1 a 5 por país é fácil de mostrar e impossível de conferir. O
+nosso caminho contrário (um número por afirmação, com fonte e data,
+e a lacuna dita) é mais difícil de vender numa tela e é a única
+coisa que um órgão público pode citar.
+
+### Os quatro defeitos que a revisão mediu
+
+Não foram achados olhando. Foram medidos.
+
+| Defeito | Medida | Conserto |
+|---|---|---|
+| **Celulares sangrando pela direita** | 2 cortados e rolagem horizontal a 1180px; nenhum a 1440 | `min-width:0` e `flex:1 1 0`. A largura mais comum de notebook era a quebrada, e a minha janela de teste não era |
+| **471px de vazio** na seção do banco | quase uma tela em branco | A fileira dos 14 bichos, lida de `bichos.js` |
+| **"As 30 telas"** no fecho | eram 50 | Sai de `placar.telas_novas` |
+| **460px de vazio** no fecho | a última coisa que a pessoa vê | A tira das 50 telas, lida de `placar.tira` |
+
+O primeiro é o mais instrutivo: `.duo` é um item de grade, e um item
+de grade tem `min-width:auto` — não encolhe abaixo do conteúdo. Dois
+celulares de 310 px mais o vão não cabiam na coluna de 533 px, e em
+vez de encolherem, empurravam a página inteira.
+
+### O hero agora toca a jornada
+
+Seis passos, 2,6 s cada, na ordem real de uso:
+
+| | tela | o que a legenda diz |
+|---|---|---|
+| 1 | busca | Você digita para onde vai. |
+| 2 | sua viagem | O app monta a viagem — e já responde quatro coisas. |
+| 3 | o cartão | O cartão do lugar: cada risco com a sua resposta. |
+| 4 | a mala | O que levar, com o porquê de cada item. |
+| 5 | as barragens | O mapa: onde é a cidade, onde são as barragens. |
+| 6 | onde tem soro | E onde tem socorro, se precisar. |
+
+A legenda diz **o que a pessoa acabou de fazer**, não o que o app
+"oferece": é a diferença entre demonstrar e descrever.
+
+Três cuidados: o rodízio só anda enquanto a capa está na tela; clicar
+num traço da barrinha vai ao passo e **para** o rodízio, porque quem
+clicou quer olhar; e com `prefers-reduced-motion` nada se move — a
+legenda avisa que as telas estão na galeria.
+
+### A fileira de bichos diz o que falta
+
+14 selos, e a frase **"14 dos 25 lugares já têm bicho. Os outros 11
+têm ficha, e ainda não têm cara."** A conta é do banco: entra o
+décimo quinto, a frase se corrige sozinha.
+
+Dizer 14 de 25 na cara vale mais que insinuar 25 — é a mesma regra
+que faz o produto declarar lacuna.

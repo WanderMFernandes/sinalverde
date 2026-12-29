@@ -226,7 +226,7 @@ def manuais_html(ms):
             rodape = ('<p class="mr">%s</p>' % m["rodape"])
         saida.append(
             '<article class="man %(cor)s">'
-            '<header><div class="mi"><svg viewBox="0 0 24 24">%(icone)s</svg></div>'
+            '<header><div class="mi">%(icone)s</div>'
             '<div><p class="mq">%(quando)s</p><h3>%(titulo)s</h3>'
             '<p class="mo">%(onde)s</p></div></header>'
             '%(numero)s%(apoio)s<ol>%(passos)s</ol>%(nunca)s%(lacuna)s'
@@ -306,16 +306,21 @@ TEMPLATE = """<!DOCTYPE html>
    três numa linha e um sozinho embaixo. Quatro em 2x2 lê como
    conjunto; 3+1 lê como sobra. */
 .mans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 34px}
-@media (max-width:760px){ .mans{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .mans{grid-template-columns:1fr}
+  .man .mi{width:54px;height:54px;border-radius:16px;padding:9px}
+}
 .man{background:#fff;border:3px solid var(--linha);border-radius:24px;
   padding:17px 18px 15px;display:flex;flex-direction:column}
 .man header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
-.man .mi{flex:0 0 auto;width:50px;height:50px;border-radius:16px;padding:10px}
+.man .mi{flex:0 0 auto;width:64px;height:64px;border-radius:19px;padding:11px}
+/* O SVG vem do banco com width/height fixos em 25: o CSS os anula,
+   senão o símbolo fica preso nesse tamanho dentro da caixa. */
 .man .mi svg{width:100%%;height:100%%;display:block}
 .man .mq{font-size:11px;font-weight:900;letter-spacing:.11em;
   text-transform:uppercase;color:var(--tinta3)}
-.man h3{font-size:19px;font-weight:900;line-height:1.1;margin-top:2px;
-  letter-spacing:-.02em}
+.man h3{font-size:21px;font-weight:900;line-height:1.08;margin-top:3px;
+  letter-spacing:-.025em}
 .man .mo{font-size:12.5px;font-weight:700;color:var(--tinta2);margin-top:3px}
 
 .man .mn,.man .ma{font-size:13px;font-weight:700;color:var(--tinta2);

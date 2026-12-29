@@ -63,16 +63,21 @@
    três numa linha e um sozinho embaixo. Quatro em 2x2 lê como
    conjunto; 3+1 lê como sobra. */
 .mans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 34px}
-@media (max-width:760px){ .mans{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .mans{grid-template-columns:1fr}
+  .man .mi{width:54px;height:54px;border-radius:16px;padding:9px}
+}
 .man{background:#fff;border:3px solid var(--linha);border-radius:24px;
   padding:17px 18px 15px;display:flex;flex-direction:column}
 .man header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
-.man .mi{flex:0 0 auto;width:50px;height:50px;border-radius:16px;padding:10px}
+.man .mi{flex:0 0 auto;width:64px;height:64px;border-radius:19px;padding:11px}
+/* O SVG vem do banco com width/height fixos em 25: o CSS os anula,
+   senão o símbolo fica preso nesse tamanho dentro da caixa. */
 .man .mi svg{width:100%;height:100%;display:block}
 .man .mq{font-size:11px;font-weight:900;letter-spacing:.11em;
   text-transform:uppercase;color:var(--tinta3)}
-.man h3{font-size:19px;font-weight:900;line-height:1.1;margin-top:2px;
-  letter-spacing:-.02em}
+.man h3{font-size:21px;font-weight:900;line-height:1.08;margin-top:3px;
+  letter-spacing:-.025em}
 .man .mo{font-size:12.5px;font-weight:700;color:var(--tinta2);margin-top:3px}
 
 .man .mn,.man .ma{font-size:13px;font-weight:700;color:var(--tinta2);
@@ -179,20 +184,20 @@
 <p class="intro">Cada situa&ccedil;&atilde;o com o que fazer nela, em quatro
   passos. <b>Nenhum passo &eacute; inven&ccedil;&atilde;o nossa</b> &mdash;
   cada cart&atilde;o diz de onde vem.</p>
-<div class="mans"><article class="man frio"><header><div class="mi"><svg viewBox="0 0 24 24"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M12.4 3.2 Q13 2.3 13.5 3.3 L18.8 13.4
+<div class="mans"><article class="man frio"><header><div class="mi"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M12.4 3.2 Q13 2.3 13.5 3.3 L18.8 13.4
     Q19.1 14 18.4 14 H7.2 Q6.5 14 7 13.4 Z" fill="#fff"/>
     <path d="M2 17.4 Q5 15.2 8 17.4 T14 17.4 Q17 19.6 20 17.4 T22.4 17"
       stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round"/>
     <path d="M2 21 Q5 18.8 8 21 T14 21 Q17 23.2 20 21" stroke="#fff"
-      stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".55"/></svg></svg></div><div><p class="mq">Se você for à praia</p><h3>Tubarão</h3><p class="mo">Boa Viagem, Recife</p></div></header><p class="mn"><b>25</b> incidentes registrados desde 1992</p><p class="ma"><b>12</b> anos seguidos sem incidente, de 2014 a 2025</p><ol><li><b>Respeite a bandeira e a placa</b><span>O aviso do Comitê está na areia, não no celular.</span></li><li><b>Não entre em água turva nem na boca de rio</b><span>São as duas condições que a série concentra.</span></li><li><b>Nada de nadar ao amanhecer e ao anoitecer</b><span>A baixa visibilidade é o fator mais citado.</span></li><li><b>Tirou sangue? Saia da água</b><span>Corte, menstruação, peixe recém-pescado na mão.</span></li></ol><p class="man-lacuna">Ninguém publica a contagem por horário do dia. Temos o ano e a atividade, não a hora.</p><p class="mf">Comitê Estadual de Monitoramento de Incidentes com Tubarões (CEMIT) — série de ocorrências</p><a class="mv" href="ficha.html">Ver no app &rarr;</a></article>
-<article class="man marca"><header><div class="mi"><svg viewBox="0 0 24 24"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M7 2.6 H12.4 Q13 2.6 13 3.2 V9.4 Q13 11.4 14.8 12.3
+      stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".55"/></svg></div><div><p class="mq">Se você for à praia</p><h3>Tubarão</h3><p class="mo">Boa Viagem, Recife</p></div></header><p class="mn"><b>25</b> incidentes registrados desde 1992</p><p class="ma"><b>12</b> anos seguidos sem incidente, de 2014 a 2025</p><ol><li><b>Respeite a bandeira e a placa</b><span>O aviso do Comitê está na areia, não no celular.</span></li><li><b>Não entre em água turva nem na boca de rio</b><span>São as duas condições que a série concentra.</span></li><li><b>Nada de nadar ao amanhecer e ao anoitecer</b><span>A baixa visibilidade é o fator mais citado.</span></li><li><b>Tirou sangue? Saia da água</b><span>Corte, menstruação, peixe recém-pescado na mão.</span></li></ol><p class="man-lacuna">Ninguém publica a contagem por horário do dia. Temos o ano e a atividade, não a hora.</p><p class="mf">Comitê Estadual de Monitoramento de Incidentes com Tubarões (CEMIT) — série de ocorrências</p><a class="mv" href="ficha.html">Ver no app &rarr;</a></article>
+<article class="man marca"><header><div class="mi"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M7 2.6 H12.4 Q13 2.6 13 3.2 V9.4 Q13 11.4 14.8 12.3
     L19.4 14.6 Q21.4 15.6 21.4 17.8 V18.2 H6.4 Q5.8 18.2 5.8 17.6 V3.2
     Q5.8 2.6 6.4 2.6 Z" fill="#fff"/>
     <rect x="4.4" y="18.4" width="18.2" height="3.2" rx="1.6" fill="#fff"/>
     <path d="M4.4 20 H22.6" stroke="#0F172A" stroke-width=".9" opacity=".22"/>
     <path d="M6 6.4 H12.8 M6 9.2 H12.8" stroke="#0F172A" stroke-width="1"
-      opacity=".2"/></svg></svg></div><div><p class="mq">Se você for à trilha</p><h3>Vá de calça e bota</h3><p class="mo">Pico do Itacolomi, Ouro Preto</p></div></header><p class="mn"><b>357</b> metros de subida, de 1470 a 1761 m</p><p class="ma"><b>6</b> km de percurso publicados pelo IEF</p><ol><li><b>Calça comprida e grossa, não bermuda</b><span>A perna é onde a maioria das picadas acontece.</span></li><li><b>Bota ou tênis de solado firme, cano alto</b><span>Cobre o tornozelo, que é o resto das picadas.</span></li><li><b>Olhe onde põe o pé e a mão</b><span>Pedra, tronco caído e fresta: não enfie a mão.</span></li><li><b>Saia cedo — e não depois das 11h</b><span>Regra do parque, por questões de segurança.</span></li></ol><p class="man-lacuna">Ninguém publica quais serpentes ocorrem nesta trilha. Não vamos inventar a lista.</p><p class="mf">IEF — Parque Estadual do Itacolomi; subida medida por nós na grade de elevação</p><a class="mv" href="maquete/manuais.html">Ver no app &rarr;</a></article>
-<article class="man aviso"><header><div class="mi"><svg viewBox="0 0 24 24"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M18.6 4.6 Q21.6 4.6 21.6 7.2 Q21.6 9.6 18.8 9.6
+      opacity=".2"/></svg></div><div><p class="mq">Se você for à trilha</p><h3>Vá de calça e bota</h3><p class="mo">Pico do Itacolomi, Ouro Preto</p></div></header><p class="mn"><b>357</b> metros de subida, de 1470 a 1761 m</p><p class="ma"><b>6</b> km de percurso publicados pelo IEF</p><ol><li><b>Calça comprida e grossa, não bermuda</b><span>A perna é onde a maioria das picadas acontece.</span></li><li><b>Bota ou tênis de solado firme, cano alto</b><span>Cobre o tornozelo, que é o resto das picadas.</span></li><li><b>Olhe onde põe o pé e a mão</b><span>Pedra, tronco caído e fresta: não enfie a mão.</span></li><li><b>Saia cedo — e não depois das 11h</b><span>Regra do parque, por questões de segurança.</span></li></ol><p class="man-lacuna">Ninguém publica quais serpentes ocorrem nesta trilha. Não vamos inventar a lista.</p><p class="mf">IEF — Parque Estadual do Itacolomi; subida medida por nós na grade de elevação</p><a class="mv" href="maquete/manuais.html">Ver no app &rarr;</a></article>
+<article class="man aviso"><header><div class="mi"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M18.6 4.6 Q21.6 4.6 21.6 7.2 Q21.6 9.6 18.8 9.6
     L9.2 9.6 Q6.6 9.6 6.6 11.9 Q6.6 14.2 9.2 14.2 L16.6 14.2
     Q19.3 14.2 19.3 16.5 Q19.3 18.8 16.6 18.8 L4.4 18.8"
     stroke="#fff" stroke-width="3.1" fill="none" stroke-linecap="round"
@@ -201,14 +206,14 @@
     <path d="M4.4 18.8 L1.6 17.5 M4.4 18.8 L1.6 20.1" stroke="#fff"
       stroke-width="1.5" stroke-linecap="round"/>
     <circle cx="12.4" cy="9.6" r=".85" fill="#0F172A" opacity=".28"/>
-    <circle cx="15.6" cy="14.2" r=".85" fill="#0F172A" opacity=".28"/></svg></svg></div><div><p class="mq">Se você for picado</p><h3>Quatro coisas, nesta ordem</h3><p class="mo">Em qualquer lugar do Brasil</p></div></header><ol><li><b>Lave com água e sabão</b><span>Só isso. Nada de torniquete, corte ou sucção.</span></li><li><b>Mantenha o membro no alto</b><span>Acima do nível do coração, parado.</span></li><li><b>Ligue 192 e vá ao soro</b><span>O soro não está em todo hospital.</span></li><li><b>Fotografe a cobra de longe</b><span>Só se der para fazer sem risco. Não tente pegar.</span></li></ol><p class="mx"><b>NUNCA</b> Torniquete, corte, sucção, gelo, café nem folha de planta na ferida.</p><p class="mf">Passos conforme o Ministério da Saúde</p><p class="mr">Isto não substitui atendimento médico — ligue 192.</p><a class="mv" href="maquete/manuais.html">Ver no app &rarr;</a></article>
-<article class="man perigo"><header><div class="mi"><svg viewBox="0 0 24 24"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M12 2.6 Q6.6 2.6 6.6 8.6 V14.4 H17.4 V8.6
+    <circle cx="15.6" cy="14.2" r=".85" fill="#0F172A" opacity=".28"/></svg></div><div><p class="mq">Se você for picado</p><h3>Quatro coisas, nesta ordem</h3><p class="mo">Em qualquer lugar do Brasil</p></div></header><ol><li><b>Lave com água e sabão</b><span>Só isso. Nada de torniquete, corte ou sucção.</span></li><li><b>Mantenha o membro no alto</b><span>Acima do nível do coração, parado.</span></li><li><b>Ligue 192 e vá ao soro</b><span>O soro não está em todo hospital.</span></li><li><b>Fotografe a cobra de longe</b><span>Só se der para fazer sem risco. Não tente pegar.</span></li></ol><p class="mx"><b>NUNCA</b> Torniquete, corte, sucção, gelo, café nem folha de planta na ferida.</p><p class="mf">Passos conforme o Ministério da Saúde</p><p class="mr">Isto não substitui atendimento médico — ligue 192.</p><a class="mv" href="maquete/manuais.html">Ver no app &rarr;</a></article>
+<article class="man perigo"><header><div class="mi"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M12 2.6 Q6.6 2.6 6.6 8.6 V14.4 H17.4 V8.6
     Q17.4 2.6 12 2.6 Z" fill="#fff"/>
     <rect x="4.6" y="14.6" width="14.8" height="3.1" rx="1.5" fill="#fff"/>
     <path d="M12 2.6 V.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
     <path d="M3.2 7.4 L1 6.2 M3 11.6 L.7 12 M20.8 7.4 L23 6.2 M21 11.6 L23.3 12"
       stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>
-    <rect x="7.4" y="19" width="9.2" height="2.6" rx="1.3" fill="#fff" opacity=".55"/></svg></svg></div><div><p class="mq">Se a sirene tocar</p><h3>Suba. Não pegue o carro</h3><p class="mo">Antônio Pereira, Ouro Preto</p></div></header><p class="mn so">4 m acima do terreno no ponto mais próximo que a simulação oficial alcançou</p><p class="ma"><b>293</b> metros até a sirene mais próxima</p><ol><li><b>Vá a pé, para cima, pela rota marcada</b><span>O carro trava a via de quem vem atrás.</span></li><li><b>Não volte para buscar nada</b><span>Nem documento, nem animal, nem pessoa — avise.</span></li><li><b>Siga a sirene e a Defesa Civil</b><span>O que o celular diz vem depois, não antes.</span></li><li><b>Ligue 199 se estiver em risco</b><span>Defesa Civil. O 193 é o Corpo de Bombeiros.</span></li></ol><p class="man-lacuna">Nada aqui foi validado pela Defesa Civil. Em emergência real, siga a orientação dela e a sirene.</p><p class="mf">Mancha de inundação do PAEBM, publicada pela empresa; altura medida por nós na grade de elevação</p><a class="mv" href="mapa.html">Ver no app &rarr;</a></article></div>
+    <rect x="7.4" y="19" width="9.2" height="2.6" rx="1.3" fill="#fff" opacity=".55"/></svg></div><div><p class="mq">Se a sirene tocar</p><h3>Suba. Não pegue o carro</h3><p class="mo">Antônio Pereira, Ouro Preto</p></div></header><p class="mn so">4 m acima do terreno no ponto mais próximo que a simulação oficial alcançou</p><p class="ma"><b>293</b> metros até a sirene mais próxima</p><ol><li><b>Vá a pé, para cima, pela rota marcada</b><span>O carro trava a via de quem vem atrás.</span></li><li><b>Não volte para buscar nada</b><span>Nem documento, nem animal, nem pessoa — avise.</span></li><li><b>Siga a sirene e a Defesa Civil</b><span>O que o celular diz vem depois, não antes.</span></li><li><b>Ligue 199 se estiver em risco</b><span>Defesa Civil. O 193 é o Corpo de Bombeiros.</span></li></ol><p class="man-lacuna">Nada aqui foi validado pela Defesa Civil. Em emergência real, siga a orientação dela e a sirene.</p><p class="mf">Mancha de inundação do PAEBM, publicada pela empresa; altura medida por nós na grade de elevação</p><a class="mv" href="mapa.html">Ver no app &rarr;</a></article></div>
 
 <h2>O app, em tr&ecirc;s telas</h2>
 <p class="intro">Uma mostra <b>onde</b>, outra mostra <b>o que fazer</b>,

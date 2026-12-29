@@ -30,6 +30,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 
 from nome import APP, AVISO
+import manuais as MAN
 RAIZ = os.path.dirname(AQUI)
 SITE = os.path.join(RAIZ, "site")
 
@@ -166,6 +167,7 @@ def monta():
         "afirmacoes": mil(n["afirmacoes"]),
         "lacunas": mil(n["lacunas"]),
         "idiomas": n["idiomas"],
+        "manuais": manuais_html(MAN.monta()),
         "trio": trio_html(TRIO),
         "rolo": rolo_html(ROLO),
         "cartas": cartas,
@@ -179,6 +181,63 @@ def monta():
         "testes": p["testes"]["arquivos"],
         "gerado": p["gerado_em"],
     }
+
+
+def manuais_html(ms):
+    """Os cartões de "se você for...", um por situação.
+
+    O ícone é o SVG de bichos.js, inserido aqui e não por JavaScript:
+    esta seção é a primeira coisa abaixo da capa, e um ícone que
+    aparece depois do script carregar pisca na cara de quem chega.
+    """
+    import subprocess
+    icones = json.loads(subprocess.run(
+        ["/opt/node22/bin/node", "-e",
+         "global.window={};require(process.argv[1]);"
+         "console.log(JSON.stringify(global.window.BICHOS_ICONES))",
+         os.path.join(SITE, "maquete", "dados", "bichos.js")],
+        capture_output=True, text=True, check=True).stdout)
+
+    saida = []
+    for m in ms:
+        passos = "".join(
+            '<li><b>%s</b><span>%s</span></li>' % (a, b) for a, b in m["passos"])
+        numero = ""
+        if m.get("numero_diz_de"):
+            # A frase veio do banco e já começa com o número ("4 m
+            # acima do terreno..."): repetir o número antes dela
+            # imprimia "4 4 m acima do terreno".
+            numero = '<p class="mn so">%s</p>' % m["numero_diz"]
+        elif m.get("numero") is not None:
+            numero = ('<p class="mn"><b>%s</b> %s</p>'
+                      % (m["numero"], m["numero_diz"] or ""))
+        apoio = ""
+        if m.get("apoio") is not None:
+            apoio = ('<p class="ma"><b>%s</b> %s</p>'
+                     % (m["apoio"], m["apoio_diz"] or ""))
+        nunca = ""
+        if m.get("nunca"):
+            nunca = ('<p class="mx"><b>NUNCA</b> %s</p>' % m["nunca"])
+        lacuna = ""
+        if m.get("lacuna"):
+            lacuna = ('<p class="man-lacuna">%s</p>' % m["lacuna"])
+        rodape = ""
+        if m.get("rodape"):
+            rodape = ('<p class="mr">%s</p>' % m["rodape"])
+        saida.append(
+            '<article class="man %(cor)s">'
+            '<header><div class="mi"><svg viewBox="0 0 24 24">%(icone)s</svg></div>'
+            '<div><p class="mq">%(quando)s</p><h3>%(titulo)s</h3>'
+            '<p class="mo">%(onde)s</p></div></header>'
+            '%(numero)s%(apoio)s<ol>%(passos)s</ol>%(nunca)s%(lacuna)s'
+            '<p class="mf">%(fonte)s</p>%(rodape)s'
+            '<a class="mv" href="%(leva_a)s">Ver no app &rarr;</a></article>'
+            % {"cor": m["cor"], "icone": icones[m["icone"]],
+               "quando": m["quando"], "titulo": m["titulo"], "onde": m["onde"],
+               "numero": numero, "apoio": apoio, "passos": passos,
+               "nunca": nunca, "lacuna": lacuna, "fonte": m["fonte"],
+               "rodape": rodape, "leva_a": m["leva_a"]})
+    return "\n".join(saida)
 
 
 TEMPLATE = """<!DOCTYPE html>
@@ -232,6 +291,87 @@ TEMPLATE = """<!DOCTYPE html>
   .capa .demo{max-width:330px;margin:0 auto}
 }
 
+/* "SE VOCÊ FOR..." -- os manuais de situação.
+ *
+ * Quatro cartões: praia, trilha, picada, sirene. Situação, símbolo,
+ * e o que fazer em quatro passos. Vêm logo depois da capa, antes de
+ * qualquer explicação do produto: quem chega vê primeiro o que o app
+ * faz por ela, e só depois o que o app é.
+ *
+ * A cor é a do ASSUNTO, e as duas que carregam significado no
+ * produto inteiro continuam carregando aqui: azul é mar e lacuna,
+ * vermelho é emergência e só ela. Âmbar é o resto.
+ */
+/* Duas colunas, não auto-fit: são QUATRO cartões, e auto-fit punha
+   três numa linha e um sozinho embaixo. Quatro em 2x2 lê como
+   conjunto; 3+1 lê como sobra. */
+.mans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 34px}
+@media (max-width:760px){ .mans{grid-template-columns:1fr} }
+.man{background:#fff;border:3px solid var(--linha);border-radius:24px;
+  padding:17px 18px 15px;display:flex;flex-direction:column}
+.man header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.man .mi{flex:0 0 auto;width:50px;height:50px;border-radius:16px;padding:10px}
+.man .mi svg{width:100%%;height:100%%;display:block}
+.man .mq{font-size:11px;font-weight:900;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--tinta3)}
+.man h3{font-size:19px;font-weight:900;line-height:1.1;margin-top:2px;
+  letter-spacing:-.02em}
+.man .mo{font-size:12.5px;font-weight:700;color:var(--tinta2);margin-top:3px}
+
+.man .mn,.man .ma{font-size:13px;font-weight:700;color:var(--tinta2);
+  line-height:1.3;margin-bottom:7px}
+.man .mn b,.man .ma b{font-family:var(--display);font-size:22px;
+  font-weight:900;margin-right:3px}
+/* A frase que já traz o número dentro: o destaque vai nela inteira. */
+.man .mn.so{font-size:13.5px;font-weight:800;color:var(--tinta)}
+.man .ma b{font-size:17px}
+
+.man ol{list-style:none;counter-reset:p;margin:6px 0 2px}
+.man ol li{counter-increment:p;position:relative;padding-left:30px;
+  margin-bottom:9px}
+.man ol li::before{content:counter(p);position:absolute;left:0;top:1px;
+  width:21px;height:21px;border-radius:50%%;font-size:12px;font-weight:900;
+  display:grid;place-items:center}
+.man ol li b{display:block;font-size:14.5px;font-weight:900;line-height:1.2}
+.man ol li span{display:block;font-size:12.5px;font-weight:650;
+  color:var(--tinta2);line-height:1.28;margin-top:1px}
+
+/* O NUNCA é o único bloco vermelho da seção, e é vermelho porque é a
+   lista do que mata -- não por ênfase. */
+.man .mx{background:#FEE2E2;border-radius:14px;padding:9px 12px;
+  margin-top:4px;font-size:13px;font-weight:750;color:#991B1B;
+  line-height:1.3}
+.man .mx b{font-weight:900;letter-spacing:.08em;margin-right:4px}
+/* A lacuna é azul, como em todo o resto do produto. Não reusa o
+   componente .lacuna de app.css, que é uma caixa com ícone e largura
+   própria: aqui é um parágrafo dentro do cartão. */
+.man .man-lacuna{background:#E0F2FE;border-radius:14px;padding:9px 12px;
+  margin-top:7px;font-size:12.5px;font-weight:700;color:#075985;
+  line-height:1.3}
+.man .mf{font-size:11px;font-weight:700;color:var(--tinta3);
+  line-height:1.3;margin-top:11px}
+.man .mr{font-size:11.5px;font-weight:900;color:#9A4607;margin-top:6px;
+  line-height:1.3}
+.man .mv{margin-top:auto;padding-top:12px;font-size:13.5px;font-weight:900;
+  text-decoration:none}
+
+.man.frio{border-color:#BAE0FB}
+.man.frio .mi{background:#1B5FAC}
+.man.frio ol li::before{background:#DCEEFC;color:#0B3E73}
+.man.frio .mv{color:#1B5FAC}
+.man.marca{border-color:#FCD34D}
+.man.marca .mi{background:var(--marca)}
+.man.marca ol li::before{background:var(--marca-fundo);color:#78350F}
+.man.marca .mv{color:var(--marca-esc)}
+.man.aviso{border-color:#FDBA74}
+.man.aviso .mi{background:#9A4607}
+.man.aviso ol li::before{background:#FFEDD5;color:#8A2E10}
+.man.aviso .mv{color:#9A4607}
+.man.perigo{border-color:#FCA5A5}
+.man.perigo .mi{background:#B91C1C}
+.man.perigo ol li::before{background:#FEE2E2;color:#991B1B}
+.man.perigo .mv{color:#B91C1C}
+
 .agora{background:#FEE2E2;border-radius:20px;padding:14px 18px;
   margin-bottom:30px;max-width:640px}
 .agora b{font-size:11px;font-weight:900;letter-spacing:.18em;color:#991B1B}
@@ -275,6 +415,12 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 %(aviso)s
+
+<h2>Se voc&ecirc; for&hellip;</h2>
+<p class="intro">Cada situa&ccedil;&atilde;o com o que fazer nela, em quatro
+  passos. <b>Nenhum passo &eacute; inven&ccedil;&atilde;o nossa</b> &mdash;
+  cada cart&atilde;o diz de onde vem.</p>
+<div class="mans">%(manuais)s</div>
 
 <h2>O app, em tr&ecirc;s telas</h2>
 <p class="intro">Uma mostra <b>onde</b>, outra mostra <b>o que fazer</b>,

@@ -1080,3 +1080,106 @@ O último é o que mais importa e o menos óbvio: a capa, ao tocar
 aquela sequência, está afirmando que é assim que se usa o produto.
 Começar pelo mapa e terminar na busca seria uma afirmação diferente,
 e falsa.
+
+---
+
+## O papagaio-do-mar, quinta tentativa
+
+*"arruma o papagaio do mar"*. A quarta ainda estava errada.
+
+**As quatro anteriores erraram a mesma coisa de quatro jeitos.** Todas
+trataram o bico como algo que **pende** da cara:
+
+| | o que saiu |
+|---|---|
+| 1ª | idêntica ao pinguim de Ushuaia |
+| 2ª | bico com metade da cara: máscara cirúrgica |
+| 3ª | base reta e faixas horizontais: copo |
+| 4ª | babador laranja pendurado abaixo do queixo, olhos boiando acima |
+
+A frase que resolveu o bicho: **o bico do puffin não pende — ele é
+parte da cara.** Nasce no meio dela, na altura dos olhos, e termina na
+linha do queixo, *dentro* do contorno da cabeça. Quatro versões ruins
+são a prova de que isso não era óbvio.
+
+E uma armadilha no caminho: na rodada em que o bico finalmente ficou
+certo, **a cara sumiu**. A base larga virou uma sobrancelha cinza que
+engolia os olhos. A medida é 13,6 de base contra 38 de cara — mais
+que isso e o bicho perde o rosto.
+
+Testada também a marca cinza que o puffin real tem atrás do olho: num
+desenho chapado ela lê como lágrima. Fora.
+
+**O método foi fotografar.** Cada rodada saiu lado a lado com o
+pinguim de Ushuaia e com a versão anterior, em três tamanhos: 180 px,
+46 px e 30 px. Um bicho que só funciona grande não serve — ele vive
+num selo.
+
+---
+
+## "Se você for…" — os manuais na porta de entrada
+
+Pedido, verbatim:
+
+> *"seria bom bem na pagina principal ter as principais ideias tipo, a
+> praia com simbolo de tubarao PERIGO, trilha COBRA, caso seja picado
+> faça isso isso isso, se for na trilha vai de calça grossa, etc"*
+
+O formato que ele descreve é **situação → símbolo → o que fazer**. Não
+é uma lista de riscos: é uma lista de **respostas**, cada uma presa a
+uma situação em que a pessoa se reconhece. E a seção vem logo depois
+da capa, antes de qualquer explicação do produto — quem chega vê
+primeiro o que o app faz por ela, e só depois o que o app é.
+
+| situação | símbolo | o que diz |
+|---|---|---|
+| Se você for à praia | barbatana na água | 25 incidentes desde 1992 · 12 anos seguidos sem |
+| Se você for à trilha | bota | 357 m de subida · calça comprida e grossa, bota de cano alto |
+| Se você for picado | cobra | os quatro passos, e o **NUNCA** |
+| Se a sirene tocar | sirene | 4 m acima da mancha · suba a pé, não pegue o carro |
+
+### Os manuais são dado, não texto
+
+`dados/manuais.py` guarda os quatro, e **barra** o que as regras da
+casa não deixam passar antes de virar HTML — não é teste, é a porta:
+
+- **nenhum passo é invenção nossa**: cada manual carrega `fonte`, e a
+  conduta de saúde sai do Ministério da Saúde;
+- **o manual de saúde leva o rodapé do 192**, verificado no código;
+- **a palavra "seguro" não aparece** sobre lugar nenhum;
+- **o número vem do banco**: `numero_de` nomeia a chave em
+  `telas.json`, resolvida na geração. Se a chave sumir, o site não é
+  gerado — em vez de mostrar um buraco.
+
+Três chaves que inventei de cabeça não existiam (`barragem.acima_m`
+entre elas) e o gerador parou em cada uma. É o comportamento certo.
+
+### O que a própria porta pegou
+
+A checagem da palavra "seguro" reprovou **"por questões de
+segurança"** — que é citação literal da regra do parque e não afirma
+coisa alguma sobre o lugar. A primeira versão procurava a sequência
+de letras; agora procura a palavra inteira (`\bsegur[oa]s?\b`).
+
+Um teste que reprova a fonte oficial é um teste que vai ser desligado.
+
+### A barbatana, não o tubarão
+
+Desenhadas três versões do bicho inteiro, e as três saíram peixe
+genérico: num quadrado de 24 o corpo some e sobra um golfinho.
+
+A dorsal rompendo a água lê na hora, até a 40 px — e diz a coisa
+certa. **O app não mostra o animal, mostra a presença dele.** É um
+aviso, não uma ilustração.
+
+### O que cada cartão admite não saber
+
+Dois dos quatro trazem lacuna, no mesmo tamanho do resto:
+
+- praia: *"Ninguém publica a contagem por horário do dia. Temos o ano
+  e a atividade, não a hora."*
+- trilha: *"Ninguém publica quais serpentes ocorrem nesta trilha. Não
+  vamos inventar a lista."*
+
+E o da barragem traz o aviso que nunca se encurta: *"Nada aqui foi
+validado pela Defesa Civil."*

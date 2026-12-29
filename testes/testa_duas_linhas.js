@@ -27,6 +27,12 @@
  * procedência), .pe e .rodape (o aviso legal), .oficial (a citação),
  * figcaption, as telas do app e as páginas de impressão.
  *
+ * E .man-lacuna, a lacuna declarada nos cartões "se você for..." da
+ * porta: é a mesma coisa que .lacuna, num lugar diferente. "Ninguém
+ * publica a contagem por horário do dia" é a afirmação que o produto
+ * vende, não a explicação dele -- encurtá-la para caber numa regra de
+ * diagramação seria jogar fora o diferencial para salvar a embalagem.
+ *
  * E .aviso-validacao, que diz que nada ali foi validado pela Defesa
  * Civil e manda seguir a sirene: o código que o escreve tem um
  * comentário dizendo "nao corta nunca", e está certo. Um aviso de
@@ -133,7 +139,7 @@ const MINIMO = 60;    /* caracteres: abaixo disso não é "texto corrido" */
                       -- ali o texto é o conteúdo que o usuário do app
                       foi buscar, e já passou pelo desenho da tela */
                    ".frase, .fo, .pe, .capa-sub, .cartao, " +
-                   ".celular, .tela, .lista, .lacuna, .aviso-validacao");
+                   ".celular, .tela, .lista, .lacuna, .man-lacuna, .aviso-validacao");
       const achados = [];
       for (const el of document.querySelectorAll("p, li, blockquote")) {
         if (fora(el)) continue;

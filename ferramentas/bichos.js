@@ -397,47 +397,60 @@ function quati() {
 
 /* PAPAGAIO-DO-MAR -- Reykjavík, Islândia. Puffin.
  *
- * Quatro tentativas. A primeira saiu idêntica ao pinguim de Ushuaia. A
- * segunda deu ao bico metade da cara e virou máscara. A terceira foi
- * publicada e o dono do projeto disse "tá estranho" -- estava: o bico
- * era um remendo colorido colado sob os olhos, com uma diagonal
- * vermelha atravessando.
+ * Quinta tentativa, e a primeira que é um papagaio-do-mar.
  *
- * O BICO É O BICHO. Sem ele certo, isto é um pinguim pintado. Quatro
- * coisas o definem, e cada uma delas eu errei uma vez:
+ * As quatro anteriores erraram a MESMA coisa de quatro jeitos: todas
+ * trataram o bico como algo que PENDE da cara. Saiu máscara
+ * cirúrgica, saiu cenoura, saiu copo, e na quarta saiu um babador
+ * laranja pendurado abaixo do queixo, com os olhos boiando acima dele.
  *
- *   alto, não largo   desce até o peito; 21 de largura contra 44 de
- *                     rosto. Largo demais lê como máscara.
- *   anéis curvos      acompanham a curva do bico. Faixas retas e
- *                     horizontais fazem o conjunto ler como copo.
- *   laranja domina    o cinza é só onde encosta na cara, um quarto.
- *   ponta redonda     não é agulha nem quadrado. */
+ * O bico do puffin não pende. Ele é PARTE DA CARA: nasce no meio
+ * dela, na altura dos olhos, e termina na linha do queixo, dentro do
+ * contorno da cabeça. Essa é a frase que resolveu o bicho, e as
+ * quatro versões ruins são a prova de que ela não era óbvia.
+ *
+ * O que o faz ler como puffin, e não como pinguim pintado:
+ *
+ *   triangular, de ponta-cabeça   largo em cima, afinando para baixo,
+ *                                 com a ponta arredondada
+ *   três faixas                   cinza onde encosta na cara, amarelo
+ *                                 no meio, laranja na ponta
+ *   base estreita                 13,6 de largura contra 38 de cara.
+ *                                 Mais que isso vira sobrancelha e
+ *                                 engole os olhos -- foi o erro da
+ *                                 rodada em que o bico finalmente
+ *                                 ficou certo e a cara sumiu
+ *   olhos de fora do bico         pequenos, escuros, nos cantos
+ *
+ * Testada uma marca cinza atrás do olho, que o bicho real tem: num
+ * desenho chapado ela lê como lágrima. Fora.
+ */
 function puffin() {
   const bico = `
-    <path d="M39.4 47 Q50 44 60.6 47 Q59.8 60 55.6 69
-             Q52.9 73.6 50 74.6 Q47.1 73.6 44.4 69
-             Q40.2 60 39.4 47 Z" fill="#EF6C14"/>
-    <path d="M39.4 47 Q50 44 60.6 47 L60.3 52.3 Q50 49.6 39.7 52.3 Z"
-      fill="#7C8899"/>
-    <path d="M39.7 52.3 Q50 49.6 60.3 52.3 L60 55.8 Q50 53.3 40 55.8 Z"
-      fill="#FBBF24"/>
-    <path d="M44.6 68 Q50 70.4 55.4 68" stroke="#D1560B" stroke-width="1.6"
-      fill="none" stroke-linecap="round" opacity=".55"/>`;
+    <path d="M43.2 30 Q50 27.4 56.8 30 Q59 40.5 55.4 48
+             Q50 52.4 44.6 48 Q41 40.5 43.2 30 Z" fill="#EE6A12"/>
+    <path d="M43.2 30 Q50 27.4 56.8 30 L57.3 35.5
+             Q50 32.7 42.7 35.5 Z" fill="#8C97A6"/>
+    <path d="M42.7 35.5 Q50 32.7 57.3 35.5 L57.8 40.5
+             Q50 37.5 42.2 40.5 Z" fill="#FBBF24"/>
+    <path d="M45.6 46.8 Q50 49.2 54.4 46.8" stroke="#C2560C"
+      stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".5"/>`;
   return svg(`
-    <ellipse cx="50" cy="77" rx="21" ry="20" fill="#23262E"/>
-    <ellipse cx="50" cy="80" rx="13.5" ry="15" fill="#FFFCF5"/>
-    <ellipse cx="26.5" cy="75" rx="6" ry="12.5" fill="#23262E"
-      transform="rotate(14 26.5 75)"/>
-    <ellipse cx="73.5" cy="75" rx="6" ry="12.5" fill="#23262E"
-      transform="rotate(-14 73.5 75)"/>
-    <ellipse cx="38" cy="96" rx="9.5" ry="4.4" fill="#F2731A"/>
-    <ellipse cx="62" cy="96" rx="9.5" ry="4.4" fill="#F2731A"/>
-    <ellipse cx="50" cy="38" rx="26" ry="25" fill="#23262E"/>
-    <path d="M50 17.5 Q29.5 18.5 28 38 Q28 51 50 53
-             Q72 51 72 38 Q70.5 18.5 50 17.5 Z" fill="#EFEDE6"/>
-    ${olho(39, 33, 4.8)}${olho(61, 33, 4.8)}
+    <ellipse cx="38" cy="95" rx="9" ry="4.2" fill="#F2731A"/>
+    <ellipse cx="62" cy="95" rx="9" ry="4.2" fill="#F2731A"/>
+    <ellipse cx="50" cy="73" rx="22" ry="21" fill="#23262E"/>
+    <ellipse cx="50" cy="77" rx="13" ry="15" fill="#FFFCF5"/>
+    <ellipse cx="27" cy="71" rx="5.5" ry="12" fill="#23262E"
+      transform="rotate(13 27 71)"/>
+    <ellipse cx="73" cy="71" rx="5.5" ry="12" fill="#23262E"
+      transform="rotate(-13 73 71)"/>
+    <ellipse cx="50" cy="37" rx="25" ry="24" fill="#23262E"/>
+    <path d="M50 19 Q32 20 31 37 Q31 49 50 51 Q69 49 69 37
+             Q68 20 50 19 Z" fill="#EFEDE6"/>
+    ${olho(38.2, 29.5, 3.6)}${olho(61.8, 29.5, 3.6)}
     ${bico}`);
 }
+
 
 /* BOTO-COR-DE-ROSA -- Manaus, Amazonas.
  *
@@ -527,6 +540,37 @@ module.exports = {
  * São desenhados brancos, para irem sobre o quadrado colorido do cartão.
  */
 const ICONES = {
+  /* A BARBATANA NA ÁGUA, não o tubarão.
+     Desenhadas três versões do bicho inteiro e todas saíram peixe
+     genérico: num quadrado de 24 o corpo some e sobra um golfinho. A
+     dorsal rompendo a água lê na hora, até a 40 px -- e diz a coisa
+     certa: o app não mostra o animal, mostra a PRESENÇA dele. É um
+     aviso, não uma ilustração. */
+  tubarao: `<path d="M12.4 3.2 Q13 2.3 13.5 3.3 L18.8 13.4
+    Q19.1 14 18.4 14 H7.2 Q6.5 14 7 13.4 Z" fill="#fff"/>
+    <path d="M2 17.4 Q5 15.2 8 17.4 T14 17.4 Q17 19.6 20 17.4 T22.4 17"
+      stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    <path d="M2 21 Q5 18.8 8 21 T14 21 Q17 23.2 20 21" stroke="#fff"
+      stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".55"/>`,
+  /* cobra em ziguezague: três curvas e a cabeça com a língua. O corpo
+     reto lia como corda. */
+  cobra: `<path d="M18.6 4.6 Q21.6 4.6 21.6 7.2 Q21.6 9.6 18.8 9.6
+    L9.2 9.6 Q6.6 9.6 6.6 11.9 Q6.6 14.2 9.2 14.2 L16.6 14.2
+    Q19.3 14.2 19.3 16.5 Q19.3 18.8 16.6 18.8 L4.4 18.8"
+    stroke="#fff" stroke-width="3.1" fill="none" stroke-linecap="round"
+    stroke-linejoin="round"/>
+    <circle cx="19.1" cy="6.1" r="1.05" fill="#0F172A" opacity=".8"/>
+    <path d="M4.4 18.8 L1.6 17.5 M4.4 18.8 L1.6 20.1" stroke="#fff"
+      stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="12.4" cy="9.6" r=".85" fill="#0F172A" opacity=".28"/>
+    <circle cx="15.6" cy="14.2" r=".85" fill="#0F172A" opacity=".28"/>`,
+  sirene: `<path d="M12 2.6 Q6.6 2.6 6.6 8.6 V14.4 H17.4 V8.6
+    Q17.4 2.6 12 2.6 Z" fill="#fff"/>
+    <rect x="4.6" y="14.6" width="14.8" height="3.1" rx="1.5" fill="#fff"/>
+    <path d="M12 2.6 V.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M3.2 7.4 L1 6.2 M3 11.6 L.7 12 M20.8 7.4 L23 6.2 M21 11.6 L23.3 12"
+      stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>
+    <rect x="7.4" y="19" width="9.2" height="2.6" rx="1.3" fill="#fff" opacity=".55"/>`,
   /* casaco com GOLA e mangas separadas do corpo: sem a gola, a primeira
      versão saiu igual a uma camiseta */
   casaco: `<path d="M9 3 L12 6.5 L15 3 L19.5 4.8 Q21 5.5 21.3 7 L22 11.5

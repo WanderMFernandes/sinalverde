@@ -627,22 +627,22 @@ const ICONES = {
     <rect x="3.9" y="17.6" width="18.5" height="2.7" rx="1.2" fill="#fff"/>
     <path d="M5.1 20.3h2.1v1.9H5.1z M8.4 20.3h2.1v1.9H8.4z
       M11.7 20.3h2.1v1.9h-2.1z M15 20.3h2.1v1.9H15z
-      M18.3 20.3h2.1v1.9h-2.1z" fill="#fff"/>
-    <path d="M7.6 7.2 12.2 9.4 M7.6 9.8 12.2 12 M7.6 12.4 12.2 14.6"
-      stroke="#0F172A" stroke-width="1.05" opacity=".24"
-      stroke-linecap="round"/>
-    <path d="M12.2 7.2 7.6 9.4 M12.2 9.8 7.6 12 M12.2 12.4 7.6 14.6"
-      stroke="#0F172A" stroke-width="1.05" opacity=".24"
-      stroke-linecap="round"/>`,
+      M18.3 20.3h2.1v1.9h-2.1z" fill="#fff"/>`,
   /* A BOTA, refeita.
      A antiga era um cano reto com uma sola lisa: lia como galocha, e
      galocha é o contrário do que o manual manda calçar. Três coisas
      fazem a bota de TRILHA, e nenhuma é o cano:
        os TACOS na sola -- é a assinatura, e é o que agarra;
        a GOLA acolchoada no topo, que a galocha não tem;
-       os CADARÇOS em X, que dizem "aperta no tornozelo".
+       (os cadarços em X eu tirei: ver abaixo).
      Os tacos são cinco dentes de 2,1 de largura: menos que isso
-     vira serrilha, mais vira pente. */
+     vira serrilha, mais vira pente.
+
+     E teve cadarço em X, que parecia boa ideia desenhada grande. A
+     16px ele vira uma MANCHA RISCADA no meio do cano -- e dentro do
+     pin, a 24px, vira sujeira cinza. Comparei as duas lado a lado no
+     tamanho de uso e não houve dúvida. A bota sem cadarço lê como
+     bota; com, lê como borrão. */
   lupa: `<circle cx="10.5" cy="10.5" r="7" stroke="#fff" stroke-width="2.4" fill="none"/>
     <path d="M15.8 15.8 L21 21" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
     <path d="M8.6 8.4 Q8.6 6.6 10.5 6.6 Q12.4 6.6 12.4 8.3 Q12.4 9.6 10.5 10.3 V11.4"

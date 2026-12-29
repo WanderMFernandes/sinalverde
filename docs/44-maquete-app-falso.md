@@ -1548,3 +1548,33 @@ mancha tinha ido toda para a direita.
 `maquete_geo.py` grava as cenas, `minimapa.py` só calcula e imprime,
 e **quem grava os `.svg` é `porta.py`**. Rodar os dois primeiros e
 conferir a tela mostra o desenho anterior.
+
+### O nome do arquivo carrega o conteúdo
+
+> "meu n atualizou ainda ta cortando"
+
+E não estava: o desenho novo já estava publicado. **O navegador dele
+é que continuava servindo o de ontem**, porque o endereço não tinha
+mudado. Um arquivo que muda de desenho e não muda de nome fica velho
+na máquina de quem já visitou — e ninguém fora daqui sabe apertar
+recarregar-forçado para ver o conserto.
+
+Agora os cinco SVG levam seis dígitos do resumo do conteúdo no nome
+(`praia.3b81c3.svg`): o endereço muda quando o desenho muda, e só
+então.
+
+Também caiu uma regra que eu tinha deixado para trás: `.mm
+img{height:150px}` dentro da media query do telefone. `height` mata o
+`aspect-ratio`, e o `object-fit` voltava a cortar o pin abaixo de
+760px — exatamente onde a maioria vai ver. Corte medido depois, a
+390, 768, 1100 e 1440: **zero em todas**.
+
+### A bota, terceira versão
+
+> "o simbolo da bota ta esquisita"
+
+Os cadarços em X. Pareciam boa ideia desenhados grandes; a 16px
+viram uma **mancha riscada** no meio do cano, e dentro do pin, a
+24px, viram sujeira cinza. Comparei as duas lado a lado no tamanho de
+uso e não houve dúvida: a bota sem cadarço lê como bota, com cadarço
+lê como borrão. O que diz "trilha" continua sendo a sola com tacos.

@@ -342,12 +342,16 @@ def textura():
     svg = MM.textura_capa()
     if not svg:
         return ""
-    caminho = os.path.join(SITE, "mapas", "capa-textura.svg")
+    # o mesmo nome-por-conteúdo dos minimapas: ver manuais_html()
+    import hashlib
+    arq = "capa-textura.%s.svg" % hashlib.sha1(
+        svg.encode("utf-8")).hexdigest()[:6]
+    caminho = os.path.join(SITE, "mapas", arq)
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     with io.open(caminho, "w", encoding="utf-8") as f:
         f.write(svg)
-    return ('<img class="capa-tex" src="mapas/capa-textura.svg" alt=""'
-            ' aria-hidden="true" loading="lazy" decoding="async">')
+    return ('<img class="capa-tex" src="mapas/%s" alt=""'
+            ' aria-hidden="true" loading="lazy" decoding="async">' % arq)
 
 
 def trilha_html():
@@ -420,8 +424,23 @@ def manuais_html(ms):
                                       _so_dentro(icones[m["icone"]]),
                                       m["cor"], m.get("mapa_diz") or "")
         if svg:
-            nome = "mapas/%s.svg" % m["mapa"]
-            caminho = os.path.join(SITE, "mapas", m["mapa"] + ".svg")
+            # O NOME CARREGA O CONTEÚDO.
+            #
+            # "meu n atualizou ainda ta cortando" -- e não estava: o
+            # desenho novo já estava publicado. O navegador dele é
+            # que continuava servindo o de ontem, porque o endereço
+            # não tinha mudado. Um arquivo que muda de desenho e não
+            # muda de nome é um arquivo que fica velho na máquina de
+            # quem já visitou, e ninguém fora daqui sabe apertar
+            # recarregar-forçado para ver o conserto.
+            #
+            # Com seis dígitos do resumo do conteúdo no nome, o
+            # endereço muda quando o desenho muda, e só então.
+            import hashlib
+            marca = hashlib.sha1(svg.encode("utf-8")).hexdigest()[:6]
+            arq = "%s.%s.svg" % (m["mapa"], marca)
+            nome = "mapas/" + arq
+            caminho = os.path.join(SITE, "mapas", arq)
             os.makedirs(os.path.dirname(caminho), exist_ok=True)
             with io.open(caminho, "w", encoding="utf-8") as f:
                 f.write(svg)
@@ -613,8 +632,9 @@ TEMPLATE = """<!DOCTYPE html>
 .mans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 34px}
 @media (max-width:760px){
   .mans{grid-template-columns:1fr}
+  /* o mapa NÃO ganha altura fixa aqui: height mata o aspect-ratio
+     e o object-fit volta a cortar o pin. Ver ONDE em minimapa.py. */
   .man .mi{width:54px;height:54px;border-radius:16px;padding:9px}
-  .mm img{height:150px}
 }
 .man{background:#fff;border:3px solid var(--linha);border-radius:24px;
   padding:17px 18px 15px;display:flex;flex-direction:column}

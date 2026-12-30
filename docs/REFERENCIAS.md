@@ -298,6 +298,11 @@ Itens que não foram confirmados e que alguém do time precisa fechar:
     localizada. Possivelmente não existe.
 20. **Normais climatológicas do INMET** — não localizada API oficial; só planilha,
     shapefile e um pacote de R de terceiros.
+21. **Jetstream / AT Protocol (Bluesky)** — <https://bsky.network/docs/jetstream/>
+    Firehose público em JSON por WebSocket, sem chave. Tecnicamente aberto e
+    funcional; **reprovado como fonte** por densidade: 21 mil posts/h em português
+    e zero cruzamento lugar+risco em 90 s. A busca no acervo exige login (403).
+    Medição e veredito em [46 · Bluesky / Jetstream](46-escuta-bluesky-jetstream.md).
 
 ---
 

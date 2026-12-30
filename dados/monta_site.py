@@ -37,6 +37,7 @@ ABAS = [
     ("mapa.html", "O mapa de verdade"),
     ("ficha.html", "A ficha"),
     ("lacunas.html", "O que falta"),
+    ("plano.html", "O plano"),
     ("escuta.html", "O que perguntam"),
     ("relatorio.html", "O relatório"),
     ("maquete/referencia.html", "Como é feito"),

@@ -84,7 +84,7 @@ function esperaSubir(base, ate) {
    sinal-verde-offline.html fica fora porque é a folha para imprimir. */
 const PAGINAS = [
   "index.html", "lacunas.html", "escuta.html", "relatorio.html",
-  "decisoes.html", "pauta.html", "marca.html", "mapa.html",
+  "decisoes.html", "plano.html", "pauta.html", "marca.html", "mapa.html",
   "apresentacao.html", "relatorio-pago.html",
   "maquete/index.html", "maquete/redesenho.html", "maquete/mapas.html",
   "maquete/manuais.html", "maquete/fluxo.html", "maquete/dados.html",

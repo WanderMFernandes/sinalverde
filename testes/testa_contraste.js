@@ -33,7 +33,7 @@ const { chromium } = require("/opt/node-tools/node_modules/playwright-core");
 const RAIZ = "file://" + path.join(__dirname, "..", "site") + "/";
 const PAGINAS = [
   "index.html", "ficha.html", "mapa.html", "lacunas.html", "escuta.html",
-  "decisoes.html", "marca.html", "pauta.html", "apresentacao.html",
+  "decisoes.html", "plano.html", "marca.html", "pauta.html", "apresentacao.html",
   "relatorio.html", "relatorio-pago.html", "aula/esquistossomose.html",
   "maquete/index.html", "maquete/fluxo.html", "maquete/dados.html",
   "maquete/mapas.html", "maquete/manuais.html", "maquete/referencia.html",

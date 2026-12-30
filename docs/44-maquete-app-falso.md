@@ -1578,3 +1578,38 @@ viram uma **mancha riscada** no meio do cano, e dentro do pin, a
 24px, viram sujeira cinza. Comparei as duas lado a lado no tamanho de
 uso e não houve dúvida: a bota sem cadarço lê como bota, com cadarço
 lê como borrão. O que diz "trilha" continua sendo a sola com tacos.
+
+## O plano do MVP, e o erro de fato que valia corrigir cedo
+
+> "o objetivo da reuniao é ter o plano pra começar a montar nosso MVP
+> […] Site funcional como app + app pra celular baixavel pelo site pra
+> android e ios / site e app ter varias linguas"
+
+A direção está quase toda certa, e tem **um erro de fato**: *baixável
+pelo site* **não existe no iPhone**. A Apple não permite instalar fora
+da App Store (salvo marketplaces alternativos na UE, que exigem
+entidade lá). No Android dá, por APK, mas o aparelho mostra "fonte
+desconhecida" — e espanta exatamente o usuário leigo que queremos.
+
+O que ele descreveu tem nome e funciona nos dois: **PWA**. Vira ícone
+na tela, abre sem barra de navegador, roda sem internet e recebe push
+(iOS 16.4+). Ou seja: a direção se cumpre, pelo caminho que existe — e
+o mesmo código vira app de loja depois, sem reescrever.
+
+**A trava que não se negocia.** O push liberado pelo iOS é tentador, e
+barragem é o primeiro lugar onde alguém vai querer usá-lo. Não vai: o
+docs/41 proíbe alerta de evacuação próprio. Push só repassa o INMET,
+dito como dele. A página diz isso em vermelho, no meio do plano.
+
+A conta está inteira, com a data em que cada preço foi lido na fonte —
+e com o achado que muda a parte cara: a Apple isenta instituição de
+ensino credenciada, **e nós somos UFOP**.
+
+### A página nova ficava fora dos testes
+
+`testa_duas_linhas`, `testa_contraste` e `testa_decisoes` têm a lista
+de páginas **escrita à mão**. Uma página nova não entra sozinha: ela
+nasce sem teste nenhum e ninguém percebe. Pus `plano.html` nas três, e
+o teste reprovou na hora — dois cartões medidos como texto corrido,
+porque o ícone era `grid` e a etiqueta `inline-block`, e o teste só
+desconta `block` e `flex`. Ajustei o CSS, não o teste.

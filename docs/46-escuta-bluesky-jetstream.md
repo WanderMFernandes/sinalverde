@@ -114,3 +114,68 @@ deu a pista foi justamente a que o veredito reprova.
 ```
 python3 -I dados/escuta_bluesky.py 60
 ```
+
+---
+
+## O que saiu disto: a seção "E como você fica sabendo?"
+
+Feita em 30/12/2026, em `dados/alerta_oficial.py` + `porta.py`.
+
+O `docs/41` proíbe o app de emitir alerta de evacuação próprio, e a
+proibição está certa. Mas ela deixava um buraco que ninguém tinha
+nomeado: **a pessoa fica sabendo que o canal oficial existe, e não
+fica sabendo como entrar nele.**
+
+### Os dois canais não são alternativas
+
+E a diferença entre eles é exatamente o assunto deste app:
+
+| | alcança | cadastro |
+|---|---|---|
+| **SMS 40199** | o CEP que você **cadastra** | sim, por SMS |
+| **Defesa Civil Alerta** | a célula de rede onde você **está** | nenhum |
+
+**Quem viaja está fora do CEP que cadastrou.** O segundo canal é o
+que cobre a viagem — e é o que quase ninguém conhece pelo nome.
+
+### O que foi publicado, e com que citação
+
+Da [Anatel](https://www.gov.br/anatel/pt-br/dados/utilidade-publica/alertas-de-desastres/defesa-civil-alerta):
+
+> *"exibe mensagens de texto em formato pop-up diretamente na tela do
+> celular, interrompendo o que estiver sendo acessado no momento. Os
+> alertas são enviados para celulares compatíveis, conectados às redes
+> 4G ou 5G, localizados em áreas com risco de desastres"*
+
+Do [Ministério da Integração](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/alertas-de-desastres):
+
+> *"Envie um SMS com seu CEP para o número 40199. Você receberá,
+> imediatamente, uma mensagem: Cadastro realizado com sucesso."*
+
+Mais os comandos `CONSULTAR`, `SAIR + CEP` e `AJUDA`, todos com a
+citação literal guardada ao lado em `alerta_oficial.py`.
+
+### O que NÃO foi publicado
+
+O post citava também WhatsApp e Telegram. **Nenhum dos dois apareceu
+nas páginas oficiais lidas** — então não publicamos o número, e a
+tela diz isso, em azul, que é a cor da lacuna. Post é pauta, não
+afirmação.
+
+### A trava nova
+
+`alerta_oficial.py` herda o `confere()` de `calor.py` — barra a
+palavra "seguro" e exige citação em cada item — e acrescenta uma
+que o projeto ainda não tinha:
+
+```python
+_PROMESSA = re.compile(r"\b(você (vai )?receberá|garantimos|"
+                       r"sempre (avisa|chega)|nunca falha|"
+                       r"nós avisamos|o app (te )?avisa)\b", re.I)
+```
+
+**O app não pode prometer que o aviso chega.** Ele pode não chegar:
+aparelho sem 4G, sem sinal, desligado. Prometer entrega é assumir
+responsabilidade que nem a operadora assume. E `confere()` também
+exige que a linha *"Quem avisa é a Defesa Civil, não este app"*
+continue no arquivo: tirá-la quebra o script.

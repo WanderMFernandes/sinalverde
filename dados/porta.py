@@ -30,6 +30,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 
 from nome import APP, AVISO
+import alerta_oficial as AO
 import manuais as MAN
 import calor as CAL
 import minimapa as MM
@@ -154,6 +155,8 @@ def monta():
         "idiomas": n["idiomas"],
         "manuais": manuais_html(MAN.monta()),
         "aviso": _aviso(hoje, _icones()),
+        "alerta": alerta_html(_icones()),
+        "nao_somos": AO.NAO_SOMOS,
         "provas": provas(t, _icones()),
         "trilha": trilha_html(),
         "textura": textura(),
@@ -335,6 +338,43 @@ def _aviso(hoje, icones):
            hoje.get("riscos", ""), quando(hoje.get("fim")),
            ", ".join(hoje.get("municipios") or []),
            prevs, CAL.LIGAR, CAL.FONTE))
+
+
+def alerta_html(icones):
+    """Como entrar na lista de alerta do governo.
+
+    O docs/41 proíbe o app de emitir alerta de evacuação próprio, e
+    está certo: barragem é sirene e Defesa Civil. Mas a proibição
+    deixava um buraco que ninguém tinha nomeado -- a pessoa fica
+    sabendo que o canal oficial existe, e não fica sabendo como
+    entrar nele.
+
+    Os dois canais não são alternativas, e a diferença é o assunto
+    deste app: o SMS vai para o CEP que você CADASTRA; o Defesa Civil
+    Alerta vai para a célula de rede onde você ESTÁ. Quem viaja está
+    fora do CEP que cadastrou -- o segundo é o que cobre a viagem, e
+    é o que quase ninguém conhece pelo nome.
+    """
+    cartoes = "".join(
+        '<li class="ao"><span class="ao-i">%s</span>'
+        '<div><span class="ao-q">%s</span><b>%s</b>'
+        '<p class="ao-d">%s</p>'
+        '<p class="ao-f">%s</p></div></li>'
+        % (icones[ic], _esc(etq), _esc(tit), _esc(det), _esc(orgao))
+        for ic, etq, tit, det, orgao, _ in AO.CANAIS)
+    cmds = "".join(
+        '<li><code>%s</code> <span>%s</span></li>'
+        % (_esc(nome), _esc(o_que)) for nome, o_que, _ in AO.COMANDOS)
+    return (
+        '<ul class="aos">%s</ul>'
+        '<div class="ao-mais"><div class="ao-cmd">'
+        '<p class="ao-ct">e depois, pelo mesmo SMS</p><ul>%s</ul></div>'
+        '<div class="ao-nums"><p><b>%s</b> %s</p>'
+        '<p><b>%s</b> %s</p></div></div>'
+        '<div class="lacuna"><span class="ic">%s</span>'
+        '<p>%s</p></div>'
+        % (cartoes, cmds, AO.ESCALA[0], _esc(AO.ESCALA[1]),
+           AO.DESDE[0], _esc(AO.DESDE[1]), icones["lupa"], AO.LACUNA))
 
 
 def textura():
@@ -843,6 +883,44 @@ TEMPLATE = """<!DOCTYPE html>
   gap:0;background:#FEE2E2;border-radius:20px;margin-bottom:30px;
   max-width:880px;overflow:hidden;align-items:stretch}
 .agora-av{padding:14px 18px;align-self:center}
+/* COMO ENTRAR NA LISTA DO GOVERNO.
+   Dois cartões lado a lado, porque os dois canais não são
+   alternativas: um cobre o CEP que a pessoa cadastra, o outro a
+   célula de rede onde ela está. Em coluna única isso lê como
+   "escolha um", que é a leitura errada. */
+.aos{list-style:none;padding:0;margin:0 0 11px;display:grid;gap:12px;
+  grid-template-columns:1fr 1fr}
+.ao{display:flex;gap:13px;background:#fff;border:3px solid var(--linha);
+  border-radius:22px;padding:16px 17px}
+.ao-i{flex:0 0 44px;height:44px;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;background:var(--base)}
+.ao .ao-i svg{width:24px!important;height:24px!important;display:block}
+.ao-q{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--marca-esc);margin-bottom:3px}
+.ao b{display:block;font-size:16.5px;line-height:1.2}
+.ao-d{margin:5px 0 0;font-size:13.5px;color:var(--tinta2)}
+.ao-f{margin:7px 0 0;font-size:11.5px;color:var(--tinta3);
+  padding-top:6px;border-top:1.5px dashed var(--linha)}
+.ao-mais{display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-bottom:11px}
+.ao-cmd{background:#fff;border:3px solid var(--linha);border-radius:20px;
+  padding:14px 16px}
+.ao-ct{margin:0 0 8px;font-size:10.5px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3)}
+.ao-cmd ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ao-cmd li{display:flex;gap:9px;align-items:baseline;font-size:13px}
+.ao-cmd code{flex:0 0 auto;font-size:12px;font-weight:800;
+  background:var(--marca-fundo);color:#7D5608;border-radius:7px;
+  padding:2px 7px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.ao-cmd span{color:var(--tinta2)}
+.ao-nums{background:var(--base);border-radius:20px;padding:15px 17px;
+  display:flex;flex-direction:column;justify-content:center;gap:9px}
+.ao-nums p{margin:0;font-size:13.5px;color:#C6CACF}
+.ao-nums b{display:block;font-size:25px;line-height:1.05;color:#FBBF24}
+.aos+.ao-mais+.lacuna p{margin:0}
+@media (max-width:620px){
+  .aos,.ao-mais{grid-template-columns:1fr}
+}
 .prev{background:#FFF8EC;padding:13px 17px;
   border-left:1px solid rgba(127,29,29,.14)}
 .prev-t{font-size:10.5px!important;font-weight:900!important;
@@ -947,6 +1025,11 @@ TEMPLATE = """<!DOCTYPE html>
   passos. <b>Nenhum passo &eacute; inven&ccedil;&atilde;o nossa</b> &mdash;
   cada cart&atilde;o diz de onde vem.</p>
 <div class="mans">%(manuais)s</div>
+
+<h2>E como voc&ecirc; fica sabendo?</h2>
+<p class="intro">O governo tem dois canais, e os dois s&atilde;o
+  gratuitos. <b>%(nao_somos)s</b></p>
+%(alerta)s
 
 <h2>O app, em tr&ecirc;s telas</h2>
 <p class="intro">Uma mostra <b>onde</b>, outra mostra <b>o que fazer</b>,

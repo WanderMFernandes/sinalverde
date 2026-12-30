@@ -364,6 +364,44 @@
   gap:0;background:#FEE2E2;border-radius:20px;margin-bottom:30px;
   max-width:880px;overflow:hidden;align-items:stretch}
 .agora-av{padding:14px 18px;align-self:center}
+/* COMO ENTRAR NA LISTA DO GOVERNO.
+   Dois cartões lado a lado, porque os dois canais não são
+   alternativas: um cobre o CEP que a pessoa cadastra, o outro a
+   célula de rede onde ela está. Em coluna única isso lê como
+   "escolha um", que é a leitura errada. */
+.aos{list-style:none;padding:0;margin:0 0 11px;display:grid;gap:12px;
+  grid-template-columns:1fr 1fr}
+.ao{display:flex;gap:13px;background:#fff;border:3px solid var(--linha);
+  border-radius:22px;padding:16px 17px}
+.ao-i{flex:0 0 44px;height:44px;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;background:var(--base)}
+.ao .ao-i svg{width:24px!important;height:24px!important;display:block}
+.ao-q{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--marca-esc);margin-bottom:3px}
+.ao b{display:block;font-size:16.5px;line-height:1.2}
+.ao-d{margin:5px 0 0;font-size:13.5px;color:var(--tinta2)}
+.ao-f{margin:7px 0 0;font-size:11.5px;color:var(--tinta3);
+  padding-top:6px;border-top:1.5px dashed var(--linha)}
+.ao-mais{display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-bottom:11px}
+.ao-cmd{background:#fff;border:3px solid var(--linha);border-radius:20px;
+  padding:14px 16px}
+.ao-ct{margin:0 0 8px;font-size:10.5px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3)}
+.ao-cmd ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ao-cmd li{display:flex;gap:9px;align-items:baseline;font-size:13px}
+.ao-cmd code{flex:0 0 auto;font-size:12px;font-weight:800;
+  background:var(--marca-fundo);color:#7D5608;border-radius:7px;
+  padding:2px 7px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.ao-cmd span{color:var(--tinta2)}
+.ao-nums{background:var(--base);border-radius:20px;padding:15px 17px;
+  display:flex;flex-direction:column;justify-content:center;gap:9px}
+.ao-nums p{margin:0;font-size:13.5px;color:#C6CACF}
+.ao-nums b{display:block;font-size:25px;line-height:1.05;color:#FBBF24}
+.aos+.ao-mais+.lacuna p{margin:0}
+@media (max-width:620px){
+  .aos,.ao-mais{grid-template-columns:1fr}
+}
 .prev{background:#FFF8EC;padding:13px 17px;
   border-left:1px solid rgba(127,29,29,.14)}
 .prev-t{font-size:10.5px!important;font-weight:900!important;
@@ -525,6 +563,25 @@
 <article class="man marca"><div class="mm"><img src="mapas/trilha.d2d7bd.svg" width="360" height="120" alt="Traçado colaborativo do OpenStreetMap — não é o mapa oficial do parque." loading="lazy" decoding="async"><p class="mm-cr">ODbL — © colaboradores do OpenStreetMap</p></div><header><div><p class="mq">Se você for à trilha</p><h3>Vá de calça e bota</h3><p class="mo">Pico do Itacolomi, Ouro Preto</p></div></header><p class="mn"><b>357</b> metros de subida, de 1470 a 1761 m</p><p class="ma"><b>6</b> km de percurso publicados pelo IEF</p><ol><li><b>Calça comprida e grossa, não bermuda</b><span>A perna é onde a maioria das picadas acontece.</span></li><li><b>Bota ou tênis de solado firme, cano alto</b><span>Cobre o tornozelo, que é o resto das picadas.</span></li><li><b>Olhe onde põe o pé e a mão</b><span>Pedra, tronco caído e fresta: não enfie a mão.</span></li><li><b>Saia cedo — e não depois das 11h</b><span>Regra do parque, por questões de segurança.</span></li></ol><p class="man-lacuna">Ninguém publica quais serpentes ocorrem nesta trilha. Não vamos inventar a lista.</p><p class="mmd">Traçado colaborativo do OpenStreetMap — não é o mapa oficial do parque.</p><p class="mf">IEF — Parque Estadual do Itacolomi; subida medida por nós na grade de elevação</p><a class="mv" href="maquete/manuais.html">Ver no app &rarr;</a></article>
 <article class="man aviso"><div class="mm"><img src="mapas/picada.9243c1.svg" width="360" height="120" alt="Em azul, os 570 municípios de Minas sem unidade nenhuma. Apagados, os 172 que tratam." loading="lazy" decoding="async"><p class="mm-cr">Ministério da Saúde — hospitais de referência</p></div><header><div><p class="mq">Se você for picado</p><h3>Quatro coisas, nesta ordem</h3><p class="mo">Em qualquer lugar do Brasil</p></div></header><ol><li><b>Lave com água e sabão</b><span>Só isso. Nada de torniquete, corte ou sucção.</span></li><li><b>Mantenha o membro no alto</b><span>Acima do nível do coração, parado.</span></li><li><b>Ligue 192 e vá ao soro</b><span>O soro não está em todo hospital.</span></li><li><b>Fotografe a cobra de longe</b><span>Só se der para fazer sem risco. Não tente pegar.</span></li></ol><p class="mx"><b>NUNCA</b> Torniquete, corte, sucção, gelo, café nem folha de planta na ferida.</p><p class="mmd">Em azul, os 570 municípios de Minas sem unidade nenhuma. Apagados, os 172 que tratam.</p><p class="mf">Passos conforme o Ministério da Saúde</p><p class="mr">Isto não substitui atendimento médico — ligue 192.</p><a class="mv" href="maquete/manuais.html">Ver no app &rarr;</a></article>
 <article class="man perigo"><div class="mm"><img src="mapas/barragem.9e0d1d.svg" width="360" height="120" alt="A mancha do PAEBM, publicada pela empresa: alcance calculado, não previsão." loading="lazy" decoding="async"><p class="mm-cr">ODbL — © colaboradores do OpenStreetMap</p></div><header><div><p class="mq">Se a sirene tocar</p><h3>Suba. Não pegue o carro</h3><p class="mo">Antônio Pereira, Ouro Preto</p></div></header><p class="mn so">4 m acima do terreno no ponto mais próximo que a simulação oficial alcançou</p><p class="ma"><b>293</b> metros até a sirene mais próxima</p><ol><li><b>Vá a pé, para cima, pela rota marcada</b><span>O carro trava a via de quem vem atrás.</span></li><li><b>Não volte para buscar nada</b><span>Nem documento, nem animal, nem pessoa — avise.</span></li><li><b>Siga a sirene e a Defesa Civil</b><span>O que o celular diz vem depois, não antes.</span></li><li><b>Ligue 199 se estiver em risco</b><span>Defesa Civil. O 193 é o Corpo de Bombeiros.</span></li></ol><p class="man-lacuna">Nada aqui foi validado pela Defesa Civil. Em emergência real, siga a orientação dela e a sirene.</p><p class="mmd">A mancha do PAEBM, publicada pela empresa: alcance calculado, não previsão.</p><p class="mf">Mancha de inundação do PAEBM, publicada pela empresa; altura medida por nós na grade de elevação</p><a class="mv" href="mapa.html">Ver no app &rarr;</a></article></div>
+
+<h2>E como voc&ecirc; fica sabendo?</h2>
+<p class="intro">O governo tem dois canais, e os dois s&atilde;o
+  gratuitos. <b>Quem avisa &eacute; a Defesa Civil, n&atilde;o este app. Aqui s&oacute; mostramos como entrar na lista.</b></p>
+<ul class="aos"><li class="ao"><span class="ao-i"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M12 2.6 Q6.6 2.6 6.6 8.6 V14.4 H17.4 V8.6
+    Q17.4 2.6 12 2.6 Z" fill="#fff"/>
+    <rect x="4.6" y="14.6" width="14.8" height="3.1" rx="1.5" fill="#fff"/>
+    <path d="M12 2.6 V.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M3.2 7.4 L1 6.2 M3 11.6 L.7 12 M20.8 7.4 L23 6.2 M21 11.6 L23.3 12"
+      stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>
+    <rect x="7.4" y="19" width="9.2" height="2.6" rx="1.3" fill="#fff" opacity=".55"/></svg></span><div><span class="ao-q">onde você está</span><b>Defesa Civil Alerta</b><p class="ao-d">Chega sozinho, sem cadastro nenhum, pelo sinal da antena.</p><p class="ao-f">Anatel</p></div></li><li class="ao"><span class="ao-i"><svg viewBox="0 0 24 24" width="25" height="25"><path d="M3 6.4 8.5 4 15.5 6.6 21 4.2V17.6L15.5 20 8.5 17.4 3 19.8Z"
+    fill="none" stroke="currentColor" stroke-width="1.9"
+    stroke-linejoin="round"/>
+    <path d="M8.5 4V17.4M15.5 6.6V20" stroke="currentColor"
+    stroke-width="1.6" stroke-linecap="round"/></svg></span><div><span class="ao-q">onde você mora</span><b>SMS com o CEP para 40199</b><p class="ao-d">Você manda o CEP, ele responde confirmando. Dá para pôr mais de um.</p><p class="ao-f">Defesa Civil Nacional (Sedec)</p></div></li></ul><div class="ao-mais"><div class="ao-cmd"><p class="ao-ct">e depois, pelo mesmo SMS</p><ul><li><code>CONSULTAR</code> <span>ver os CEP que você já pôs</span></li><li><code>SAIR + CEP</code> <span>tirar um deles da lista</span></li><li><code>AJUDA</code> <span>a lista de comandos, pelo próprio SMS</span></li></ul></div><div class="ao-nums"><p><b>8 milhões</b> de pessoas já recebem o SMS</p><p><b>outubro de 2025</b> o Defesa Civil Alerta cobre o Brasil inteiro</p></div></div><div class="lacuna"><span class="ic"><svg viewBox="0 0 24 24" width="25" height="25"><circle cx="10.5" cy="10.5" r="7" stroke="#fff" stroke-width="2.4" fill="none"/>
+    <path d="M15.8 15.8 L21 21" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M8.6 8.4 Q8.6 6.6 10.5 6.6 Q12.4 6.6 12.4 8.3 Q12.4 9.6 10.5 10.3 V11.4"
+      stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <circle cx="10.5" cy="13.6" r="1" fill="#fff"/></svg></span><p>A Defesa Civil tamb&eacute;m cita WhatsApp e Telegram. <b>N&atilde;o achamos nas p&aacute;ginas oficiais</b> &mdash; ent&atilde;o n&atilde;o publicamos o n&uacute;mero.</p></div>
 
 <h2>O app, em tr&ecirc;s telas</h2>
 <p class="intro">Uma mostra <b>onde</b>, outra mostra <b>o que fazer</b>,
